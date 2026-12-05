@@ -29,11 +29,26 @@ export function checkStatusBacking(rec) {
       if (!ev.some((e) => e.label === 'BUILT RENDER' && e.date)) need('there is no BUILT RENDER evidence entry with a date (a render of the real part with made-up data)');
       break;
     case 'Checked': {
-      const pass = checks.filter((c) => c.result === 'first pass');
-      if (!pass.length) need('no check has the result "first pass" (a retry, a skip or a blank does not count)');
-      else if (!pass.some((c) => hasRevision(c.revisions, 'platform') && hasRevision(c.revisions, 'game', 'orbit') && hasRevision(c.revisions, 'browser'))) {
-        need('a passing check does not pin the platform, the game or Orbit, and the browser in `revisions`');
+      // Every check this record needs must have passed first time, at pinned revisions. One pass is not enough while
+      // another required check failed, was skipped, is still to run, passed only on retry, or is missing.
+      const listed = checks.map((c) => c.id);
+      const required = Array.isArray(d.required_checks) && d.required_checks.length ? d.required_checks : listed;
+      if (!required.length) { need('it lists no check (add `checks`, and `required_checks` if some are still to come)'); break; }
+      const groups = { missing: [], failed: [], 'not run': [], skipped: [], 'passed on retry only': [], 'known gap or manual': [] };
+      const unpinned = [];
+      for (const id of required) {
+        const mine = checks.filter((c) => c.id === id);
+        if (!mine.length) { groups.missing.push(id); continue; }
+        const bad = mine.find((c) => c.result !== 'first pass');
+        if (bad) {
+          const key = bad.result === 'failed' ? 'failed' : bad.result === 'skipped' ? 'skipped' : bad.result === 'passed on retry' ? 'passed on retry only'
+            : bad.result === 'not run' ? 'not run' : 'known gap or manual';
+          groups[key].push(id);
+        } else if (!mine.every((c) => hasRevision(c.revisions, 'platform') && hasRevision(c.revisions, 'game', 'orbit') && hasRevision(c.revisions, 'browser'))) unpinned.push(id);
       }
+      const parts = Object.entries(groups).filter(([, ids]) => ids.length).map(([k, ids]) => `${k}: ${ids.join(', ')}`);
+      if (parts.length) need(`every required check must be a "first pass" (a retry, a skip or a blank does not count), but ${parts.join('; ')}`);
+      else if (unpinned.length) need(`a passing check does not pin the platform, the game or Orbit, and the browser in \`revisions\` (${unpinned.join(', ')})`);
       break;
     }
     case 'Verified live':
