@@ -75,6 +75,16 @@
         "$ref": "common.schema.json#/$defs/check"
       }
     },
+    "required_checks": {
+      "description": "The ids of the checks this record needs before it can be Checked. Every one must be in `checks` with the result first pass. When absent, every listed check is required",
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+        "maxLength": 80
+      },
+      "uniqueItems": true
+    },
     "reserved_authority": {
       "description": "none, or the existing authority that still applies, in words (a string or a list)",
       "anyOf": [

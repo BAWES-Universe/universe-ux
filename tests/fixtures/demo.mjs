@@ -172,6 +172,7 @@ evidence:
   - label: BUILT RENDER
     source: https://example.com/render
     date: 2026-12-04
+required_checks: [sample-goals-reach]
 checks:
   - id: sample-goals-reach
     result: first pass
