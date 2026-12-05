@@ -12,7 +12,7 @@ const port = Number(flag('--port', 4173));
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.md': 'text/markdown; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.gif': 'image/gif', '.svg': 'image/svg+xml' };
 http.createServer(async (req, res) => {
   try {
-    let p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+    let p = decodeURIComponent(req.url.split('?')[0].split('#')[0]);
     if (p.endsWith('/')) p += 'index.html';
     const file = resolve(join(dir, p));
     if (file !== dir && !file.startsWith(dir + sep)) { res.writeHead(403).end('no'); return; }
