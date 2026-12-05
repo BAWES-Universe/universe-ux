@@ -54,8 +54,12 @@ export function buildHash(route, params = {}) {
 
 // ---- search: plain words, all words must appear, a word may be the start of a longer one ----
 
+// Words keep their combining marks (Devanagari vowel signs, Thai tone marks) so they are not cut in pieces.
+// Marks that are optional decoration are dropped, so a plain query still finds a fully marked word:
+// Latin accents, Arabic vowel marks and Hebrew points.
+const OPTIONAL_MARKS = /[\u0300-\u036f\u0591-\u05c7\u064b-\u065f\u0670]/g;
 export function tokenize(text) {
-  return String(text ?? '').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '').match(/[\p{L}\p{N}]+/gu) ?? [];
+  return String(text ?? '').toLowerCase().normalize('NFKD').replace(OPTIONAL_MARKS, '').match(/[\p{L}\p{N}\p{M}]+/gu) ?? [];
 }
 
 /** Build one searchable entry per record, queue item, import and area. */
