@@ -25,7 +25,7 @@ export function comparePage(ctx, id, query) {
       h('ul', { class: 'list' }, comparisonIds().map((k) => h('li', {}, link(buildHash('compare', { id: k }), `${k} · ${COMPARISONS[k].title}`, { class: 't' }))))));
     return;
   }
-  if (!COMPARISONS[id]) return notFound(`There is no comparison for ${id}.`);
+  if (!Object.hasOwn(COMPARISONS, id)) return notFound(`There is no comparison for ${id}.`);
 
   const q = { ...query };
   const opts = parseCompare(q);

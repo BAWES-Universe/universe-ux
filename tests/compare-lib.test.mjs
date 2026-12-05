@@ -146,3 +146,15 @@ test('the page code keeps the safe-by-construction rules: no inline style, no HT
   const imports = [...code.matchAll(/from '([^']+)'/g)].map((m) => m[1]);
   assert.deepEqual(imports, ['./compare-lib.mjs']);
 });
+
+test('names that exist on every object (constructor, __proto__, toString) are not mistaken for languages, goals or comparisons', () => {
+  for (const bad of ['constructor', '__proto__', 'toString', 'hasOwnProperty']) {
+    assert.equal(parseCompare({ lang: bad }).lang, 'en');
+    assert.equal(initialState('chat', bad).lang, 'en');
+    const s = initialState('none', 'en');
+    assert.equal(reduce(s, { type: 'goal', id: bad }), s);
+    const d = feedbackDraft({ id: bad, layout: 'all', width: 480, lang: bad, start: 'chat', s, verdict: VERDICTS[0], text: 'x' });
+    assert.equal(d.area, '');
+    assert.match(d.where, /language: English/);
+  }
+});

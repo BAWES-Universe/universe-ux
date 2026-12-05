@@ -62,7 +62,7 @@ export const twoColumn = (layout, width) => layout !== 'one-column' && width >= 
 
 export function initialState(start = 'chat', lang = 'en') {
   const s = STARTS.some((x) => x.id === start) ? start : 'chat';
-  const l = COPY[lang] ? lang : 'en';
+  const l = Object.hasOwn(COPY, lang) ? lang : 'en';
   const open = s === 'chat';
   return { start: s, lang: l, tab: 'chats', chat: open ? 'c1' : null, brick: null, brickGoals: false, goal: null, stack: [], draft: open ? COPY[l].draft : '', call: open, widths: [], taps: 0, wrong: 0, reached: false };
 }
@@ -78,7 +78,7 @@ export function reduce(s, a) {
     case 'brick': return BRICKS.some((b) => b.id === a.id) ? go(s, { tab: 'bricks', brick: a.id, brickGoals: false, goal: null }, { wrong: s.wrong + (a.id === TARGET.brick ? 0 : 1) }) : s;
     case 'brickGoals': return BRICKS.some((b) => b.id === a.id) ? go(s, { tab: 'bricks', brick: a.id, brickGoals: true, goal: null }, { wrong: s.wrong + (a.id === TARGET.brick ? 0 : 1) }) : s;
     case 'goal': {
-      if (!GOALS[a.id]) return s;
+      if (!Object.hasOwn(GOALS, a.id)) return s;
       const patch = s.tab === 'bricks' ? { goal: a.id, brick: GOALS[a.id].brick, brickGoals: true } : { tab: 'goals', goal: a.id, brick: null, brickGoals: false };
       return go(s, patch, { wrong: s.wrong + (a.id === TARGET.goal ? 0 : 1), reached: s.reached || a.id === TARGET.goal });
     }
@@ -143,7 +143,7 @@ export const GAPS = [
 
 export function parseCompare(query = {}) {
   const layout = [...LAYOUT_IDS, 'all'].includes(query.layout) ? query.layout : 'all';
-  const lang = COPY[query.lang] ? query.lang : 'en';
+  const lang = Object.hasOwn(COPY, query.lang) ? query.lang : 'en';
   const start = STARTS.some((x) => x.id === query.start) ? query.start : 'chat';
   const w = query.w ? clampWidth(query.w) : null;
   return { layout, lang, start, w };
@@ -151,10 +151,11 @@ export function parseCompare(query = {}) {
 
 /** The exact public text for a feedback issue. The page adds only what is shown; the person writes the rest. */
 export function feedbackDraft({ id = 'Q-20', layout, width, lang, start, s, verdict, text }) {
-  const meta = COMPARISONS[id] ?? { title: id, area: '' };
+  const meta = Object.hasOwn(COMPARISONS, id) ? COMPARISONS[id] : { title: id, area: '' };
   const lay = layout === 'all' ? 'all three side by side' : LAYOUTS.find((l) => l.id === layout)?.label ?? layout;
   const sc = screen(s);
-  const where = [`${id} comparison page (sample data, simulated)`, `layout: ${lay}`, `panel width: ${width} px`, `language: ${COPY[lang].name}`, `start: ${STARTS.find((x) => x.id === start)?.label}`, `screen: ${sc.kind}`, `taps: ${s.taps}, wrong turns: ${s.wrong}`].join('; ');
+  const langOk = Object.hasOwn(COPY, lang) ? lang : 'en';
+  const where = [`${id} comparison page (sample data, simulated)`, `layout: ${lay}`, `panel width: ${width} px`, `language: ${COPY[langOk].name}`, `start: ${STARTS.find((x) => x.id === start)?.label}`, `screen: ${sc.kind}`, `taps: ${s.taps}, wrong turns: ${s.wrong}`].join('; ');
   return { template: 'proposal.yml', area: meta.area, title: `[Proposal] ${id} comparison: ${verdict}`.trim(), where, problem: `${verdict}. ${text}`.trim(), wanted: '' };
 }
 export const VERDICTS = ['This worked', 'This was confusing', 'This broke something', 'I prefer another layout'];
