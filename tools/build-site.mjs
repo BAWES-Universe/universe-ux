@@ -7,7 +7,7 @@ import { resolve, join, dirname, extname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadAndCheck, printProblems } from './lib/problems.mjs';
 import { generateAll } from './lib/generate.mjs';
-import { publicView, verifyBuild, PICTURE_EXT } from './lib/publish.mjs';
+import { publicView, verifyBuild, PICTURE_EXT, SITE_FILES } from './lib/publish.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2);
@@ -30,7 +30,7 @@ if (view.problems.length) {
 
 rmSync(out, { recursive: true, force: true });
 mkdirSync(join(out, 'data'), { recursive: true });
-for (const f of ['index.html', 'app.js', 'lib.mjs', 'style.css', 'sentry-config.js']) cpSync(join(HERE, '..', 'site', f), join(out, f));
+for (const f of SITE_FILES) cpSync(join(HERE, '..', 'site', f), join(out, f));
 const files = generateAll(view.loaded);
 for (const [name, text] of Object.entries(files)) writeFileSync(join(out, 'data', name), text);
 let pictures = 0;

@@ -33,6 +33,7 @@ export function parseHash(hash) {
     case 'propose': return { route: 'propose', query };
     case 'journeys': return { route: 'journeys', query };
     case 'queue': return { route: 'queue', id: a ?? null, query };
+    case 'compare': return { route: 'compare', id: a ?? null, query };
     default: return { route: 'home', query };
   }
 }
@@ -46,6 +47,7 @@ export function buildHash(route, params = {}) {
     case 'record': path = `/r/${enc(params.id)}`; break;
     case 'journey': path = `/j/${enc(params.id)}${params.step ? '/' + enc(params.step) : ''}`; break;
     case 'queue': path = `/queue${params.id ? '/' + enc(params.id) : ''}`; break;
+    case 'compare': path = `/compare${params.id ? '/' + enc(params.id) : ''}`; break;
     case 'home': path = '/'; break;
     default: path = `/${route}`;
   }

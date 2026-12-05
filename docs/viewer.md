@@ -17,6 +17,17 @@ The build refuses to run when the records fail validation. Nothing here deploys 
 - **See what changed** and the open queue, links to the one generated markdown export and the machine index.
 - **Propose a change**: shows the exact public text first, warns about keys or real email addresses, then opens a prefilled GitHub issue. Nothing is sent from the page.
 
+## Compare the options (Q-20)
+
+`#/compare/Q-20` shows the proposal for "wide window on Bricks and Goals" as one permanent page: **Today**, **List with detail** and **One column**, side by side or one at a time (`layout=today|list-detail|one-column|all`).
+
+- Same sample data and starting state in every panel. A width control (minus/plus one pixel, a number box, a slider and presets 360, 480, 669, 670, 671, 900, 1200) and a reset. Query: `w=` width, `lang=en|ar`, `start=chat|none`.
+- The journey from the advisory review is playable: two similarly named Bricks, an unsent draft, an active call, the Goals shortcut, Back, a resize across 669/670/671, a saved Goals link and Arabic right-to-left. A list of checks says which are **measured** (goal reached, resize, Back) and which hold **by the sample** (draft, call, selection are kept by construction, not proven).
+- Honest labels: the strip above each panel says **Sample data**; Today is "partly captured" (only the empty placeholder beside Bricks and Goals is confirmed in game code; Today with a chat open is marked ASSUMED); the other two are "Simulated proposal". These are drawn with plain page elements, not the real components, because the real ones cannot run in this site. The 670 px breakpoint is an assumption from the review. A "What this page cannot show" list is on the page.
+- Feedback on a step builds a prefilled GitHub issue with the same public-text preview and warnings as the Suggest form. Nothing is sent from the page.
+- The state logic is in `site/compare-lib.mjs` (pure, tested); the page is `site/compare.js`. Panels scale down to fit a phone.
+- To open it before the site is hosted: `npm run build && npm run serve`, then http://127.0.0.1:4173/#/compare/Q-20. The local server only listens on 127.0.0.1, so a phone needs the hosted site or a tunnel to that port.
+
 ## Safe by construction
 
 - Strict Content Security Policy (`default-src 'none'; script-src 'self' <Sentry hosts>; style-src 'self'; img-src 'self' data:`). No inline script and no inline style, which `tests/build-site.test.mjs` checks. The only outside file is the Sentry loader (see below).

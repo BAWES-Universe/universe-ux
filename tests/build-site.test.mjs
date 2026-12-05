@@ -23,7 +23,7 @@ test('the site builds from valid records and is safe by construction (no inline 
     assert.deepEqual(remote, ['https://js.sentry-cdn.com/463b70cbc4997a93c5e501e6c2a75c04.min.js'], 'the only outside file is the Sentry loader');
     assert.ok(html.indexOf('sentry-config.js') < html.indexOf('src="https://js.sentry-cdn.com'), 'the config must load before the loader');
     assert.doesNotMatch(html, /frame-ancestors/, 'frame-ancestors is a header, not a meta tag');
-    for (const f of ['app.js', 'sentry-config.js']) assert.doesNotMatch(readFileSync(join(dist, f), 'utf8'), /\binnerHTML\b|\binsertAdjacentHTML\b|\beval\(|new Function\(|document\.write/);
+    for (const f of ['app.js', 'compare.js', 'sentry-config.js']) assert.doesNotMatch(readFileSync(join(dist, f), 'utf8'), /\binnerHTML\b|\binsertAdjacentHTML\b|\beval\(|new Function\(|document\.write/);
     assert.ok(readdirSync(join(dist, 'media')).length > 0, 'pictures copied');
   } finally { t.done(); }
 });
@@ -85,7 +85,7 @@ test('E3: a record marked public: no and an orphan picture are both absent from 
       assert.ok(!/A-J77/.test(text), `${f} names the withheld record`);
     }
     // The allowlist is exact: site files, the four data files, and pictures that included records name.
-    assert.deepEqual(files.filter((x) => !x.startsWith('media/')).sort(), ['app.js', 'data/coverage.json', 'data/export.md', 'data/index.json', 'data/records.json', 'index.html', 'lib.mjs', 'sentry-config.js', 'style.css']);
+    assert.deepEqual(files.filter((x) => !x.startsWith('media/')).sort(), ['app.js', 'compare-lib.mjs', 'compare.js', 'data/coverage.json', 'data/export.md', 'data/index.json', 'data/records.json', 'index.html', 'lib.mjs', 'sentry-config.js', 'style.css']);
     assert.ok(files.includes('media/sample-start.png'), 'a picture a public record names is copied');
     // The counts do not count the withheld record either.
     const idx = JSON.parse(readFileSync(join(dist, 'data/index.json'), 'utf8'));
@@ -187,7 +187,7 @@ test('E3: a picture that is a link inside media/ is copied as the picture itself
 });
 
 test('E3: the viewer code names no real-looking record id, so a withheld record can never trip the output check by accident', () => {
-  for (const f of ['index.html', 'app.js', 'lib.mjs', 'style.css', 'sentry-config.js']) {
+  for (const f of ['index.html', 'app.js', 'lib.mjs', 'compare.js', 'compare-lib.mjs', 'style.css', 'sentry-config.js']) {
     const text = readFileSync(new URL(`../site/${f}`, import.meta.url), 'utf8');
     assert.doesNotMatch(text, /(?<![A-Za-z0-9-])[A-L]-[A-Z][0-9]{2}(?![A-Za-z0-9-])/, `${f} must use <id> placeholders in comments and examples`);
   }
