@@ -394,3 +394,18 @@ test('annotation text cannot end the line or start another command', () => {
     assert.ok(!/^y\.md/m.test(out.stdout), 'a file name with a line break does not start a new log line');
   } finally { r.done(); }
 });
+
+test('a plain-byte PDF or archive with a text name is a binary file, but ordinary text that begins with "true" or "MZ" is text', () => {
+  const { r, base } = setup();
+  try {
+    r.write('notes.txt', '%PDF-1.4\nno zero bytes in this one\n');
+    r.write('readme-extra', 'PK\u0003\u0004 plain bytes\n');
+    r.write('ok1.txt', 'true story, told plainly\n');
+    r.write('ok2.txt', 'MZ is a pair of letters\n');
+    const head = r.commit('odd files');
+    const res = scanRepo({ repo: r.dir, base, head });
+    const bad = blocks(res).filter((f) => f.rule === 'file-type').map((f) => f.where.path).sort();
+    assert.deepEqual(bad, ['notes.txt', 'readme-extra']);
+    assert.ok(!blocks(res).some((f) => /^ok\d\.txt$/.test(f.where.path)));
+  } finally { r.done(); }
+});

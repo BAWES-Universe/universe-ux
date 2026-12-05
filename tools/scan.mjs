@@ -15,7 +15,7 @@ import { readFileSync, appendFileSync, existsSync } from 'node:fs';
 import { resolve, extname } from 'node:path';
 import { newObjects, readBlob, readCommit, changedPaths, blobAtHead, gitText } from './scan/gitwalk.mjs';
 import { scanText, redact, fingerprint } from './scan/text.mjs';
-import { scanBinary, scanSvg, decodeReferences } from './scan/binary.mjs';
+import { scanBinary, scanSvg, decodeReferences, sniff } from './scan/binary.mjs';
 import { BLOCKED_NAME_PATTERNS, SENSITIVE_PROTECTED_PATHS, SAFE_EMAIL_ADDRESSES, SAFE_EMAIL_DOMAINS } from './scan/rules.mjs';
 import { fileURLToPath } from 'node:url';
 
@@ -75,7 +75,11 @@ function upgradeDoctypes(text) {
 
 export const withoutXmlNamespaces = (text) => upgradeDoctypes(text.replace(XMLNS, '$1https:'));
 
-const isBinary = (buf) => buf.subarray(0, 8000).includes(0);
+// A file with no zero byte near its start can still be a picture, a PDF or an archive (a PDF can be plain bytes). A file that
+// starts with the signature of a known binary format is handled as binary, whatever its name says. The weak signatures
+// (a program's two-letter header, the word "true" that starts some fonts) are left out: ordinary text can begin that way.
+const STRONG_SIGNATURES = new Set(['png', 'jpeg', 'gif', 'webp', 'mp4', 'webm', 'woff', 'woff2', 'otf', 'pdf', 'zip', 'gzip', 'sqlite']);
+const isBinary = (buf) => buf.subarray(0, 8000).includes(0) || STRONG_SIGNATURES.has(sniff(buf));
 
 function scanBlob(blob, buf, cfg) {
   const out = [];
