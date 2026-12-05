@@ -43,6 +43,16 @@ test('console and typed-input breadcrumbs are dropped, others kept', () => {
   assert.equal(o.beforeBreadcrumb({ category: 'navigation' }).category, 'navigation');
 });
 
+test('navigation and request breadcrumbs lose the query part of their addresses', () => {
+  const o = load();
+  const nav = o.beforeBreadcrumb({ category: 'navigation', data: { from: '/#/search?q=old', to: '/#/search?q=private%20words' } });
+  assert.equal(nav.data.from, '/#/search');
+  assert.equal(nav.data.to, '/#/search');
+  const f = o.beforeBreadcrumb({ category: 'fetch', data: { url: 'data/index.json?x=1', method: 'GET' } });
+  assert.equal(f.data.url, 'data/index.json');
+  assert.equal(f.data.method, 'GET');
+});
+
 test('the page and the local server send the same security policy, opened only for Sentry', () => {
   const meta = /Content-Security-Policy" content="([^"]+)"/.exec(html)[1];
   assert.ok(serve.includes(meta), 'tools/serve.mjs must carry the same policy as index.html');

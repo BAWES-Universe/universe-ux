@@ -12,7 +12,12 @@ window.sentryOnLoad = function () {
     enableLogs: true,
     beforeBreadcrumb: function (b) {
       // Console text and typed input could hold anything a person pasted into the Suggest page.
-      return b.category === 'console' || b.category === 'ui.input' ? null : b;
+      if (b.category === 'console' || b.category === 'ui.input') return null;
+      // Page changes and loads carry addresses, and a search address holds what was searched for.
+      if (b.data) {
+        for (var k of ['from', 'to', 'url']) if (typeof b.data[k] === 'string') b.data[k] = drop(b.data[k]);
+      }
+      return b;
     },
     beforeSend: function (event) {
       delete event.user;
