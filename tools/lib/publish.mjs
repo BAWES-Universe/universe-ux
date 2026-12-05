@@ -3,13 +3,23 @@
 //   - a picture is copied only if an included record, queue item or import names it;
 //   - the finished output is checked against the list of files it should hold, and for the ids of withheld records.
 
-import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
-import { join, extname } from 'node:path';
+import { existsSync, readdirSync, readFileSync, realpathSync, statSync } from 'node:fs';
+import { join, extname, sep } from 'node:path';
 import { checkModel } from './rules.mjs';
 
 export const PICTURE_EXT = new Set(['.png', '.jpg', '.jpeg', '.webp', '.gif', '.svg']);
 export const SITE_FILES = ['index.html', 'app.js', 'lib.mjs', 'style.css', 'sentry-config.js'];
 export const DATA_FILES = ['index.json', 'coverage.json', 'records.json', 'export.md'];
+
+/** A media path is safe only if it has no empty, `.` or `..` part and, once symlinks are resolved, is still inside the repository's media folder. */
+export function isSafeMedia(root, rel) {
+  if (rel.split('/').some((part) => part === '' || part === '.' || part === '..' || part.includes('\\'))) return false;
+  try {
+    const base = realpathSync(join(root, 'media'));
+    const real = realpathSync(join(root, rel));
+    return real.startsWith(base + sep);
+  } catch { return false; }
+}
 
 export const isWithheld = (d) => d?.public === 'no' || d?.public === false;
 
@@ -41,7 +51,7 @@ export function publicView(loaded, root) {
   const named = [];
   for (const group of [kept, loaded.queue, loaded.imports]) for (const r of group) named.push(r.data, r.body ?? '');
   for (const a of Object.values(loaded.areas ?? {})) named.push(a.data, a.body ?? '');
-  const media = new Set([...mediaNamedIn(named)].filter((m) => existsSync(join(root, m))));
+  const media = new Set([...mediaNamedIn(named)].filter((m) => existsSync(join(root, m)) && isSafeMedia(root, m)));
   return { loaded: view, withheld, media, problems };
 }
 

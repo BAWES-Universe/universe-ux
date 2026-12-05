@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { existsSync, readFileSync, readdirSync, writeFileSync, mkdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, writeFileSync, mkdirSync, symlinkSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { tempRoot } from './helpers.mjs';
@@ -58,7 +58,7 @@ test('grid columns never demand more width than a small phone screen has', () =>
 // ---- E3: the build holds only allowlisted public material --------------------------------------------------------
 
 import { put } from './helpers.mjs';
-import { verifyBuild, publicView, mediaNamedIn } from '../tools/lib/publish.mjs';
+import { verifyBuild, publicView, mediaNamedIn, isSafeMedia } from '../tools/lib/publish.mjs';
 import { loadAndCheck } from '../tools/lib/problems.mjs';
 import { statSync, rmSync } from 'node:fs';
 
@@ -125,4 +125,19 @@ test('E3: the check on the finished output catches a stray file and a withheld i
 test('E3: pictures named in record text are copied; names are read from fields and from bodies', () => {
   assert.deepEqual([...mediaNamedIn([{ a: [{ image: 'media/x.png' }] }, 'see ![](media/dir/y.png), and media/z.jpg.'])].sort(), ['media/dir/y.png', 'media/x.png', 'media/z.jpg']);
   assert.deepEqual([...mediaNamedIn(['see `media/a.png`, **media/b.png**, _media/c.png_ and |media/d.png|'])].sort(), ['media/a.png', 'media/b.png', 'media/c.png', 'media/d.png'], 'markdown marks around a path are not part of it');
+});
+
+test('E3: a picture path may not climb out of the media folder, by `..` or by a link', () => {
+  const t = tempRoot();
+  try {
+    writeFileSync(join(t.dir, 'outside.png'), 'x');
+    mkdirSync(join(t.dir, 'media', 'sub'), { recursive: true });
+    writeFileSync(join(t.dir, 'media', 'sub', 'fine.png'), 'x');
+    try { symlinkSync(join(t.dir, 'outside.png'), join(t.dir, 'media', 'link.png')); } catch { /* no links on this system: the .. cases still run */ }
+    const loaded = { records: [{ ok: true, data: { id: 'X-1' }, body: 'media/../outside.png media/sub/../../outside.png media/./sub/fine.png media/link.png media/sub/fine.png' }], queue: [], imports: [], areas: {} };
+    const { media } = publicView(loaded, t.dir);
+    assert.deepEqual([...media], ['media/sub/fine.png'], 'only the plain path inside media/ is copied');
+    assert.equal(isSafeMedia(t.dir, 'media/../outside.png'), false);
+    assert.equal(isSafeMedia(t.dir, 'media/sub/fine.png'), true);
+  } finally { t.done(); }
 });
