@@ -52,9 +52,7 @@ function blobPaths(repo, base, head) {
   const map = new Map();
   const touched = new Set(); // blobs that one of the pull request's own commits put under a path
   const put = (sha, path) => { if (!map.has(sha)) map.set(sha, []); const l = map.get(sha); if (!l.includes(path)) l.push(path); };
-  const logArgs = ['log', '--format=', '--raw', '--no-abbrev', '--no-renames', '-m', '-z', head];
-  if (base && !ZERO.test(base)) logArgs.push('--not', base);
-  const raw = git(repo, logArgs, { encoding: 'utf8' }).split('\0').filter((x) => x !== '');
+  const logArgs = (mergeFlags) => ['log', '--format=', '--raw', '--no-abbrev', '--no-renames', ...mergeFlags, '-z', head, ...(base && !ZERO.test(base) ? ['--not', base] : [])];
   // A pull request that merges the base branch back in lists, for the merge commit, every file the base branch changed.
   // Those files are already on the base branch under the same name, so they are not the pull request's own content.
   const onBase = new Map();
@@ -64,12 +62,19 @@ function blobPaths(repo, base, head) {
       if (t) onBase.set(t[2], t[1]);
     }
   }
-  for (let i = 0; i < raw.length; i++) {
-    const m = /^:\d+ \d+ [0-9a-f]+ ([0-9a-f]+) ([A-Z])/.exec(raw[i]);
-    if (!m) continue;
-    const path = raw[++i];
-    if (m[2] !== 'D' && onBase.get(path) !== m[1]) { put(m[1], path); touched.add(m[1]); }
-  }
+  // Ordinary commits are the pull request's own work, always kept. For a merge commit (shown against each parent), the
+  // files that the base branch already holds under the same name came in with the merge and are not the pull request's.
+  const read = (flags, skipBase) => {
+    const raw = git(repo, logArgs(flags), { encoding: 'utf8' }).split('\0').filter((x) => x !== '');
+    for (let i = 0; i < raw.length; i++) {
+      const m = /^:\d+ \d+ [0-9a-f]+ ([0-9a-f]+) ([A-Z])/.exec(raw[i]);
+      if (!m) continue;
+      const path = raw[++i];
+      if (m[2] !== 'D' && !(skipBase && onBase.get(path) === m[1])) { put(m[1], path); touched.add(m[1]); }
+    }
+  };
+  read(['--no-merges'], false);
+  read(['--merges', '-m'], true);
   const tree = git(repo, ['ls-tree', '-r', '-z', head], { encoding: 'utf8' }).split('\0').filter(Boolean);
   for (const row of tree) { const t = /^\d+ blob ([0-9a-f]+)\t(.*)$/s.exec(row); if (t) put(t[1], t[2]); }
   return { map, touched };
@@ -81,7 +86,7 @@ export const readCommit = (repo, sha) => git(repo, ['cat-file', 'commit', sha], 
 /** Paths (at the end) that differ between base and head. */
 export function changedPaths(repo, base, head) {
   if (!base || ZERO.test(base)) return gitText(repo, ['ls-tree', '-r', '--name-only', head]).split('\n').filter(Boolean);
-  return git(repo, ['diff', '--name-only', '-z', `${base}...${head}`], { encoding: 'utf8' }).split('\0').filter(Boolean);
+  return git(repo, ['diff', '--name-only', '--no-renames', '-z', `${base}...${head}`], { encoding: 'utf8' }).split('\0').filter(Boolean);
 }
 
 /** Does `path` at `head` still hold this blob? Tells "in the final files" from "only in an earlier commit". */

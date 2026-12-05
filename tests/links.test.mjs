@@ -6,7 +6,7 @@ import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { j } from './scan-helpers.mjs';
-import { isInside, isPrivateAddress, isPrivateHost, checkInternal, checkExternal, extractLinks, anchorsOf } from '../tools/check-links.mjs';
+import { isInside, isPrivateAddress, isPrivateHost, checkInternal, checkExternal, extractLinks, anchorsOf, slugify } from '../tools/check-links.mjs';
 
 function tree(files) {
   const dir = mkdtempSync(join(tmpdir(), 'ux-links-'));
@@ -226,4 +226,40 @@ test('--only never reads a symbolic link or a file under generated/ or dist/', (
     assert.equal(r.status, 0, `${r.stdout}${r.stderr}`);
     assert.doesNotMatch(r.stdout, /never|alias/);
   } finally { rmSync(base, { recursive: true, force: true }); }
+});
+
+test('anchors: underscores inside inline code stay, emphasis underscores go', () => {
+  assert.ok(anchorsOf('## `__init__`\n').has('__init__'));
+  assert.ok(anchorsOf('## _Emphasised_ title\n').has('emphasised-title'));
+  assert.equal(slugify('A `snake_case` word'), 'a-snake_case-word');
+});
+
+test('anchors: a generated name that is already taken is skipped, like GitHub does', () => {
+  const a = anchorsOf('# A\n# A\n# A-1\n');
+  assert.deepEqual([...a].sort(), ['a', 'a-1', 'a-1-1']);
+  assert.deepEqual([...anchorsOf('# Same\n# Same\n# Same\n')].sort(), ['same', 'same-1', 'same-2']);
+});
+
+test('links whose text or destination runs over a line break are read', () => {
+  const urls = (md) => extractLinks(md).map((l) => `${l.url}@${l.line}`);
+  assert.deepEqual(urls('see [read\nmore](missing.md) now\n'), ['missing.md@2']);
+  assert.deepEqual(urls('[guide](\n  docs/missing.md\n)\n'), ['docs/missing.md@1']);
+  assert.deepEqual(urls('[guide](docs/a.md\n"a title")\n'), ['docs/a.md@1']);
+  assert.deepEqual(urls('plain ](stray.md) text\n\n[x](ok.md)\n'), ['ok.md@3'], 'a closing bracket with no opening one in its paragraph is not a link');
+  assert.deepEqual(urls('```\n[a](in-code.md)\n```\n[b](out.md)\n'), ['out.md@4']);
+});
+
+test('a bracketed reference destination may hold spaces', () => {
+  assert.deepEqual(extractLinks('[ref]: <docs/a b.md>\n').map((l) => l.url), ['docs/a b.md']);
+  assert.deepEqual(extractLinks('[ref]: docs/plain.md "title"\n').map((l) => l.url), ['docs/plain.md']);
+  assert.deepEqual(extractLinks('[^1]: a note, not a link\n'), []);
+});
+
+test('a file name cannot forge a workflow command in the link check output', () => {
+  const t = tree({ 'a\n::warning::forged\nb.md': '[x](missing.md)\n' });
+  try {
+    const out = spawnSync('node', [join(process.cwd(), 'tools', 'check-links.mjs'), '--root', t.dir], { encoding: 'utf8', env: { ...process.env, GITHUB_ACTIONS: 'true' } });
+    assert.ok(!/^::warning::forged/m.test(out.stdout), out.stdout);
+    assert.match(out.stdout, /::error file=a%0A%3A%3Awarning%3A%3Aforged%0Ab\.md,line=1::/);
+  } finally { t.done(); }
 });

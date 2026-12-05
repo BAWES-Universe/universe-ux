@@ -55,6 +55,11 @@
       "rule": "insecure-link",
       "fingerprint": "88d8d8c860fa",
       "reason": "tools/scan.mjs (PR #4, two earlier commits only): the standard SVG namespace name in a code comment and pattern, now built from parts. Nothing is fetched."
+    },
+    {
+      "rule": "secret-assignment",
+      "fingerprint": "d620c1b43b9f",
+      "reason": "tests/scan-text.test.mjs (PR #4, earlier commits only): a made-up random-looking test value next to the name Key, now built from parts. It is not a credential."
     }
   ]
 }

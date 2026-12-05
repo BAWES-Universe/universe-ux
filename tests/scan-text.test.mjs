@@ -4,6 +4,7 @@ import { scanText } from '../tools/scan/text.mjs';
 import { fake, j } from './scan-helpers.mjs';
 
 // Strings that look like leaks are joined from pieces, so the repository's own scan has nothing to flag here.
+const R = j('Zk3pQ8vL', 'm2XwR7nB4tYh9s'); // a long random-looking value, built from parts so this file holds none
 const H = j('ht', 'tp://'), HS = j('ht', 'tps://'), AT = '@';
 
 const blocked = (text, opts) => scanText(text, opts).filter((f) => f.severity === 'block').map((f) => f.rule);
@@ -22,7 +23,7 @@ test('a fake key is blocked even when the text calls it fake', () => {
 
 test('a long random value next to a secret-looking name is blocked', () => {
   assert.ok(blocked(fake.generic()).includes('secret-assignment'));
-  assert.ok(blocked(j('const api', 'Key = "Zk3pQ8vLm2XwR7nB4tYh9s";')).includes('secret-assignment'));
+  assert.ok(blocked(j('const api', 'Key = "' + R + '";')).includes('secret-assignment'));
   assert.ok(blocked(j('pass', 'word: "T7vq9LmX2pRk4Wz8Bn"')).includes('secret-assignment'));
 });
 
@@ -88,18 +89,18 @@ test('every key on a line is reported, so allowing one never hides another', () 
 });
 
 test('a name and its value on two lines are read together', () => {
-  assert.ok(blocked(j('const api', 'Key =\n  "Zk3pQ8vLm2XwR7nB4tYh9s";')).includes('secret-assignment'));
-  assert.ok(blocked(j('const api', 'Key =\r\n  "Zk3pQ8vLm2XwR7nB4tYh9s";')).includes('secret-assignment'));
+  assert.ok(blocked(j('const api', 'Key =\n  "' + R + '";')).includes('secret-assignment'));
+  assert.ok(blocked(j('const api', 'Key =\r\n  "' + R + '";')).includes('secret-assignment'));
   // A parent key followed by an indented child key is structure, not a value.
   assert.deepEqual(blocked(j('tok', 'ens:\n  color-background-primary: "#fff"\n')), []);
   assert.deepEqual(blocked(j('sec', 'rets:\n  color-background-primary:\n    value: 1\n')), []);
-  const f = scanText(j('x = 1\n\nconst api', 'Key =\n  "Zk3pQ8vLm2XwR7nB4tYh9s";')).find((x) => x.rule === 'secret-assignment');
+  const f = scanText(j('x = 1\n\nconst api', 'Key =\n  "' + R + '";')).find((x) => x.rule === 'secret-assignment');
   assert.equal(f.line, 3);
 });
 
 test('the message about a secret-looking name never repeats the name', () => {
   const name = j('ghp_', 'aB3dE5gH7jK9mN1pQ3rS5tU7vW9xY1zA3bC5', '.tok', 'en');
-  const f = scanText(`${name} = "Zk3pQ8vLm2XwR7nB4tYh9s"`).filter((x) => x.rule === 'secret-assignment');
+  const f = scanText(`${name} = "${R}"`).filter((x) => x.rule === 'secret-assignment');
   assert.equal(f.length, 1);
   assert.ok(!JSON.stringify(f[0]).includes('ghp_'));
 });
@@ -135,8 +136,8 @@ test('a call to a function and a name made of dotted words are not values', () =
   assert.deepEqual(blocked('const token = getAuthTokenFromStorage();'), []);
   assert.deepEqual(blocked('"token": "typography.body.large.fontFamily"'), []);
   assert.deepEqual(blocked('secret = loadTheSecretFromVault(env)'), []);
-  assert.ok(blocked(j('const api', 'Key = "Zk3pQ8vLm2XwR7nB4tYh9s";')).includes('secret-assignment'));
-  assert.ok(blocked(j('to', 'ken = "Zk3pQ8vLm2XwR7nB4tYh9s.dotted9X"')).includes('secret-assignment'));
+  assert.ok(blocked(j('const api', 'Key = "' + R + '";')).includes('secret-assignment'));
+  assert.ok(blocked(j('to', 'ken = "' + R + '.dotted9X"')).includes('secret-assignment'));
 });
 
 test('a public name that starts with private-looking digits is not a private address', () => {
@@ -163,4 +164,28 @@ test('a port followed by a path with an at sign is not a login', () => {
   for (const url of [`${H}localhost:5173/@vite/client`, `${HS}example.com:8080/@scope/pkg`, `${HS}example.com:8080/a/@b`]) assert.ok(!blocked(url).includes('credential-url'), url);
   assert.ok(blocked(j('postgres', '://admin:12345678@db.example.com/app')).includes('credential-url'));
   assert.ok(blocked(j('postgres', '://admin:1234@db.example.com/app')).includes('credential-url'));
+});
+
+test('a quoted YAML child key under a secret-looking parent key is structure, not a value', () => {
+  assert.deepEqual(blocked(j('sec', 'rets:\n  "color-background-primary": blue\n')), []);
+  assert.deepEqual(blocked(j('tok', 'ens:\n  \'color-background-primary\': blue\n')), []);
+  assert.ok(blocked(j('sec', 'ret:\n  "' + R + '"\n')).includes('secret-assignment'), 'a quoted value on the next line is still a value');
+});
+
+test('a plain name "key" set to a long random value is caught, a name that only ends in those letters is not', () => {
+  assert.ok(blocked('key = "' + R + '"').includes('secret-assignment'));
+  assert.ok(blocked('db.key: ' + R + '').includes('secret-assignment'));
+  assert.deepEqual(blocked('monkey = "' + R + '"'), []);
+});
+
+test('a function call with a space before the bracket is not a value, a quoted value still is', () => {
+  assert.deepEqual(blocked(j('to', 'ken = getAuthTokenFromStorage ()')), []);
+  assert.deepEqual(blocked(j('to', 'ken = getAuthTokenFromStorage\t()')), []);
+  assert.ok(blocked(j('to', 'ken = "' + R + '" (see notes)')).includes('secret-assignment'));
+});
+
+test('many addresses on one line without an at sign are read in linear time', () => {
+  const t0 = Date.now();
+  scanText((HS + 'example.org/a ').repeat(8000));
+  assert.ok(Date.now() - t0 < 2000);
 });

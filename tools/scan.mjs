@@ -16,6 +16,8 @@ import { resolve, extname } from 'node:path';
 import { newObjects, readBlob, readCommit, changedPaths, blobAtHead, gitText } from './scan/gitwalk.mjs';
 import { scanText, redact, fingerprint } from './scan/text.mjs';
 import { scanBinary, scanSvg, decodeReferences, sniff } from './scan/binary.mjs';
+import { annotationData, annotationValue } from './scan/annotations.mjs';
+export { annotationData, annotationValue };
 import { BLOCKED_NAME_PATTERNS, SENSITIVE_PROTECTED_PATHS, SAFE_EMAIL_ADDRESSES, SAFE_EMAIL_DOMAINS } from './scan/rules.mjs';
 import { fileURLToPath } from 'node:url';
 
@@ -79,6 +81,9 @@ export const withoutXmlNamespaces = (text) => upgradeDoctypes(text.replace(XMLNS
 // starts with the signature of a known binary format is handled as binary, whatever its name says. The weak signatures
 // (a program's two-letter header, the word "true" that starts some fonts) are left out: ordinary text can begin that way.
 const STRONG_SIGNATURES = new Set(['png', 'jpeg', 'gif', 'webp', 'mp4', 'webm', 'woff', 'woff2', 'otf', 'pdf', 'zip', 'gzip', 'sqlite']);
+// Appends one item at a time: a spread of a very long list into a call can overflow the argument limit.
+const pushAll = (target, items) => { for (const x of items) target.push(x); };
+
 const isBinary = (buf) => buf.subarray(0, 8000).includes(0) || STRONG_SIGNATURES.has(sniff(buf));
 
 function scanBlob(blob, buf, cfg) {
@@ -89,8 +94,8 @@ function scanBlob(blob, buf, cfg) {
   if (isBinary(buf)) return scanBinary(buf, ext, { allowEmails: cfg.allow_emails });
   const text = buf.toString('utf8');
   // An SVG is read as an XML reader would read it: character references turned back into characters.
-  out.push(...scanText(ext === 'svg' ? withoutXmlNamespaces(decodeReferences(text)) : text, { allowEmails: cfg.allow_emails }));
-  if (ext === 'svg') out.push(...scanSvg(text));
+  pushAll(out, scanText(ext === 'svg' ? withoutXmlNamespaces(decodeReferences(text)) : text, { allowEmails: cfg.allow_emails }));
+  if (ext === 'svg') pushAll(out, scanSvg(text));
   else if (EXT_BINARY_EXPECTED.has(ext)) out.push({ severity: 'block', rule: 'file-type', message: `the file is named .${/^[a-z0-9]{1,8}$/.test(ext) ? ext : '(unusual)'} but is not a matching picture or font`, line: null, redacted: '', fingerprint: 'file-type' });
   return out;
 }
@@ -108,10 +113,10 @@ function scanCommit(text, sha, cfg) {
       out.push({ severity: 'warn', rule: 'author-email', message: `a commit ${m[1]} email is a personal-looking address. Commit history is public for good; use a no-reply address`, line: null, redacted: redact(email), fingerprint: fingerprint('author-email', email) });
     }
   }
-  out.push(...scanText(message, { allowEmails: cfg.allow_emails }));
+  pushAll(out, scanText(message, { allowEmails: cfg.allow_emails }));
   // The whole header is read for secrets, author and committer lines included (a token in a name is still a token).
   // Personal-looking addresses in those lines are judged above, as warnings, so email checks are off here.
-  out.push(...scanText(head, { pii: false }));
+  pushAll(out, scanText(head, { pii: false }));
   return out.map((x) => ({ ...x, where: { commit: sha.slice(0, 8) } }));
 }
 
@@ -185,11 +190,6 @@ function where(f) {
   return `${safePath(w.path).text}${f.line ? ':' + f.line : ''}${w.inFinalFiles === false ? ' (in an earlier commit only: removed or changed later, but still in the history)' : ''}`;
 }
 
-// GitHub reads `::command key=value::message` lines from the log. Anything that can sit in a path or a message must
-// not be able to end the line or start a new command, so line breaks, percent signs and (in values) colons and commas are encoded.
-export const annotationData = (s) => String(s).replace(/%/g, '%25').replace(/\r/g, '%0D').replace(/\n/g, '%0A');
-export const annotationValue = (s) => annotationData(s).replace(/:/g, '%3A').replace(/,/g, '%2C');
-
 export function report(result, { summaryFile, github } = {}) {
   const { findings, scanned, protectedChanged, suppressed } = result;
   const blocks = findings.filter((f) => f.severity === 'block');
@@ -206,14 +206,14 @@ export function report(result, { summaryFile, github } = {}) {
   }
   if (protectedChanged.length) {
     const shownPaths = protectedChanged.map((p) => safePath(p).text);
-    const msg = `This pull request changes the checks themselves (${shownPaths.join(', ')}). It was scanned by the version of the scanner on the base branch, not by its own changes. A named reviewer other than the author must approve it.`;
+    const msg = `This pull request changes the checks themselves (${shownPaths.join(', ')}). Its own changes are not judged by the checks they change, so a named reviewer other than the author must approve it.`;
     console.log(github ? `::warning title=Checks changed::${annotationData(msg)}` : `NOTE: ${msg}`);
   }
   const line = `Scanned ${scanned.commits} commit(s) and ${scanned.files} file version(s) (${(scanned.bytes / 1024).toFixed(0)} KB): ${blocks.length} blocked, ${warns.length} warning(s)${suppressed.length ? `, ${suppressed.length} allowed by .uxscan.json` : ''}.`;
   console.log(line);
   if (summaryFile) {
     const md = [`### Secret and privacy scan: ${blocks.length ? '❌ blocked' : '✅ passed'}`, '', line, ''];
-    if (protectedChanged.length) md.push(`> **The checks themselves changed** (${protectedChanged.map((p) => safePath(p).text).join(', ')}). Scanned by the base branch's scanner. A reviewer other than the author must approve.`, '');
+    if (protectedChanged.length) md.push(`> **The checks themselves changed** (${protectedChanged.map((p) => safePath(p).text).join(', ')}). Its own changes are not judged by the checks they change. A reviewer other than the author must approve.`, '');
     if (findings.length) {
       md.push('| Result | Rule | Where | What |', '|---|---|---|---|');
       for (const f of findings) md.push(`| ${f.severity === 'block' ? '❌ blocked' : '⚠️ warning'} | \`${f.rule}\` | ${where(f).replace(/\|/g, '\\|')} | ${f.message.replace(/\|/g, '\\|')}${f.redacted ? ` (${f.redacted})` : ''} |`);

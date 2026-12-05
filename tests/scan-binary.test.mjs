@@ -35,7 +35,7 @@ test('bytes after the end of a picture are blocked', () => {
 
 test('JPEG: Exif with a GPS location, comments and unknown segments are blocked', () => {
   const gps = scanBinary(jpeg({ app1: exifWithGps() }), 'jpg');
-  assert.ok(gps.some((f) => f.rule === 'picture-metadata' && /GPS/.test(f.message)));
+  assert.ok(gps.some((f) => f.rule === 'picture-metadata' && f.severity === 'block' && /GPS/.test(f.message)));
   assert.deepEqual(blocks(jpeg({ comment: 'taken at home' }), 'jpg'), ['picture-metadata']);
   assert.deepEqual(blocks(jpeg({ app1: text(j('ht', 'tp://ns.adobe.com/xap/1.0/') + '\0<x:xmpmeta/>') }), 'jpg'), ['picture-metadata']);
 });
@@ -61,7 +61,7 @@ test('a key inside the bytes of a video is found', () => {
 
 test('a GPS location in a video is blocked', () => {
   const mp4 = Buffer.concat([Buffer.from([0, 0, 0, 16]), text('ftypisom\0\0\0\0'), Buffer.from([0xa9]), text('xyz+29.3759+047.9774/')]);
-  assert.ok(scanBinary(mp4, 'mp4').some((f) => f.rule === 'video-location'));
+  assert.ok(scanBinary(mp4, 'mp4').some((f) => f.rule === 'video-location' && f.severity === 'block'));
 });
 
 test('an SVG must not run code or load from elsewhere', () => {
@@ -85,4 +85,8 @@ test('findings about one file never match the same kind of finding in another', 
   assert.equal(a.rule, b.rule);
   assert.notEqual(a.fingerprint, b.fingerprint);
   assert.deepEqual(scanSvg('<svg><script>alert(1)</script></svg>')[0], a);
+});
+
+test('an extension that is an inherited object name (constructor, toString) is a refused type, not a crash', () => {
+  for (const ext of ['constructor', 'toString', '__proto__', 'hasOwnProperty']) assert.deepEqual(blocks(Buffer.from([0, 1, 2, 3]), ext), ['file-type'], ext);
 });

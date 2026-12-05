@@ -2,7 +2,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { writeFileSync } from 'node:fs';
+import { writeFileSync, readFileSync, mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { scanRepo, report, safePath, withoutXmlNamespaces, annotationData, annotationValue } from '../tools/scan.mjs';
 import { makeRepo, fake, j } from './scan-helpers.mjs';
@@ -206,9 +207,12 @@ test('a file NAME that holds a key is blocked, and the key is not printed in the
     const head = r.commit('odd name');
     const res = scanRepo({ repo: r.dir, base, head });
     assert.ok(blocks(res).length > 0);
-    report(res, { github: true });
+    const summaryFile = join(mkdtempSync(join(tmpdir(), 'ux-summary-')), 'summary.md');
+    report(res, { github: true, summaryFile });
     report(res, {});
     assert.ok(!logs.join('\n').includes(fake.github()), 'the key from the file name was printed');
+    const summary = readFileSync(summaryFile, 'utf8');
+    assert.ok(summary.length > 0 && !summary.includes(fake.github()), 'the key from the file name was written to the job summary');
     assert.equal(safePath('docs/readme.md').text, 'docs/readme.md');
     assert.equal(safePath(`x/${fake.github()}.md`).safe, false);
   } finally { console.log = orig; r.done(); }
@@ -407,5 +411,46 @@ test('a plain-byte PDF or archive with a text name is a binary file, but ordinar
     const bad = blocks(res).filter((f) => f.rule === 'file-type').map((f) => f.where.path).sort();
     assert.deepEqual(bad, ['notes.txt', 'readme-extra']);
     assert.ok(!blocks(res).some((f) => /^ok\d\.txt$/.test(f.where.path)));
+  } finally { r.done(); }
+});
+
+test('a file added in a pull request commit is still scanned when the base branch later gets the same file', () => {
+  const { r, base } = setup();
+  try {
+    r.write('early.md', `pr only: ${fake.github()}\n`);
+    r.commit('add early');
+    r.remove('early.md');
+    r.commit('remove early');
+    r.git('checkout', '-q', '-');
+    r.write('early.md', `pr only: ${fake.github()}\n`); // main independently gets the same bytes at the same path
+    const mainTip = r.commit('main adds the same file');
+    r.git('checkout', '-q', '-');
+    const head = r.git('rev-parse', 'HEAD').trim();
+    const res = scanRepo({ repo: r.dir, base: mainTip, head });
+    assert.ok(blocks(res).some((f) => f.where.path === 'early.md'), 'the pull request\'s own earlier version is judged');
+  } finally { r.done(); }
+});
+
+test('renaming a protected check file still gives the checks-changed notice', () => {
+  const { r, base } = setup();
+  try {
+    r.write('tools/check-links.mjs', '// the link check\n');
+    const withFile = r.commit('add');
+    r.git('checkout', '-q', '-b', 'rename');
+    r.git('mv', 'tools/check-links.mjs', 'moved.mjs');
+    const head = r.commit('rename');
+    const res = scanRepo({ repo: r.dir, base: withFile, head });
+    assert.ok(res.protectedChanged.includes('tools/check-links.mjs'), JSON.stringify(res.protectedChanged));
+  } finally { r.done(); }
+});
+
+test('a very large number of findings in one file is reported, not a crash', () => {
+  const { r, base } = setup();
+  try {
+    const keyLine = `x ${fake.github()}\n`;
+    r.write('many.md', keyLine.repeat(150000));
+    const head = r.commit('many');
+    const res = scanRepo({ repo: r.dir, base, head });
+    assert.ok(blocks(res).length >= 1);
   } finally { r.done(); }
 });

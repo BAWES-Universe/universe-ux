@@ -10,6 +10,7 @@
 import { readFileSync, readdirSync, statSync, existsSync, realpathSync } from 'node:fs';
 import { join, dirname, relative, resolve, posix, isAbsolute, sep } from 'node:path';
 import { URL_RE } from './scan/rules.mjs';
+import { annotationData, annotationValue } from './scan/annotations.mjs';
 import { fileURLToPath } from 'node:url';
 import https from 'node:https';
 import dns from 'node:dns/promises';
@@ -29,10 +30,12 @@ function walk(dir, out = []) {
 }
 
 export function slugify(heading) {
-  // Like GitHub: an underscore inside a word stays (snake_case), one that only marks emphasis (_word_) goes.
-  return heading.trim().toLowerCase().replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/<[^>]+>/g, '').replace(/[`*~[\]()]/g, '')
-    .replace(/(?<![\p{L}\p{N}])_+|_+(?![\p{L}\p{N}])/gu, '')
-    .replace(/[^\p{L}\p{N}\s_-]/gu, '').replace(/\s/g, '-');
+  // Like GitHub: an underscore inside a word stays (snake_case), one that only marks emphasis (_word_) goes. Text in
+  // inline code is kept exactly (`__init__` keeps its underscores).
+  const plain = heading.trim().replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1');
+  const text = plain.split(/(`[^`]*`)/).map((part, k) => (k % 2 ? part.slice(1, -1)
+    : part.replace(/<[^>]+>/g, '').replace(/[*~[\]()]/g, '').replace(/(?<![\p{L}\p{N}])_+|_+(?![\p{L}\p{N}])/gu, ''))).join('');
+  return text.toLowerCase().replace(/[^\p{L}\p{N}\s_-]/gu, '').replace(/\s/g, '-');
 }
 /** Decode a percent-encoded link part; a malformed % is kept as written instead of crashing the whole check. */
 const safeDecode = (fn, s) => { try { return fn(s); } catch { return s; } };
@@ -60,9 +63,11 @@ export function anchorsOf(text) {
   const inFence = fenceTracker();
   const lines = text.split(/\r?\n/);
   const add = (title) => {
-    let slug = slugify(title);
-    const n = seen.get(slug) ?? 0; seen.set(slug, n + 1);
-    if (n) slug = `${slug}-${n}`;
+    // Like GitHub: the first free name wins, so "A", "A" and "A-1" become a, a-1 and a-1-1.
+    const base = slugify(title);
+    let slug = base; let n = seen.get(base) ?? 0;
+    while (out.has(slug)) { n += 1; slug = `${base}-${n}`; }
+    seen.set(base, n);
     out.add(slug);
   };
   lines.forEach((line, i) => {
@@ -78,7 +83,8 @@ export function anchorsOf(text) {
 /** The destination of an inline link or image that starts at `s[from]` (just after `](`), with balanced and escaped parentheses. */
 function inlineDestination(s, from) {
   let i = from;
-  while (s[i] === ' ' || s[i] === '\t') i++;
+  const blank = (k) => s[k] === ' ' || s[k] === '\t' || (s[k] === '\n' && s[k + 1] !== '\n'); // one line break is allowed, a blank line is not
+  while (blank(i)) i++;
   let dest = '';
   if (s[i] === '<') {
     const end = s.indexOf('>', i + 1);
@@ -95,16 +101,17 @@ function inlineDestination(s, from) {
       dest += c;
     }
   }
-  while (s[i] === ' ' || s[i] === '\t') i++;
-  if (s[i] === '"' || s[i] === "'") { const q = s[i]; const end = s.indexOf(q, i + 1); if (end === -1) return null; i = end + 1; while (s[i] === ' ' || s[i] === '\t') i++; }
+  while (blank(i)) i++;
+  if (s[i] === '"' || s[i] === "'") { const q = s[i]; const end = s.indexOf(q, i + 1); if (end === -1) return null; i = end + 1; while (blank(i)) i++; }
   return s[i] === ')' && dest ? dest : null;
 }
-function* inlineLinks(line) {
-  for (const m of line.matchAll(/\]\(/g)) {
-    // A link text must come before: [..]( . Skip if there is no opening bracket earlier on the line.
-    if (line.lastIndexOf('[', m.index) === -1) continue;
-    const dest = inlineDestination(line, m.index + 2);
-    if (dest) yield dest;
+function* inlineLinks(body) {
+  for (const m of body.matchAll(/\]\(/g)) {
+    // A link text must come before: [..]( , in the same paragraph (it may run over several lines).
+    const paragraph = body.lastIndexOf('\n\n', m.index);
+    if (body.lastIndexOf('[', m.index) <= paragraph) continue;
+    const dest = inlineDestination(body, m.index + 2);
+    if (dest) yield { dest, index: m.index };
   }
 }
 
@@ -112,16 +119,37 @@ function* inlineLinks(line) {
 export function extractLinks(text) {
   const links = []; let inFront = false;
   const inFence = fenceTracker();
-  text.split(/\r?\n/).forEach((raw, i) => {
-    const ln = i + 1;
-    if (i === 0 && raw.trim() === '---') { inFront = true; return; }
-    if (inFront) { if (raw.trim() === '---') inFront = false; else for (const m of raw.matchAll(/https?:\/\/[^\s"'<>)\]}]+/g)) links.push({ url: m[0].replace(/[.,;:!?]+$/, ''), line: ln, external: true }); return; }
-    if (inFence(raw)) return;
+  const rawLines = text.split(/\r?\n/);
+  // Lines of prose (fences, front matter and inline code removed; blank lines kept so paragraphs stay apart).
+  const prose = rawLines.map((raw, i) => {
+    if (i === 0 && raw.trim() === '---') { inFront = true; return ''; }
+    if (inFront) { if (raw.trim() === '---') inFront = false; return ''; }
+    if (inFence(raw)) return '';
     const line = raw.replace(/`[^`]*`/g, '');
-    const parsed = [];
-    for (const url of inlineLinks(line)) { links.push({ url, line: ln }); parsed.push(url); }
-    // A footnote definition, [^1]: text, is not a link definition.
-    for (const m of line.matchAll(/^\s*\[(?!\^)[^\]]+\]:\s*<?(\S+?)>?(?:\s|$)/g)) links.push({ url: m[1], line: ln });
+    return /\S/.test(line) ? line : '';
+  });
+  inFront = false;
+  rawLines.forEach((raw, i) => {
+    if (i === 0 && raw.trim() === '---') { inFront = true; return; }
+    if (inFront) { if (raw.trim() === '---') inFront = false; else for (const m of raw.matchAll(/https?:\/\/[^\s"'<>)\]}]+/g)) links.push({ url: m[0].replace(/[.,;:!?]+$/, ''), line: i + 1, external: true }); }
+  });
+  // Inline links, read over the whole text so a link whose text or destination runs over a line break is still seen.
+  const body = prose.join('\n');
+  const lineStarts = []; { let at = 0; for (const l of prose) { lineStarts.push(at); at += l.length + 1; } }
+  const lineOf = (index) => { let lo = 0; let hi = lineStarts.length - 1; while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (lineStarts[mid] <= index) lo = mid; else hi = mid - 1; } return lo + 1; };
+  const parsedBy = new Map();
+  for (const { dest, index } of inlineLinks(body)) {
+    const ln = lineOf(index);
+    links.push({ url: dest, line: ln });
+    if (!parsedBy.has(ln)) parsedBy.set(ln, []);
+    parsedBy.get(ln).push(dest);
+  }
+  prose.forEach((line, i) => {
+    if (!line) return;
+    const ln = i + 1;
+    const parsed = parsedBy.get(ln) ?? [];
+    // A footnote definition, [^1]: text, is not a link definition. A destination in angle brackets may hold spaces.
+    for (const m of line.matchAll(/^\s*\[(?!\^)[^\]]+\]:\s*(?:<([^>]*)>|(\S+))/g)) links.push({ url: m[1] ?? m[2], line: ln });
     for (const m of line.matchAll(/\b(?:href|src)\s*=\s*["']([^"']+)["']/gi)) links.push({ url: m[1], line: ln });
     for (const m of line.matchAll(/<(https?:\/\/[^>\s]+)>/g)) links.push({ url: m[1], line: ln });
     URL_RE.lastIndex = 0;
@@ -312,7 +340,7 @@ if (process.argv[1] && resolve(process.argv[1]) === resolve(fileURLToPath(import
   const problems = checkInternal(root, files);
   if (args.includes('--external')) problems.push(...await checkExternal(root, externalFiles));
   for (const p of problems) {
-    if (process.env.GITHUB_ACTIONS) console.log(`::${p.level}${p.file ? ` file=${p.file}${p.line ? ',line=' + p.line : ''}` : ''}::${p.message}`);
+    if (process.env.GITHUB_ACTIONS) console.log(`::${p.level}${p.file ? ` file=${annotationValue(p.file)}${p.line ? ',line=' + p.line : ''}` : ''}::${annotationData(p.message)}`);
     else console.log(`${p.level === 'error' ? 'ERROR  ' : 'warning'} ${p.file}${p.line ? ':' + p.line : ''}: ${p.message}`);
   }
   const errors = problems.filter((p) => p.level === 'error').length;

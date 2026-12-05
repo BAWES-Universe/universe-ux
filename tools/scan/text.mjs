@@ -87,9 +87,8 @@ export function credentialLinksIn(line) {
     const scheme = line.slice(s, k);
     if (scheme.length < 2) continue;
     if (k + 3 > tokenEnd) {
-      tokenEnd = k + 3;
-      while (tokenEnd < line.length && !/[\s'"<>]/.test(line[tokenEnd])) tokenEnd += 1;
-      lastAt = line.lastIndexOf('@', tokenEnd - 1);
+      tokenEnd = k + 3; lastAt = -1;
+      while (tokenEnd < line.length && !/[\s'"<>]/.test(line[tokenEnd])) { if (line[tokenEnd] === '@') lastAt = tokenEnd; tokenEnd += 1; }
     }
     if (lastAt < k + 3 || lastAt + 1 >= tokenEnd) continue;
     const userinfo = line.slice(k + 3, lastAt);
@@ -123,7 +122,11 @@ export function scanText(text, opts = {}) {
     const value = m[2];
     if (GENERIC_ASSIGNMENT.placeholder.test(value)) continue;
     if (/^[./~]/.test(value) && /[/]/.test(value)) continue; // a path
-    if (text[m.index + m[0].length] === '(') continue; // a function call, not a value
+    if (!/["']$/.test(m[0])) { // an unquoted value followed by "(" (with or without a space) is a function call, not a value
+      let j = m.index + m[0].length;
+      while (text[j] === ' ' || text[j] === '\t') j += 1;
+      if (text[j] === '(') continue;
+    }
     if (/^[A-Za-z]+(?:\.[A-Za-z]+)+$/.test(value)) continue; // words joined by dots (a design token name, a property path)
     if (entropy(value) < GENERIC_ASSIGNMENT.minEntropy) continue;
     const classes = [/[a-z]/, /[A-Z]/, /\d/, /[_\-+/=.~]/].filter((re) => re.test(value)).length;

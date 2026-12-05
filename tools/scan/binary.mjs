@@ -159,20 +159,21 @@ export function scanBinary(buf, ext, opts = {}) { return tie(scanBinaryRaw(buf, 
 function scanBinaryRaw(buf, ext, opts) {
   const out = [];
   const type = sniff(buf);
-  const allowed = EXT_TYPES[ext];
+  const allowed = Object.hasOwn(EXT_TYPES, ext) ? EXT_TYPES[ext] : undefined; // not an inherited name such as "constructor"
   const shown = /^[a-z0-9]{1,8}$/.test(ext) ? ext : '(unusual)'; // a name can hold a secret; never print a long one
   if (!allowed) { out.push(f('file-type', `a .${shown || '(no extension)'} binary file is not accepted. Accepted: ${ACCEPTED_BINARY}`)); return out; }
   if (!allowed.includes(type)) { out.push(f('file-type', `the file is named .${shown} but its content is ${type === 'unknown' ? 'not a recognised ' + shown + ' file' : type}. A disguised file is not accepted`)); return out; }
-  if (type === 'png') out.push(...checkPng(buf));
-  else if (type === 'jpeg') out.push(...checkJpeg(buf));
-  else if (type === 'gif') out.push(...checkGif(buf));
-  else if (type === 'webp') out.push(...checkWebp(buf));
-  else if (type === 'mp4') out.push(...checkMp4(buf));
+  const more = (list) => { for (const x of list) out.push(x); };
+  if (type === 'png') more(checkPng(buf));
+  else if (type === 'jpeg') more(checkJpeg(buf));
+  else if (type === 'gif') more(checkGif(buf));
+  else if (type === 'webp') more(checkWebp(buf));
+  else if (type === 'mp4') more(checkMp4(buf));
   const isFont = ['woff', 'woff2', 'ttf', 'otf'].includes(type);
   const strings = stringsOf(buf).join('\n');
   // Inside binary data, http addresses are usually format namespaces (XMP and the like), so plain-http links are not judged here.
   const NOISE = new Set(['insecure-link', 'internal-link', 'ip-address', 'phone-number', 'local-path']);
-  out.push(...scanText(strings, { ...opts, pii: !isFont, longLines: false }).filter((x) => !NOISE.has(x.rule)).map((x) => ({ ...x, line: null, message: `${x.message} (found inside the file's bytes)` })));
+  for (const x of scanText(strings, { ...opts, pii: !isFont, longLines: false })) if (!NOISE.has(x.rule)) out.push({ ...x, line: null, message: `${x.message} (found inside the file's bytes)` });
   return out;
 }
 
