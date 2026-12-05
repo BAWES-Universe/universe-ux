@@ -1,0 +1,30 @@
+# The viewer
+
+A static site that reads the generated records and shows them. No framework, no build step beyond `tools/build-site.mjs`, no paid tool, no outside files.
+
+```
+npm run build   # validates, generates, and writes dist/
+npm run serve   # serves dist/ on http://127.0.0.1:4173 (local only)
+```
+
+The build refuses to run when the records fail validation. Nothing here deploys the site: putting `dist/` on ux.bawes.net is a separate step.
+
+## What it shows
+
+- **Explore**: the twelve areas A to L, with counts made from the records (never typed in), the status ladder (Discovered, Observed, Interactive, Checked, Verified live) and the flags (Missing, Stale, Approved exception, Unclassified). A record whose evidence is only written down is marked Unverified.
+- **Try a journey**: step by step, with width, language, role and state controls where the pictures differ. **Today / Proposed / Candidate** switch lands on the same step, a step that moved, or says plainly that the step has no equal. Pictures carry their evidence label: CAPTURED, BUILT RENDER, RECONSTRUCTED or MOCK. Arrow keys move between steps.
+- **Search** in ordinary words: every word must appear, a word may be the start of a longer one, accents are ignored.
+- **See what changed** and the open queue, links to the one generated markdown export and the machine index.
+- **Propose a change**: shows the exact public text first, warns about keys or real email addresses, then opens a prefilled GitHub issue. Nothing is sent from the page.
+
+## Safe by construction
+
+- Strict Content Security Policy (`default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:`). No inline script and no inline style, which `tests/build-site.test.mjs` checks.
+- Record text is only ever put into the page with `textContent`. Markdown is turned into plain blocks, and a link is kept only when it is `https://` or an in-page `#/` route.
+- `frame-ancestors` cannot be set in a meta tag. When the site is hosted, the host must send `Content-Security-Policy: ... frame-ancestors 'none'`, `X-Content-Type-Options: nosniff` and a referrer policy as response headers. `tools/serve.mjs` does this locally and is the reference.
+
+## Known gaps
+
+- No text-size control yet, and no per-area export (only the one whole export).
+- The related GitHub issues list is not built.
+- The viewer was driven with a headless browser by hand; there is no browser test in CI yet. `tests/viewer-lib.test.mjs` covers the logic and `tests/build-site.test.mjs` the build.
