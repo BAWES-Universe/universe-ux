@@ -8,7 +8,7 @@
 //   node tools/check-links.mjs [--root <dir>] [--external] [--only <file> ...]
 
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
-import { join, dirname, relative, resolve, posix } from 'node:path';
+import { join, dirname, relative, resolve, posix, isAbsolute, sep } from 'node:path';
 import { URL_RE } from './scan/rules.mjs';
 
 const SKIP_DIRS = new Set(['.git', 'node_modules', 'generated', 'dist']);
@@ -72,6 +72,12 @@ export function extractLinks(text) {
 
 const isPrivateHost = (h) => /^(localhost|.*\.local|.*\.internal|.*\.lan|.*\.test|.*\.invalid|.*\.example|example\.(com|org|net))$/i.test(h) || /^(10\.|127\.|192\.168\.|169\.254\.|172\.(1[6-9]|2\d|3[01])\.|0\.)/.test(h) || h === '[::1]';
 
+// True when target is root itself or below it. A plain prefix test would let /work/repo-private pass for /work/repo.
+export function isInside(root, target) {
+  const rel = relative(resolve(root), resolve(target));
+  return !isAbsolute(rel) && rel !== '..' && !rel.startsWith(`..${sep}`);
+}
+
 export function checkInternal(root, files) {
   const problems = [];
   const anchorCache = new Map();
@@ -87,7 +93,7 @@ export function checkInternal(root, files) {
       const [pathPart, anchor] = url.split('#');
       const clean = safeDecode(decodeURI, pathPart.split('?')[0]);
       const target = clean === '' ? abs : clean.startsWith('/') ? join(root, clean) : resolve(dirname(abs), clean);
-      if (!resolve(target).startsWith(resolve(root))) { problems.push({ level: 'error', file: rel, line, message: `link leaves the repository: ${url}` }); continue; }
+      if (!isInside(root, target)) { problems.push({ level: 'error', file: rel, line, message: `link leaves the repository: ${url}` }); continue; }
       if (!existsSync(target)) { problems.push({ level: 'error', file: rel, line, message: `broken link: ${url} (no such file)` }); continue; }
       if (anchor && /\.md$/i.test(target) && statSync(target).isFile() && !anchors(target).has(safeDecode(decodeURIComponent, anchor).toLowerCase())) {
         problems.push({ level: 'error', file: rel, line, message: `broken link: ${url} (no heading "${anchor}" in ${posix.basename(target)})` });

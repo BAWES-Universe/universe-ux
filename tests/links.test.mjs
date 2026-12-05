@@ -5,7 +5,7 @@ import { mkdtempSync, writeFileSync, mkdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { j } from './scan-helpers.mjs';
-import { checkInternal, checkExternal, extractLinks, anchorsOf } from '../tools/check-links.mjs';
+import { isInside, checkInternal, checkExternal, extractLinks, anchorsOf } from '../tools/check-links.mjs';
 
 function tree(files) {
   const dir = mkdtempSync(join(tmpdir(), 'ux-links-'));
@@ -89,4 +89,13 @@ test('links with any other scheme are not treated as files, but javascript: stil
     assert.equal(msgs.length, 1, msgs.join('\n'));
     assert.match(msgs[0], /runs code/);
   } finally { t.done(); }
+});
+
+test('the repository boundary is a real folder boundary, not a name prefix', () => {
+  assert.equal(isInside('/work/repo', '/work/repo/docs/a.md'), true);
+  assert.equal(isInside('/work/repo', '/work/repo'), true);
+  assert.equal(isInside('/work/repo', '/work/repo/..hidden/a.md'), true);
+  assert.equal(isInside('/work/repo', '/work/repo-private/a.md'), false);
+  assert.equal(isInside('/work/repo', '/work/other/a.md'), false);
+  assert.equal(isInside('/work/repo', '/work/repo/../repo-private/a.md'), false);
 });
