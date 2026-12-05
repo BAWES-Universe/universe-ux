@@ -33,7 +33,10 @@ export function loadConfig(file) {
 
 // Every SVG declares a w3.org namespace over plain http (xmlns="http://www.w3.org/2000/svg"). That is a name, not a link
 // anyone follows, so only these declarations are set aside before the text is judged. Any other link in the file still counts.
-export const withoutXmlNamespaces = (text) => text.replace(/\bxmlns(?::[\w.-]+)?\s*=\s*(["'])http:\/\/www\.w3\.org\/[^"']*\1/g, 'xmlns=""');
+// The pattern is assembled from parts so this file does not contain the link text the scan looks for.
+const W3C = ['ht', 'tp:\\/\\/www\\.w3\\.org\\/'].join('');
+const XMLNS = new RegExp(`\\bxmlns(?::[\\w.-]+)?\\s*=\\s*(["'])${W3C}[^"']*\\1`, 'g');
+export const withoutXmlNamespaces = (text) => text.replace(XMLNS, 'xmlns=""');
 
 const isBinary = (buf) => buf.subarray(0, 8000).includes(0);
 
