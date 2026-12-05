@@ -90,6 +90,9 @@ test('every key on a line is reported, so allowing one never hides another', () 
 test('a name and its value on two lines are read together', () => {
   assert.ok(blocked(j('const api', 'Key =\n  "Zk3pQ8vLm2XwR7nB4tYh9s";')).includes('secret-assignment'));
   assert.ok(blocked(j('const api', 'Key =\r\n  "Zk3pQ8vLm2XwR7nB4tYh9s";')).includes('secret-assignment'));
+  // A parent key followed by an indented child key is structure, not a value.
+  assert.deepEqual(blocked(j('tok', 'ens:\n  color-background-primary: "#fff"\n')), []);
+  assert.deepEqual(blocked(j('sec', 'rets:\n  color-background-primary:\n    value: 1\n')), []);
   const f = scanText(j('x = 1\n\nconst api', 'Key =\n  "Zk3pQ8vLm2XwR7nB4tYh9s";')).find((x) => x.rule === 'secret-assignment');
   assert.equal(f.line, 3);
 });

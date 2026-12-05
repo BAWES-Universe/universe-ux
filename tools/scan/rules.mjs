@@ -40,8 +40,8 @@ export const DATABASE_SCHEMES = new Set(['postgres', 'postgresql', 'mysql', 'mar
 
 // A name that says "secret" followed by a long, random-looking value. Placeholders are let through.
 export const GENERIC_ASSIGNMENT = {
-  // A name (found once, from its first character), an equals or colon, then the value, which may start on the next line.
-  re: /(?<![A-Za-z0-9_.-])([A-Za-z0-9_.-]+)["']?[ \t]*[:=][ \t]*(?:\r?\n[ \t]*)?["']?([A-Za-z0-9_\-+/=.~]{16,})["']?/g,
+  // A name (found once, from its first character), an equals or colon, then the value, which may start on the next line. A value followed by a colon is another key, not a value.
+  re: /(?<![A-Za-z0-9_.-])([A-Za-z0-9_.-]+)["']?[ \t]*[:=][ \t]*(?:\r?\n[ \t]*)?["']?([A-Za-z0-9_\-+/=.~]{16,})(?![A-Za-z0-9_\-+/=.~])["']?(?![ \t]*:)/g,
   keyword: /api[_-]?key|apikey|secret|token|passw(?:or)?d|passwd|pwd|private[_-]?key|client[_-]?secret|access[_-]?key|auth[_-]?key|credential/i,
   minEntropy: 3.3,
   placeholder: /^(?:x{4,}|\*{4,}|\.{3,}|<.*>|\$\{?.*|\{\{.*|your[-_ ].*|example.*|changeme|change[-_]me|placeholder|redacted|dummy.*|process\.env.*|env\..*|null|none|true|false)$/i,
