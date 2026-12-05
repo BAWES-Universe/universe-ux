@@ -1,0 +1,141 @@
+{
+  "index_version": 1,
+  "fingerprint": "d90f75644956",
+  "areas": [
+    {
+      "id": "A",
+      "name": "Opening and coming back",
+      "owner": "Open",
+      "backup": "Open",
+      "backup_role": "C",
+      "must_include": "Plain launch versus a link to somewhere; guest becoming signed in; wrong account; return from a notification; shared device; old installed app; upgrade and rollback. Direct room, event and artifact links are preserved. Nobody is forced through a map or a sign-in to reach a public path.",
+      "next_action": "List and reconcile: write down what exists in this area, with owner, evidence and unknowns.",
+      "path": "records/a/_area.md",
+      "body": "Owner and backup seats stay **Open** until an agent passes the access test for the seat. Counts on this page's dashboard are generated from the records in this folder, never typed in."
+    },
+    {
+      "id": "B",
+      "name": "Chats and messages",
+      "owner": "Open",
+      "backup": "Open",
+      "backup_role": "G",
+      "must_include": "Draft with attachment and caption; unsure-if-sent; duplicates; group versus private audience; search and scroll position restored; forwarded copy versus shared version.",
+      "next_action": "List and reconcile: write down what exists in this area, with owner, evidence and unknowns.",
+      "path": "records/b/_area.md",
+      "body": "Owner and backup seats stay **Open** until an agent passes the access test for the seat. Counts on this page's dashboard are generated from the records in this folder, never typed in."
+    },
+    {
+      "id": "C",
+      "name": "People",
+      "owner": "Open",
+      "backup": "Open",
+      "backup_role": "A",
+      "must_include": "Similar names; family and coworkers; who may contact whom; blocking; who sees where you are; moving between rooms; missed call and a safe follow-up.",
+      "next_action": "List and reconcile: write down what exists in this area, with owner, evidence and unknowns.",
+      "path": "records/c/_area.md",
+      "body": "Owner and backup seats stay **Open** until an agent passes the access test for the seat. Counts on this page's dashboard are generated from the records in this folder, never typed in."
+    },
+    {
+      "id": "D",
+      "name": "Bricks",
+      "owner": "Open",
+      "backup": "Open",
+      "backup_role": "E",
+      "must_include": "Every way into a Brick's details, settings and Goals; owner versus visitor; activity history; delegation; handing a task over; stopping work. Useful shortcuts and consistent ways back are preserved.",
+      "next_action": "List and reconcile: write down what exists in this area, with owner, evidence and unknowns.",
+      "path": "records/d/_area.md",
+      "body": "Owner and backup seats stay **Open** until an agent passes the access test for the seat. Counts on this page's dashboard are generated from the records in this folder, never typed in."
+    },
+    {
+      "id": "E",
+      "name": "Apps and computers",
+      "owner": "Open",
+      "backup": "Open",
+      "backup_role": "D",
+      "must_include": "Signing in elsewhere and cancelling; expired grants; switching Bricks mid-approval; who owns and who pays; background work and recovery.",
+      "next_action": "List and reconcile: write down what exists in this area, with owner, evidence and unknowns.",
+      "path": "records/e/_area.md",
+      "body": "Owner and backup seats stay **Open** until an agent passes the access test for the seat. Counts on this page's dashboard are generated from the records in this folder, never typed in."
+    },
+    {
+      "id": "F",
+      "name": "Rooms and the map",
+      "owner": "Open",
+      "backup": "Open",
+      "backup_role": "G",
+      "must_include": "Direct arrival; locked or full rooms; room management; map editor; keyboard movement; phone controls; covering a room versus leaving it.",
+      "next_action": "List and reconcile: write down what exists in this area, with owner, evidence and unknowns.",
+      "path": "records/f/_area.md",
+      "body": "Owner and backup seats stay **Open** until an agent passes the access test for the seat. Counts on this page's dashboard are generated from the records in this folder, never typed in."
+    },
+    {
+      "id": "G",
+      "name": "Voice and video",
+      "owner": "Open",
+      "backup": "Open",
+      "backup_role": "B",
+      "must_include": "Who hears you; visible Stop; lock and resume; headset changes; interrupted permissions; voice note versus call versus nearby audio; voice while panels are open.",
+      "next_action": "List and reconcile: write down what exists in this area, with owner, evidence and unknowns.",
+      "path": "records/g/_area.md",
+      "body": "Owner and backup seats stay **Open** until an agent passes the access test for the seat. Counts on this page's dashboard are generated from the records in this folder, never typed in."
+    },
+    {
+      "id": "H",
+      "name": "Making and sharing",
+      "owner": "Open",
+      "backup": "Open",
+      "backup_role": "K",
+      "must_include": "Discover, Picks, Starred; versions; ownership; sharing; publishing; revoked access; file viewing; returning to the same version.",
+      "next_action": "List and reconcile: write down what exists in this area, with owner, evidence and unknowns.",
+      "path": "records/h/_area.md",
+      "body": "Owner and backup seats stay **Open** until an agent passes the access test for the seat. Counts on this page's dashboard are generated from the records in this folder, never typed in."
+    },
+    {
+      "id": "I",
+      "name": "Orbit: account and administration",
+      "owner": "Open",
+      "backup": "Open",
+      "backup_role": "F",
+      "must_include": "Passport; account recovery; moderation and bans; ownership transfer; deletion; role changes; switching between universes; permission lines across the game and Orbit.",
+      "next_action": "List and reconcile: write down what exists in this area, with owner, evidence and unknowns.",
+      "path": "records/i/_area.md",
+      "body": "Owner and backup seats stay **Open** until an agent passes the access test for the seat. Counts on this page's dashboard are generated from the records in this folder, never typed in."
+    },
+    {
+      "id": "J",
+      "name": "Money, keys and usage",
+      "owner": "Open",
+      "backup": "Open",
+      "backup_role": "E",
+      "must_include": "Funding; member allowance; personal keys; credits; receipts; unpriced activity; settlement; restoring; jobs that cross a reset. The agreed money rules keep their authority, and money review rules apply.",
+      "next_action": "List and reconcile: write down what exists in this area, with owner, evidence and unknowns.",
+      "path": "records/j/_area.md",
+      "body": "Owner and backup seats stay **Open** until an agent passes the access test for the seat. Counts on this page's dashboard are generated from the records in this folder, never typed in."
+    },
+    {
+      "id": "K",
+      "name": "Helping build Universe",
+      "owner": "Open",
+      "backup": "Open",
+      "backup_role": "H",
+      "must_include": "Suggestions from the public gallery; the existing private in-product reporting; correcting and withdrawing; duplicates and credit; disputed findings; the platform's own contributor experience.",
+      "next_action": "List and reconcile: write down what exists in this area, with owner, evidence and unknowns.",
+      "path": "records/k/_area.md",
+      "body": "Owner and backup seats stay **Open** until an agent passes the access test for the seat. Counts on this page's dashboard are generated from the records in this folder, never typed in."
+    },
+    {
+      "id": "L",
+      "name": "Foundations",
+      "owner": "Open",
+      "backup": "Open",
+      "backup_role": "A",
+      "must_include": "Shared shell; panes that adapt and pop out; keyboard focus; colours and type; meaning of words and icons; accessibility; languages; speed; offline; errors and recovery.",
+      "next_action": "List and reconcile: write down what exists in this area, with owner, evidence and unknowns.",
+      "path": "records/l/_area.md",
+      "body": "Owner and backup seats stay **Open** until an agent passes the access test for the seat. Counts on this page's dashboard are generated from the records in this folder, never typed in."
+    }
+  ],
+  "records": [],
+  "queue": [],
+  "imports": []
+}

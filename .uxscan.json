@@ -1,7 +1,40 @@
 {
   "allow_emails": [],
   "allow": [
-    { "rule": "insecure-link", "fingerprint": "397b7ffb9752", "reason": "Standard AGPL v3 license text in LICENSE (http://fsf.org/). The license text must not be altered." },
-    { "rule": "insecure-link", "fingerprint": "d6f42b9f4d50", "reason": "Standard AGPL v3 license text in LICENSE (http://www.gnu.org/licenses/). The license text must not be altered." }
+    {
+      "rule": "insecure-link",
+      "fingerprint": "397b7ffb9752",
+      "reason": "Standard AGPL v3 license text in LICENSE (http://fsf.org/). The license text must not be altered."
+    },
+    {
+      "rule": "insecure-link",
+      "fingerprint": "d6f42b9f4d50",
+      "reason": "Standard AGPL v3 license text in LICENSE (http://www.gnu.org/licenses/). The license text must not be altered."
+    },
+    {
+      "rule": "insecure-link",
+      "fingerprint": "27836983fca3",
+      "reason": "tools/serve.mjs (viewer PR #5, in its history): a placeholder base used only to parse the path of a request to the local, localhost-only preview server. Nothing is fetched from it."
+    },
+    {
+      "rule": "insecure-link",
+      "fingerprint": "dcbb80d481db",
+      "reason": "tests/schema.test.mjs (PR #1): a deliberately wrong link used as a test input for the link-shape check. Nothing is fetched."
+    },
+    {
+      "rule": "dangerous-link",
+      "fingerprint": "8b1243599f6a",
+      "reason": "tests/viewer-lib.test.mjs (viewer PR #5): a javascript: link used as a test input to prove the viewer refuses to turn it into a link."
+    },
+    {
+      "rule": "insecure-link",
+      "fingerprint": "56b8a81a155c",
+      "reason": "tests/viewer-lib.test.mjs (viewer PR #5): an http:// link used as a test input to prove the viewer keeps only https links."
+    },
+    {
+      "rule": "email",
+      "fingerprint": "0719e72e7140",
+      "reason": "tests/viewer-lib.test.mjs (viewer PR #5): a made-up address on a real-looking domain, used as a test input for the leak warning."
+    }
   ]
 }
