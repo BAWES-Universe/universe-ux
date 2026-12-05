@@ -266,3 +266,17 @@ test('a pull request that changes only the link check or the self-test shows the
     assert.deepEqual(res.protectedChanged.sort(), ['tests/links.test.mjs', 'tools/check-links.mjs', 'tools/scan-selftest.mjs']);
   } finally { r.done(); }
 });
+
+test('a clean SVG with its normal w3.org namespace declarations passes; a real insecure link in it still blocks', () => {
+  const { r, base } = setup();
+  try {
+    const ns = j('ht', 'tp://www.w3.org/2000/svg');
+    const xl = j('ht', 'tp://www.w3.org/1999/xlink');
+    r.write('pics/clean.svg', `<svg xmlns="${ns}" xmlns:xlink='${xl}' viewBox="0 0 2 2"><rect width="2" height="2"/></svg>\n`);
+    const head = r.commit('clean svg');
+    assert.deepEqual(blocks(scanRepo({ repo: r.dir, base, head })), []);
+    r.write('pics/linked.svg', `<svg xmlns="${ns}"><desc>${j('ht', 'tp://tracker.sample.org/pixel')}</desc></svg>\n`);
+    const head2 = r.commit('svg with a plain http link');
+    assert.ok(blocks(scanRepo({ repo: r.dir, base, head: head2 })).some((f) => f.rule === 'insecure-link' && f.where.path === 'pics/linked.svg'));
+  } finally { r.done(); }
+});

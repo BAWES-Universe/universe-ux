@@ -31,6 +31,10 @@ export function loadConfig(file) {
   return { allow_emails: c.allow_emails ?? [], allow: c.allow ?? [] };
 }
 
+// Every SVG declares a w3.org namespace over plain http (xmlns="http://www.w3.org/2000/svg"). That is a name, not a link
+// anyone follows, so only these declarations are set aside before the text is judged. Any other link in the file still counts.
+export const withoutXmlNamespaces = (text) => text.replace(/\bxmlns(?::[\w.-]+)?\s*=\s*(["'])http:\/\/www\.w3\.org\/[^"']*\1/g, 'xmlns=""');
+
 const isBinary = (buf) => buf.subarray(0, 8000).includes(0);
 
 function scanBlob(blob, buf, cfg) {
@@ -40,7 +44,7 @@ function scanBlob(blob, buf, cfg) {
   if (blob.size > MAX_FILE) return [{ severity: 'block', rule: 'too-large', message: `the file is ${(blob.size / 1048576).toFixed(1)} MB. Files over 25 MB cannot be scanned, so they are not accepted`, line: null, redacted: '', fingerprint: 'too-large' }];
   if (isBinary(buf)) return scanBinary(buf, ext, { allowEmails: cfg.allow_emails });
   const text = buf.toString('utf8');
-  out.push(...scanText(text, { allowEmails: cfg.allow_emails }));
+  out.push(...scanText(ext === 'svg' ? withoutXmlNamespaces(text) : text, { allowEmails: cfg.allow_emails }));
   if (ext === 'svg') out.push(...scanSvg(text));
   else if (EXT_BINARY_EXPECTED.has(ext)) out.push({ severity: 'block', rule: 'file-type', message: `the file is named .${/^[a-z0-9]{1,8}$/.test(ext) ? ext : '(unusual)'} but is not a matching picture or font`, line: null, redacted: '', fingerprint: 'file-type' });
   return out;
