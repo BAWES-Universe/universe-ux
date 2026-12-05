@@ -45,3 +45,9 @@ test('tag colours use one-word class names: no escaped spaces in the stylesheet,
   assert.match(css, /\.tag\.ev-BUILT-RENDER/);
   assert.match(app, /replace\(\/\\s\+\/g, '-'\)/);
 });
+
+test('grid columns never demand more width than a small phone screen has', () => {
+  const css = readFileSync(new URL('../site/style.css', import.meta.url), 'utf8');
+  // The narrowest screen we design for is 320px wide, which leaves 288px inside the page padding.
+  for (const [, px] of css.matchAll(/minmax\((\d+)px\s*,\s*1fr\)/g)) assert.ok(Number(px) <= 288, `a grid column needs ${px}px; wrap it as min(${px}px,100%)`);
+});
