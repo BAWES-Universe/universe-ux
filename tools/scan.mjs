@@ -31,7 +31,7 @@ export function loadConfig(file) {
   return { allow_emails: c.allow_emails ?? [], allow: c.allow ?? [] };
 }
 
-// Every SVG declares a w3.org namespace over plain http (xmlns="http://www.w3.org/2000/svg"). That is a name, not a link
+// Every SVG declares a w3.org namespace over plain http in its xmlns attribute. That is a name, not a link
 // anyone follows, so only these declarations are set aside before the text is judged. Any other link in the file still counts.
 // The pattern is assembled from parts so this file does not contain the link text the scan looks for.
 const W3C = ['ht', 'tp:\\/\\/www\\.w3\\.org\\/'].join('');

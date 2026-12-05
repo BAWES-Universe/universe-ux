@@ -50,6 +50,11 @@
       "rule": "dangerous-link",
       "fingerprint": "1ca8340c49ff",
       "reason": "tests/links.test.mjs (PR #4, one earlier commit only): a scheme-skipping test input, now built at run time. Nothing is fetched or run."
+    },
+    {
+      "rule": "insecure-link",
+      "fingerprint": "88d8d8c860fa",
+      "reason": "tools/scan.mjs (PR #4, two earlier commits only): the standard SVG namespace name in a code comment and pattern, now built from parts. Nothing is fetched."
     }
   ]
 }
