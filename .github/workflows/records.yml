@@ -1,0 +1,42 @@
+name: records
+
+# Checks the records and builds the generated files. Read-only, no secrets, runs on GitHub's own machines.
+# It never uses pull_request_target and never a self-hosted runner: pull request code is untrusted.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: records-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  records:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+      - name: Unit tests
+        run: npm test
+      - name: Validate records
+        run: npm run validate
+      - name: Generate index, coverage and the one export
+        run: npm run generate
+      - name: Show coverage
+        run: |
+          echo '### Coverage' >> "$GITHUB_STEP_SUMMARY"
+          node -e "const c=require('./generated/coverage.json');const t=c.total;console.log('Surfaces '+t.surfaces+', states '+t.states+', transitions '+t.transitions+', journeys '+t.journeys+', unknown '+t.unknown+', unverified '+t.unverified)" | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: generated
+          path: generated/
+          retention-days: 14

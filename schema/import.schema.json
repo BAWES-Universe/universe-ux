@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "import.schema.json",
+  "title": "Import ledger entry: front matter of imports/IMP-nn.md (one per pack)",
+  "type": "object",
+  "additionalProperties": "warn",
+  "required": ["id", "title"],
+  "properties": {
+    "id": { "$ref": "common.schema.json#/$defs/importId" },
+    "title": { "$ref": "common.schema.json#/$defs/shortText" }
+  }
+}

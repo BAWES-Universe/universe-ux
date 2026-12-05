@@ -1,0 +1,140 @@
+// Rules that look across records. The schemas check the shape of one file; these check that the
+// whole set holds together, and that a status is never claimed without the evidence behind it.
+// Missing evidence never passes.
+
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+
+const err = (file, path, message) => ({ level: 'error', file, path, message });
+const warn = (file, path, message) => ({ level: 'warning', file, path, message });
+
+const hasRevision = (r, ...keys) => r && keys.some((k) => typeof r[k] === 'string' && r[k].trim() !== '');
+
+/** What a status needs behind it. Returns a list of problems (empty when the claim is backed). */
+export function checkStatusBacking(rec) {
+  const d = rec.data;
+  const f = rec.file;
+  const out = [];
+  const ev = Array.isArray(d.evidence) ? d.evidence : [];
+  const checks = Array.isArray(d.checks) ? d.checks : [];
+  const need = (what) => out.push(err(f, 'status', `is "${d.status}" but ${what}. Lower the status, or add the evidence`));
+  switch (d.status) {
+    case 'Discovered':
+      if (d.kind !== 'journey' && !d.reach) out.push(warn(f, 'reach', 'Discovered means a permanent name, an owner and a way to reach it: add `reach`'));
+      break;
+    case 'Observed':
+      if (!ev.some((e) => e.label === 'CAPTURED' && e.date)) need('there is no CAPTURED evidence entry with a date (a dated, untouched picture of the real product)');
+      break;
+    case 'Interactive':
+      if (!ev.some((e) => e.label === 'BUILT RENDER' && e.date)) need('there is no BUILT RENDER evidence entry with a date (a render of the real part with made-up data)');
+      break;
+    case 'Checked': {
+      const pass = checks.filter((c) => c.result === 'first pass');
+      if (!pass.length) need('no check has the result "first pass" (a retry, a skip or a blank does not count)');
+      else if (!pass.some((c) => hasRevision(c.revisions, 'platform') && hasRevision(c.revisions, 'game', 'orbit') && hasRevision(c.revisions, 'browser'))) {
+        need('a passing check does not pin the platform, the game or Orbit, and the browser in `revisions`');
+      }
+      break;
+    }
+    case 'Verified live':
+      if (!ev.some((e) => e.live === true && e.version && e.date)) need('there is no evidence entry with `live: true`, a `version` and a `date` (taken from the deployed product)');
+      break;
+    default:
+      break;
+  }
+  for (const [i, e] of ev.entries()) {
+    if (e.live === true && !e.version) out.push(err(f, `evidence[${i}].version`, 'live evidence needs the deployed version'));
+  }
+  return out;
+}
+
+/** Cross-record checks. `model` comes from loadAll. `root` is the repository root (for media files). */
+export function checkModel(model, root) {
+  const out = [];
+  const byId = new Map();
+  const importIds = new Set(model.imports.map((i) => i.data.id));
+  const queueIds = new Set(model.queue.map((q) => q.data.id));
+
+  for (const rec of model.records) {
+    if (byId.has(rec.data.id)) out.push(err(rec.file, 'id', `duplicate id ${rec.data.id} (also in ${byId.get(rec.data.id).file})`));
+    else byId.set(rec.data.id, rec);
+  }
+  for (const [name, set] of [['queue', model.queue], ['imports', model.imports]]) {
+    const seen = new Map();
+    for (const r of set) {
+      if (seen.has(r.data.id)) out.push(err(r.file, 'id', `duplicate id ${r.data.id} (also in ${seen.get(r.data.id)})`));
+      seen.set(r.data.id, r.file);
+    }
+  }
+
+  const refOk = (file, path, value) => {
+    if (typeof value !== 'string') return;
+    if (/^IMP-\d+$/.test(value) && !importIds.has(value)) out.push(err(file, path, `refers to ${value}, which is not in imports/`));
+    else if (/^Q-\d+$/.test(value) && !queueIds.has(value)) out.push(err(file, path, `refers to ${value}, which is not in queue/`));
+    else if (/^media\//.test(value) && !existsSync(join(root, value))) out.push(err(file, path, `refers to ${value}, which does not exist. A held-back picture uses \`public: no\` and an import id as source`));
+    else if (/^records\//.test(value) && !existsSync(join(root, value))) out.push(err(file, path, `refers to ${value}, which does not exist`));
+  };
+
+  for (const rec of model.records) {
+    if (!rec.ok) continue; // shape errors are already reported
+    const d = rec.data;
+    const f = rec.file;
+    out.push(...checkStatusBacking(rec));
+
+    // Only journeys carry steps and counterparts; only states and transitions carry their links.
+    if (d.kind !== 'journey') {
+      if (d.steps) out.push(err(f, 'steps', 'only a journey has steps'));
+      if (d.counterparts) out.push(err(f, 'counterparts', 'only a journey has counterparts'));
+    }
+    if (d.kind === 'state') {
+      const s = byId.get(d.surface);
+      if (!d.surface) out.push(err(f, 'surface', 'a state names its surface'));
+      else if (!s) out.push(err(f, 'surface', `${d.surface} does not exist`));
+      else if (s.data.kind !== 'surface') out.push(err(f, 'surface', `${d.surface} is a ${s.data.kind}, not a surface`));
+    }
+    if (d.kind === 'transition') {
+      for (const k of ['from', 'to']) {
+        const s = byId.get(d[k]);
+        if (!d[k]) out.push(err(f, k, 'a transition names its start and end state'));
+        else if (!s) out.push(err(f, k, `${d[k]} does not exist`));
+        else if (s.data.kind !== 'state') out.push(err(f, k, `${d[k]} is a ${s.data.kind}, not a state`));
+      }
+    }
+    if (d.kind !== 'state' && d.surface) out.push(err(f, 'surface', 'only a state names a surface'));
+    if (d.kind !== 'transition' && (d.from || d.to)) out.push(err(f, 'from', 'only a transition has from and to'));
+
+    if (d.driver && d.kind !== 'journey') out.push(warn(f, 'driver', 'a driver is only used on journeys'));
+    if (d.driver && Array.isArray(d.acknowledges) && d.acknowledges.includes(d.driver)) out.push(warn(f, 'acknowledges', 'lists the driver; the driver does not acknowledge itself'));
+
+    for (const c of d.counterparts ?? []) {
+      const o = byId.get(c);
+      if (c === d.id) out.push(err(f, 'counterparts', 'a journey is not its own counterpart'));
+      else if (!o) out.push(err(f, 'counterparts', `${c} does not exist`));
+      else if (o.data.kind !== 'journey') out.push(err(f, 'counterparts', `${c} is not a journey`));
+      else if (o.data.maturity && d.maturity && o.data.maturity === d.maturity) out.push(warn(f, 'counterparts', `${c} has the same maturity (${d.maturity}); counterparts are the same journey at another maturity`));
+    }
+
+    const ids = new Set();
+    for (const [i, s] of (d.steps ?? []).entries()) {
+      if (ids.has(s.id)) out.push(err(f, `steps[${i}].id`, `duplicate step id "${s.id}"`)); ids.add(s.id);
+      for (const it of s.items ?? []) if (!byId.has(it)) out.push(err(f, `steps[${i}].items`, `${it} does not exist`));
+      for (const [j, fr] of (s.frames ?? []).entries()) {
+        refOk(f, `steps[${i}].frames[${j}].image`, fr.image);
+      }
+      if (s.moved_to) {
+        const known = (d.counterparts ?? []).some((c) => (byId.get(c)?.data.steps ?? []).some((x) => x.id === s.moved_to));
+        if (!known) out.push(warn(f, `steps[${i}].moved_to`, `"${s.moved_to}" is not a step id in any counterpart`));
+      }
+    }
+
+    for (const [i, e] of (d.evidence ?? []).entries()) refOk(f, `evidence[${i}].source`, e.source);
+    for (const [i, c] of (d.checks ?? []).entries()) refOk(f, `checks[${i}].source`, c.source);
+    for (const [i, q] of (d.queue ?? []).entries()) refOk(f, `queue[${i}]`, q);
+    for (const [i, e] of (d.evidence ?? []).entries()) {
+      if (e.public === 'no' || e.public === false) {
+        if (/^media\//.test(e.source ?? '')) out.push(err(f, `evidence[${i}]`, '`public: no` means the picture is held back, so its source cannot be a file under media/'));
+      }
+    }
+  }
+  return out;
+}

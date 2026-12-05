@@ -1,0 +1,94 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { tempRoot, put } from './helpers.mjs';
+import { loadAndCheck } from '../tools/lib/problems.mjs';
+
+const errorsOf = (dir) => loadAndCheck(dir).problems.filter((p) => p.level === 'error').map((p) => `${p.file} ${p.path}: ${p.message}`);
+const rec = (extra, id = 'A-J09', kind = 'journey') => `---\nid: ${id}\nkind: ${kind}\narea: A\ntitle: T\n${extra}---\n`;
+
+test('the sample set is valid', () => {
+  const t = tempRoot();
+  try { assert.deepEqual(errorsOf(t.dir), []); } finally { t.done(); }
+});
+
+test('the real repository records validate', () => {
+  assert.deepEqual(errorsOf(process.cwd()), []);
+});
+
+test('a status needs the evidence behind it: Observed without a dated CAPTURED entry fails', () => {
+  const t = tempRoot();
+  try {
+    put(t.dir, 'records/a/A-J09.md', rec('status: Observed\n'));
+    assert.match(errorsOf(t.dir).join('\n'), /A-J09\.md status: is "Observed" but there is no CAPTURED evidence entry with a date/);
+    put(t.dir, 'records/a/A-J09.md', rec('status: Observed\nevidence:\n  - label: MOCK\n    source: IMP-04\n    date: 2026-12-01\n'));
+    assert.match(errorsOf(t.dir).join('\n'), /Observed/, 'a MOCK is not a CAPTURED picture');
+  } finally { t.done(); }
+});
+
+test('Interactive, Checked and Verified live each need their own kind of evidence', () => {
+  const t = tempRoot();
+  try {
+    put(t.dir, 'records/a/A-J09.md', rec('status: Interactive\n'));
+    assert.match(errorsOf(t.dir).join('\n'), /BUILT RENDER/);
+    put(t.dir, 'records/a/A-J09.md', rec('status: Checked\nchecks:\n  - {id: c-one, result: passed on retry, date: 2026-12-01}\n'));
+    assert.match(errorsOf(t.dir).join('\n'), /"first pass"/);
+    put(t.dir, 'records/a/A-J09.md', rec('status: Checked\nchecks:\n  - {id: c-one, result: first pass, date: 2026-12-01}\n'));
+    assert.match(errorsOf(t.dir).join('\n'), /pin the platform/);
+    put(t.dir, 'records/a/A-J09.md', rec('status: Verified live\nevidence:\n  - {label: CAPTURED, source: IMP-04, date: 2026-12-01}\n'));
+    assert.match(errorsOf(t.dir).join('\n'), /live: true/);
+    put(t.dir, 'records/a/A-J09.md', rec('status: Verified live\nevidence:\n  - {label: CAPTURED, source: IMP-04, date: 2026-12-01, live: true, version: "0.5.4"}\n'));
+    assert.deepEqual(errorsOf(t.dir), []);
+  } finally { t.done(); }
+});
+
+test('references must exist: imports, queue items, pictures, surfaces, counterparts', () => {
+  const t = tempRoot();
+  try {
+    put(t.dir, 'records/a/A-J09.md', rec('status: Discovered\nqueue: [Q-99]\nevidence:\n  - {label: MOCK, source: IMP-77}\n  - {label: MOCK, source: media/nope.png}\ncounterparts: [A-J77]\n'));
+    const e = errorsOf(t.dir).join('\n');
+    assert.match(e, /Q-99/); assert.match(e, /IMP-77/); assert.match(e, /media\/nope\.png/); assert.match(e, /A-J77 does not exist/);
+    put(t.dir, 'records/a/A-J09.md', '');
+    put(t.dir, 'records/a/A-ST09.md', rec('status: Discovered\nreach: x\nsurface: A-S99\n', 'A-ST09', 'state'));
+    assert.match(errorsOf(t.dir).join('\n'), /A-S99 does not exist/);
+  } finally { t.done(); }
+});
+
+test('ids must match the file, the folder and the kind', () => {
+  const t = tempRoot();
+  try {
+    put(t.dir, 'records/a/A-J09.md', rec('status: Discovered\n').replace('id: A-J09', 'id: A-J10'));
+    assert.match(errorsOf(t.dir).join('\n'), /file is named A-J09\.md/);
+    put(t.dir, 'records/a/A-J09.md', rec('status: Discovered\n', 'A-J09', 'surface'));
+    assert.match(errorsOf(t.dir).join('\n'), /journey id/);
+    put(t.dir, 'records/a/A-J09.md', '');
+    put(t.dir, 'records/b/A-J11.md', rec('status: Discovered\n', 'A-J11'));
+    assert.match(errorsOf(t.dir).join('\n'), /in records\/b\//);
+  } finally { t.done(); }
+});
+
+test('a held-back picture cannot also point at a media file', () => {
+  const t = tempRoot();
+  try {
+    put(t.dir, 'records/a/A-J09.md', rec('status: Discovered\nevidence:\n  - {label: CAPTURED, source: media/sample-start.png, public: no}\n'));
+    assert.match(errorsOf(t.dir).join('\n'), /held back/);
+  } finally { t.done(); }
+});
+
+test('duplicate step ids, bad item refs and a front matter typo are reported', () => {
+  const t = tempRoot();
+  try {
+    put(t.dir, 'records/a/A-J09.md', rec('status: Discovered\nsteps:\n  - {id: s, title: A, text: a, items: [A-S77]}\n  - {id: s, title: B, text: b}\n'));
+    const e = errorsOf(t.dir).join('\n');
+    assert.match(e, /duplicate step id "s"/); assert.match(e, /A-S77/);
+    put(t.dir, 'records/a/A-J09.md', '---\nid: A-J09\nkind journey\n---\n');
+    assert.match(errorsOf(t.dir).join('\n'), /front matter/);
+  } finally { t.done(); }
+});
+
+test('every area needs its _area.md', () => {
+  const t = tempRoot();
+  try {
+    put(t.dir, 'records/c/_area.md', '---\nid: C\n---\n');
+    assert.match(errorsOf(t.dir).join('\n'), /records\/c\/_area\.md/);
+  } finally { t.done(); }
+});

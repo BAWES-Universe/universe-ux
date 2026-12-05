@@ -1,0 +1,17 @@
+{
+  "name": "universe-ux",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Public workbench for how Universe looks, feels and works. No dependencies on purpose.",
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "validate": "node tools/validate.mjs",
+    "generate": "node tools/generate.mjs",
+    "build": "node tools/build-site.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "scan": "node tools/scan.mjs",
+    "links": "node tools/check-links.mjs"
+  }
+}
