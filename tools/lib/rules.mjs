@@ -103,8 +103,7 @@ export function checkModel(model, root) {
     if (d.kind !== 'state' && d.surface) out.push(err(f, 'surface', 'only a state names a surface'));
     if (d.kind !== 'transition' && (d.from || d.to)) out.push(err(f, 'from', 'only a transition has from and to'));
 
-    if (d.driver && d.kind !== 'journey') out.push(warn(f, 'driver', 'a driver is only used on journeys'));
-    if (d.driver && Array.isArray(d.acknowledges) && d.acknowledges.includes(d.driver)) out.push(warn(f, 'acknowledges', 'lists the driver; the driver does not acknowledge itself'));
+    if (Array.isArray(d.acknowledges) && d.acknowledges.includes(d.area)) out.push(warn(f, 'acknowledges', `lists ${d.area}, which is the record's own area; an area does not acknowledge itself`));
 
     for (const c of d.counterparts ?? []) {
       const o = byId.get(c);

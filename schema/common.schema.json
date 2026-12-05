@@ -80,7 +80,8 @@
         "Polish",
         "Ordinary",
         "High impact"
-      ]
+      ],
+      "description": "Records: one of these words"
     },
     "reservedAuthority": {
       "type": "string",

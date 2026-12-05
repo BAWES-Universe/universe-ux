@@ -16,7 +16,7 @@ const ID_RE = /^([A-L])-(J|S|ST|TR)(\d{2,3})$/;
 
 function listMd(dir) {
   if (!existsSync(dir)) return [];
-  return readdirSync(dir).filter((f) => f.endsWith('.md')).sort().map((f) => join(dir, f));
+  return readdirSync(dir).filter((f) => f.endsWith('.md') && f !== 'README.md').sort().map((f) => join(dir, f));
 }
 
 function readOne(root, abs, schemaFile, problems) {

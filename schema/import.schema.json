@@ -4,9 +4,72 @@
   "title": "Import ledger entry: front matter of imports/IMP-nn.md (one per pack)",
   "type": "object",
   "additionalProperties": "warn",
-  "required": ["id", "title"],
+  "required": [
+    "id",
+    "title"
+  ],
   "properties": {
-    "id": { "$ref": "common.schema.json#/$defs/importId" },
-    "title": { "$ref": "common.schema.json#/$defs/shortText" }
+    "id": {
+      "$ref": "common.schema.json#/$defs/importId"
+    },
+    "title": {
+      "$ref": "common.schema.json#/$defs/shortText"
+    },
+    "pack": {
+      "type": "string",
+      "maxLength": 600
+    },
+    "revision": {
+      "type": "string",
+      "maxLength": 300
+    },
+    "maturity": {
+      "type": "string",
+      "maxLength": 600
+    },
+    "authority": {
+      "type": "string",
+      "maxLength": 600
+    },
+    "built": {
+      "type": "string",
+      "maxLength": 600
+    },
+    "disposition": {
+      "type": "string",
+      "maxLength": 600
+    },
+    "withheld": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "maxLength": 1000
+      }
+    },
+    "carried_open": {
+      "type": "string",
+      "maxLength": 1000
+    },
+    "records": {
+      "anyOf": [
+        {
+          "type": "string",
+          "maxLength": 2000
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 40
+          }
+        }
+      ]
+    },
+    "scanned": {
+      "$ref": "common.schema.json#/$defs/date"
+    },
+    "tags": {
+      "type": "array"
+    }
   }
 }

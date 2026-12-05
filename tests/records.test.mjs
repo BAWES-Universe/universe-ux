@@ -92,3 +92,52 @@ test('every area needs its _area.md', () => {
     assert.match(errorsOf(t.dir).join('\n'), /records\/c\/_area\.md/);
   } finally { t.done(); }
 });
+
+test('the editor\'s real shape is accepted: quoted values, free-text driver and class, README files beside queue items', () => {
+  const t = tempRoot();
+  try {
+    put(t.dir, 'records/a/A-S09.md', `---
+id: "A-S09"
+kind: "surface"
+area: "A"
+title: "Quoted values"
+driver: "Owner A (seat open)"
+acknowledges:
+  - "B"
+status: "Discovered"
+flags: []
+maturity: "Candidate"
+evidence:
+  - label: "MOCK"
+    source: "IMP-04"
+    revision: "R6 · 4 Dec 2026 (fingerprint 526d71d9cfe3)"
+    public: "no"
+    date: "2026-12-04"
+reserved_authority: "Default opening (the owner's call). Screenshots or written agreement cannot change it, and a long sentence is fine here."
+epic: "E6"
+queue:
+  - "Q-14"
+recorded: "2026-12-05"
+recorded_by: "Editor"
+---
+Body.
+`);
+    put(t.dir, 'queue/Q-15.md', `---
+id: "Q-15"
+title: "Import \\"quoted\\" title"
+type: "import"
+class: "Ordinary; the counting change is High impact (money)"
+affected_areas:
+  - "A"
+flags:
+  consensus_reached: false
+  ready_to_implement: false
+records:
+  - "A-S09"
+---
+`);
+    put(t.dir, 'queue/README.md', '# Queue\nNo front matter here, on purpose.\n');
+    put(t.dir, 'imports/README.md', '# Imports\n');
+    assert.deepEqual(errorsOf(t.dir), []);
+  } finally { t.done(); }
+});

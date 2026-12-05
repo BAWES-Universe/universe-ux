@@ -23,12 +23,12 @@ A file is **front matter** between two `---` lines (a small, strict YAML subset)
 |---|---|---|
 | `id`, `kind`, `area`, `title`, `status` | yes | `kind` is journey, surface, state or transition |
 | `maturity` | journeys | Today, Proposed, Candidate, Superseded or Unreviewed |
-| `class` | no | Fact, Polish, Ordinary or High impact. When unsure, the higher one |
-| `driver`, `acknowledges` | journeys | The one area accountable, and the areas that acknowledge their part |
+| `class` | no | Fact, Polish, Ordinary or High impact. When unsure, the higher one. (On a queue item `class` is free text, so a note such as "Ordinary (High impact if any way in is removed)" fits) |
+| `driver`, `acknowledges` | no | The seat that drives it, in words (for example `Owner A (seat open)`), and the area letters that acknowledge their part |
 | `flags` | no | Missing, Stale, Approved exception, Unclassified |
 | `evidence` | to claim a status above Discovered | list of `{label, source, date, revision, public}` |
 | `checks` | to claim Checked | list of `{id, result, date, revisions}` |
-| `reserved_authority`, `epic`, `queue` | no | An existing authority that still applies; an epic tag E1 to E13 or `none`; queue ids |
+| `reserved_authority`, `epic`, `queue` | no | An existing authority that still applies, in words; an epic tag E1 to E13 or `none`; queue ids |
 | `summary`, `reach` | no | One paragraph; how to get to it (part of what Discovered means) |
 | `unknowns` | no | List of `{text, issue}`: identified gaps, counted per area |
 | `counterparts` | no | Journeys only: the same journey at another maturity, so the viewer can switch Today / Proposed / Candidate at the same point |

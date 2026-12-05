@@ -5,73 +5,279 @@
   "description": "A journey is what a person is trying to do. A surface is a screen part or page. A state is one condition of a surface. A transition moves from one state to another. Coverage counts are made from these.",
   "type": "object",
   "additionalProperties": "warn",
-  "required": ["id", "kind", "area", "title", "status"],
+  "required": [
+    "id",
+    "kind",
+    "area",
+    "title",
+    "status"
+  ],
   "properties": {
-    "id": { "type": "string", "pattern": "^[A-L]-(J|S|ST|TR)\\d{2,3}$", "maxLength": 12 },
-    "kind": { "type": "string", "enum": ["journey", "surface", "state", "transition"] },
-    "area": { "$ref": "common.schema.json#/$defs/areaLetter", "description": "The area folder this file lives in" },
-    "title": { "$ref": "common.schema.json#/$defs/shortText" },
-    "driver": { "$ref": "common.schema.json#/$defs/areaLetter", "description": "Journeys: the one area accountable. Defaults to area" },
-    "acknowledges": { "type": "array", "items": { "$ref": "common.schema.json#/$defs/areaLetter" }, "uniqueItems": true, "description": "Other areas that acknowledge their part" },
-    "status": { "$ref": "common.schema.json#/$defs/status" },
-    "flags": { "type": "array", "items": { "$ref": "common.schema.json#/$defs/flag" }, "uniqueItems": true },
-    "maturity": { "$ref": "common.schema.json#/$defs/maturity" },
-    "class": { "$ref": "common.schema.json#/$defs/class" },
-    "evidence": { "type": "array", "items": { "$ref": "common.schema.json#/$defs/evidence" } },
-    "checks": { "type": "array", "items": { "$ref": "common.schema.json#/$defs/check" } },
-    "reserved_authority": {
-      "description": "none, or the existing authority that still applies (one word or a list)",
-      "anyOf": [
-        { "type": "string", "maxLength": 80 },
-        { "type": "array", "items": { "type": "string", "maxLength": 80 } }
+    "id": {
+      "type": "string",
+      "pattern": "^[A-L]-(J|S|ST|TR)\\d{2,3}$",
+      "maxLength": 12
+    },
+    "kind": {
+      "type": "string",
+      "enum": [
+        "journey",
+        "surface",
+        "state",
+        "transition"
       ]
     },
-    "epic": { "type": "string", "pattern": "^(none|E([1-9]|1[0-3]))$" },
-    "queue": { "type": "array", "items": { "$ref": "common.schema.json#/$defs/queueId" }, "uniqueItems": true },
-    "summary": { "$ref": "common.schema.json#/$defs/longText" },
-    "reach": { "$ref": "common.schema.json#/$defs/shortText", "description": "How to get to it" },
-    "unknowns": { "type": "array", "items": { "$ref": "common.schema.json#/$defs/unknown" } },
-    "counterparts": { "type": "array", "items": { "type": "string", "pattern": "^[A-L]-J\\d{2,3}$" }, "uniqueItems": true, "description": "Journeys only: the same journey at another maturity (Today, Proposed, Candidate)" },
-    "surface": { "type": "string", "description": "State: the id of its surface" },
-    "from": { "type": "string", "description": "Transition: the id of the state it starts in" },
-    "to": { "type": "string", "description": "Transition: the id of the state it ends in" },
-    "expected_impact": { "type": "array", "items": { "$ref": "common.schema.json#/$defs/shortText" } },
-    "observed_changes": { "type": "array", "items": { "$ref": "common.schema.json#/$defs/shortText" } },
-    "checks_outstanding": { "type": "array", "items": { "$ref": "common.schema.json#/$defs/shortText" } },
-    "updated": { "$ref": "common.schema.json#/$defs/date" },
-    "steps": { "type": "array", "items": { "$ref": "#/$defs/step" } }
+    "area": {
+      "$ref": "common.schema.json#/$defs/areaLetter",
+      "description": "The area folder this file lives in"
+    },
+    "title": {
+      "$ref": "common.schema.json#/$defs/shortText"
+    },
+    "driver": {
+      "type": "string",
+      "maxLength": 120,
+      "description": "Journeys and surfaces: the seat that drives it, in words (for example \"Owner A (seat open)\")"
+    },
+    "acknowledges": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/areaLetter"
+      },
+      "uniqueItems": true,
+      "description": "Other areas that acknowledge their part"
+    },
+    "status": {
+      "$ref": "common.schema.json#/$defs/status"
+    },
+    "flags": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/flag"
+      },
+      "uniqueItems": true
+    },
+    "maturity": {
+      "$ref": "common.schema.json#/$defs/maturity"
+    },
+    "class": {
+      "$ref": "common.schema.json#/$defs/class"
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/evidence"
+      }
+    },
+    "checks": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/check"
+      }
+    },
+    "reserved_authority": {
+      "description": "none, or the existing authority that still applies, in words (a string or a list)",
+      "anyOf": [
+        {
+          "type": "string",
+          "maxLength": 400
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 400
+          }
+        }
+      ]
+    },
+    "epic": {
+      "type": "string",
+      "pattern": "^(none|E([1-9]|1[0-3]))$"
+    },
+    "queue": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/queueId"
+      },
+      "uniqueItems": true
+    },
+    "summary": {
+      "$ref": "common.schema.json#/$defs/longText"
+    },
+    "reach": {
+      "$ref": "common.schema.json#/$defs/shortText",
+      "description": "How to get to it"
+    },
+    "unknowns": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/unknown"
+      }
+    },
+    "counterparts": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[A-L]-J\\d{2,3}$"
+      },
+      "uniqueItems": true,
+      "description": "Journeys only: the same journey at another maturity (Today, Proposed, Candidate)"
+    },
+    "surface": {
+      "type": "string",
+      "description": "State: the id of its surface"
+    },
+    "from": {
+      "type": "string",
+      "description": "Transition: the id of the state it starts in"
+    },
+    "to": {
+      "type": "string",
+      "description": "Transition: the id of the state it ends in"
+    },
+    "expected_impact": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/shortText"
+      }
+    },
+    "observed_changes": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/shortText"
+      }
+    },
+    "checks_outstanding": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/shortText"
+      }
+    },
+    "updated": {
+      "$ref": "common.schema.json#/$defs/date"
+    },
+    "steps": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/step"
+      }
+    },
+    "recorded": {
+      "$ref": "common.schema.json#/$defs/date"
+    },
+    "recorded_by": {
+      "type": "string",
+      "maxLength": 80
+    }
   },
   "$defs": {
     "step": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["id", "title", "text"],
+      "required": [
+        "id",
+        "title",
+        "text"
+      ],
       "properties": {
-        "id": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$", "maxLength": 60, "description": "Names the same point in Today, Proposed and Candidate" },
-        "title": { "$ref": "common.schema.json#/$defs/shortText" },
-        "text": { "$ref": "common.schema.json#/$defs/longText" },
-        "expected": { "$ref": "common.schema.json#/$defs/longText", "description": "The expected result of this step" },
-        "allowed_actions": { "type": "array", "items": { "$ref": "common.schema.json#/$defs/shortText" } },
-        "moved_to": { "type": "string", "description": "Where this step went in a counterpart, so the page can say what moved" },
-        "no_equal": { "$ref": "common.schema.json#/$defs/shortText", "description": "Why this step has no equal in a counterpart" },
-        "items": { "type": "array", "items": { "type": "string" }, "description": "Ids of the surfaces, states and transitions this step shows" },
-        "frames": { "type": "array", "items": { "$ref": "#/$defs/frame" } }
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+          "maxLength": 60,
+          "description": "Names the same point in Today, Proposed and Candidate"
+        },
+        "title": {
+          "$ref": "common.schema.json#/$defs/shortText"
+        },
+        "text": {
+          "$ref": "common.schema.json#/$defs/longText"
+        },
+        "expected": {
+          "$ref": "common.schema.json#/$defs/longText",
+          "description": "The expected result of this step"
+        },
+        "allowed_actions": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/shortText"
+          }
+        },
+        "moved_to": {
+          "type": "string",
+          "description": "Where this step went in a counterpart, so the page can say what moved"
+        },
+        "no_equal": {
+          "$ref": "common.schema.json#/$defs/shortText",
+          "description": "Why this step has no equal in a counterpart"
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Ids of the surfaces, states and transitions this step shows"
+        },
+        "frames": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/frame"
+          }
+        }
       }
     },
     "frame": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["image", "label"],
+      "required": [
+        "image",
+        "label"
+      ],
       "properties": {
-        "image": { "type": "string", "pattern": "^media/[A-Za-z0-9._/-]+\\.(png|jpg|jpeg|webp|gif|svg)$", "description": "A cleaned picture under media/" },
-        "label": { "$ref": "common.schema.json#/$defs/evidenceLabel" },
-        "device": { "type": "string", "enum": ["small-phone", "phone", "phone-landscape", "tablet", "narrow-pane", "desktop", "wide"] },
-        "lang": { "type": "string", "pattern": "^[a-z]{2}(-[A-Z]{2})?$" },
-        "role": { "$ref": "common.schema.json#/$defs/shortText" },
-        "state": { "$ref": "common.schema.json#/$defs/shortText" },
-        "network": { "type": "string", "enum": ["normal", "slow", "offline"] },
-        "caption": { "$ref": "common.schema.json#/$defs/shortText" },
-        "date": { "$ref": "common.schema.json#/$defs/date" }
+        "image": {
+          "type": "string",
+          "pattern": "^media/[A-Za-z0-9._/-]+\\.(png|jpg|jpeg|webp|gif|svg)$",
+          "description": "A cleaned picture under media/"
+        },
+        "label": {
+          "$ref": "common.schema.json#/$defs/evidenceLabel"
+        },
+        "device": {
+          "type": "string",
+          "enum": [
+            "small-phone",
+            "phone",
+            "phone-landscape",
+            "tablet",
+            "narrow-pane",
+            "desktop",
+            "wide"
+          ]
+        },
+        "lang": {
+          "type": "string",
+          "pattern": "^[a-z]{2}(-[A-Z]{2})?$"
+        },
+        "role": {
+          "$ref": "common.schema.json#/$defs/shortText"
+        },
+        "state": {
+          "$ref": "common.schema.json#/$defs/shortText"
+        },
+        "network": {
+          "type": "string",
+          "enum": [
+            "normal",
+            "slow",
+            "offline"
+          ]
+        },
+        "caption": {
+          "$ref": "common.schema.json#/$defs/shortText"
+        },
+        "date": {
+          "$ref": "common.schema.json#/$defs/date"
+        }
       }
     }
   }

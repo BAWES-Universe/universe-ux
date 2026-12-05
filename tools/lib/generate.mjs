@@ -56,7 +56,7 @@ export function buildModel(loaded) {
     const d = r.data;
     return {
       ...d,
-      driver: d.kind === 'journey' ? (d.driver ?? d.area) : undefined,
+      driver: d.driver ?? (d.kind === 'journey' ? `Owner ${d.area}` : undefined),
       path: r.file,
       unverified: isUnverified(d),
       body: r.body,
@@ -180,7 +180,8 @@ export function buildExport(model, index) {
       if (r.class) bits.push(`class: ${r.class}`);
       if (asList(r.flags).length) bits.push(`flags: ${asList(r.flags).join(', ')}`);
       if (r.unverified) bits.push('Unverified');
-      if (r.kind === 'journey') { bits.push(`driver: ${r.driver}`); if (asList(r.acknowledges).length) bits.push(`acknowledged by: ${asList(r.acknowledges).join(', ')}`); }
+      if (r.driver) bits.push(`driver: ${r.driver}`);
+      if (asList(r.acknowledges).length) bits.push(`acknowledged by: ${asList(r.acknowledges).join(', ')}`);
       if (r.epic && r.epic !== 'none') bits.push(`epic: ${r.epic}`);
       if (asList(r.queue).length) bits.push(`queue: ${asList(r.queue).join(', ')}`);
       if (r.reserved_authority && r.reserved_authority !== 'none') bits.push(`reserved authority: ${asList(r.reserved_authority).join(', ')}`);

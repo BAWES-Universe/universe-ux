@@ -2,16 +2,101 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "queue.schema.json",
   "title": "Queue item: front matter of queue/Q-nn.md (decision record section 6 fields)",
-  "description": "Kept lenient on purpose: the editor owns the fields. Only the id and title are required here; unknown keys are warned about, not rejected.",
+  "description": "Kept lenient on purpose: the editor owns the wording. Only id and title are required. Values are free text where the record's own words matter (a class such as \"Ordinary (High impact if any way in is removed)\").",
   "type": "object",
   "additionalProperties": "warn",
-  "required": ["id", "title"],
+  "required": [
+    "id",
+    "title"
+  ],
   "properties": {
-    "id": { "$ref": "common.schema.json#/$defs/queueId" },
-    "title": { "$ref": "common.schema.json#/$defs/shortText" },
-    "type": { "type": "string", "maxLength": 80 },
-    "area": { "type": "string", "maxLength": 80 },
-    "class": { "$ref": "common.schema.json#/$defs/class" },
-    "next_action": { "type": "string", "maxLength": 400 }
+    "id": {
+      "$ref": "common.schema.json#/$defs/queueId"
+    },
+    "title": {
+      "$ref": "common.schema.json#/$defs/shortText"
+    },
+    "type": {
+      "type": "string",
+      "maxLength": 80
+    },
+    "area": {
+      "type": "string",
+      "maxLength": 80
+    },
+    "journey": {
+      "type": "string",
+      "maxLength": 80
+    },
+    "driver": {
+      "type": "string",
+      "maxLength": 200
+    },
+    "affected_areas": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/areaLetter"
+      }
+    },
+    "class": {
+      "type": "string",
+      "maxLength": 200
+    },
+    "expected_impact": {
+      "type": "string",
+      "maxLength": 2000
+    },
+    "observed_changes": {
+      "type": "string",
+      "maxLength": 2000
+    },
+    "checks_outstanding": {
+      "type": "string",
+      "maxLength": 2000
+    },
+    "evidence": {
+      "type": "string",
+      "maxLength": 2000
+    },
+    "seats_and_votes": {
+      "type": "array"
+    },
+    "flags": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "consensus_reached": {
+          "type": "boolean"
+        },
+        "ready_to_implement": {
+          "type": "boolean"
+        },
+        "ready_to_merge": {
+          "type": "boolean"
+        },
+        "verified_released": {
+          "type": "boolean"
+        }
+      }
+    },
+    "reserved_authority": {
+      "type": "string",
+      "maxLength": 400
+    },
+    "next_action": {
+      "type": "string",
+      "maxLength": 600
+    },
+    "records": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[A-L]-(J|S|ST|TR)\\d{2,3}$"
+      }
+    },
+    "verification": {
+      "type": "string",
+      "maxLength": 400
+    }
   }
 }
