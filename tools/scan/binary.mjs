@@ -2,9 +2,17 @@
 // text chunks, camera and location data, comments, XMP, and bytes tucked after the end of the picture.
 // What this cannot do: read the pixels. A screenshot that shows a key on screen is not caught here.
 
-import { scanText } from './text.mjs';
+import { createHash } from 'node:crypto';
+import { scanText, fingerprint } from './text.mjs';
 
 const f = (rule, message, severity = 'block') => ({ severity, rule, message, line: null, redacted: '', fingerprint: rule });
+
+// A finding that only knows its rule gets a fingerprint tied to this exact file content and its message, so allowing one
+// finding in one file never allows the same kind of finding in another file.
+const tie = (findings, buf) => {
+  const sum = createHash('sha256').update(buf).digest('hex');
+  return findings.map((x) => (x.fingerprint === x.rule ? { ...x, fingerprint: fingerprint(x.rule, `${x.message}\0${sum}`) } : x));
+};
 
 export function sniff(buf) {
   const h = (hex, off = 0) => buf.length >= off + hex.length / 2 && buf.subarray(off, off + hex.length / 2).toString('hex') === hex;
@@ -147,7 +155,8 @@ export function stringsOf(buf, min = 8) {
 }
 
 /** Scan a binary file. `ext` is its lowercase extension without the dot. */
-export function scanBinary(buf, ext, opts = {}) {
+export function scanBinary(buf, ext, opts = {}) { return tie(scanBinaryRaw(buf, ext, opts), buf); }
+function scanBinaryRaw(buf, ext, opts) {
   const out = [];
   const type = sniff(buf);
   const allowed = EXT_TYPES[ext];
@@ -175,8 +184,23 @@ const SVG_RISKS = [
   [/<!ENTITY\b/i, 'the SVG defines an entity (it can read other files)'],
   [/url\(\s*["']?\s*(?:https?:)?\/\//i, 'the SVG loads something from another address'],
 ];
+// XML lets any character in an attribute be written as a reference (&#104; is "h"), and a reader turns it back into the
+// character before it acts on the address. So the checks run on the text as a reader would see it, as well as on the raw text.
+const NAMED = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" };
+export const decodeReferences = (text) => text.replace(/&(?:#(\d{1,7})|#[xX]([0-9a-fA-F]{1,6})|(amp|lt|gt|quot|apos));/g, (all, dec, hex, name) => {
+  if (name) return NAMED[name];
+  const code = dec !== undefined ? Number(dec) : parseInt(hex, 16);
+  return code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : all;
+});
+
 export function scanSvg(text) {
   const out = [];
-  for (const [re, msg] of SVG_RISKS) if (re.test(text)) out.push(f('svg-active-content', `${msg}. A picture must not run code or load from elsewhere`));
+  const decoded = decodeReferences(text);
+  const sum = createHash('sha256').update(text).digest('hex');
+  for (const [re, msg] of SVG_RISKS) {
+    if (!(re.test(text) || re.test(decoded))) continue;
+    const message = `${msg}. A picture must not run code or load from elsewhere`;
+    out.push({ ...f('svg-active-content', message), fingerprint: fingerprint('svg-active-content', `${message}\0${sum}`) });
+  }
   return out;
 }

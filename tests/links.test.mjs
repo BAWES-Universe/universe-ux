@@ -188,3 +188,42 @@ test('link destinations keep balanced and escaped parentheses, and an encoded # 
     assert.deepEqual(extractLinks('[g](docs/a(b).md)').map((l) => l.url), ['docs/a(b).md']);
   } finally { t.done(); }
 });
+
+test('an address inside a link with brackets is read once, in full', () => {
+  const url = j('https://docs.sample.org/a(b', ')');
+  const found = extractLinks(`See [x](${url}) and also ${j('https://docs.sample.org/c', '.')}\n`).map((l) => l.url);
+  assert.deepEqual(found.sort(), [url, 'https://docs.sample.org/c'].sort());
+});
+
+test('a scheme of one letter is not a file in the repository', () => {
+  const t = tree({ 'README.md': '# T\n[open](x:document) [also](a:b)\n' });
+  try { assert.deepEqual(checkInternal(t.dir, t.all), []); } finally { t.done(); }
+});
+
+test('a link that leaves the repository through a symbolic link is refused', () => {
+  const base = mkdtempSync(join(tmpdir(), 'ux-out-'));
+  try {
+    mkdirSync(join(base, 'repo')); mkdirSync(join(base, 'sibling'));
+    writeFileSync(join(base, 'sibling', 'a.md'), '# Heading\n');
+    writeFileSync(join(base, 'repo', 'README.md'), '# T\n[doc](outside/a.md#heading)\n');
+    symlinkSync(join(base, 'sibling'), join(base, 'repo', 'outside'));
+    const msgs = checkInternal(join(base, 'repo'), [join(base, 'repo', 'README.md')]).map((p) => p.message);
+    assert.equal(msgs.length, 1);
+    assert.match(msgs[0], /symbolic link/);
+  } finally { rmSync(base, { recursive: true, force: true }); }
+});
+
+test('--only never reads a symbolic link or a file under generated/ or dist/', () => {
+  const base = mkdtempSync(join(tmpdir(), 'ux-only-'));
+  try {
+    cpSync(new URL('../tools', import.meta.url), join(base, 'tools'), { recursive: true });
+    writeFileSync(join(base, 'README.md'), '# T\n');
+    mkdirSync(join(base, 'docs'));
+    symlinkSync(join(base, 'docs'), join(base, 'alias.md'));
+    mkdirSync(join(base, 'dist'));
+    writeFileSync(join(base, 'dist', 'x.md'), `${j('[a](https://', 'docs.sample.org/never)')}\n`);
+    const r = spawnSync(process.execPath, [join(base, 'tools', 'check-links.mjs'), '--root', base, '--external', '--only', 'alias.md', 'dist/x.md'], { encoding: 'utf8' });
+    assert.equal(r.status, 0, `${r.stdout}${r.stderr}`);
+    assert.doesNotMatch(r.stdout, /never|alias/);
+  } finally { rmSync(base, { recursive: true, force: true }); }
+});

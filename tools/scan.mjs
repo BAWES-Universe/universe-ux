@@ -15,7 +15,7 @@ import { readFileSync, appendFileSync, existsSync } from 'node:fs';
 import { resolve, extname } from 'node:path';
 import { newObjects, readBlob, readCommit, changedPaths, blobAtHead, gitText } from './scan/gitwalk.mjs';
 import { scanText, redact, fingerprint } from './scan/text.mjs';
-import { scanBinary, scanSvg } from './scan/binary.mjs';
+import { scanBinary, scanSvg, decodeReferences } from './scan/binary.mjs';
 import { BLOCKED_NAME_PATTERNS, SENSITIVE_PROTECTED_PATHS, SAFE_EMAIL_ADDRESSES, SAFE_EMAIL_DOMAINS } from './scan/rules.mjs';
 import { fileURLToPath } from 'node:url';
 
@@ -76,7 +76,8 @@ function scanBlob(blob, buf, cfg) {
   if (blob.size > MAX_FILE) return [{ severity: 'block', rule: 'too-large', message: `the file is ${(blob.size / 1048576).toFixed(1)} MB. Files over 25 MB cannot be scanned, so they are not accepted`, line: null, redacted: '', fingerprint: 'too-large' }];
   if (isBinary(buf)) return scanBinary(buf, ext, { allowEmails: cfg.allow_emails });
   const text = buf.toString('utf8');
-  out.push(...scanText(ext === 'svg' ? withoutXmlNamespaces(text) : text, { allowEmails: cfg.allow_emails }));
+  // An SVG is read as an XML reader would read it: character references turned back into characters.
+  out.push(...scanText(ext === 'svg' ? withoutXmlNamespaces(decodeReferences(text)) : text, { allowEmails: cfg.allow_emails }));
   if (ext === 'svg') out.push(...scanSvg(text));
   else if (EXT_BINARY_EXPECTED.has(ext)) out.push({ severity: 'block', rule: 'file-type', message: `the file is named .${/^[a-z0-9]{1,8}$/.test(ext) ? ext : '(unusual)'} but is not a matching picture or font`, line: null, redacted: '', fingerprint: 'file-type' });
   return out;
@@ -123,8 +124,8 @@ export function scanRepo({ repo, base, head, event, config }) {
     total += blob.size;
     const path = blob.paths[0] ?? `(blob ${blob.sha.slice(0, 8)})`;
     if (total > MAX_TOTAL) { findings.push({ severity: 'block', rule: 'too-large', message: 'the pull request adds more than 250 MB of files; split it', line: null, redacted: '', fingerprint: 'too-large', where: { path } }); break; }
-    const blockedByName = blob.paths.some((p) => BLOCKED_NAME_PATTERNS.some(([re]) => re.test(p)));
-    if (blockedByName) continue; // already reported by name; not worth reading
+    // A blocked file name is reported on its own, and the content is still read: allowing the name finding must never
+    // leave the same content unread under another name.
     const buf = blob.size > MAX_FILE ? Buffer.alloc(0) : readBlob(repo, blob.sha);
     const final = blob.paths.some((p) => blobAtHead(repo, head, p) === blob.sha);
     // The same content can sit under several names. Judge it once per kind of file name, so a harmless name never hides it.
@@ -187,14 +188,15 @@ export function report(result, { summaryFile, github } = {}) {
     } else console.log(`${f.severity === 'block' ? 'BLOCKED' : 'warning'} [${f.rule}] ${loc}: ${f.message}.${tail}`);
   }
   if (protectedChanged.length) {
-    const msg = `This pull request changes the checks themselves (${protectedChanged.join(', ')}). It was scanned by the version of the scanner on the base branch, not by its own changes. A named reviewer other than the author must approve it.`;
+    const shownPaths = protectedChanged.map((p) => safePath(p).text);
+    const msg = `This pull request changes the checks themselves (${shownPaths.join(', ')}). It was scanned by the version of the scanner on the base branch, not by its own changes. A named reviewer other than the author must approve it.`;
     console.log(github ? `::warning title=Checks changed::${msg}` : `NOTE: ${msg}`);
   }
   const line = `Scanned ${scanned.commits} commit(s) and ${scanned.files} file version(s) (${(scanned.bytes / 1024).toFixed(0)} KB): ${blocks.length} blocked, ${warns.length} warning(s)${suppressed.length ? `, ${suppressed.length} allowed by .uxscan.json` : ''}.`;
   console.log(line);
   if (summaryFile) {
     const md = [`### Secret and privacy scan: ${blocks.length ? '❌ blocked' : '✅ passed'}`, '', line, ''];
-    if (protectedChanged.length) md.push(`> **The checks themselves changed** (${protectedChanged.join(', ')}). Scanned by the base branch's scanner. A reviewer other than the author must approve.`, '');
+    if (protectedChanged.length) md.push(`> **The checks themselves changed** (${protectedChanged.map((p) => safePath(p).text).join(', ')}). Scanned by the base branch's scanner. A reviewer other than the author must approve.`, '');
     if (findings.length) {
       md.push('| Result | Rule | Where | What |', '|---|---|---|---|');
       for (const f of findings) md.push(`| ${f.severity === 'block' ? '❌ blocked' : '⚠️ warning'} | \`${f.rule}\` | ${where(f).replace(/\|/g, '\\|')} | ${f.message.replace(/\|/g, '\\|')}${f.redacted ? ` (${f.redacted})` : ''} |`);

@@ -8,7 +8,7 @@ Everything a pull request adds is treated as **untrusted**, whoever wrote it, me
 |---|---|---|
 | `scan.yml` | scan | Reads every new file and **every earlier version of every file in the pull request's history**, every commit message and author line, every file name, the pull request title, description and branch name, links, pictures and their hidden details. **Blocks** secrets (in files, commit messages, author names, file names and the pull request text), private keys, tokens in links, personal email addresses in files, forbidden file kinds and hidden picture data. **Warns** (does not block) on a personal-looking email in a commit author or committer line, phone numbers, server addresses and local paths. It runs again when the pull request is opened, pushed to, reopened or when its title or description is edited, and on every push to `main`. |
 | `scan.yml` | scan | **Self-test.** Plants a fake API key in a throwaway repository, expects the scan to block it, expects it to still block after the file is deleted (the history holds it), and expects a pass once the key was never in the history. If the scan ever stops catching it, this fails. |
-| `scan.yml` | scan | Link check: relative links, images and `#anchors` always block; external links block only on 404 or 410 and only for Markdown files the pull request added, changed or renamed. Files under `generated/` and `dist/` and symbolic links are not checked. An external check never reaches a private or special address (IPv4 or IPv6), looks the name up itself and connects to that exact answer, and checks every redirect before following it; a redirect to a private or non-https address is reported as not confirmed. |
+| `scan.yml` | scan | Link check: relative links, images and `#anchors` always block (a link such as `#123`, only digits after the `#`, is read as an issue number and its heading is not checked; a link that leads out of the repository through a symbolic link blocks); external links block only on 404 or 410 and only for Markdown files the pull request added, changed or renamed. Files under `generated/` and `dist/` and symbolic links are not checked, and `--only` cannot bring them back. An external check never reaches a private or special address (IPv4 or IPv6), looks the name up itself and connects to that exact answer, and checks every redirect before following it; a redirect to a private or non-https address is reported as not confirmed. |
 | `scan.yml` | tests | Unit tests for the scan and the link check. **This job runs the pull request's own test files and the modules they import**, so it is the one place pull request code runs. It has no secrets and a read-only token on a disposable machine, and it is not what judges the pull request. |
 | `records.yml` | records | Arrives with the record-format pull request, not with this one: unit tests, record validation, and the generator (see `record-format.md`). |
 
@@ -43,7 +43,7 @@ Say this out loud, because a green check is easy to over-trust.
 ## Run it yourself
 
 ```
-node tools/scan.mjs --all                           # the whole history
+node tools/scan.mjs --all                           # every commit reachable from HEAD that this checkout holds (fetch full history first; a shallow clone or another branch is not covered)
 node tools/scan.mjs --base <sha> --head <sha>       # one pull request's commits
 node tools/scan-selftest.mjs                        # the deliberate test
 node tools/check-links.mjs [--external]

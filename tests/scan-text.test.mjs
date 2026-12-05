@@ -69,3 +69,61 @@ test('a match is never printed in full', () => {
 test('a minified blob on one very long line is refused', () => {
   assert.ok(blocked('a'.repeat(21000)).includes('line-too-long'));
 });
+
+test('a signed token longer than a piece is still found, wherever it starts', () => {
+  const [h, p, s] = fake.jwt().split('.');
+  const long = [h + 'A'.repeat(3000), p + 'B'.repeat(3000), s + 'C'.repeat(3000)].join('.');
+  for (const lead of [0, 1500, 17000, 25000]) {
+    const line = `${'x '.repeat(lead / 2)}${long}`;
+    assert.ok(scanText(line, { longLines: false }).some((f) => f.rule === 'jwt'), `start ${lead}`);
+  }
+  assert.ok(!scanText(`${h}.not-a-token.${s}`).some((f) => f.rule === 'jwt'));
+});
+
+test('every key on a line is reported, so allowing one never hides another', () => {
+  const a = fake.github();
+  const b = a.replace('aB3dE', 'Zz9yX');
+  const hits = scanText(`${a} and ${b}`).filter((f) => f.rule === 'github-token');
+  assert.equal(new Set(hits.map((f) => f.fingerprint)).size, 2);
+});
+
+test('a name and its value on two lines are read together', () => {
+  assert.ok(blocked(j('const api', 'Key =\n  "Zk3pQ8vLm2XwR7nB4tYh9s";')).includes('secret-assignment'));
+  assert.ok(blocked(j('const api', 'Key =\r\n  "Zk3pQ8vLm2XwR7nB4tYh9s";')).includes('secret-assignment'));
+  const f = scanText(j('x = 1\n\nconst api', 'Key =\n  "Zk3pQ8vLm2XwR7nB4tYh9s";')).find((x) => x.rule === 'secret-assignment');
+  assert.equal(f.line, 3);
+});
+
+test('the message about a secret-looking name never repeats the name', () => {
+  const name = j('ghp_', 'aB3dE5gH7jK9mN1pQ3rS5tU7vW9xY1zA3bC5', '.tok', 'en');
+  const f = scanText(`${name} = "Zk3pQ8vLm2XwR7nB4tYh9s"`).filter((x) => x.rule === 'secret-assignment');
+  assert.equal(f.length, 1);
+  assert.ok(!JSON.stringify(f[0]).includes('ghp_'));
+});
+
+test('links with a name and password are found without a slow search', () => {
+  const dbs = [['postgres', '://u:pass1234@db.example.com/x'], ['mongodb+srv', '://u:p:ss1234@h.example.com'], ['redis', '://:nope@h.example.com']];
+  assert.ok(blocked(dbs[0].join('')).includes('database-url'));
+  assert.ok(blocked(dbs[0].join('')).includes('credential-url'));
+  assert.ok(blocked(dbs[1].join('')).includes('database-url'));
+  assert.ok(!blocked(dbs[2].join('')).includes('database-url'));
+  assert.ok(!blocked(`${HS}example.com/a:b/c@d`).includes('credential-url'));
+});
+
+test('long hostile lines are read in a short time', () => {
+  const inputs = [
+    j('postgres', '://a:').repeat(40000),
+    'secret'.repeat(40000),
+    'a.b-'.repeat(60000),
+    j('eyJ', 'x').repeat(40000),
+    `${'x'.repeat(100000)}://`.repeat(5) + '@'.repeat(50000),
+    'a@' + 'a.'.repeat(30000) + '1',
+    '+1 '.repeat(30000),
+    '1.'.repeat(40000),
+  ];
+  for (const text of inputs) {
+    const t0 = Date.now();
+    scanText(text, { longLines: false });
+    assert.ok(Date.now() - t0 < 4000, `took ${Date.now() - t0} ms for ${text.slice(0, 12)}`);
+  }
+});

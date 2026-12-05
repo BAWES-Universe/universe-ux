@@ -11,7 +11,7 @@ export const SECRET_RULES = [
   { id: 'github-token', re: /\b(?:gh[pousr]_[A-Za-z0-9]{30,255}|github_pat_[A-Za-z0-9_]{40,255})\b/, what: 'a GitHub token' },
   { id: 'anthropic-key', re: /\bsk-ant-[A-Za-z0-9_-]{16,}/, what: 'an Anthropic API key' },
   { id: 'openrouter-key', re: /\bsk-or-v1-[A-Za-z0-9]{24,}/, what: 'an OpenRouter API key' },
-  { id: 'openai-style-key', re: /\bsk-(?!ant-|or-v1-)(?:proj-|svcacct-|admin-)?[A-Za-z0-9_-]{32,}\b/, what: 'an API key of the sk- kind (OpenAI, DeepSeek and others)' },
+  { id: 'openai-style-key', re: /\bsk-(?!ant-|or-v1-)(?:proj-|svcacct-|admin-)?[A-Za-z0-9_-]{32,}/, what: 'an API key of the sk- kind (OpenAI, DeepSeek and others)' },
   { id: 'google-api-key', re: /\bAIza[0-9A-Za-z_-]{35}\b/, what: 'a Google API key' },
   { id: 'google-oauth-secret', re: /\bGOCSPX-[A-Za-z0-9_-]{20,}/, what: 'a Google OAuth client secret' },
   { id: 'slack-token', re: /\bxox[abprs]-[A-Za-z0-9-]{10,}/, what: 'a Slack token' },
@@ -19,28 +19,36 @@ export const SECRET_RULES = [
   { id: 'stripe-key', re: /\b(?:sk|rk)_(?:live|test)_[A-Za-z0-9]{16,}\b/, what: 'a Stripe secret key' },
   { id: 'sendgrid-key', re: /\bSG\.[A-Za-z0-9_-]{16,}\.[A-Za-z0-9_-]{16,}\b/, what: 'a SendGrid key' },
   { id: 'npm-token', re: /\bnpm_[A-Za-z0-9]{36}\b/, what: 'an npm token' },
-  { id: 'huggingface-token', re: /\bhf_[A-Za-z0-9]{30,}\b/, what: 'a Hugging Face token' },
-  { id: 'groq-key', re: /\bgsk_[A-Za-z0-9]{40,}\b/, what: 'a Groq API key' },
+  { id: 'huggingface-token', re: /\bhf_[A-Za-z0-9]{30,}/, what: 'a Hugging Face token' },
+  { id: 'groq-key', re: /\bgsk_[A-Za-z0-9]{40,}/, what: 'a Groq API key' },
   { id: 'tavily-key', re: /\btvly-[A-Za-z0-9_-]{20,}/, what: 'a Tavily API key' },
-  { id: 'elevenlabs-key', re: /\bsk_[a-f0-9]{40,}\b/, what: 'an ElevenLabs API key' },
-  { id: 'composio-key', re: /\bak_[A-Za-z0-9_-]{16,}\b/, what: 'a Composio key' },
+  { id: 'elevenlabs-key', re: /\bsk_[a-f0-9]{40,}/, what: 'an ElevenLabs API key' },
+  { id: 'composio-key', re: /\bak_[A-Za-z0-9_-]{16,}/, what: 'a Composio key' },
   { id: 'sentry-token', re: /\b(?:sntrys_[A-Za-z0-9+/=_-]{40,}|https:\/\/[0-9a-f]{32}@[a-z0-9.-]*sentry\.io\/\d+)/, what: 'a Sentry token or DSN' },
-  { id: 'posthog-personal-key', re: /\bphx_[A-Za-z0-9]{30,}\b/, what: 'a PostHog personal API key' },
-  { id: 'jwt', re: /\beyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\b/, what: 'a signed token (JWT)' },
+  { id: 'posthog-personal-key', re: /\bphx_[A-Za-z0-9]{30,}/, what: 'a PostHog personal API key' },
   { id: 'auth-header', re: /\bAuthorization["']?\s*[:=]\s*["']?(?:Bearer|Basic|Token)\s+[A-Za-z0-9._~+/=-]{16,}/i, what: 'an Authorization header with a credential' },
-  { id: 'credential-url', re: /\b[a-z][a-z0-9+.-]{1,20}:\/\/[^\s/@:'"<>]{1,80}:[^\s/@'"<>]{3,}@[^\s'"<>]+/i, what: 'a link with a user name and password in it' },
-  { id: 'database-url', re: /\b(?:postgres(?:ql)?|mysql|mariadb|mongodb(?:\+srv)?|redis|rediss|amqps?):\/\/[^\s'"<>]*:[^\s'"<>]+@/i, what: 'a database connection string with a password' },
 ];
+
+// Three kinds of secret are found by a single walk along the line (see text.mjs), not by a pattern, because a pattern that
+// searches for a delimiter far ahead can be made slow, and a token longer than a piece would be cut in two.
+export const WALKED_RULES = {
+  jwt: 'a signed token (JWT)',
+  'credential-url': 'a link with a user name and password in it',
+  'database-url': 'a database connection string with a password',
+};
+export const DATABASE_SCHEMES = new Set(['postgres', 'postgresql', 'mysql', 'mariadb', 'mongodb', 'mongodb+srv', 'redis', 'rediss', 'amqp', 'amqps']);
 
 // A name that says "secret" followed by a long, random-looking value. Placeholders are let through.
 export const GENERIC_ASSIGNMENT = {
-  re: /([A-Za-z0-9_.-]*(?:api[_-]?key|apikey|secret|token|passw(?:or)?d|passwd|pwd|private[_-]?key|client[_-]?secret|access[_-]?key|auth[_-]?key|credential)[A-Za-z0-9_.-]*)["']?\s*[:=]\s*["']?([A-Za-z0-9_\-+/=.~]{16,})["']?/gi,
+  // A name (found once, from its first character), an equals or colon, then the value, which may start on the next line.
+  re: /(?<![A-Za-z0-9_.-])([A-Za-z0-9_.-]+)["']?[ \t]*[:=][ \t]*(?:\r?\n[ \t]*)?["']?([A-Za-z0-9_\-+/=.~]{16,})["']?/g,
+  keyword: /api[_-]?key|apikey|secret|token|passw(?:or)?d|passwd|pwd|private[_-]?key|client[_-]?secret|access[_-]?key|auth[_-]?key|credential/i,
   minEntropy: 3.3,
   placeholder: /^(?:x{4,}|\*{4,}|\.{3,}|<.*>|\$\{?.*|\{\{.*|your[-_ ].*|example.*|changeme|change[-_]me|placeholder|redacted|dummy.*|process\.env.*|env\..*|null|none|true|false)$/i,
 };
 
 // Personal data and places that should not be in a public repository.
-export const EMAIL_RE = /[A-Za-z0-9._%+-]+@([A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.([A-Za-z]{2,}))\b/g;
+export const EMAIL_RE = /(?<![A-Za-z0-9._%+-])[A-Za-z0-9._%+-]+@([A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.([A-Za-z]{2,}))\b/g;
 export const FILE_LIKE_TLDS = new Set(['png', 'jpg', 'jpeg', 'gif', 'webp', 'svg', 'css', 'js', 'mjs', 'cjs', 'ts', 'json', 'md', 'html', 'ico', 'woff', 'woff2', 'ttf', 'otf', 'mp4', 'webm', 'mov', 'map', 'txt', 'yml', 'yaml']);
 export const SAFE_EMAIL_DOMAINS = [/(^|\.)example\.(com|org|net)$/i, /\.example$/i, /\.test$/i, /\.invalid$/i, /\.localhost$/i, /^users\.noreply\.github\.com$/i];
 export const SAFE_EMAIL_ADDRESSES = [/^noreply@(?:anthropic|github)\.com$/i];

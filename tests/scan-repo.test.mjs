@@ -291,3 +291,53 @@ test('a clean SVG with its normal w3.org namespace declarations passes; a real i
     assert.ok(blocks(scanRepo({ repo: r.dir, base, head: head2 })).some((f) => f.rule === 'insecure-link' && f.where.path === 'pics/linked.svg'));
   } finally { r.done(); }
 });
+
+test('a blocked file name does not stop its content being read under another name', () => {
+  const { r, base } = setup();
+  try {
+    const body = `${fake.generic()}\n`;
+    r.write('.env', body);
+    r.write('notes/readme.md', body);
+    const head = r.commit('same content under two names');
+    const res = scanRepo({ repo: r.dir, base, head });
+    assert.ok(res.findings.some((f) => f.rule === 'file-name'));
+    assert.ok(res.findings.some((f) => f.rule === 'secret-assignment'));
+    // Allowing only the name finding leaves the content finding in place.
+    const nameOnly = res.findings.find((f) => f.rule === 'file-name');
+    const allowed = res.findings.filter((f) => !(f.rule === nameOnly.rule && f.fingerprint === nameOnly.fingerprint));
+    assert.ok(allowed.some((f) => f.rule === 'secret-assignment'));
+  } finally { r.done(); }
+});
+
+test('the notice about changed checks never prints a file name that looks like a secret', () => {
+  const secretName = `.github/workflows/${fake.github()}.yml`;
+  const seen = [];
+  const original = console.log;
+  console.log = (...a) => seen.push(a.join(' '));
+  try { report({ findings: [], suppressed: [], scanned: { commits: 1, files: 1, bytes: 0 }, protectedChanged: [secretName, 'tools/scan.mjs'] }, { github: true }); } finally { console.log = original; }
+  const out = seen.join('\n');
+  assert.ok(!out.includes(fake.github()));
+  assert.match(out, /tools\/scan\.mjs/);
+});
+
+test('allowing one picture finding does not allow the same kind of finding in another file', () => {
+  const { r, base } = setup();
+  try {
+    r.write('a.svg', '<svg><script>one()</script></svg>\n');
+    r.write('b.svg', '<svg><script>two()</script></svg>\n');
+    const head = r.commit('two bad svgs');
+    const res = scanRepo({ repo: r.dir, base, head });
+    const mine = res.findings.filter((f) => f.rule === 'svg-active-content');
+    assert.equal(mine.length, 2);
+    assert.notEqual(mine[0].fingerprint, mine[1].fingerprint);
+  } finally { r.done(); }
+});
+
+test('an SVG address written with character references is blocked as an insecure link too', () => {
+  const { r, base } = setup();
+  try {
+    r.write('c.svg', `<svg><desc>${j('&#104;', 'ttp://tracker.sample.org/pixel')}</desc></svg>\n`);
+    const head = r.commit('encoded http address');
+    assert.ok(blocks(scanRepo({ repo: r.dir, base, head })).some((f) => f.rule === 'insecure-link'));
+  } finally { r.done(); }
+});

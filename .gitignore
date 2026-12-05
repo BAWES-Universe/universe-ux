@@ -1,5 +1,0 @@
-# Built output. Never committed, never hand-edited: `npm run generate` and `npm run build` make it.
-generated/
-dist/
-node_modules/
-.DS_Store

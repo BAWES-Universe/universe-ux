@@ -70,3 +70,19 @@ test('an SVG must not run code or load from elsewhere', () => {
     assert.equal(scanSvg(bad).length > 0, true, bad);
   }
 });
+
+test('an SVG address written with character references is still read as an address', () => {
+  const ref = (s) => [...s].map((c) => `&#${c.charCodeAt(0)};`).join('');
+  assert.equal(scanSvg(j('<svg><image href="&#104;', 'ttps://example.com/a.png"/></svg>')).length > 0, true);
+  assert.equal(scanSvg(`<svg><image href="${ref(j('ht', 'tps://example.com/a.png'))}"/></svg>`).length > 0, true);
+  assert.equal(scanSvg(`<svg><rect style="fill:url(&#x68;ttps://example.com/p)"/></svg>`).length > 0, true);
+  assert.equal(scanSvg('<svg><text>a &amp; b &#9731;</text></svg>').length, 0);
+});
+
+test('findings about one file never match the same kind of finding in another', () => {
+  const a = scanSvg('<svg><script>alert(1)</script></svg>')[0];
+  const b = scanSvg('<svg><script>alert(2)</script></svg>')[0];
+  assert.equal(a.rule, b.rule);
+  assert.notEqual(a.fingerprint, b.fingerprint);
+  assert.deepEqual(scanSvg('<svg><script>alert(1)</script></svg>')[0], a);
+});

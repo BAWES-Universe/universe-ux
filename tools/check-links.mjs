@@ -7,7 +7,7 @@
 //
 //   node tools/check-links.mjs [--root <dir>] [--external] [--only <file> ...]
 
-import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
+import { readFileSync, readdirSync, statSync, existsSync, realpathSync } from 'node:fs';
 import { join, dirname, relative, resolve, posix, isAbsolute, sep } from 'node:path';
 import { URL_RE } from './scan/rules.mjs';
 import { fileURLToPath } from 'node:url';
@@ -118,13 +118,19 @@ export function extractLinks(text) {
     if (inFront) { if (raw.trim() === '---') inFront = false; else for (const m of raw.matchAll(/https?:\/\/[^\s"'<>)\]}]+/g)) links.push({ url: m[0].replace(/[.,;:!?]+$/, ''), line: ln, external: true }); return; }
     if (inFence(raw)) return;
     const line = raw.replace(/`[^`]*`/g, '');
-    for (const url of inlineLinks(line)) links.push({ url, line: ln });
+    const parsed = [];
+    for (const url of inlineLinks(line)) { links.push({ url, line: ln }); parsed.push(url); }
     // A footnote definition, [^1]: text, is not a link definition.
     for (const m of line.matchAll(/^\s*\[(?!\^)[^\]]+\]:\s*<?(\S+?)>?(?:\s|$)/g)) links.push({ url: m[1], line: ln });
     for (const m of line.matchAll(/\b(?:href|src)\s*=\s*["']([^"']+)["']/gi)) links.push({ url: m[1], line: ln });
     for (const m of line.matchAll(/<(https?:\/\/[^>\s]+)>/g)) links.push({ url: m[1], line: ln });
     URL_RE.lastIndex = 0;
-    for (const m of line.matchAll(URL_RE)) links.push({ url: m[0].replace(/[.,;:!?]+$/, ''), line: ln, bare: true });
+    for (const m of line.matchAll(URL_RE)) {
+      const url = m[0].replace(/[.,;:!?]+$/, '');
+      // A bare address cut short from inside a link already read in full (a( b) closing bracket) is not a link of its own.
+      if (parsed.some((d) => d !== url && d.startsWith(url))) continue;
+      links.push({ url, line: ln, bare: true });
+    }
   });
   // De-duplicate the same url on the same line (a [text](url) also matches the bare pattern).
   const seen = new Set();
@@ -226,13 +232,15 @@ export function checkInternal(root, files) {
     for (const { url, line } of extractLinks(text)) {
       if (/^javascript:/i.test(url)) { problems.push({ level: 'error', file: rel, line, message: `link runs code: ${url.slice(0, 40)}` }); continue; }
       // Any other scheme (https, mailto, ftp, ws, ...) or a protocol-relative link is not a file in this repository.
-      if (/^([a-z][a-z0-9+.-]+:|\/\/)/i.test(url)) continue;
+      if (/^([a-z][a-z0-9+.-]*:|\/\/)/i.test(url)) continue;
       if (/^#\d+$/.test(url)) continue; // an issue number
       const [pathPart, anchor] = url.split('#');
       const clean = safeDecode(decodeURIComponent, pathPart.split('?')[0]);
       const target = clean === '' ? abs : clean.startsWith('/') ? join(root, clean) : resolve(dirname(abs), clean);
       if (!isInside(root, target)) { problems.push({ level: 'error', file: rel, line, message: `link leaves the repository: ${url}` }); continue; }
       if (!existsSync(target)) { problems.push({ level: 'error', file: rel, line, message: `broken link: ${url} (no such file)` }); continue; }
+      // The name may be inside the repository while a symbolic link on the way leads out of it. Judge where it really lands.
+      if (!isInside(realpathSync(root), realpathSync(target))) { problems.push({ level: 'error', file: rel, line, message: `link leaves the repository through a symbolic link: ${url}` }); continue; }
       if (anchor && /\.md$/i.test(target) && statSync(target).isFile() && !anchors(target).has(safeDecode(decodeURIComponent, anchor).toLowerCase())) {
         problems.push({ level: 'error', file: rel, line, message: `broken link: ${url} (no heading "${anchor}" in ${posix.basename(target)})` });
       }
@@ -299,7 +307,8 @@ if (process.argv[1] && resolve(process.argv[1]) === resolve(fileURLToPath(import
   const root = resolve(flag('--root') ?? process.cwd());
   const only = args.includes('--only') ? args.slice(args.indexOf('--only') + 1).filter((a) => !a.startsWith('--')) : null;
   const files = walk(root);
-  const externalFiles = only ? only.map((f) => resolve(root, f)).filter((f) => existsSync(f) && /\.md$/i.test(f)) : files;
+  // Only files the walk accepts (no symbolic links, nothing under generated/ or dist/) are read, whatever --only names.
+  const externalFiles = only ? files.filter((f) => only.some((o) => resolve(root, o) === f)) : files;
   const problems = checkInternal(root, files);
   if (args.includes('--external')) problems.push(...await checkExternal(root, externalFiles));
   for (const p of problems) {

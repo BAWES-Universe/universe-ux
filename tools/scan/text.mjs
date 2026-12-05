@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import {
-  SECRET_RULES, GENERIC_ASSIGNMENT, EMAIL_RE, FILE_LIKE_TLDS, SAFE_EMAIL_DOMAINS, SAFE_EMAIL_ADDRESSES, PHONE_RE,
+  SECRET_RULES, WALKED_RULES, DATABASE_SCHEMES, GENERIC_ASSIGNMENT, EMAIL_RE, FILE_LIKE_TLDS, SAFE_EMAIL_DOMAINS, SAFE_EMAIL_ADDRESSES, PHONE_RE,
   LOCAL_PATH_RE, SAFE_LOCAL_USERS, IPV4_RE, URL_RE, SENSITIVE_PARAMS, WEAK_PARAMS, DANGEROUS_SCHEME_RE,
 } from './rules.mjs';
 
@@ -39,6 +39,63 @@ function probesOf(line) {
   return pieces;
 }
 
+// Every provider rule is read for all of its matches on a line, not only the first, so allowing one key never hides another.
+const EVERY_MATCH = SECRET_RULES.map((r) => ({ ...r, all: new RegExp(r.re.source, r.re.flags.includes('g') ? r.re.flags : `${r.re.flags}g`) }));
+
+const isTokenChar = (c) => (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c === '_' || c === '-';
+const isWordChar = (c) => c !== undefined && /[A-Za-z0-9_]/.test(c);
+const runEnd = (line, from) => { let i = from; while (i < line.length && isTokenChar(line[i])) i += 1; return i; };
+
+/** Signed tokens (three dot-separated parts, the first two starting eyJ), of any length, found in one pass along the line. */
+export function jwtsIn(line) {
+  const found = [];
+  let at = 0;
+  for (;;) {
+    const i = line.indexOf('eyJ', at);
+    if (i === -1) break;
+    if (isWordChar(line[i - 1])) { at = i + 1; continue; }
+    const e1 = runEnd(line, i);
+    // Later starts inside the same run would be judged the same way and are never stronger, so the walk moves past it.
+    at = Math.max(e1, i + 3);
+    if (e1 - i < 13 || line[e1] !== '.' || !line.startsWith('eyJ', e1 + 1)) continue;
+    const e2 = runEnd(line, e1 + 1);
+    if (e2 - e1 - 1 < 13 || line[e2] !== '.') continue;
+    const e3 = runEnd(line, e2 + 1);
+    if (e3 - e2 - 1 < 10) continue;
+    found.push(line.slice(i, e3));
+    at = e3;
+  }
+  return found;
+}
+
+/** Links with a name and password in the address (a name, a colon and a password before the host), found in one pass. A database link also counts as one. */
+export function credentialLinksIn(line) {
+  const found = [];
+  let at = 0;
+  for (;;) {
+    const k = line.indexOf('://', at);
+    if (k === -1) break;
+    at = k + 3;
+    let s = k;
+    while (s > 0 && k - s < 21 && /[A-Za-z0-9+.-]/.test(line[s - 1])) s -= 1;
+    while (s < k && !/[A-Za-z]/.test(line[s])) s += 1;
+    const scheme = line.slice(s, k);
+    if (scheme.length < 2) continue;
+    let j = k + 3;
+    while (j < line.length && !/[\s/'"<>@]/.test(line[j])) j += 1;
+    if (line[j] !== '@') continue;
+    const userinfo = line.slice(k + 3, j);
+    const colon = userinfo.indexOf(':');
+    if (colon < 1 || colon > 80 || userinfo.length - colon - 1 < 3) continue;
+    let end = j + 1;
+    while (end < line.length && !/[\s'"<>]/.test(line[end])) end += 1;
+    if (end === j + 1) continue;
+    found.push({ match: line.slice(s, end), scheme: scheme.toLowerCase() });
+    at = end;
+  }
+  return found;
+}
+
 /**
  * Scan text. `opts.kind` is 'text' (default) or 'link-only'. Returns a list of findings with 1-based line numbers.
  * `opts.allowEmails` is an array of exact addresses (already reviewed).
@@ -46,25 +103,37 @@ function probesOf(line) {
 export function scanText(text, opts = {}) {
   const out = [];
   const allowEmails = new Set((opts.allowEmails ?? []).map((e) => e.toLowerCase()));
+  // Names set to long random-looking values. Read over the whole text, so a value on the line after its name is still seen.
+  let starts = null; // offsets of each "\n", made once, only if a finding needs its line number
+  const lineAt = (offset) => {
+    if (!starts) { starts = []; for (let i = text.indexOf('\n'); i !== -1; i = text.indexOf('\n', i + 1)) starts.push(i); }
+    let lo = 0; let hi = starts.length; // number of newlines before offset
+    while (lo < hi) { const mid = (lo + hi) >> 1; if (starts[mid] < offset) lo = mid + 1; else hi = mid; }
+    return lo + 1;
+  };
+  GENERIC_ASSIGNMENT.re.lastIndex = 0;
+  for (let m; (m = GENERIC_ASSIGNMENT.re.exec(text));) {
+    if (!GENERIC_ASSIGNMENT.keyword.test(m[1])) continue;
+    const value = m[2];
+    if (GENERIC_ASSIGNMENT.placeholder.test(value)) continue;
+    if (/^[./~]/.test(value) && /[/]/.test(value)) continue; // a path
+    if (entropy(value) < GENERIC_ASSIGNMENT.minEntropy) continue;
+    const classes = [/[a-z]/, /[A-Z]/, /\d/, /[_\-+/=.~]/].filter((re) => re.test(value)).length;
+    if (classes < 2) continue;
+    // The name is not printed: a name can itself hold a secret.
+    out.push(finding('block', 'secret-assignment', 'a name that suggests a secret is set to a long random-looking value', lineAt(m.index), value));
+  }
   const lines = text.split(/\r?\n/);
   lines.forEach((line, i) => {
     const ln = i + 1;
     if (line.length > 20000 && opts.longLines !== false) { out.push(finding('block', 'line-too-long', 'a line is longer than 20,000 characters (a minified or encoded blob cannot be reviewed; commit the readable source)', ln, line.slice(0, 40))); }
+    for (const tok of jwtsIn(line)) out.push(finding('block', 'jwt', `looks like ${WALKED_RULES.jwt}`, ln, tok));
+    for (const { match, scheme } of credentialLinksIn(line)) {
+      out.push(finding('block', 'credential-url', `looks like ${WALKED_RULES['credential-url']}`, ln, match));
+      if (DATABASE_SCHEMES.has(scheme)) out.push(finding('block', 'database-url', `looks like ${WALKED_RULES['database-url']}`, ln, match));
+    }
     for (const probe of probesOf(line)) {
-    for (const r of SECRET_RULES) {
-      const m = r.re.exec(probe);
-      if (m) out.push(finding('block', r.id, `looks like ${r.what}`, ln, m[0]));
-    }
-    GENERIC_ASSIGNMENT.re.lastIndex = 0;
-    for (let m; (m = GENERIC_ASSIGNMENT.re.exec(probe));) {
-      const value = m[2];
-      if (GENERIC_ASSIGNMENT.placeholder.test(value)) continue;
-      if (/^[./~]/.test(value) && /[/]/.test(value)) continue; // a path
-      if (entropy(value) < GENERIC_ASSIGNMENT.minEntropy) continue;
-      const classes = [/[a-z]/, /[A-Z]/, /\d/, /[_\-+/=.~]/].filter((re) => re.test(value)).length;
-      if (classes < 2) continue;
-      out.push(finding('block', 'secret-assignment', `"${m[1]}" is set to a long random-looking value`, ln, value));
-    }
+    for (const r of EVERY_MATCH) for (const m of probe.matchAll(r.all)) out.push(finding('block', r.id, `looks like ${r.what}`, ln, m[0]));
     // Personal data (skipped for fonts and other files where an address in the metadata is normal)
     EMAIL_RE.lastIndex = 0;
     for (let m; opts.pii !== false && (m = EMAIL_RE.exec(probe));) {
