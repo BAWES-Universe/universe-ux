@@ -132,3 +132,8 @@ test('a dangling or looping symbolic link does not crash the check and is not fo
     assert.match(r.stdout, /1 markdown file\(s\) checked/);
   } finally { rmSync(base, { recursive: true, force: true }); }
 });
+
+test('footnote definitions are not link definitions, real link definitions still are', () => {
+  const found = extractLinks('Text[^1] and [ref].\n\n[^1]: See the notes\n[ref]: docs/a.md\n').map((l) => l.url);
+  assert.deepEqual(found, ['docs/a.md']);
+});

@@ -60,7 +60,8 @@ export function extractLinks(text) {
     if (fence) return;
     const line = raw.replace(/`[^`]*`/g, '');
     for (const m of line.matchAll(/!?\[[^\]]*\]\(\s*<?([^)\s>]+)>?(?:\s+"[^"]*")?\s*\)/g)) links.push({ url: m[1], line: ln });
-    for (const m of line.matchAll(/^\s*\[[^\]]+\]:\s*<?(\S+?)>?(?:\s|$)/g)) links.push({ url: m[1], line: ln });
+    // A footnote definition, [^1]: text, is not a link definition.
+    for (const m of line.matchAll(/^\s*\[(?!\^)[^\]]+\]:\s*<?(\S+?)>?(?:\s|$)/g)) links.push({ url: m[1], line: ln });
     for (const m of line.matchAll(/\b(?:href|src)\s*=\s*["']([^"']+)["']/gi)) links.push({ url: m[1], line: ln });
     for (const m of line.matchAll(/<(https?:\/\/[^>\s]+)>/g)) links.push({ url: m[1], line: ln });
     URL_RE.lastIndex = 0;
