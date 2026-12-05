@@ -53,9 +53,17 @@ function upgradeDoctypes(text) {
     const open = found.index;
     let i = open + 9;
     let inSubset = false;
-    while (i < text.length && (inSubset || text[i] !== '>')) {
-      if (text[i] === '[') inSubset = true;
-      else if (text[i] === ']') inSubset = false;
+    let quote = null; // a [ ] or > inside a quoted value or a comment does not count
+    while (i < text.length && (quote || inSubset || text[i] !== '>')) {
+      const c = text[i];
+      if (quote) { if (c === quote) quote = null; }
+      else if (c === '"' || c === "'") quote = c;
+      else if (inSubset && text.startsWith('<!--', i)) {
+        const end = text.indexOf('-->', i + 4);
+        if (end === -1) { i = text.length; break; }
+        i = end + 2;
+      } else if (c === '[') inSubset = true;
+      else if (c === ']') inSubset = false;
       i += 1;
     }
     if (i >= text.length) break; // never closed: leave the rest as it is, so it is judged in full

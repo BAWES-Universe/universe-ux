@@ -286,6 +286,11 @@ test('a clean SVG with its normal w3.org namespace declarations passes; a real i
     assert.ok(Date.now() - t0 < 2000, 'a file of unclosed DOCTYPE openings is handled in linear time');
     const shifted = `${'\u0130'.repeat(5)}<!DOCTYPE svg SYSTEM "${j('ht', 'tp://sample.org/a.dtd')}">`;
     assert.equal(withoutXmlNamespaces(shifted), `${'\u0130'.repeat(5)}<!DOCTYPE svg SYSTEM "https://sample.org/a.dtd">`);
+    // A bracket inside a quoted value or a comment does not open a subset, so a link after the DOCTYPE is still judged as written.
+    const plain = j('ht', 'tp://sample.org/page');
+    const tail = `<svg><text>${plain}</text></svg>]>`;
+    assert.equal(withoutXmlNamespaces(`<!DOCTYPE svg PUBLIC "x[" "y">${tail}`), `<!DOCTYPE svg PUBLIC "x[" "y">${tail}`);
+    assert.equal(withoutXmlNamespaces(`<!DOCTYPE svg [<!-- a [ here --><!ENTITY e "]">]>${tail}`), `<!DOCTYPE svg [<!-- a [ here --><!ENTITY e "]">]>${tail}`);
     r.write('pics/linked.svg', `<svg xmlns="${ns}"><desc>${j('ht', 'tp://tracker.sample.org/pixel')}</desc></svg>\n`);
     const head2 = r.commit('svg with a plain http link');
     assert.ok(blocks(scanRepo({ repo: r.dir, base, head: head2 })).some((f) => f.rule === 'insecure-link' && f.where.path === 'pics/linked.svg'));
