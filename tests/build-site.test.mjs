@@ -3,9 +3,10 @@ import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { tempRoot } from './helpers.mjs';
 
-const BUILD = new URL('../tools/build-site.mjs', import.meta.url).pathname;
+const BUILD = fileURLToPath(new URL('../tools/build-site.mjs', import.meta.url));
 
 test('the site builds from valid records and is safe by construction (no inline script or style, CSP, no remote files)', () => {
   const t = tempRoot();
