@@ -26,7 +26,7 @@ function walk(dir, out = []) {
 
 export function slugify(heading) {
   // Like GitHub: an underscore inside a word stays (snake_case), one that only marks emphasis (_word_) goes.
-  return heading.trim().toLowerCase().replace(/<[^>]+>/g, '').replace(/[`*~[\]()]/g, '')
+  return heading.trim().toLowerCase().replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/<[^>]+>/g, '').replace(/[`*~[\]()]/g, '')
     .replace(/(?<![\p{L}\p{N}])_+|_+(?![\p{L}\p{N}])/gu, '')
     .replace(/[^\p{L}\p{N}\s_-]/gu, '').replace(/\s/g, '-');
 }

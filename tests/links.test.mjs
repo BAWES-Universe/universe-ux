@@ -99,3 +99,8 @@ test('the repository boundary is a real folder boundary, not a name prefix', () 
   assert.equal(isInside('/work/repo', '/work/other/a.md'), false);
   assert.equal(isInside('/work/repo', '/work/repo/../repo-private/a.md'), false);
 });
+
+test('a heading that holds a link is slugged from its text alone, as GitHub does', () => {
+  assert.deepEqual([...anchorsOf('## [Foo](https://example.com/z) and `code`\n')], ['foo-and-code']);
+  assert.deepEqual([...anchorsOf('## Plain ![logo](a.png) heading\n')], ['plain-logo-heading']);
+});
