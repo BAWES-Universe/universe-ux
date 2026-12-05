@@ -95,6 +95,7 @@ export function credentialLinksIn(line) {
     const userinfo = line.slice(k + 3, lastAt);
     const colon = userinfo.indexOf(':');
     if (colon < 1 || colon > 80 || userinfo.slice(0, colon).includes('/') || userinfo.length - colon - 1 < 3) continue;
+    if (/^\d{1,5}\//.test(userinfo.slice(colon + 1))) continue; // host:port, then a path that has an "@" in it (/@scope/pkg)
     found.push({ match: line.slice(s, tokenEnd), scheme: scheme.toLowerCase() });
     at = tokenEnd;
   }

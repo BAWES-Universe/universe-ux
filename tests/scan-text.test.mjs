@@ -155,3 +155,9 @@ test('a signed token is found when it is glued to what comes before it', () => {
   const t = fake.jwt();
   for (const lead of ['Bearer%20', 'token%3D', '\\n', 'x', 'abc123']) assert.ok(scanText(lead + t).some((f) => f.rule === 'jwt'), lead);
 });
+
+test('a port followed by a path with an at sign is not a login', () => {
+  for (const url of [`${H}localhost:5173/@vite/client`, `${HS}example.com:8080/@scope/pkg`, `${HS}example.com:8080/a/@b`]) assert.ok(!blocked(url).includes('credential-url'), url);
+  assert.ok(blocked(j('postgres', '://admin:12345678@db.example.com/app')).includes('credential-url'));
+  assert.ok(blocked(j('postgres', '://admin:1234@db.example.com/app')).includes('credential-url'));
+});
