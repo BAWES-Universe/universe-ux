@@ -1,8 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { existsSync, readFileSync, readdirSync, writeFileSync, mkdirSync, symlinkSync } from 'node:fs';
-import { join } from 'node:path';
+import { existsSync, readFileSync, readdirSync, writeFileSync, mkdirSync, symlinkSync, lstatSync } from 'node:fs';
+import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { tempRoot } from './helpers.mjs';
 
@@ -139,5 +139,49 @@ test('E3: a picture path may not climb out of the media folder, by `..` or by a 
     assert.deepEqual([...media], ['media/sub/fine.png'], 'only the plain path inside media/ is copied');
     assert.equal(isSafeMedia(t.dir, 'media/../outside.png'), false);
     assert.equal(isSafeMedia(t.dir, 'media/sub/fine.png'), true);
+  } finally { t.done(); }
+});
+
+test('E3: an older build is removed when the build is refused, and generate leaves withheld records out too', () => {
+  const t = tempRoot();
+  try {
+    execFileSync('node', [BUILD, '--root', t.dir], { encoding: 'utf8' });
+    assert.ok(existsSync(join(t.dir, 'dist', 'index.html')), 'a good build exists first');
+    put(t.dir, 'records/a/A-J77.md', planted());
+    // generated/ is uploaded by CI, so it follows the same rule as the site
+    const gen = join(t.dir, 'gen');
+    execFileSync('node', [join(dirname(BUILD), 'generate.mjs'), '--root', t.dir, '--out', gen], { encoding: 'utf8' });
+    for (const f of readdirSync(gen)) assert.ok(!readFileSync(join(gen, f), 'utf8').includes(MARK), `${f} must not hold the withheld record`);
+    put(t.dir, 'records/a/A-J78.md', `---\nid: A-J78\nkind: journey\narea: A\ntitle: Public journey\nstatus: Discovered\ncounterparts: [A-J77]\n---\n`);
+    const r = spawnSync('node', [BUILD, '--root', t.dir], { encoding: 'utf8' });
+    assert.notEqual(r.status, 0);
+    assert.ok(!existsSync(join(t.dir, 'dist')), 'the older build is removed, not left to be served');
+    const g = spawnSync('node', [join(dirname(BUILD), 'generate.mjs'), '--root', t.dir, '--out', join(t.dir, 'gen2')], { encoding: 'utf8' });
+    assert.notEqual(g.status, 0, 'generate stops on a public record that points at a withheld one');
+  } finally { t.done(); }
+});
+
+test('E3: a linked picture is copied as a picture, a (1) in a path is kept, and an svg is scanned for withheld ids', () => {
+  const t = tempRoot();
+  try {
+    assert.deepEqual([...mediaNamedIn(['![](media/screen(1).png) and (media/a.png) and ![](media/b.png)'])].sort(), ['media/a.png', 'media/b.png', 'media/screen(1).png']);
+    const dist = join(t.dir, 'dist');
+    execFileSync('node', [BUILD, '--root', t.dir], { encoding: 'utf8' });
+    mkdirSync(join(dist, 'media'), { recursive: true });
+    writeFileSync(join(dist, 'media', 'd.svg'), '<svg><text>A-J77</text></svg>');
+    const problems = verifyBuild(dist, { media: new Set(['media/d.svg']), withheld: ['A-J77'] });
+    assert.ok(problems.some((p) => /media\/d\.svg names the withheld record A-J77/.test(p)), problems.join('; '));
+  } finally { t.done(); }
+});
+
+test('E3: a picture that is a link inside media/ is copied as the picture itself, not as a link into the checkout', () => {
+  const t = tempRoot();
+  try {
+    try { symlinkSync('sample-start.png', join(t.dir, 'media', 'linked.png')); } catch { return; } // no links on this system
+    put(t.dir, 'records/a/A-J78.md', `---\nid: A-J78\nkind: journey\narea: A\ntitle: Public journey\nstatus: Discovered\n---\nSee media/linked.png\n`);
+    execFileSync('node', [BUILD, '--root', t.dir], { encoding: 'utf8' });
+    const copy = join(t.dir, 'dist', 'media', 'linked.png');
+    assert.ok(existsSync(copy), 'the linked picture is in the build');
+    assert.equal(lstatSync(copy).isSymbolicLink(), false, 'and it is a real file');
   } finally { t.done(); }
 });

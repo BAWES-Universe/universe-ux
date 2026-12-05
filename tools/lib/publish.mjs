@@ -23,8 +23,8 @@ export function isSafeMedia(root, rel) {
 
 export const isWithheld = (d) => d?.public === 'no' || d?.public === false;
 
-// A path ends at a space, a quote, a bracket or markdown emphasis/code marks (`media/a.png`, **media/a.png**, _media/a.png_).
-const MEDIA_REF = /media\/[^\s)"'<>\]`*|\\]+/g;
+// A path ends at a space, a quote, a bracket, an unmatched `)` (as in ![](media/x.png)) or markdown emphasis/code marks (`media/a.png`, **media/a.png**, _media/a.png_).
+const MEDIA_REF = /media\/(?:[^\s()"'<>\]`*|\\]|\([^\s()"'<>\]`*|\\]*\))+/g;
 
 /** Every media path named anywhere in the given values (front matter fields and body text). */
 export function mediaNamedIn(values) {
@@ -74,7 +74,7 @@ export function verifyBuild(outDir, { media, withheld }) {
   const files = listFiles(outDir);
   for (const f of files) if (!allowed.has(f)) problems.push(`unexpected file in the build: ${f}`);
   for (const f of allowed) if (!files.includes(f)) problems.push(`missing from the build: ${f}`);
-  const textExt = new Set(['.html', '.js', '.mjs', '.css', '.json', '.md']);
+  const textExt = new Set(['.html', '.js', '.mjs', '.css', '.json', '.md', '.svg']);
   for (const f of files) {
     if (!textExt.has(extname(f).toLowerCase())) continue;
     const text = readFileSync(join(outDir, f), 'utf8');

@@ -2,7 +2,7 @@
 // Builds the static viewer into dist/: the site files, the generated data, and the cleaned pictures.
 // Refuses to build from records that fail validation. Deploying dist/ is a separate step (not done here).
 //   node tools/build-site.mjs [--root <dir>] [--out <dir>]
-import { mkdirSync, writeFileSync, cpSync, rmSync, statSync } from 'node:fs';
+import { mkdirSync, writeFileSync, cpSync, copyFileSync, rmSync, statSync } from 'node:fs';
 import { resolve, join, dirname, extname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadAndCheck, printProblems } from './lib/problems.mjs';
@@ -23,6 +23,7 @@ if (problems.some((p) => p.level === 'error')) { console.error('Not building: fi
 const view = publicView(loaded, root);
 if (view.problems.length) {
   printProblems(view.problems);
+  rmSync(out, { recursive: true, force: true }); // an older build must not stay behind to be served
   console.error('Not building: a public record points at a record that is held back (public: no).');
   process.exit(1);
 }
@@ -37,7 +38,7 @@ for (const rel of [...view.media].sort()) {
   const from = join(root, rel);
   if (!PICTURE_EXT.has(extname(rel).toLowerCase()) || !statSync(from).isFile()) continue;
   mkdirSync(dirname(join(out, rel)), { recursive: true });
-  cpSync(from, join(out, rel));
+  copyFileSync(from, join(out, rel)); // follows a link, so the build holds the picture itself
   pictures++;
 }
 // The finished output is checked against the allowlist before anything can be served from it.
