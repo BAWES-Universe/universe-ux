@@ -1,0 +1,66 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import http from 'node:http';
+import { mkdtempSync, writeFileSync, mkdirSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { checkInternal, checkExternal, extractLinks, anchorsOf } from '../tools/check-links.mjs';
+
+function tree(files) {
+  const dir = mkdtempSync(join(tmpdir(), 'ux-links-'));
+  for (const [rel, text] of Object.entries(files)) { mkdirSync(join(dir, rel, '..'), { recursive: true }); writeFileSync(join(dir, rel), text); }
+  return { dir, done: () => rmSync(dir, { recursive: true, force: true }), all: Object.keys(files).filter((f) => f.endsWith('.md')).map((f) => join(dir, f)) };
+}
+
+test('relative links, images and heading anchors are checked', () => {
+  const t = tree({
+    'README.md': '# Top\n[ok](docs/a.md) [ok2](docs/a.md#second-part) ![pic](media/p.png) [self](#top)\n[bad](docs/missing.md) [badanchor](docs/a.md#nope) ![x](media/none.png)\n',
+    'docs/a.md': '# A\n\n## Second part\n',
+    'media/p.png': 'x',
+  });
+  try {
+    const msgs = checkInternal(t.dir, t.all).map((p) => p.message);
+    assert.equal(msgs.length, 3, msgs.join('\n'));
+    assert.ok(msgs.some((m) => /docs\/missing\.md/.test(m)));
+    assert.ok(msgs.some((m) => /heading "nope"/.test(m)));
+    assert.ok(msgs.some((m) => /media\/none\.png/.test(m)));
+  } finally { t.done(); }
+});
+
+test('links inside code fences and inline code are examples, not links; issue numbers are left alone', () => {
+  const t = tree({ 'a.md': '```\n[x](nowhere.md)\n```\nUse `[y](nothing.md)` and see #12.\n[issue](#12)\n' });
+  try { assert.deepEqual(checkInternal(t.dir, t.all), []); } finally { t.done(); }
+});
+
+test('a link that leaves the repository or runs code is an error', () => {
+  const t = tree({ 'a.md': '[up](../../etc/passwd) [js](javascript:alert(1))\n' });
+  try { assert.equal(checkInternal(t.dir, t.all).length, 2); } finally { t.done(); }
+});
+
+test('front matter links are found too', () => {
+  const links = extractLinks('---\nsource: https://example.com/a\nevidence:\n  - {source: https://example.com/b}\n---\nBody [x](https://example.com/c)\n').map((l) => l.url);
+  assert.deepEqual(links.sort(), ['https://example.com/a', 'https://example.com/b', 'https://example.com/c']);
+});
+
+test('anchors follow the GitHub rules, with repeats numbered', () => {
+  assert.deepEqual([...anchorsOf('# One Two\n## What\'s new?\n## One Two\n')].sort(), ['one-two', 'one-two-1', 'whats-new']);
+});
+
+test('external links: 404 blocks, 5xx and unreachable only warn, private hosts are never fetched', async () => {
+  const hits = [];
+  const server = http.createServer((req, res) => { hits.push(req.url); res.statusCode = { '/ok': 200, '/gone': 404, '/boom': 503 }[req.url] ?? 200; res.end('x'); });
+  await new Promise((r) => server.listen(0, '127.0.0.1', r));
+  const port = server.address().port;
+  const t = tree({ 'a.md': `[a](https://h/ok) [b](https://h/gone) [c](https://h/boom) [d](https://127.0.0.1:1/never) [e](https://192.168.1.5/x)\n` });
+  try {
+    // Route every https url to the local server; this stands in for the network.
+    const fetchImpl = (url, init) => { const u = new URL(url); if (u.hostname !== 'h') throw Object.assign(new Error('no route'), { name: 'Error' }); return fetch(`http://127.0.0.1:${port}${u.pathname}`, init); };
+    const problems = await checkExternal(t.dir, t.all, { fetchImpl, allowPrivate: false });
+    const byLevel = (l) => problems.filter((p) => p.level === l).map((p) => p.message);
+    assert.equal(byLevel('error').length, 1);
+    assert.match(byLevel('error')[0], /gone.*404/);
+    assert.equal(byLevel('warning').length, 1);
+    assert.match(byLevel('warning')[0], /boom.*503/);
+    assert.ok(!hits.includes('/never'));
+  } finally { server.close(); t.done(); }
+});
