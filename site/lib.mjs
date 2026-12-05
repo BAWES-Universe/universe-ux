@@ -251,6 +251,10 @@ export function issueUrl(draft) {
   for (const k of ['area', 'where', 'problem', 'wanted']) if (draft[k]) p.set(k, draft[k]);
   return `https://github.com/${REPO}/issues/new?${p.toString()}`;
 }
+// GitHub refuses very long addresses (HTTP 414), and non-Latin text grows about nine times when encoded.
+// Past this length the page asks for a shorter text, or the copy button, instead of a link that would fail.
+export const ISSUE_URL_LIMIT = 6000;
+export const issueUrlFits = (draft) => issueUrl(draft).length <= ISSUE_URL_LIMIT;
 export function draftAsText(draft) {
   return `${draft.title}\n\nArea: ${draft.area}\n\nWhere: ${draft.where}\n\nThe problem today:\n${draft.problem}\n\nThe result you want:\n${draft.wanted}\n`;
 }

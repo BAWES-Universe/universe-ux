@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseHash, buildHash, tokenize, buildSearchIndex, search, pickFrames, maturityGroup, switchMaturity, parseMarkdown, parseInline, suggestionDraft, leakWarnings, issueUrl, statusSegments } from '../site/lib.mjs';
+import { parseHash, buildHash, tokenize, buildSearchIndex, search, pickFrames, maturityGroup, switchMaturity, parseMarkdown, parseInline, suggestionDraft, leakWarnings, issueUrl, issueUrlFits, ISSUE_URL_LIMIT, statusSegments } from '../site/lib.mjs';
 
 test('routes round trip and bad input falls back to home', () => {
   for (const [route, p] of [['journey', { id: 'A-J01', step: 's1', query: { device: 'phone' } }], ['area', { id: 'B' }], ['record', { id: 'A-S01' }], ['queue', { id: 'Q-01' }]]) {
@@ -85,4 +85,12 @@ test('markdown never stalls: odd line ends and unusual headings always make prog
     assert.ok(parseMarkdown(src).length >= 1, JSON.stringify(src));
   // A lone CR or U+2028 is a line end: the heading and the text after it are two blocks.
   assert.deepEqual(parseMarkdown('# foo bar').map((b) => b.type), ['heading', 'paragraph']);
+});
+
+test('a draft whose address would be too long for GitHub is caught, short and long non-Latin text alike', () => {
+  const base = { template: 'proposal.yml', area: '', title: '[Proposal] x', where: '', problem: 'short', wanted: 'short' };
+  assert.equal(issueUrlFits(base), true);
+  const arabic = 'مشكلة '.repeat(200); // 1,200 characters becomes several thousand once percent-encoded
+  assert.equal(issueUrlFits({ ...base, problem: arabic, wanted: arabic }), false);
+  assert.ok(issueUrl({ ...base, problem: arabic, wanted: arabic }).length > ISSUE_URL_LIMIT);
 });

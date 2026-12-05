@@ -2,7 +2,7 @@
 // Every piece of text from a record goes in with textContent. Record text is never parsed as HTML in this file.
 import {
   STATUSES, FLAGS, EVIDENCE_LABELS, MATURITIES, DIMENSIONS, DIMENSION_LABELS, REPO, parseHash, buildHash, buildSearchIndex, search,
-  controlValues, pickFrames, maturityGroup, switchMaturity, statusSegments, parseMarkdown, suggestionDraft, leakWarnings, issueUrl, draftAsText,
+  controlValues, pickFrames, maturityGroup, switchMaturity, statusSegments, parseMarkdown, suggestionDraft, leakWarnings, issueUrl, issueUrlFits, draftAsText,
 } from './lib.mjs';
 
 const app = document.getElementById('app');
@@ -351,16 +351,20 @@ function proposePage(query) {
   const mk = (name, label, tag = 'input', rows) => h('label', {}, label, h(tag, { name, rows, ...(tag === 'input' ? { type: 'text', maxlength: 200 } : { maxlength: 2000 }), dir: 'auto' }));
   const title = mk('title', 'In a few words'); const problem = mk('problem', 'The problem today', 'textarea', 4); const wanted = mk('wanted', 'The result you want', 'textarea', 4);
   const preview = h('pre', { 'aria-live': 'polite' }); const warn = h('div', { class: 'note warn', hidden: true, role: 'alert' });
-  const open = h('a', { class: 'btn primary', rel: 'noopener noreferrer', target: '_blank', href: '#/propose' }, 'Open the form on GitHub');
+  let blocked = false;
+  const open = h('a', { class: 'btn primary', rel: 'noopener noreferrer', target: '_blank', href: '#/propose', 'aria-disabled': 'false', onclick: (e) => { if (blocked) e.preventDefault(); } }, 'Open the form on GitHub');
   const copy = h('button', { class: 'btn', type: 'button' }, 'Copy as text');
   const draft = () => suggestionDraft({ record: rec, step, choice: Object.fromEntries(DIMENSIONS.map((d) => [d, query[d]])), revision: INDEX.fingerprint, title: title.querySelector('input').value, problem: problem.querySelector('textarea').value, wanted: wanted.querySelector('textarea').value });
   const refresh = () => {
     const d = draft(); const text = draftAsText(d);
     preview.textContent = text;
     const w = leakWarnings(text);
-    warn.hidden = !w.length; warn.textContent = w.length ? `Do not send this: ${w.join('; ')}.` : '';
-    open.setAttribute('href', w.length ? '#/propose' : issueUrl(d));
-    open.toggleAttribute('aria-disabled', !!w.length);
+    const long = !w.length && !issueUrlFits(d);
+    const msg = w.length ? `Do not send this: ${w.join('; ')}.` : long ? 'This is too long to open on GitHub in one step. Shorten it, or use “Copy as text” and paste it into a new GitHub issue.' : '';
+    warn.hidden = !msg; warn.textContent = msg;
+    blocked = Boolean(msg);
+    open.setAttribute('href', blocked ? '#/propose' : issueUrl(d));
+    open.setAttribute('aria-disabled', String(blocked));
   };
   for (const el of [title, problem, wanted]) el.addEventListener('input', refresh);
   copy.addEventListener('click', async () => { try { await navigator.clipboard.writeText(draftAsText(draft())); copy.textContent = 'Copied'; } catch { copy.textContent = 'Copy failed: select the text above'; } });
