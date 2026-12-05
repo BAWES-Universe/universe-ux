@@ -19,7 +19,7 @@ function h(tag, attrs, ...kids) {
     else if (k === 'dir' || k === 'lang') el.setAttribute(k, v);
     else el.setAttribute(k, v === true ? '' : String(v));
   }
-  for (const kid of kids.flat()) { if (kid === null || kid === undefined || kid === false) continue; el.append(kid.nodeType ? kid : document.createTextNode(String(kid))); }
+  for (const kid of kids.flat(Infinity)) { if (kid === null || kid === undefined || kid === false) continue; el.append(kid.nodeType ? kid : document.createTextNode(String(kid))); }
   return el;
 }
 const txt = (s) => document.createTextNode(String(s));
