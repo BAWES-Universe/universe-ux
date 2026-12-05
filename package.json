@@ -11,6 +11,8 @@
     "generate": "node tools/generate.mjs",
     "scan": "node tools/scan.mjs --repo . --all --config .uxscan.json",
     "links": "node tools/check-links.mjs",
+    "build": "node tools/build-site.mjs",
+    "serve": "node tools/serve.mjs",
     "test": "node --test tests/*.test.mjs"
   }
 }

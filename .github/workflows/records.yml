@@ -31,6 +31,8 @@ jobs:
         run: npm run validate
       - name: Generate index, coverage and the one export
         run: npm run generate
+      - name: Build the viewer
+        run: npm run build
       - name: Show coverage
         run: |
           echo '### Coverage' >> "$GITHUB_STEP_SUMMARY"
@@ -39,4 +41,9 @@ jobs:
         with:
           name: generated
           path: generated/
+          retention-days: 14
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: viewer
+          path: dist/
           retention-days: 14
