@@ -28,6 +28,7 @@ A file is **front matter** between two `---` lines (a small, strict YAML subset)
 | `flags` | no | Missing, Stale, Approved exception, Unclassified |
 | `evidence` | to claim a status above Discovered | list of `{label, source, date, revision, public}` |
 | `checks` | to claim Checked | list of `{id, result, date, revisions}` |
+| `public` | no | `no` keeps the whole record out of the published site and its data. A public record may not point at it (the build stops). Default: public |
 | `required_checks` | no | The ids of the checks this record needs before it can be Checked. Every one must be in `checks` with the result `first pass`. When absent, every listed check is required |
 | `reserved_authority`, `epic`, `queue` | no | An existing authority that still applies, in words; an epic tag E1 to E13 or `none`; queue ids |
 | `summary`, `reach` | no | One paragraph; how to get to it (part of what Discovered means) |
@@ -77,6 +78,8 @@ steps:
 The viewer's Switch, Language, Role, State and Network controls come from the values the frames carry. Where a step has no equal in the other maturity, the page says what moved.
 
 ## Pictures
+
+The site is built from an allowlist: only pictures that an included record, queue item or import names are copied, and the finished build is checked against the exact list of files it should hold and for the ids of withheld records. An orphan file in `media/` is never published.
 
 Only cleaned copies go under `media/`. A scan of pictures and their hidden details is added in a separate change. Until it is merged, nothing checks hidden metadata: inspect and strip it by hand. Pixels are never read: look at every picture before it is committed.
 

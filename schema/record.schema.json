@@ -105,6 +105,10 @@
       "type": "string",
       "pattern": "^(none|E([1-9]|1[0-3]))$"
     },
+    "public": {
+      "$ref": "common.schema.json#/$defs/yesno",
+      "description": "no = the whole record is kept out of the published site and its data (the file stays in the repository)"
+    },
     "queue": {
       "type": "array",
       "items": {
