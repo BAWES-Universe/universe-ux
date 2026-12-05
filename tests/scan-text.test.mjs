@@ -150,3 +150,8 @@ test('a password with an at sign or a slash in it is still found', () => {
   assert.ok(!blocked(`${HS}example.com/contact:me@example.org`).includes('credential-url'));
   assert.ok(!blocked(`${HS}example.com/a/b:cdef@x.example.org`).includes('credential-url'));
 });
+
+test('a signed token is found when it is glued to what comes before it', () => {
+  const t = fake.jwt();
+  for (const lead of ['Bearer%20', 'token%3D', '\\n', 'x', 'abc123']) assert.ok(scanText(lead + t).some((f) => f.rule === 'jwt'), lead);
+});

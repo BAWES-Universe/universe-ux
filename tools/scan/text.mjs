@@ -47,7 +47,6 @@ function probesOf(line) {
 const EVERY_MATCH = SECRET_RULES.map((r) => ({ ...r, all: new RegExp(r.re.source, r.re.flags.includes('g') ? r.re.flags : `${r.re.flags}g`) }));
 
 const isTokenChar = (c) => (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c === '_' || c === '-';
-const isWordChar = (c) => c !== undefined && /[A-Za-z0-9_]/.test(c);
 const runEnd = (line, from) => { let i = from; while (i < line.length && isTokenChar(line[i])) i += 1; return i; };
 
 /** Signed tokens (three dot-separated parts, the first two starting eyJ), of any length, found in one pass along the line. */
@@ -57,7 +56,7 @@ export function jwtsIn(line) {
   for (;;) {
     const i = line.indexOf('eyJ', at);
     if (i === -1) break;
-    if (isWordChar(line[i - 1])) { at = i + 1; continue; }
+    // No boundary is required before "eyJ": a token glued to what precedes it (%20, \\n, a prefix) is still a token.
     const e1 = runEnd(line, i);
     // Later starts inside the same run would be judged the same way and are never stronger, so the walk moves past it.
     at = Math.max(e1, i + 3);
