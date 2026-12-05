@@ -3,7 +3,7 @@
 // Output is deterministic: the same records always give the same bytes (no clock, no randomness).
 
 import { createHash } from 'node:crypto';
-import { AREA_LETTERS, STATUSES, FLAGS, EVIDENCE_LABELS, MATURITIES, CHECK_RESULTS, INDEX_VERSION } from './constants.mjs';
+import { AREA_LETTERS, STATUSES, FLAGS, EVIDENCE_LABELS, MATURITIES, ALL_MATURITIES, CHECK_RESULTS, INDEX_VERSION } from './constants.mjs';
 
 const KINDS = ['surface', 'state', 'transition', 'journey'];
 const PLURAL = { surface: 'surfaces', state: 'states', transition: 'transitions', journey: 'journeys' };
@@ -19,8 +19,10 @@ export const fingerprint = (v) => createHash('sha256').update(canonical(v)).dige
 const asList = (x) => (x === undefined || x === null ? [] : Array.isArray(x) ? x : [x]);
 const isHeldBack = (e) => e.public === 'no' || e.public === false;
 
-/** A record is Unverified until something has run: no evidence and no check beyond being written down. */
-export const isUnverified = (d) => !(d.evidence?.length || d.checks?.length);
+/** A record is Unverified until something has run: no evidence and no check that actually ran.
+ *  `not run`, `skipped` and `known gap` say nothing ran; a pass, a retry pass, a failure or a manual check did. */
+const RAN = new Set(['first pass', 'passed on retry', 'failed', 'manual']);
+export const isUnverified = (d) => !(d.evidence?.length || (d.checks ?? []).some((c) => RAN.has(c.result)));
 
 function zeroCounts() {
   return {
@@ -31,7 +33,7 @@ function zeroCounts() {
     unverified: 0,
     evidence_labels: Object.fromEntries(EVIDENCE_LABELS.map((s) => [s, 0])),
     pictures_held_back: 0,
-    journeys_by_maturity: Object.fromEntries([...MATURITIES, 'Superseded', 'Unreviewed', 'unset'].map((s) => [s, 0])),
+    journeys_by_maturity: Object.fromEntries([...ALL_MATURITIES, 'unset'].map((s) => [s, 0])),
     check_results: Object.fromEntries(CHECK_RESULTS.map((s) => [s, 0])),
     epics: {},
   };
@@ -94,7 +96,7 @@ export function buildIndex(model) {
     index_version: INDEX_VERSION,
     fingerprint: fp,
     note: 'Generated from the records. Never edit by hand. Fetch records.json for the full text and export.md for one readable file.',
-    vocabulary: { statuses: STATUSES, flags: FLAGS, evidence_labels: EVIDENCE_LABELS, maturities: MATURITIES, check_results: CHECK_RESULTS },
+    vocabulary: { statuses: STATUSES, flags: FLAGS, evidence_labels: EVIDENCE_LABELS, maturities: ALL_MATURITIES, check_results: CHECK_RESULTS },
     areas: model.areas.map(({ body, ...a }) => a),
     coverage: model.coverage,
     records: model.records.map((r) => ({
@@ -143,7 +145,7 @@ export function buildExport(model, index) {
   L.push('');
   L.push(`Generated from the records. Never edited by hand. Index version ${index.index_version}, fingerprint \`${index.fingerprint}\`.`);
   L.push('');
-  L.push('Vocabulary. Status: ' + STATUSES.join(', ') + '. Flags: ' + FLAGS.join(', ') + '. Evidence labels: ' + EVIDENCE_LABELS.join(', ') + '. Maturity: ' + MATURITIES.join(', ') + '. "Unverified" means nothing has run yet.');
+  L.push('Vocabulary. Status: ' + STATUSES.join(', ') + '. Flags: ' + FLAGS.join(', ') + '. Evidence labels: ' + EVIDENCE_LABELS.join(', ') + '. Maturity: ' + ALL_MATURITIES.join(', ') + '. "Unverified" means nothing has run yet.');
   L.push('');
   L.push('## Coverage');
   L.push('');

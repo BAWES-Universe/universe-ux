@@ -44,7 +44,7 @@ Missing evidence never passes. `npm run validate` refuses a status that is not b
 
 | Status | Needs |
 |---|---|
-| Discovered | A permanent name (the id), an owner (the area's), and a way to reach it (`reach`) |
+| Discovered | A permanent name (the id) and the area's owner. For a surface, state or transition, `reach` (a way to get there) is expected and its absence is a warning; a journey is its own path, so it needs none |
 | Observed | An evidence entry labelled CAPTURED with a date: a dated, untouched picture of the real product |
 | Interactive | An evidence entry labelled BUILT RENDER with a date: the real part rendered with made-up data. Not proof of a journey |
 | Checked | A check with result `first pass`, with `revisions` pinning the platform, the game or Orbit, and the browser. A pass on retry, a skip or a blank does not count |
@@ -77,7 +77,7 @@ The viewer's Switch, Language, Role, State and Network controls come from the va
 
 ## Pictures
 
-Only cleaned copies go under `media/`. The scan checks the pictures and their hidden details. Pixels are not read: look at every picture before it is committed.
+Only cleaned copies go under `media/`. A scan of pictures and their hidden details is added in a separate change. Until it is merged, nothing checks hidden metadata: inspect and strip it by hand. Pixels are never read: look at every picture before it is committed.
 
 ## Commands
 

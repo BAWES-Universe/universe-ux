@@ -14,6 +14,8 @@ export const EVIDENCE_LABELS = ['CAPTURED', 'BUILT RENDER', 'RECONSTRUCTED', 'MO
 
 // Which side of the product a step or journey describes.
 export const MATURITIES = ['Today', 'Proposed', 'Candidate'];
+// Every value a record may carry. The index and the export advertise all of them.
+export const ALL_MATURITIES = [...MATURITIES, 'Superseded', 'Unreviewed'];
 
 // Results are never flattened. "first pass" is the only result that counts as Checked.
 export const CHECK_RESULTS = ['first pass', 'passed on retry', 'failed', 'skipped', 'known gap', 'manual', 'not run'];

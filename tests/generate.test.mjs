@@ -73,3 +73,28 @@ test('the generator refuses to run on bad records', async () => {
     assert.throws(() => execFileSync('node', ['tools/generate.mjs', '--root', t.dir, '--out', t.dir + '/gen'], { stdio: 'pipe' }), /Not generating/);
   } finally { t.done(); }
 });
+
+test('a record whose only checks are "not run" or "skipped" stays Unverified; a retry pass does not', async () => {
+  const { isUnverified } = await import('../tools/lib/generate.mjs');
+  assert.equal(isUnverified({ checks: [{ result: 'not run' }, { result: 'skipped' }, { result: 'known gap' }] }), true);
+  assert.equal(isUnverified({}), true);
+  assert.equal(isUnverified({ checks: [{ result: 'passed on retry' }] }), false);
+  assert.equal(isUnverified({ evidence: [{ label: 'MOCK' }] }), false);
+});
+
+test('the index advertises every maturity a record may carry', () => {
+  const t = tempRoot();
+  try {
+    const idx = JSON.parse(gen(t.dir)['index.json']);
+    assert.deepEqual(idx.vocabulary.maturities, ['Today', 'Proposed', 'Candidate', 'Superseded', 'Unreviewed']);
+  } finally { t.done(); }
+});
+
+test('indentation at the start of a body survives into the records and the export', () => {
+  const t = tempRoot();
+  try {
+    put(t.dir, 'records/a/A-S09.md', '---\nid: A-S09\nkind: surface\narea: A\ntitle: T\nstatus: Discovered\nreach: x\n---\n\n    example()\n');
+    const out = gen(t.dir);
+    assert.match(JSON.parse(out['records.json']).records.find((r) => r.id === 'A-S09').body, /^ {4}example\(\)$/);
+  } finally { t.done(); }
+});

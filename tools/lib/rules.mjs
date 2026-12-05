@@ -69,7 +69,9 @@ export function checkModel(model, root) {
 
   const refOk = (file, path, value) => {
     if (typeof value !== 'string') return;
-    if (/^IMP-\d+$/.test(value) && !importIds.has(value)) out.push(err(file, path, `refers to ${value}, which is not in imports/`));
+    const impFile = /^imports\/(IMP-\d+)\.md$/.exec(value);
+    if (impFile && !importIds.has(impFile[1])) out.push(err(file, path, `refers to ${value}, which is not in imports/`));
+    else if (/^IMP-\d+$/.test(value) && !importIds.has(value)) out.push(err(file, path, `refers to ${value}, which is not in imports/`));
     else if (/^Q-\d+$/.test(value) && !queueIds.has(value)) out.push(err(file, path, `refers to ${value}, which is not in queue/`));
     else if (/^media\//.test(value) && !existsSync(join(root, value))) out.push(err(file, path, `refers to ${value}, which does not exist. A held-back picture uses \`public: no\` and an import id as source`));
     else if (/^records\//.test(value) && !existsSync(join(root, value))) out.push(err(file, path, `refers to ${value}, which does not exist`));
@@ -121,7 +123,7 @@ export function checkModel(model, root) {
         refOk(f, `steps[${i}].frames[${j}].image`, fr.image);
       }
       if (s.moved_to) {
-        const known = (d.counterparts ?? []).some((c) => (byId.get(c)?.data.steps ?? []).some((x) => x.id === s.moved_to));
+        const known = (d.counterparts ?? []).some((c) => { const o = byId.get(c); return o?.ok && (o.data.steps ?? []).some((x) => x.id === s.moved_to); });
         if (!known) out.push(warn(f, `steps[${i}].moved_to`, `"${s.moved_to}" is not a step id in any counterpart`));
       }
     }
