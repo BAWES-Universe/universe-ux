@@ -1,0 +1,10 @@
+# Who must review a change to the checks themselves. Takes effect when "Require review from Code Owners"
+# is switched on for main (a repository setting, not something a pull request can change).
+/.github/            @BAWES
+/tools/scan.mjs      @BAWES
+/tools/scan/         @BAWES
+/tools/scan-selftest.mjs @BAWES
+/tools/check-links.mjs @BAWES
+/.uxscan.json        @BAWES
+/tests/scan*          @BAWES
+/tests/links.test.mjs @BAWES

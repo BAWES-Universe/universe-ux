@@ -1,0 +1,110 @@
+name: scan
+
+# The secret and privacy scan, the link check and the scan's own self-test.
+#
+# Safety, in plain words:
+#   - It runs on GitHub's own disposable machines. Never a self-hosted runner.
+#   - `pull_request` only. Never `pull_request_target`, so a fork's code never gets a write token or any secret.
+#   - Read-only token (contents: read), no secrets used, nothing deployed, nothing written back.
+#   - In the `scan` job, the scanner and the link checker that judge a pull request come from the BASE branch, not
+#     from the pull request, so a pull request cannot weaken the check that judges it. That job only reads the
+#     pull request's files with git; it never runs them. (Until the scanner exists on the base branch, the first
+#     run says so, and uses the pull request's own copy: see docs/ci.md.)
+#   - The separate `tests` job DOES run the pull request's own tests and the modules they import. It is the one place
+#     pull request code runs, so it has no secrets, a read-only token and no deploy access, on a disposable machine.
+#   - The log never prints a full match: a public run's log is public.
+on:
+  pull_request:
+    # `edited` is included because the scan reads the pull request's title and description: editing either one
+    # must start a new scan, or a credential could be added after a passing run.
+    types: [opened, synchronize, reopened, edited]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: scan-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  scan:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Check out the pull request's commits, with all of their history
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+          path: pr
+
+      - name: Check out the trusted checks from the base branch
+        if: github.event_name == 'pull_request'
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          persist-credentials: false
+          path: trusted
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+
+      - name: Choose which checks to run
+        id: pick
+        run: |
+          set -eu
+          if [ -f trusted/tools/scan.mjs ]; then
+            echo "dir=trusted" >> "$GITHUB_OUTPUT"
+            echo "Using the scanner from the base branch."
+          else
+            echo "dir=pr" >> "$GITHUB_OUTPUT"
+            echo "::notice title=First run::The base branch has no scanner yet, so this run uses the scanner in the pull request. After this is merged, every pull request is judged by the base branch's scanner."
+          fi
+
+      - name: Prove the scan works (plants a fake key, expects a block, then a pass)
+        env:
+          DIR: ${{ steps.pick.outputs.dir }}
+        run: node "$DIR/tools/scan-selftest.mjs"
+
+      - name: Scan every new file, every earlier version, commit messages, names, links, pictures and details
+        env:
+          DIR: ${{ steps.pick.outputs.dir }}
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -eu
+          node "$DIR/tools/scan.mjs" --repo pr --base "$BASE" --head "$HEAD_SHA" \
+            --config "$DIR/.uxscan.json" --event "$GITHUB_EVENT_PATH" --summary "$GITHUB_STEP_SUMMARY"
+
+      - name: Check links (relative links block; external links block only on 404 or 410)
+        env:
+          DIR: ${{ steps.pick.outputs.dir }}
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -eu
+          # -z and -d '' keep file names with spaces, accents or quotes exact. R means a renamed file, whose new
+          # links must be checked too.
+          mapfile -d '' -t CHANGED < <(git -C pr diff -z --name-only --diff-filter=AMR "$BASE...$HEAD_SHA" -- '*.md' 2>/dev/null || true)
+          if [ "${#CHANGED[@]}" -gt 0 ]; then
+            node "$DIR/tools/check-links.mjs" --root pr --external --only "${CHANGED[@]}"
+          else
+            node "$DIR/tools/check-links.mjs" --root pr
+          fi
+
+  tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+      - name: Unit tests for the scan and the link check
+        run: node --test tests/scan-*.test.mjs tests/links.test.mjs

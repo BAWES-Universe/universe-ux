@@ -1,0 +1,65 @@
+{
+  "allow_emails": [],
+  "allow": [
+    {
+      "rule": "insecure-link",
+      "fingerprint": "397b7ffb9752",
+      "reason": "Standard AGPL v3 license text in LICENSE (http://fsf.org/). The license text must not be altered."
+    },
+    {
+      "rule": "insecure-link",
+      "fingerprint": "d6f42b9f4d50",
+      "reason": "Standard AGPL v3 license text in LICENSE (http://www.gnu.org/licenses/). The license text must not be altered."
+    },
+    {
+      "rule": "insecure-link",
+      "fingerprint": "27836983fca3",
+      "reason": "tools/serve.mjs (viewer PR #5, in its history): a placeholder base used only to parse the path of a request to the local, localhost-only preview server. Nothing is fetched from it."
+    },
+    {
+      "rule": "insecure-link",
+      "fingerprint": "dcbb80d481db",
+      "reason": "tests/schema.test.mjs (PR #1): a deliberately wrong link used as a test input for the link-shape check. Nothing is fetched."
+    },
+    {
+      "rule": "dangerous-link",
+      "fingerprint": "8b1243599f6a",
+      "reason": "tests/viewer-lib.test.mjs (viewer PR #5): a javascript: link used as a test input to prove the viewer refuses to turn it into a link."
+    },
+    {
+      "rule": "insecure-link",
+      "fingerprint": "56b8a81a155c",
+      "reason": "tests/viewer-lib.test.mjs (viewer PR #5): an http:// link used as a test input to prove the viewer keeps only https links."
+    },
+    {
+      "rule": "email",
+      "fingerprint": "0719e72e7140",
+      "reason": "tests/viewer-lib.test.mjs (viewer PR #5): a made-up address on a real-looking domain, used as a test input for the leak warning."
+    },
+    {
+      "rule": "insecure-link",
+      "fingerprint": "c839cbd0cdd7",
+      "reason": "tests/links.test.mjs (PR #4, one earlier commit only): a scheme-skipping test input, now built at run time. Nothing is fetched or run."
+    },
+    {
+      "rule": "insecure-link",
+      "fingerprint": "25057ee6317a",
+      "reason": "tests/links.test.mjs (PR #4, one earlier commit only): a scheme-skipping test input, now built at run time. Nothing is fetched or run."
+    },
+    {
+      "rule": "dangerous-link",
+      "fingerprint": "1ca8340c49ff",
+      "reason": "tests/links.test.mjs (PR #4, one earlier commit only): a scheme-skipping test input, now built at run time. Nothing is fetched or run."
+    },
+    {
+      "rule": "insecure-link",
+      "fingerprint": "88d8d8c860fa",
+      "reason": "tools/scan.mjs (PR #4, two earlier commits only): the standard SVG namespace name in a code comment and pattern, now built from parts. Nothing is fetched."
+    },
+    {
+      "rule": "secret-assignment",
+      "fingerprint": "d620c1b43b9f",
+      "reason": "tests/scan-text.test.mjs (PR #4, earlier commits only): a made-up random-looking test value next to the name Key, now built from parts. It is not a credential."
+    }
+  ]
+}
