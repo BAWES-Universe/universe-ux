@@ -42,7 +42,13 @@ export function comparePage(ctx, id, query) {
   const setWidth = (w, soon = false) => { if (!live()) return; q.w = String(clampWidth(w)); sim = reduce(sim, { type: 'width', width: clampWidth(w) }); save(); if (soon && pointerDown) afterPointer = () => { if (live()) draw(true); }; else draw(true); };
 
   let pendingFocus = null;
-  const draw = (keep) => { pendingFocus = document.activeElement?.dataset?.k ?? null; paint(keep); };
+  let pendingCaret = null;
+  const draw = (keep) => {
+    const a = document.activeElement;
+    pendingFocus = a?.dataset?.k ?? null;
+    pendingCaret = a && typeof a.selectionStart === 'number' ? [a.selectionStart, a.selectionEnd] : null;
+    paint(keep);
+  };
   function paint(keep) {
     const y = window.scrollY;
     const o = parseCompare(q);
@@ -117,7 +123,7 @@ export function comparePage(ctx, id, query) {
         document.querySelector('ul.checks')?.replaceWith(checksList(checks(sim)));
       }
       function chatPane(cid, assumed) {
-        const composer = h('input', { class: 'u-draft', type: 'text', value: cid === 'c1' ? sim.draft : '', placeholder: c.message, 'aria-label': c.message, dir: 'auto', maxlength: String(DRAFT_MAX),
+        const composer = h('input', { class: 'u-draft', type: 'text', value: cid === 'c1' ? sim.draft : '', placeholder: c.message, 'aria-label': c.message, dir: 'auto', 'data-k': k('draft', cid), maxlength: String(DRAFT_MAX),
           oninput: (e) => { if (cid !== 'c1') return; sim = reduce(sim, { type: 'draft', text: e.target.value }); draftChanged(e.target); } });
         return h('div', { class: 'u-chat' },
           assumed ? h('div', { class: 'u-assumed' }, h('b', {}, c.assumedTitle), h('span', {}, ` ${c.assumedText}`)) : null,
@@ -162,8 +168,8 @@ export function comparePage(ctx, id, query) {
       warn.hidden = !msg; warn.textContent = msg; blocked = Boolean(msg);
       open.setAttribute('href', blocked ? '#/compare' : suggestion.url(d)); open.setAttribute('aria-disabled', String(blocked));
     };
-    const verdictSel = h('select', { name: 'verdict', 'aria-label': 'What happened', onchange: (e) => { fb.verdict = e.target.value; refresh(); } }, VERDICTS.map((x) => h('option', { value: x, selected: fb.verdict === x }, x)));
-    const note = h('textarea', { name: 'note', rows: 3, maxlength: 1500, dir: 'auto', 'aria-label': 'What you saw', oninput: (e) => { fb.text = e.target.value; refresh(); } }); note.value = fb.text;
+    const verdictSel = h('select', { name: 'verdict', 'data-k': 'fb:verdict', 'aria-label': 'What happened', onchange: (e) => { fb.verdict = e.target.value; refresh(); } }, VERDICTS.map((x) => h('option', { value: x, selected: fb.verdict === x }, x)));
+    const note = h('textarea', { name: 'note', 'data-k': 'fb:note', rows: 3, maxlength: 1500, dir: 'auto', 'aria-label': 'What you saw', oninput: (e) => { fb.text = e.target.value; refresh(); } }); note.value = fb.text;
     copy.addEventListener('click', async () => { try { await navigator.clipboard.writeText(suggestion.asText(draft())); copy.textContent = 'Copied'; } catch { copy.textContent = 'Copy failed: select the text above'; } });
     const feedback = h('div', { class: 'tile cmpside' }, h('h3', {}, 'Say what you saw'),
       h('p', { class: 'small mut' }, 'The page adds the layout, width, language, screen and your taps. You see the exact public text first. Nothing is sent from here: GitHub opens with it filled in.'),
@@ -185,7 +191,9 @@ export function comparePage(ctx, id, query) {
     if (pendingFocus) {
       const t = document.querySelector(`[data-k="${CSS.escape(pendingFocus)}"]`);
       // a control that is now disabled (Back with nothing left to go back to) cannot hold focus: keep it on the panels instead of dropping it to the page
-      (t && !t.disabled ? t : document.querySelector('.cmpframes'))?.focus({ preventScroll: true });
+      const to = t && !t.disabled ? t : document.querySelector('.cmpframes');
+      to?.focus({ preventScroll: true });
+      if (to === t && pendingCaret && typeof t.setSelectionRange === 'function') { try { t.setSelectionRange(pendingCaret[0], pendingCaret[1]); } catch { /* not a text box */ } }
     }
     if (keep) window.scrollTo(0, y);
     document.title = `${id} · compare the layouts · Universe UX`;
