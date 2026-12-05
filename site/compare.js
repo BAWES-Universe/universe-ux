@@ -23,7 +23,8 @@ export function comparePage(ctx, id, query) {
   const q = { ...query };
   const opts = parseCompare(q);
   const key = `${opts.start}|${opts.lang}`;
-  if (!sim || key !== simKey) { sim = initialState(opts.start, opts.lang); simKey = key; }
+  // every visit to the page starts fresh: nothing from an earlier visit (taps, wrong turns, draft feedback) carries over
+  sim = initialState(opts.start, opts.lang); simKey = key; fb = { verdict: VERDICTS[0], text: '' };
   const widthNow = () => (q.w ? clampWidth(q.w) : Math.max(WIDTH_MIN, Math.min(430, document.documentElement.clientWidth - 32)));
   const save = () => history.replaceState(null, '', buildHash('compare', { id, query: q }));
   const dispatch = (a) => { sim = reduce(sim, a); draw(true); };
@@ -161,10 +162,14 @@ export function comparePage(ctx, id, query) {
       h('div', { class: 'chips' }, labelTag('MOCK'), h('span', { class: 'tag hold' }, 'Sample data'), h('span', { class: 'tag hold' }, 'Made-up names, nothing private')),
       h('p', { class: 'mut' }, `Same sample chat, Bricks and goals in every layout. Change the panel width and the layout follows the panel, not your screen (it splits into two columns from ${BREAKPOINT} px, a number taken from the review and not yet checked in the real app). “All three” shows them side by side, and a tap in one moves all three.`));
 
-    chrome('compare', h('div', { class: 'page cmp' }, intro, controls, scaleNote, h('div', { class: 'cmpgrid' }, h('div', { class: 'cmpframes' }, frames), h('div', { class: 'cmpsides' }, tasks, feedback, gaps))));
+    chrome('compare', h('div', { class: 'page cmp' }, intro, controls, scaleNote, h('div', { class: 'cmpgrid' }, h('div', { class: 'cmpframes', tabindex: '-1' }, frames), h('div', { class: 'cmpsides' }, tasks, feedback, gaps))));
     refresh();
     fit(scaleNote);
-    if (pendingFocus) document.querySelector(`[data-k="${CSS.escape(pendingFocus)}"]`)?.focus({ preventScroll: true });
+    if (pendingFocus) {
+      const t = document.querySelector(`[data-k="${CSS.escape(pendingFocus)}"]`);
+      // a control that is now disabled (Back with nothing left to go back to) cannot hold focus: keep it on the panels instead of dropping it to the page
+      (t && !t.disabled ? t : document.querySelector('.cmpframes'))?.focus({ preventScroll: true });
+    }
     if (keep) window.scrollTo(0, y);
     document.title = `${id} · compare the layouts · Universe UX`;
   }
