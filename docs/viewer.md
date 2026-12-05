@@ -19,9 +19,21 @@ The build refuses to run when the records fail validation. Nothing here deploys 
 
 ## Safe by construction
 
-- Strict Content Security Policy (`default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:`). No inline script and no inline style, which `tests/build-site.test.mjs` checks.
+- Strict Content Security Policy (`default-src 'none'; script-src 'self' <Sentry hosts>; style-src 'self'; img-src 'self' data:`). No inline script and no inline style, which `tests/build-site.test.mjs` checks. The only outside file is the Sentry loader (see below).
 - Record text is only ever put into the page with `textContent`. Markdown is turned into plain blocks, and a link is kept only when it is `https://` or an in-page `#/` route.
 - `frame-ancestors` cannot be set in a meta tag. When the site is hosted, the host must send `Content-Security-Policy: ... frame-ancestors 'none'`, `X-Content-Type-Options: nosniff` and a referrer policy as response headers. `tools/serve.mjs` does this locally and is the reference.
+
+## Error monitoring (Sentry)
+
+The viewer reports its own runtime errors and traces to Sentry through the **Loader Script**, so the viewer stays free of a package or a build step.
+
+- `site/sentry-config.js` loads first and defines `window.sentryOnLoad`; the loader in `index.html` then calls it. A script tag cannot hold the config because the policy forbids inline script.
+- The key in the loader address is a public, send-only client key. It is meant to be in the repo.
+- On: errors, tracing (all traces), logs. Off: session replay (also off in the project's loader settings), personal data.
+- Before anything is sent: the user, cookies, headers and body are removed, addresses lose their query part, and console and typed-input breadcrumbs are dropped. No tracing header is added to any request, since the viewer only talks to itself.
+- The policy is opened only for Sentry: scripts from `js.sentry-cdn.com` and `browser.sentry-cdn.com`, connections to `o70039.ingest.us.sentry.io`. `index.html` and `tools/serve.mjs` carry the same policy, and a test checks that they match.
+- If the loader is blocked (an ad blocker, no network) the viewer works the same and is simply not monitored.
+- Whether Sentry's logs arrive depends on the loader bundle Sentry serves for this project. `enableLogs` is set, and it does nothing if the bundle has no logs support.
 
 ## Known gaps
 
