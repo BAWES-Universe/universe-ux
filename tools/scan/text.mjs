@@ -23,7 +23,11 @@ function finding(severity, rule, message, line, match) {
   return { severity, rule, message, line, redacted: redact(match), fingerprint: fingerprint(rule, match) };
 }
 
-const isPrivateHost = (h) => /^(localhost|.*\.local|.*\.internal|.*\.lan|.*\.corp|.*\.intranet)$/i.test(h) || /^(10\.|127\.|192\.168\.|169\.254\.|172\.(1[6-9]|2\d|3[01])\.)/.test(h) || h === '0.0.0.0' || h === '[::1]';
+// Private by name, or by address. The ranges apply only to a whole IPv4 address: a public name that merely starts with digits
+// (10.example.com) is not private.
+const isPrivateHost = (h) => /^(localhost|.*\.local|.*\.internal|.*\.lan|.*\.corp|.*\.intranet)$/i.test(h)
+  || (/^\d{1,3}(?:\.\d{1,3}){3}$/.test(h) && /^(10\.|127\.|192\.168\.|169\.254\.|172\.(1[6-9]|2\d|3[01])\.|0\.0\.0\.0$)/.test(h))
+  || h === '[::1]';
 
 // A long line is read in full, in overlapping pieces, so padding in front of a key cannot hide it.
 // The overlap is longer than any token the rules look for.
@@ -68,10 +72,12 @@ export function jwtsIn(line) {
   return found;
 }
 
-/** Links with a name and password in the address (a name, a colon and a password before the host), found in one pass. A database link also counts as one. */
+/** Links with a name and password in the address (a name, a colon and a password before the host), found in one pass.
+ * The password may hold "@" or "/" (the last "@" of the address ends the login). A database link also counts. */
 export function credentialLinksIn(line) {
   const found = [];
   let at = 0;
+  let tokenEnd = -1; let lastAt = -1; // one address is measured once, however many "://" sit inside it
   for (;;) {
     const k = line.indexOf('://', at);
     if (k === -1) break;
@@ -81,17 +87,17 @@ export function credentialLinksIn(line) {
     while (s < k && !/[A-Za-z]/.test(line[s])) s += 1;
     const scheme = line.slice(s, k);
     if (scheme.length < 2) continue;
-    let j = k + 3;
-    while (j < line.length && !/[\s/'"<>@]/.test(line[j])) j += 1;
-    if (line[j] !== '@') continue;
-    const userinfo = line.slice(k + 3, j);
+    if (k + 3 > tokenEnd) {
+      tokenEnd = k + 3;
+      while (tokenEnd < line.length && !/[\s'"<>]/.test(line[tokenEnd])) tokenEnd += 1;
+      lastAt = line.lastIndexOf('@', tokenEnd - 1);
+    }
+    if (lastAt < k + 3 || lastAt + 1 >= tokenEnd) continue;
+    const userinfo = line.slice(k + 3, lastAt);
     const colon = userinfo.indexOf(':');
-    if (colon < 1 || colon > 80 || userinfo.length - colon - 1 < 3) continue;
-    let end = j + 1;
-    while (end < line.length && !/[\s'"<>]/.test(line[end])) end += 1;
-    if (end === j + 1) continue;
-    found.push({ match: line.slice(s, end), scheme: scheme.toLowerCase() });
-    at = end;
+    if (colon < 1 || colon > 80 || userinfo.slice(0, colon).includes('/') || userinfo.length - colon - 1 < 3) continue;
+    found.push({ match: line.slice(s, tokenEnd), scheme: scheme.toLowerCase() });
+    at = tokenEnd;
   }
   return found;
 }

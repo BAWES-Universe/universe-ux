@@ -135,3 +135,18 @@ test('a call to a function and a name made of dotted words are not values', () =
   assert.ok(blocked(j('const api', 'Key = "Zk3pQ8vLm2XwR7nB4tYh9s";')).includes('secret-assignment'));
   assert.ok(blocked(j('to', 'ken = "Zk3pQ8vLm2XwR7nB4tYh9s.dotted9X"')).includes('secret-assignment'));
 });
+
+test('a public name that starts with private-looking digits is not a private address', () => {
+  assert.ok(blocked(`${H}10.sample.org/a`).includes('insecure-link'));
+  assert.ok(blocked(`${H}127.sample.org/a`).includes('insecure-link'));
+  assert.deepEqual(blocked(`${H}10.1.2.3/a`), []);
+  assert.deepEqual(blocked(`${H}192.168.0.5:8080/a`), []);
+  assert.deepEqual(blocked(`${H}localhost:3000/a`), []);
+});
+
+test('a password with an at sign or a slash in it is still found', () => {
+  assert.ok(blocked(j('postgres', '://admin:p@ss1word@db.example.com/app')).includes('database-url'));
+  assert.ok(blocked(j('postgres', '://admin:pa/ss1word@db.example.com/app')).includes('credential-url'));
+  assert.ok(!blocked(`${HS}example.com/contact:me@example.org`).includes('credential-url'));
+  assert.ok(!blocked(`${HS}example.com/a/b:cdef@x.example.org`).includes('credential-url'));
+});
