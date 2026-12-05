@@ -41,20 +41,20 @@ export function comparePage(ctx, id, query) {
     const c = COPY[o.lang];
     const layouts = o.layout === 'all' ? LAYOUTS.map((l) => l.id) : [o.layout];
 
-    const seg = (label, items, current, on) => h('div', { class: 'grp' }, h('span', {}, label), h('div', { class: 'seg', role: 'group', 'aria-label': label }, items.map(([v, t]) => h('button', { type: 'button', 'aria-pressed': String(current === v), onclick: () => on(v) }, t))));
+    const seg = (label, items, current, on) => h('div', { class: 'grp' }, h('span', {}, label), h('div', { class: 'seg', role: 'group', 'aria-label': label }, items.map(([v, t]) => h('button', { type: 'button', 'data-k': `ctl:${label}:${v}`, 'aria-pressed': String(current === v), onclick: () => on(v) }, t))));
     const widthRow = h('div', { class: 'grp wrap' }, h('span', {}, 'Panel width'),
-      h('button', { class: 'btn', type: 'button', 'aria-label': 'One pixel narrower', onclick: () => setWidth(width - 1) }, '−1'),
-      h('input', { class: 'wnum', type: 'number', min: WIDTH_MIN, max: WIDTH_MAX, step: 1, value: width, 'aria-label': 'Panel width in pixels', onchange: (e) => setWidth(e.target.value) }),
-      h('button', { class: 'btn', type: 'button', 'aria-label': 'One pixel wider', onclick: () => setWidth(width + 1) }, '+1'),
-      h('input', { class: 'wrange', type: 'range', min: WIDTH_MIN, max: WIDTH_MAX, step: 1, value: width, 'aria-label': 'Panel width slider', oninput: (e) => { const n = e.target.parentElement.querySelector('.wnum'); if (n) n.value = e.target.value; }, onchange: (e) => setWidth(e.target.value) }),
-      h('div', { class: 'seg', role: 'group', 'aria-label': 'Width presets' }, PRESET_WIDTHS.map((w) => h('button', { type: 'button', 'aria-pressed': String(w === width), onclick: () => setWidth(w) }, String(w)))));
+      h('button', { class: 'btn', type: 'button', 'data-k': 'ctl:w-1', 'aria-label': 'One pixel narrower', onclick: () => setWidth(width - 1) }, '−1'),
+      h('input', { class: 'wnum', 'data-k': 'ctl:wnum', type: 'number', min: WIDTH_MIN, max: WIDTH_MAX, step: 1, value: width, 'aria-label': 'Panel width in pixels', onchange: (e) => setWidth(e.target.value) }),
+      h('button', { class: 'btn', type: 'button', 'data-k': 'ctl:w+1', 'aria-label': 'One pixel wider', onclick: () => setWidth(width + 1) }, '+1'),
+      h('input', { class: 'wrange', 'data-k': 'ctl:wrange', type: 'range', min: WIDTH_MIN, max: WIDTH_MAX, step: 1, value: width, 'aria-label': 'Panel width slider', oninput: (e) => { const n = e.target.parentElement.querySelector('.wnum'); if (n) n.value = e.target.value; }, onchange: (e) => setWidth(e.target.value) }),
+      h('div', { class: 'seg', role: 'group', 'aria-label': 'Width presets' }, PRESET_WIDTHS.map((w) => h('button', { type: 'button', 'data-k': `ctl:preset:${w}`, 'aria-pressed': String(w === width), onclick: () => setWidth(w) }, String(w)))));
 
     const controls = h('div', { class: 'ctl cmpctl' },
       seg('Layout', [...LAYOUTS.map((l) => [l.id, l.label]), ['all', 'All three']], o.layout, (v) => setQuery({ layout: v })),
       widthRow,
       seg('Language', LANGS.map((l) => [l, COPY[l].name]), o.lang, (v) => setQuery({ lang: v })),
       seg('Start', STARTS.map((x) => [x.id, x.id === 'chat' ? 'Chat open' : 'Nothing open']), o.start, (v) => setQuery({ start: v })),
-      h('div', { class: 'grp' }, h('button', { class: 'btn', type: 'button', onclick: () => { sim = initialState(o.start, o.lang); draw(true); } }, 'Reset'), h('button', { class: 'btn', type: 'button', onclick: () => dispatch({ type: 'savedLink' }) }, 'Open the saved Goals link')));
+      h('div', { class: 'grp' }, h('button', { class: 'btn', type: 'button', 'data-k': 'ctl:reset', onclick: () => { sim = initialState(o.start, o.lang); draw(true); } }, 'Reset'), h('button', { class: 'btn', type: 'button', 'data-k': 'ctl:saved', onclick: () => dispatch({ type: 'savedLink' }) }, 'Open the saved Goals link')));
 
     const frames = layouts.map((lid) => frame(lid));
     function frame(lid) {
