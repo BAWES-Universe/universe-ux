@@ -53,6 +53,26 @@ test('navigation and request breadcrumbs lose the query part of their addresses'
   assert.equal(f.data.method, 'GET');
 });
 
+test('a whole transaction, its spans, breadcrumbs and logs leave without what was searched for or which record was opened', () => {
+  const o = load();
+  const q = 'http://127.0.0.1:4173/#/search?q=zebraquartz%20mangoplinth';
+  const tx = o.beforeSendTransaction({
+    transaction: '/', request: { url: q },
+    contexts: { trace: { data: { 'url.full': q, 'sentry.op': 'navigation' } } },
+    spans: [{ description: q, data: { 'url.full': 'http://127.0.0.1:4173/#/r/A-J04', url: 'http://127.0.0.1:4173/?x=kiwi#/r/A-J04' } }],
+    breadcrumbs: [{ category: 'navigation', data: { from: '/#/r/A-J04', to: '/#/search?q=zebraquartz' } }],
+  });
+  const text = JSON.stringify(tx);
+  assert.doesNotMatch(text, /zebraquartz|mangoplinth|A-J04|kiwi|\?q=/);
+  assert.match(text, /#\/search/);
+  assert.match(text, /#\/r"/);
+  const log = o.beforeSendLog({ body: 'opened ' + q, attributes: { page: { value: q, type: 'string' } } });
+  assert.doesNotMatch(JSON.stringify(log), /zebraquartz|\?q=/);
+  const ev = o.beforeSend({ message: 'Why? it broke', request: { url: q }, breadcrumbs: [{ category: 'ui.click', message: 'main > a' }] });
+  assert.doesNotMatch(JSON.stringify(ev), /zebraquartz/);
+  assert.equal(ev.message, 'Why? it broke', 'ordinary text with a question mark is left alone');
+});
+
 test('the page and the local server send the same security policy, opened only for Sentry', () => {
   const meta = /Content-Security-Policy" content="([^"]+)"/.exec(html)[1];
   assert.ok(serve.includes(meta), 'tools/serve.mjs must carry the same policy as index.html');
