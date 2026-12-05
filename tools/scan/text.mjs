@@ -117,6 +117,8 @@ export function scanText(text, opts = {}) {
     const value = m[2];
     if (GENERIC_ASSIGNMENT.placeholder.test(value)) continue;
     if (/^[./~]/.test(value) && /[/]/.test(value)) continue; // a path
+    if (text[m.index + m[0].length] === '(') continue; // a function call, not a value
+    if (/^[A-Za-z]+(?:\.[A-Za-z]+)+$/.test(value)) continue; // words joined by dots (a design token name, a property path)
     if (entropy(value) < GENERIC_ASSIGNMENT.minEntropy) continue;
     const classes = [/[a-z]/, /[A-Z]/, /\d/, /[_\-+/=.~]/].filter((re) => re.test(value)).length;
     if (classes < 2) continue;

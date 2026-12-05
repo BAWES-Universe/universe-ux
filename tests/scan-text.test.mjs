@@ -127,3 +127,11 @@ test('long hostile lines are read in a short time', () => {
     assert.ok(Date.now() - t0 < 4000, `took ${Date.now() - t0} ms for ${text.slice(0, 12)}`);
   }
 });
+
+test('a call to a function and a name made of dotted words are not values', () => {
+  assert.deepEqual(blocked('const token = getAuthTokenFromStorage();'), []);
+  assert.deepEqual(blocked('"token": "typography.body.large.fontFamily"'), []);
+  assert.deepEqual(blocked('secret = loadTheSecretFromVault(env)'), []);
+  assert.ok(blocked(j('const api', 'Key = "Zk3pQ8vLm2XwR7nB4tYh9s";')).includes('secret-assignment'));
+  assert.ok(blocked(j('to', 'ken = "Zk3pQ8vLm2XwR7nB4tYh9s.dotted9X"')).includes('secret-assignment'));
+});
