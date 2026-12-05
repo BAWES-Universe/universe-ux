@@ -14,18 +14,7 @@ Signing in elsewhere and cancelling; expired grants; switching Bricks mid-approv
 
 Each item carries one status: Discovered, Observed, Interactive, Checked or Verified live. Flags: Missing, Stale, Approved exception, Unclassified.
 
-| | Count |
-|---|---|
-| Surfaces | 1 |
-| States | 0 (not listed yet) |
-| Transitions | 0 (not listed yet) |
-| Journeys | 4 |
-| Items flagged Missing | 1 |
-| Unknown (identified gaps) | see records flagged Missing |
-
-Counted by the editor on 2026-12-05 from `records/e/`. These counts will be generated once the index exists; do not edit them by hand after that.
-
-By status: Discovered 5, Observed 0, Interactive 0, Checked 0, Verified live 0.
+Counts of surfaces, states, transitions and journeys, by status and flag, are generated from `records/` by the index and are never typed by hand. Until the generator runs on `main`, use the list below.
 
 ## Surfaces and journeys
 

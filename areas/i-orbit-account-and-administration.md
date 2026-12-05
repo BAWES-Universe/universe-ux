@@ -14,18 +14,7 @@ Passport; account recovery; moderation and bans; ownership transfer; deletion; r
 
 Each item carries one status: Discovered, Observed, Interactive, Checked or Verified live. Flags: Missing, Stale, Approved exception, Unclassified.
 
-| | Count |
-|---|---|
-| Surfaces | 3 |
-| States | 0 (not listed yet) |
-| Transitions | 0 (not listed yet) |
-| Journeys | 0 |
-| Items flagged Missing | 0 |
-| Unknown (identified gaps) | see records flagged Missing |
-
-Counted by the editor on 2026-12-05 from `records/i/`. These counts will be generated once the index exists; do not edit them by hand after that.
-
-By status: Discovered 0, Observed 3, Interactive 0, Checked 0, Verified live 0.
+Counts of surfaces, states, transitions and journeys, by status and flag, are generated from `records/` by the index and are never typed by hand. Until the generator runs on `main`, use the list below.
 
 ## Surfaces and journeys
 
@@ -41,4 +30,4 @@ These are the first records, imported from existing work. An area is not complet
 
 ## Known problems and decisions
 
-- Not listed yet: account recovery, moderation and bans, ownership transfer, deletion, role changes, switching between universes, permission lines across the game and Orbit. All are owed by this area.
+- **Not listed yet, and not counted anywhere** (no record exists for them, so no Missing flag either): account recovery, moderation and bans, ownership transfer, deletion, role changes, switching between universes, permission lines across the game and Orbit. All are owed by this area.

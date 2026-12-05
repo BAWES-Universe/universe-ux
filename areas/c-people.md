@@ -14,18 +14,7 @@ Similar names; family and coworkers; who may contact whom; blocking; who sees wh
 
 Each item carries one status: Discovered, Observed, Interactive, Checked or Verified live. Flags: Missing, Stale, Approved exception, Unclassified.
 
-| | Count |
-|---|---|
-| Surfaces | 1 |
-| States | 0 (not listed yet) |
-| Transitions | 0 (not listed yet) |
-| Journeys | 5 |
-| Items flagged Missing | 3 |
-| Unknown (identified gaps) | see records flagged Missing |
-
-Counted by the editor on 2026-12-05 from `records/c/`. These counts will be generated once the index exists; do not edit them by hand after that.
-
-By status: Discovered 5, Observed 1, Interactive 0, Checked 0, Verified live 0.
+Counts of surfaces, states, transitions and journeys, by status and flag, are generated from `records/` by the index and are never typed by hand. Until the generator runs on `main`, use the list below.
 
 ## Surfaces and journeys
 
@@ -40,7 +29,7 @@ By status: Discovered 5, Observed 1, Interactive 0, Checked 0, Verified live 0.
 | ID | Title | Status | Maturity |
 |---|---|---|---|
 | [C-J01](../records/c/C-J01.md) | See where people are, with one status model | Discovered | Candidate |
-| [C-J02](../records/c/C-J02.md) | Meet a friend when both start outside a room | Discovered | Candidate |
+| [C-J02](../records/c/C-J02.md) | Meet a friend when both start outside a room | Discovered · Missing | Candidate |
 | [C-J03](../records/c/C-J03.md) | A friend hides their room mid-search | Discovered · Missing | Candidate |
 | [C-J04](../records/c/C-J04.md) | A missed call and a safe follow-up | Discovered · Missing | Candidate |
 | [C-J05](../records/c/C-J05.md) | Someone rings you to join them | Discovered · Missing | Candidate |

@@ -14,18 +14,7 @@ Every way into a Brick's details, settings and Goals; owner versus visitor; acti
 
 Each item carries one status: Discovered, Observed, Interactive, Checked or Verified live. Flags: Missing, Stale, Approved exception, Unclassified.
 
-| | Count |
-|---|---|
-| Surfaces | 4 |
-| States | 0 (not listed yet) |
-| Transitions | 0 (not listed yet) |
-| Journeys | 9 |
-| Items flagged Missing | 3 |
-| Unknown (identified gaps) | see records flagged Missing |
-
-Counted by the editor on 2026-12-05 from `records/d/`. These counts will be generated once the index exists; do not edit them by hand after that.
-
-By status: Discovered 11, Observed 2, Interactive 0, Checked 0, Verified live 0.
+Counts of surfaces, states, transitions and journeys, by status and flag, are generated from `records/` by the index and are never typed by hand. Until the generator runs on `main`, use the list below.
 
 ## Surfaces and journeys
 
@@ -50,7 +39,7 @@ By status: Discovered 11, Observed 2, Interactive 0, Checked 0, Verified live 0.
 | [D-J06](../records/d/D-J06.md) | A Brick answers first, plainly | Discovered | Candidate |
 | [D-J07](../records/d/D-J07.md) | An Arabic voice note is heard right | Discovered | Candidate |
 | [D-J08](../records/d/D-J08.md) | A Brick walking someone somewhere says goodbye once | Discovered · Stale | Today |
-| [D-J09](../records/d/D-J09.md) | Handing work to a computer: Stop, Resume, Retry and who pays | Discovered · Missing | Today |
+| [D-J09](../records/d/D-J09.md) | Handing work to a computer: Stop, Resume, Retry and who pays | Discovered · Missing | Candidate |
 
 These are the first records, imported from existing work. An area is not complete: listing what is still missing is the owner's first task (queue item Q-05).
 

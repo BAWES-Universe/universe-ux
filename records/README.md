@@ -2,7 +2,7 @@
 
 One file per surface or journey: `records/<area letter>/<ID>.md`. IDs are permanent: `A-S01` is a surface in area A, `A-J01` a journey. Never reuse an ID; mark an old record Superseded instead.
 
-Each file starts with YAML front matter, then plain prose. Indexes, counts and exports are generated from these files and are never edited by hand. The platform builder's generator documents every key it reads, including optional ones such as `steps` for the journey viewer, in `docs/record-format.md`.
+Each file starts with YAML front matter, then plain prose. Indexes, counts and exports are generated from these files and are never edited by hand. There is no manual count step: until the generator runs on `main`, the area pages show lists without counts. The platform builder's generator documents every key it reads, including optional ones such as `steps` for the journey viewer, in `docs/record-format.md`.
 
 ## Fields
 
