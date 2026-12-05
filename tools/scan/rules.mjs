@@ -72,4 +72,4 @@ export const BLOCKED_NAME_PATTERNS = [
   [/\.pdf$/i, 'a PDF (its content cannot be read here; use a picture or text)'],
 ];
 
-export const SENSITIVE_PROTECTED_PATHS = [/^\.github\/(workflows\/|CODEOWNERS$)/, /^tools\/scan(\/|\.mjs$)/, /^\.uxscan\.json$/, /^CODEOWNERS$/, /^tests\/scan/];
+export const SENSITIVE_PROTECTED_PATHS = [/^\.github\/(workflows\/|CODEOWNERS$)/, /^tools\/scan(\/|\.mjs$)/, /^\.uxscan\.json$/, /^CODEOWNERS$/, /^tests\/scan/, /^tools\/(check-links|scan-selftest)\.mjs$/, /^tests\/links\.test\.mjs$/];

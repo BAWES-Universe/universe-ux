@@ -6,7 +6,7 @@ import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { j } from './scan-helpers.mjs';
-import { isInside, checkInternal, checkExternal, extractLinks, anchorsOf } from '../tools/check-links.mjs';
+import { isInside, isPrivateAddress, isPrivateHost, checkInternal, checkExternal, extractLinks, anchorsOf } from '../tools/check-links.mjs';
 
 function tree(files) {
   const dir = mkdtempSync(join(tmpdir(), 'ux-links-'));
@@ -53,10 +53,10 @@ test('external links: 404 blocks, 5xx and unreachable only warn, private hosts a
   const server = http.createServer((req, res) => { hits.push(req.url); res.statusCode = { '/ok': 200, '/gone': 404, '/boom': 503 }[req.url] ?? 200; res.end('x'); });
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
   const port = server.address().port;
-  const t = tree({ 'a.md': '[a](https://h/ok) [b](https://h/gone) [c](https://h/boom) [d](https://127.0.0.1:1/never) [e](https://' + j('192.168', '.1.5') + '/x)\n' });
+  const t = tree({ 'a.md': '[a](https://docs.sample.org/ok) [b](https://docs.sample.org/gone) [c](https://docs.sample.org/boom) [d](https://127.0.0.1:1/never) [e](https://' + j('192.168', '.1.5') + '/x)\n' });
   try {
     // Route every https url to the local server; this stands in for the network.
-    const fetchImpl = (url, init) => { const u = new URL(url); if (u.hostname !== 'h') throw Object.assign(new Error('no route'), { name: 'Error' }); return fetch(`http://127.0.0.1:${port}${u.pathname}`, init); };
+    const fetchImpl = (url, init) => { const u = new URL(url); if (u.hostname !== 'docs.sample.org') throw Object.assign(new Error('no route'), { name: 'Error' }); return fetch(`http://127.0.0.1:${port}${u.pathname}`, init); };
     const problems = await checkExternal(t.dir, t.all, { fetchImpl, allowPrivate: false });
     const byLevel = (l) => problems.filter((p) => p.level === l).map((p) => p.message);
     assert.equal(byLevel('error').length, 1);
@@ -136,4 +136,55 @@ test('a dangling or looping symbolic link does not crash the check and is not fo
 test('footnote definitions are not link definitions, real link definitions still are', () => {
   const found = extractLinks('Text[^1] and [ref].\n\n[^1]: See the notes\n[ref]: docs/a.md\n').map((l) => l.url);
   assert.deepEqual(found, ['docs/a.md']);
+});
+
+test('private and special addresses, IPv4 and IPv6, are recognised; public ones are not', () => {
+  for (const a of ['127.0.0.1', '10.1.2.3', j('192.168', '.0.9'), '172.16.0.1', '169.254.169.254', '100.64.0.1', '0.0.0.0', '224.0.0.1', '::1', '::', 'fd00::1', 'fe80::1', 'fec0::1', 'ff02::1', '::ffff:127.0.0.1', '::ffff:7f00:1', '64:ff9b::a00:1', '2002:0a00:0001::1', '2001:db8::1', '::10.0.0.1']) assert.equal(isPrivateAddress(a), true, a);
+  for (const a of ['8.8.8.8', '1.1.1.1', '93.184.216.35', '2606:4700:4700::1111', '2001:4860:4860::8888', '::ffff:8.8.8.8']) assert.equal(isPrivateAddress(a), false, a);
+  for (const h of ['localhost', 'printer.local', 'intranet', '[fd00::1]', '[::1]', '2130706433', '0x7f.1']) assert.equal(isPrivateHost(new URL(`https://${h}/`).hostname), true, h);
+  assert.equal(isPrivateHost('docs.sample.org'), false);
+});
+
+test('external check: a private IPv6 link is never requested, and a redirect to a private or non-https address is not followed', async () => {
+  const asked = [];
+  const t = tree({ 'a.md': '[v6](https://[fd00::1]/x) [redir](https://docs.sample.org/hop) [plain](https://docs.sample.org/down) [loop](https://docs.sample.org/loop)\n' });
+  try {
+    const fetchImpl = async (url, init) => {
+      asked.push(url);
+      assert.equal(init.redirect, 'manual');
+      const u = new URL(url);
+      const to = (loc) => ({ status: 302, headers: { get: () => loc } });
+      if (u.pathname === '/hop') return to('https://[::1]:8080/admin');
+      if (u.pathname === '/down') return to(j('ht', 'tp://docs.sample.org/plain'));
+      if (u.pathname === '/loop') return to('/loop');
+      return { status: 200, headers: { get: () => null } };
+    };
+    const problems = await checkExternal(t.dir, t.all, { fetchImpl });
+    assert.ok(!asked.some((u) => /fd00|::1/.test(u)), asked.join(' '));
+    assert.equal(problems.filter((p) => p.level === 'error').length, 0);
+    assert.equal(problems.filter((p) => p.level === 'warning' && /could not confirm/.test(p.message)).length, 3, JSON.stringify(problems));
+    assert.equal(asked.filter((u) => u.endsWith('/loop')).length, 6);
+  } finally { t.done(); }
+});
+
+test('code fences close only with the same character and enough of them; examples inside stay examples', () => {
+  const md = ['# Real', '````md', '```', '# Not a heading', '[x](nope.md)', '```', '~~~', '[y](nope2.md)', '````', '', '~~~sh', '[z](nope3.md)', '```', '[w](nope4.md)', '~~~', '', '## After'].join('\n');
+  assert.deepEqual([...anchorsOf(md)], ['real', 'after']);
+  assert.deepEqual(extractLinks(md), []);
+});
+
+test('Setext headings count as anchors; a rule under a list item or table does not', () => {
+  const md = 'Introduction\n============\n\nSecond part\n-----------\n\n- item\n---\n\n| a | b |\n|---|---|\n';
+  assert.deepEqual([...anchorsOf(md)], ['introduction', 'second-part']);
+});
+
+test('link destinations keep balanced and escaped parentheses, and an encoded # or ? names the real file', () => {
+  const t = tree({
+    'README.md': '# T\n[a](docs/a(b).md) [b](docs/c\\)d.md) [c](<docs/e f.md>) [d](notes%231.md) [e](notes%3F2.md "title")\n',
+    'docs/a(b).md': '# x\n', 'docs/c)d.md': '# x\n', 'docs/e f.md': '# x\n', 'notes#1.md': '# x\n', 'notes?2.md': '# x\n',
+  });
+  try {
+    assert.deepEqual(checkInternal(t.dir, t.all).map((p) => p.message), []);
+    assert.deepEqual(extractLinks('[g](docs/a(b).md)').map((l) => l.url), ['docs/a(b).md']);
+  } finally { t.done(); }
 });

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { scanRepo } from '../tools/scan.mjs';
+import { scanRepo, report, safePath } from '../tools/scan.mjs';
 import { makeRepo, fake, j } from './scan-helpers.mjs';
 import { png, chunk } from './scan-png.mjs';
 
@@ -176,10 +176,93 @@ test('a personal-looking commit author email is a warning, not a block', () => {
     const base = r.commit('base');
     r.write('b.md', 'y\n');
     r.git('add', '-A');
-    execFileSync('git', ['-c', 'user.name=Sam', '-c', j('user.email=sam.real', '@', 'gmail.com'), 'commit', '-q', '-m', 'work'], { cwd: r.dir });
+    execFileSync('git', ['-c', 'user.name=Sam', '-c', j('user.email=sam.real', '@', 'gmail.com'), '-c', 'commit.gpgsign=false', 'commit', '-q', '-m', 'work'], { cwd: r.dir });
     const head = r.git('rev-parse', 'HEAD');
     const res = scanRepo({ repo: r.dir, base, head });
     assert.deepEqual(blocks(res), []);
     assert.ok(res.findings.some((f) => f.rule === 'author-email' && f.severity === 'warn'));
+  } finally { r.done(); }
+});
+
+test('a token in a commit author NAME is blocked even when the email is a safe one', () => {
+  const r = makeRepo();
+  try {
+    r.write('a.md', 'x\n');
+    const base = r.commit('base');
+    r.write('b.md', 'y\n');
+    r.git('add', '-A');
+    execFileSync('git', ['-c', `user.name=${fake.github()}`, '-c', 'user.email=dev@example.com', '-c', 'commit.gpgsign=false', 'commit', '-q', '-m', 'work'], { cwd: r.dir });
+    const res = scanRepo({ repo: r.dir, base, head: r.git('rev-parse', 'HEAD') });
+    assert.ok(blocks(res).some((f) => f.rule === 'github-token'), JSON.stringify(res.findings.map((f) => f.rule)));
+  } finally { r.done(); }
+});
+
+test('a file NAME that holds a key is blocked, and the key is not printed in the log, summary or annotation', () => {
+  const { r, base } = setup();
+  const logs = [];
+  const orig = console.log; console.log = (...a) => logs.push(a.join(' '));
+  try {
+    r.write(`notes/${fake.github()}.md`, 'hello\n');
+    const head = r.commit('odd name');
+    const res = scanRepo({ repo: r.dir, base, head });
+    assert.ok(blocks(res).length > 0);
+    report(res, { github: true });
+    report(res, {});
+    assert.ok(!logs.join('\n').includes(fake.github()), 'the key from the file name was printed');
+    assert.equal(safePath('docs/readme.md').text, 'docs/readme.md');
+    assert.equal(safePath(`x/${fake.github()}.md`).safe, false);
+  } finally { console.log = orig; r.done(); }
+});
+
+test('padding in front of a key on one very long line does not hide it, in text or inside a binary', () => {
+  const { r, base } = setup();
+  try {
+    r.write('notes/long.md', `${'a'.repeat(25000)} ${fake.github()}\n`);
+    r.write('pics/p.png', png({ trailing: `${'A'.repeat(25000)} ${fake.github()}` }));
+    const head = r.commit('padded');
+    const res = scanRepo({ repo: r.dir, base, head });
+    const keyHits = blocks(res).filter((f) => f.rule === 'github-token').map((f) => f.where.path);
+    assert.ok(keyHits.includes('notes/long.md'), 'text file');
+    assert.ok(keyHits.includes('pics/p.png'), 'binary file');
+  } finally { r.done(); }
+});
+
+test('a key stored as UTF-16 starting at an odd byte is found in a picture file', () => {
+  const { r, base } = setup();
+  try {
+    const key = Buffer.from(fake.github(), 'utf16le');
+    r.write('pics/odd.png', png({ trailing: Buffer.concat([Buffer.from([7]), key]) }));
+    const head = r.commit('odd alignment');
+    const res = scanRepo({ repo: r.dir, base, head });
+    assert.ok(blocks(res).some((f) => f.rule === 'github-token'), JSON.stringify(res.findings.map((f) => `${f.rule}`)));
+  } finally { r.done(); }
+});
+
+test('content the base branch already holds is still judged by its NEW name', () => {
+  const r = makeRepo();
+  try {
+    r.write('README.md', 'x\n');
+    r.write('snippets/example.txt', j('<svg xmlns="ht', 'tp://www.w3.org/2000/svg"><script>alert(1)</script></svg>\n'));
+    r.write('snippets/vars.txt', 'plain notes\n');
+    const base = r.commit('base');
+    r.git('checkout', '-q', '-b', 'pr');
+    r.write('pics/image.svg', j('<svg xmlns="ht', 'tp://www.w3.org/2000/svg"><script>alert(1)</script></svg>\n'));
+    r.write('.env', 'plain notes\n');
+    const head = r.commit('copies under new names');
+    const res = scanRepo({ repo: r.dir, base, head });
+    assert.ok(blocks(res).some((f) => f.rule === 'svg-active-content' && f.where.path === 'pics/image.svg'), JSON.stringify(res.findings.map((f) => f.rule)));
+    assert.ok(blocks(res).some((f) => f.rule === 'file-name' && f.where.path === '.env'));
+  } finally { r.done(); }
+});
+
+test('a pull request that changes only the link check or the self-test shows the "checks changed" notice', () => {
+  const { r, base } = setup();
+  try {
+    r.write('tools/check-links.mjs', '// x\n');
+    r.write('tools/scan-selftest.mjs', '// x\n');
+    r.write('tests/links.test.mjs', '// x\n');
+    const head = r.commit('touch the checks');
+    const res = scanRepo({ repo: r.dir, base, head });
+    assert.deepEqual(res.protectedChanged.sort(), ['tests/links.test.mjs', 'tools/check-links.mjs', 'tools/scan-selftest.mjs']);
   } finally { r.done(); }
 });

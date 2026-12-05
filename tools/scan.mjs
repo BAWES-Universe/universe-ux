@@ -42,7 +42,7 @@ function scanBlob(blob, buf, cfg) {
   const text = buf.toString('utf8');
   out.push(...scanText(text, { allowEmails: cfg.allow_emails }));
   if (ext === 'svg') out.push(...scanSvg(text));
-  else if (EXT_BINARY_EXPECTED.has(ext)) out.push({ severity: 'block', rule: 'file-type', message: `the file is named .${ext} but is not a ${ext} picture or font`, line: null, redacted: '', fingerprint: 'file-type' });
+  else if (EXT_BINARY_EXPECTED.has(ext)) out.push({ severity: 'block', rule: 'file-type', message: `the file is named .${/^[a-z0-9]{1,8}$/.test(ext) ? ext : '(unusual)'} but is not a matching picture or font`, line: null, redacted: '', fingerprint: 'file-type' });
   return out;
 }
 const EXT_BINARY_EXPECTED = new Set(['png', 'jpg', 'jpeg', 'gif', 'webp', 'mp4', 'webm', 'mov', 'woff', 'woff2', 'ttf', 'otf']);
@@ -60,7 +60,9 @@ function scanCommit(text, sha, cfg) {
     }
   }
   out.push(...scanText(message, { allowEmails: cfg.allow_emails }));
-  out.push(...scanText(head.split('\n').filter((l) => !/^(author|committer) /.test(l)).join('\n'), { pii: false }));
+  // The whole header is read for secrets, author and committer lines included (a token in a name is still a token).
+  // Personal-looking addresses in those lines are judged above, as warnings, so email checks are off here.
+  out.push(...scanText(head, { pii: false }));
   return out.map((x) => ({ ...x, where: { commit: sha.slice(0, 8) } }));
 }
 
@@ -119,11 +121,19 @@ export function scanRepo({ repo, base, head, event, config }) {
   return { findings: kept, suppressed, scanned: { commits: commits.length, files: blobs.length, bytes: total }, protectedChanged };
 }
 
+// A file name can itself hold a secret. Logs and the summary of a public run are public, so such a name is never printed.
+export function safePath(p) {
+  const path = String(p ?? '');
+  if (!path) return { text: '', safe: true };
+  const hit = scanText(path, { pii: false, longLines: false }).length > 0;
+  return hit ? { text: `(a file name hidden because it looks like it holds a secret; fingerprint ${fingerprint('path', path)})`, safe: false } : { text: path, safe: true };
+}
+
 function where(f) {
   const w = f.where ?? {};
   if (w.pr) return `the pull request ${w.pr}`;
   if (w.commit) return `commit ${w.commit}`;
-  return `${w.path ?? ''}${f.line ? ':' + f.line : ''}${w.inFinalFiles === false ? ' (in an earlier commit only: removed or changed later, but still in the history)' : ''}`;
+  return `${safePath(w.path).text}${f.line ? ':' + f.line : ''}${w.inFinalFiles === false ? ' (in an earlier commit only: removed or changed later, but still in the history)' : ''}`;
 }
 
 export function report(result, { summaryFile, github } = {}) {
@@ -135,7 +145,7 @@ export function report(result, { summaryFile, github } = {}) {
     const tail = `${f.redacted ? ` Match: ${f.redacted}.` : ''} Fingerprint ${f.rule}:${f.fingerprint}`;
     if (github) {
       const params = [];
-      if (f.where?.path && f.where.inFinalFiles !== false) { params.push(`file=${f.where.path}`); if (f.line) params.push(`line=${f.line}`); }
+      if (f.where?.path && f.where.inFinalFiles !== false && safePath(f.where.path).safe) { params.push(`file=${f.where.path}`); if (f.line) params.push(`line=${f.line}`); }
       params.push(`title=Scan ${f.severity === 'block' ? 'blocked' : 'warning'} (${f.rule})`);
       console.log(`::${f.severity === 'block' ? 'error' : 'warning'} ${params.join(',')}::${loc}: ${f.message}.${tail}`);
     } else console.log(`${f.severity === 'block' ? 'BLOCKED' : 'warning'} [${f.rule}] ${loc}: ${f.message}.${tail}`);

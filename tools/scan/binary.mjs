@@ -26,7 +26,7 @@ export function sniff(buf) {
   return 'unknown';
 }
 
-export const EXT_TYPES = { png: ['png'], jpg: ['jpeg'], jpeg: ['jpeg'], gif: ['gif'], webp: ['webp'], mp4: ['mp4'], m4v: ['mp4'], mov: ['mp4'], webm: ['webm'], woff: ['woff'], woff2: ['woff2'], ttf: ['ttf'], otf: ['otf'] };
+export const EXT_TYPES = { png: ['png'], jpg: ['jpeg'], jpeg: ['jpeg'], gif: ['gif'], webp: ['webp'], mp4: ['mp4'], m4v: ['mp4'], mov: ['mp4'], woff: ['woff'], woff2: ['woff2'], ttf: ['ttf'], otf: ['otf'] };
 export const ACCEPTED_BINARY = Object.keys(EXT_TYPES).join(', ');
 
 const PNG_OK = new Set(['IHDR', 'PLTE', 'IDAT', 'IEND', 'tRNS', 'gAMA', 'cHRM', 'sRGB', 'iCCP', 'sBIT', 'bKGD', 'pHYs', 'acTL', 'fcTL', 'fdAT', 'cICP', 'mDCV', 'cLLI', 'hIST', 'sPLT']);
@@ -137,9 +137,12 @@ export function stringsOf(buf, min = 8) {
   let cur = '';
   for (let i = 0; i < buf.length; i++) { const c = buf[i]; if (c >= 32 && c < 127) cur += String.fromCharCode(c); else { if (cur.length >= min) runs.push(cur); cur = ''; } }
   if (cur.length >= min) runs.push(cur);
-  cur = '';
-  for (let i = 0; i + 1 < buf.length; i += 2) { const c = buf[i]; if (c >= 32 && c < 127 && buf[i + 1] === 0) cur += String.fromCharCode(c); else { if (cur.length >= min) runs.push(cur); cur = ''; } }
-  if (cur.length >= min) runs.push(cur);
+  // UTF-16LE text can start at an even or an odd byte, so read both alignments.
+  for (const start of [0, 1]) {
+    cur = '';
+    for (let i = start; i + 1 < buf.length; i += 2) { const c = buf[i]; if (c >= 32 && c < 127 && buf[i + 1] === 0) cur += String.fromCharCode(c); else { if (cur.length >= min) runs.push(cur); cur = ''; } }
+    if (cur.length >= min) runs.push(cur);
+  }
   return runs;
 }
 
@@ -148,8 +151,9 @@ export function scanBinary(buf, ext, opts = {}) {
   const out = [];
   const type = sniff(buf);
   const allowed = EXT_TYPES[ext];
-  if (!allowed) { out.push(f('file-type', `a .${ext || '(no extension)'} binary file is not accepted. Accepted: ${ACCEPTED_BINARY}`)); return out; }
-  if (!allowed.includes(type)) { out.push(f('file-type', `the file is named .${ext} but its content is ${type === 'unknown' ? 'not a recognised ' + ext + ' file' : type}. A disguised file is not accepted`)); return out; }
+  const shown = /^[a-z0-9]{1,8}$/.test(ext) ? ext : '(unusual)'; // a name can hold a secret; never print a long one
+  if (!allowed) { out.push(f('file-type', `a .${shown || '(no extension)'} binary file is not accepted. Accepted: ${ACCEPTED_BINARY}`)); return out; }
+  if (!allowed.includes(type)) { out.push(f('file-type', `the file is named .${shown} but its content is ${type === 'unknown' ? 'not a recognised ' + shown + ' file' : type}. A disguised file is not accepted`)); return out; }
   if (type === 'png') out.push(...checkPng(buf));
   else if (type === 'jpeg') out.push(...checkJpeg(buf));
   else if (type === 'gif') out.push(...checkGif(buf));

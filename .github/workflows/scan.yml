@@ -6,12 +6,18 @@ name: scan
 #   - It runs on GitHub's own disposable machines. Never a self-hosted runner.
 #   - `pull_request` only. Never `pull_request_target`, so a fork's code never gets a write token or any secret.
 #   - Read-only token (contents: read), no secrets used, nothing deployed, nothing written back.
-#   - The scanner and the link checker that judge a pull request come from the BASE branch, not from the pull
-#     request, so a pull request cannot weaken the check that judges it. The pull request's own files are only
-#     ever read by git, never run. (Until the scanner exists on the base branch, the first run says so.)
+#   - In the `scan` job, the scanner and the link checker that judge a pull request come from the BASE branch, not
+#     from the pull request, so a pull request cannot weaken the check that judges it. That job only reads the
+#     pull request's files with git; it never runs them. (Until the scanner exists on the base branch, the first
+#     run says so, and uses the pull request's own copy: see docs/ci.md.)
+#   - The separate `tests` job DOES run the pull request's own tests and the modules they import. It is the one place
+#     pull request code runs, so it has no secrets, a read-only token and no deploy access, on a disposable machine.
 #   - The log never prints a full match: a public run's log is public.
 on:
   pull_request:
+    # `edited` is included because the scan reads the pull request's title and description: editing either one
+    # must start a new scan, or a credential could be added after a passing run.
+    types: [opened, synchronize, reopened, edited]
   push:
     branches: [main]
 
@@ -81,7 +87,9 @@ jobs:
           HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
           set -eu
-          mapfile -t CHANGED < <(git -C pr diff --name-only --diff-filter=AM "$BASE...$HEAD_SHA" -- '*.md' 2>/dev/null || true)
+          # -z and -d '' keep file names with spaces, accents or quotes exact. R means a renamed file, whose new
+          # links must be checked too.
+          mapfile -d '' -t CHANGED < <(git -C pr diff -z --name-only --diff-filter=AMR "$BASE...$HEAD_SHA" -- '*.md' 2>/dev/null || true)
           if [ "${#CHANGED[@]}" -gt 0 ]; then
             node "$DIR/tools/check-links.mjs" --root pr --external --only "${CHANGED[@]}"
           else

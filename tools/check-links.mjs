@@ -11,6 +11,9 @@ import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { join, dirname, relative, resolve, posix, isAbsolute, sep } from 'node:path';
 import { URL_RE } from './scan/rules.mjs';
 import { fileURLToPath } from 'node:url';
+import https from 'node:https';
+import dns from 'node:dns/promises';
+import { isIP } from 'node:net';
 
 const SKIP_DIRS = new Set(['.git', 'node_modules', 'generated', 'dist']);
 
@@ -33,33 +36,89 @@ export function slugify(heading) {
 }
 /** Decode a percent-encoded link part; a malformed % is kept as written instead of crashing the whole check. */
 const safeDecode = (fn, s) => { try { return fn(s); } catch { return s; } };
+/**
+ * Fenced code blocks (GFM): a fence opens with three or more backticks or tildes, and closes only with the same
+ * character, at least as many of them, and nothing else on the line. Returns a function that is fed one line at a
+ * time and says whether that line is inside a block (fence lines included).
+ */
+function fenceTracker() {
+  let open = null; // { ch, len }
+  return (line) => {
+    if (open) {
+      const m = /^ {0,3}(`{3,}|~{3,})\s*$/.exec(line);
+      if (m && m[1][0] === open.ch && m[1].length >= open.len) open = null;
+      return true;
+    }
+    const m = /^ {0,3}(`{3,}|~{3,})(.*)$/.exec(line);
+    if (m && !(m[1][0] === '`' && m[2].includes('`'))) { open = { ch: m[1][0], len: m[1].length }; return true; }
+    return false;
+  };
+}
+
 export function anchorsOf(text) {
   const seen = new Map(); const out = new Set();
-  let fence = false;
-  for (const line of text.split(/\r?\n/)) {
-    if (/^\s*(```|~~~)/.test(line)) { fence = !fence; continue; }
-    if (fence) continue;
-    const m = /^(#{1,6})\s+(.+?)\s*#*\s*$/.exec(line);
-    if (!m) continue;
-    let slug = slugify(m[2]);
+  const inFence = fenceTracker();
+  const lines = text.split(/\r?\n/);
+  const add = (title) => {
+    let slug = slugify(title);
     const n = seen.get(slug) ?? 0; seen.set(slug, n + 1);
     if (n) slug = `${slug}-${n}`;
     out.add(slug);
-  }
+  };
+  lines.forEach((line, i) => {
+    if (inFence(line)) return;
+    const m = /^ {0,3}(#{1,6})\s+(.+?)\s*#*\s*$/.exec(line);
+    if (m) { add(m[2]); return; }
+    // Setext heading: a line of text underlined with === or ---.
+    if (i + 1 < lines.length && /^ {0,3}(=+|-+)\s*$/.test(lines[i + 1]) && /\S/.test(line) && !/^\s*([>|#<*+-]|\d+[.)]\s|`{3}|~{3})/.test(line) && !/^ {0,3}(=+|-+)\s*$/.test(line)) add(line.trim());
+  });
   return out;
+}
+
+/** The destination of an inline link or image that starts at `s[from]` (just after `](`), with balanced and escaped parentheses. */
+function inlineDestination(s, from) {
+  let i = from;
+  while (s[i] === ' ' || s[i] === '\t') i++;
+  let dest = '';
+  if (s[i] === '<') {
+    const end = s.indexOf('>', i + 1);
+    if (end === -1) return null;
+    dest = s.slice(i + 1, end); i = end + 1;
+  } else {
+    let depth = 0;
+    for (; i < s.length; i++) {
+      const c = s[i];
+      if (c === '\\' && i + 1 < s.length) { dest += s[i + 1]; i++; continue; }
+      if (c === '(') depth++;
+      else if (c === ')') { if (depth === 0) break; depth--; }
+      else if (/\s/.test(c)) break;
+      dest += c;
+    }
+  }
+  while (s[i] === ' ' || s[i] === '\t') i++;
+  if (s[i] === '"' || s[i] === "'") { const q = s[i]; const end = s.indexOf(q, i + 1); if (end === -1) return null; i = end + 1; while (s[i] === ' ' || s[i] === '\t') i++; }
+  return s[i] === ')' && dest ? dest : null;
+}
+function* inlineLinks(line) {
+  for (const m of line.matchAll(/\]\(/g)) {
+    // A link text must come before: [..]( . Skip if there is no opening bracket earlier on the line.
+    if (line.lastIndexOf('[', m.index) === -1) continue;
+    const dest = inlineDestination(line, m.index + 2);
+    if (dest) yield dest;
+  }
 }
 
 /** Links in a markdown file, outside code fences and inline code. Returns [{url, line}]. */
 export function extractLinks(text) {
-  const links = []; let fence = false; let inFront = false;
+  const links = []; let inFront = false;
+  const inFence = fenceTracker();
   text.split(/\r?\n/).forEach((raw, i) => {
     const ln = i + 1;
     if (i === 0 && raw.trim() === '---') { inFront = true; return; }
     if (inFront) { if (raw.trim() === '---') inFront = false; else for (const m of raw.matchAll(/https?:\/\/[^\s"'<>)\]}]+/g)) links.push({ url: m[0].replace(/[.,;:!?]+$/, ''), line: ln, external: true }); return; }
-    if (/^\s*(```|~~~)/.test(raw)) { fence = !fence; return; }
-    if (fence) return;
+    if (inFence(raw)) return;
     const line = raw.replace(/`[^`]*`/g, '');
-    for (const m of line.matchAll(/!?\[[^\]]*\]\(\s*<?([^)\s>]+)>?(?:\s+"[^"]*")?\s*\)/g)) links.push({ url: m[1], line: ln });
+    for (const url of inlineLinks(line)) links.push({ url, line: ln });
     // A footnote definition, [^1]: text, is not a link definition.
     for (const m of line.matchAll(/^\s*\[(?!\^)[^\]]+\]:\s*<?(\S+?)>?(?:\s|$)/g)) links.push({ url: m[1], line: ln });
     for (const m of line.matchAll(/\b(?:href|src)\s*=\s*["']([^"']+)["']/gi)) links.push({ url: m[1], line: ln });
@@ -72,7 +131,84 @@ export function extractLinks(text) {
   return links.filter((l) => { const k = `${l.line}\0${l.url}`; if (seen.has(k)) return false; seen.add(k); return true; });
 }
 
-const isPrivateHost = (h) => /^(localhost|.*\.local|.*\.internal|.*\.lan|.*\.test|.*\.invalid|.*\.example|example\.(com|org|net))$/i.test(h) || /^(10\.|127\.|192\.168\.|169\.254\.|172\.(1[6-9]|2\d|3[01])\.|0\.)/.test(h) || h === '[::1]';
+// ---- which addresses an external check may reach ------------------------------------------------------------------
+// The link check runs on a CI machine, so it must never be turned into a way to reach internal services. A host is
+// refused when it is a private name, a private or special IPv4 or IPv6 address, or an address mapped from one.
+
+function parseV6(addr) {
+  let a = addr.toLowerCase().split('%')[0];
+  let tail = [];
+  const m = /^(.*:)(\d+\.\d+\.\d+\.\d+)$/.exec(a);
+  if (m) { const p = m[2].split('.').map(Number); if (p.some((n) => n > 255)) return null; a = m[1] + ((p[0] << 8) | p[1]).toString(16) + ':' + ((p[2] << 8) | p[3]).toString(16); }
+  const halves = a.split('::');
+  if (halves.length > 2) return null;
+  const head = halves[0] ? halves[0].split(':') : [];
+  tail = halves.length === 2 && halves[1] ? halves[1].split(':') : [];
+  const fill = halves.length === 2 ? 8 - head.length - tail.length : 0;
+  if (fill < 0 || (halves.length === 1 && head.length !== 8)) return null;
+  const groups = [...head, ...Array(fill).fill('0'), ...tail].map((g) => parseInt(g, 16));
+  return groups.length === 8 && groups.every((g) => Number.isInteger(g) && g >= 0 && g <= 0xffff) ? groups : null;
+}
+
+export function isPrivateAddress(addr) {
+  const v = isIP(addr);
+  if (v === 4) {
+    const [a, b, c] = addr.split('.').map(Number);
+    return a === 0 || a === 10 || a === 127 || a >= 224
+      || (a === 100 && b >= 64 && b <= 127) || (a === 169 && b === 254) || (a === 172 && b >= 16 && b <= 31)
+      || (a === 192 && b === 168) || (a === 192 && b === 0 && c <= 2) || (a === 198 && (b === 18 || b === 19))
+      || (a === 198 && b === 51 && c === 100) || (a === 203 && b === 0 && c === 113);
+  }
+  if (v === 6) {
+    const g = parseV6(addr);
+    if (!g) return true; // cannot read it, so do not trust it
+    const embedded = (hi, lo) => isPrivateAddress(`${hi >> 8}.${hi & 255}.${lo >> 8}.${lo & 255}`);
+    if (g.slice(0, 5).every((x) => x === 0) && g[5] === 0xffff) return embedded(g[6], g[7]); // ::ffff:a.b.c.d
+    if (g.slice(0, 6).every((x) => x === 0)) return g[6] === 0 && g[7] <= 1 ? true : embedded(g[6], g[7]); // :: and ::1, then ::a.b.c.d
+    if (g[0] === 0x64 && g[1] === 0xff9b && g.slice(2, 6).every((x) => x === 0)) return embedded(g[6], g[7]); // 64:ff9b::/96
+    if (g[0] === 0x2002) return embedded(g[1], g[2]); // 6to4
+    return (g[0] & 0xfe00) === 0xfc00 || (g[0] & 0xffc0) === 0xfe80 || (g[0] & 0xffc0) === 0xfec0 || (g[0] & 0xff00) === 0xff00 || (g[0] === 0x2001 && g[1] === 0x0db8);
+  }
+  return false;
+}
+
+export function isPrivateHost(host) {
+  const h = String(host).replace(/^\[|\]$/g, '').replace(/\.$/, '');
+  if (isIP(h)) return isPrivateAddress(h);
+  return /^(localhost|.*\.localhost|.*\.local|.*\.internal|.*\.lan|.*\.test|.*\.invalid|.*\.example|example\.(com|org|net))$/i.test(h) || !h.includes('.');
+}
+
+/**
+ * The real network call. It looks the name up itself, refuses any private answer, and then connects to that very
+ * address (so a second lookup cannot return something different). It never follows a redirect: the caller
+ * checks every hop before asking for the next one.
+ */
+export async function pinnedFetch(url, init = {}) {
+  const u = new URL(url);
+  if (u.protocol !== 'https:') throw new Error('not an https address');
+  const host = u.hostname.replace(/^\[|\]$/g, '');
+  let target;
+  if (isIP(host)) target = { address: host, family: isIP(host) };
+  else {
+    const all = await dns.lookup(host, { all: true });
+    if (!all.length || all.some((x) => isPrivateAddress(x.address))) throw new Error('the name points to a private address');
+    target = all[0];
+  }
+  if (isPrivateAddress(target.address)) throw new Error('private address');
+  return new Promise((resolveP, reject) => {
+    const req = https.request({
+      hostname: host, port: u.port || 443, path: `${u.pathname}${u.search}`, method: init.method ?? 'GET', headers: init.headers, signal: init.signal,
+      servername: isIP(host) ? undefined : host,
+      lookup: (_name, opts, cb) => (opts && opts.all ? cb(null, [{ address: target.address, family: target.family }]) : cb(null, target.address, target.family)),
+    }, (res) => {
+      res.resume();
+      resolveP({ status: res.statusCode, headers: { get: (k) => { const v = res.headers[String(k).toLowerCase()]; return Array.isArray(v) ? v[0] : (v ?? null); } } });
+      req.destroy();
+    });
+    req.on('error', reject);
+    req.end();
+  });
+}
 
 // True when target is root itself or below it. A plain prefix test would let /work/repo-private pass for /work/repo.
 export function isInside(root, target) {
@@ -93,7 +229,7 @@ export function checkInternal(root, files) {
       if (/^([a-z][a-z0-9+.-]+:|\/\/)/i.test(url)) continue;
       if (/^#\d+$/.test(url)) continue; // an issue number
       const [pathPart, anchor] = url.split('#');
-      const clean = safeDecode(decodeURI, pathPart.split('?')[0]);
+      const clean = safeDecode(decodeURIComponent, pathPart.split('?')[0]);
       const target = clean === '' ? abs : clean.startsWith('/') ? join(root, clean) : resolve(dirname(abs), clean);
       if (!isInside(root, target)) { problems.push({ level: 'error', file: rel, line, message: `link leaves the repository: ${url}` }); continue; }
       if (!existsSync(target)) { problems.push({ level: 'error', file: rel, line, message: `broken link: ${url} (no such file)` }); continue; }
@@ -105,7 +241,23 @@ export function checkInternal(root, files) {
   return problems;
 }
 
-export async function checkExternal(root, files, { fetchImpl = fetch, allowPrivate = false, timeoutMs = 10000, max = 200, concurrency = 5 } = {}) {
+export async function checkExternal(root, files, { fetchImpl = pinnedFetch, allowPrivate = false, timeoutMs = 10000, max = 200, concurrency = 5 } = {}) {
+  const headers = { 'user-agent': 'universe-ux-link-check' };
+  // Follow redirects one hop at a time, so every hop is checked before it is requested.
+  async function ask(url, method, signal) {
+    let cur = url;
+    for (let hop = 0; hop <= 5; hop++) {
+      const res = await fetchImpl(cur, { method, redirect: 'manual', signal, headers });
+      if (![301, 302, 303, 307, 308].includes(res.status)) return res;
+      const loc = res.headers?.get?.('location');
+      if (!loc) return res;
+      const next = new URL(loc, cur);
+      if (next.protocol !== 'https:') throw new Error('the link redirects to an address that is not https');
+      if (!allowPrivate && isPrivateHost(next.hostname)) throw new Error('the link redirects to a private address');
+      cur = next.toString();
+    }
+    throw new Error('too many redirects');
+  }
   const urls = new Map();
   for (const abs of files) {
     const rel = relative(root, abs).split('\\').join('/');
@@ -128,8 +280,8 @@ export async function checkExternal(root, files, { fetchImpl = fetch, allowPriva
       const [url, where] = list[i];
       const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), timeoutMs);
       try {
-        let res = await fetchImpl(url, { method: 'HEAD', redirect: 'follow', signal: ctl.signal, headers: { 'user-agent': 'universe-ux-link-check' } });
-        if (res.status === 405 || res.status === 403 || res.status === 400) res = await fetchImpl(url, { method: 'GET', redirect: 'follow', signal: ctl.signal, headers: { 'user-agent': 'universe-ux-link-check' } });
+        let res = await ask(url, 'HEAD', ctl.signal);
+        if (res.status === 405 || res.status === 403 || res.status === 400) res = await ask(url, 'GET', ctl.signal);
         if (res.status === 404 || res.status === 410) problems.push({ level: 'error', ...where, message: `broken link: ${url} answered ${res.status}` });
         else if (res.status >= 400) problems.push({ level: 'warning', ...where, message: `could not confirm ${url} (answered ${res.status})` });
       } catch (e) {

@@ -25,6 +25,20 @@ function finding(severity, rule, message, line, match) {
 
 const isPrivateHost = (h) => /^(localhost|.*\.local|.*\.internal|.*\.lan|.*\.corp|.*\.intranet)$/i.test(h) || /^(10\.|127\.|192\.168\.|169\.254\.|172\.(1[6-9]|2\d|3[01])\.)/.test(h) || h === '0.0.0.0' || h === '[::1]';
 
+// A long line is read in full, in overlapping pieces, so padding in front of a key cannot hide it.
+// The overlap is longer than any token the rules look for.
+const PIECE = 20000;
+const OVERLAP = 2000;
+function probesOf(line) {
+  if (line.length <= PIECE) return [line];
+  const pieces = [];
+  for (let start = 0; ; start += PIECE - OVERLAP) {
+    pieces.push(line.slice(start, start + PIECE));
+    if (start + PIECE >= line.length) break;
+  }
+  return pieces;
+}
+
 /**
  * Scan text. `opts.kind` is 'text' (default) or 'link-only'. Returns a list of findings with 1-based line numbers.
  * `opts.allowEmails` is an array of exact addresses (already reviewed).
@@ -36,7 +50,7 @@ export function scanText(text, opts = {}) {
   lines.forEach((line, i) => {
     const ln = i + 1;
     if (line.length > 20000 && opts.longLines !== false) { out.push(finding('block', 'line-too-long', 'a line is longer than 20,000 characters (a minified or encoded blob cannot be reviewed; commit the readable source)', ln, line.slice(0, 40))); }
-    const probe = line.length > 20000 ? line.slice(0, 20000) : line;
+    for (const probe of probesOf(line)) {
     for (const r of SECRET_RULES) {
       const m = r.re.exec(probe);
       if (m) out.push(finding('block', r.id, `looks like ${r.what}`, ln, m[0]));
@@ -100,6 +114,9 @@ export function scanText(text, opts = {}) {
       if (isPrivateHost(u.hostname)) out.push(finding('warn', 'internal-link', 'a link to an internal or local address', ln, raw));
     }
     if (DANGEROUS_SCHEME_RE.test(probe)) out.push(finding('block', 'dangerous-link', 'a link that runs code (javascript:, vbscript:, data:text/html)', ln, probe.trim().slice(0, 60)));
+    }
   });
-  return out;
+  // Overlapping pieces of a long line can report the same match twice.
+  const seen = new Set();
+  return out.filter((x) => { const k = `${x.rule}:${x.line}:${x.fingerprint}`; if (seen.has(k)) return false; seen.add(k); return true; });
 }

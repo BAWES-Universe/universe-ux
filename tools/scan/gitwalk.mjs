@@ -28,7 +28,7 @@ export function newObjects(repo, base, head) {
   const commits = [];
   // `rev-list --objects` names a blob once, even when many files hold the same content. Ask git for every
   // (blob, path) pair in the pull request's commits and in the final tree, so no file name is skipped.
-  const pairs = blobPaths(repo, base, head);
+  const { map: pairs, touched } = blobPaths(repo, base, head);
   info.forEach((row, i) => {
     const [sha, type, size] = row.split(' ');
     const path = commitsOrTrees[i].path;
@@ -38,6 +38,14 @@ export function newObjects(repo, base, head) {
       if (path) { blobs.get(sha).paths.push(path); paths.add(path); }
     } else if (type === 'tree' && path) paths.add(path);
   });
+  // `rev-list` leaves out a blob the base branch already holds. When the pull request puts such content under a
+  // NEW name (a script copied into image.svg, a text file copied to .env), the name decides which checks apply,
+  // so that blob is read again under that name.
+  const missing = [...touched].filter((sha) => !blobs.has(sha));
+  if (missing.length) {
+    const rows = git(repo, ['cat-file', '--batch-check=%(objectname) %(objecttype) %(objectsize)'], { input: missing.join('\n') + '\n', encoding: 'utf8' }).split('\n').filter(Boolean);
+    for (const row of rows) { const [sha, type, size] = row.split(' '); if (type === 'blob') blobs.set(sha, { sha, size: Number(size), paths: [] }); }
+  }
   for (const [sha, list] of pairs) {
     if (!blobs.has(sha)) continue;
     for (const p of list) { if (!blobs.get(sha).paths.includes(p)) blobs.get(sha).paths.push(p); paths.add(p); }
@@ -47,6 +55,7 @@ export function newObjects(repo, base, head) {
 
 function blobPaths(repo, base, head) {
   const map = new Map();
+  const touched = new Set(); // blobs that one of the pull request's own commits put under a path
   const put = (sha, path) => { if (!map.has(sha)) map.set(sha, []); const l = map.get(sha); if (!l.includes(path)) l.push(path); };
   const logArgs = ['log', '--format=', '--raw', '--no-abbrev', '--no-renames', '-m', '-z', head];
   if (base && !ZERO.test(base)) logArgs.push('--not', base);
@@ -55,11 +64,11 @@ function blobPaths(repo, base, head) {
     const m = /^:\d+ \d+ [0-9a-f]+ ([0-9a-f]+) ([A-Z])/.exec(raw[i]);
     if (!m) continue;
     const path = raw[++i];
-    if (m[2] !== 'D') put(m[1], path);
+    if (m[2] !== 'D') { put(m[1], path); touched.add(m[1]); }
   }
   const tree = git(repo, ['ls-tree', '-r', '-z', head], { encoding: 'utf8' }).split('\0').filter(Boolean);
   for (const row of tree) { const t = /^\d+ blob ([0-9a-f]+)\t(.*)$/s.exec(row); if (t) put(t[1], t[2]); }
-  return map;
+  return { map, touched };
 }
 
 export const readBlob = (repo, sha) => git(repo, ['cat-file', 'blob', sha]);
