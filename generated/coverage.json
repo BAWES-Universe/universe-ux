@@ -1,0 +1,604 @@
+{
+  "index_version": 1,
+  "fingerprint": "d90f75644956",
+  "by_area": {
+    "A": {
+      "surfaces": 0,
+      "states": 0,
+      "transitions": 0,
+      "journeys": 0,
+      "by_status": {
+        "Discovered": 0,
+        "Observed": 0,
+        "Interactive": 0,
+        "Checked": 0,
+        "Verified live": 0
+      },
+      "flags": {
+        "Missing": 0,
+        "Stale": 0,
+        "Approved exception": 0,
+        "Unclassified": 0
+      },
+      "unknown": 0,
+      "unverified": 0,
+      "evidence_labels": {
+        "CAPTURED": 0,
+        "BUILT RENDER": 0,
+        "RECONSTRUCTED": 0,
+        "MOCK": 0
+      },
+      "pictures_held_back": 0,
+      "journeys_by_maturity": {
+        "Today": 0,
+        "Proposed": 0,
+        "Candidate": 0,
+        "Superseded": 0,
+        "Unreviewed": 0,
+        "unset": 0
+      },
+      "check_results": {
+        "first pass": 0,
+        "passed on retry": 0,
+        "failed": 0,
+        "skipped": 0,
+        "known gap": 0,
+        "manual": 0,
+        "not run": 0
+      },
+      "epics": {}
+    },
+    "B": {
+      "surfaces": 0,
+      "states": 0,
+      "transitions": 0,
+      "journeys": 0,
+      "by_status": {
+        "Discovered": 0,
+        "Observed": 0,
+        "Interactive": 0,
+        "Checked": 0,
+        "Verified live": 0
+      },
+      "flags": {
+        "Missing": 0,
+        "Stale": 0,
+        "Approved exception": 0,
+        "Unclassified": 0
+      },
+      "unknown": 0,
+      "unverified": 0,
+      "evidence_labels": {
+        "CAPTURED": 0,
+        "BUILT RENDER": 0,
+        "RECONSTRUCTED": 0,
+        "MOCK": 0
+      },
+      "pictures_held_back": 0,
+      "journeys_by_maturity": {
+        "Today": 0,
+        "Proposed": 0,
+        "Candidate": 0,
+        "Superseded": 0,
+        "Unreviewed": 0,
+        "unset": 0
+      },
+      "check_results": {
+        "first pass": 0,
+        "passed on retry": 0,
+        "failed": 0,
+        "skipped": 0,
+        "known gap": 0,
+        "manual": 0,
+        "not run": 0
+      },
+      "epics": {}
+    },
+    "C": {
+      "surfaces": 0,
+      "states": 0,
+      "transitions": 0,
+      "journeys": 0,
+      "by_status": {
+        "Discovered": 0,
+        "Observed": 0,
+        "Interactive": 0,
+        "Checked": 0,
+        "Verified live": 0
+      },
+      "flags": {
+        "Missing": 0,
+        "Stale": 0,
+        "Approved exception": 0,
+        "Unclassified": 0
+      },
+      "unknown": 0,
+      "unverified": 0,
+      "evidence_labels": {
+        "CAPTURED": 0,
+        "BUILT RENDER": 0,
+        "RECONSTRUCTED": 0,
+        "MOCK": 0
+      },
+      "pictures_held_back": 0,
+      "journeys_by_maturity": {
+        "Today": 0,
+        "Proposed": 0,
+        "Candidate": 0,
+        "Superseded": 0,
+        "Unreviewed": 0,
+        "unset": 0
+      },
+      "check_results": {
+        "first pass": 0,
+        "passed on retry": 0,
+        "failed": 0,
+        "skipped": 0,
+        "known gap": 0,
+        "manual": 0,
+        "not run": 0
+      },
+      "epics": {}
+    },
+    "D": {
+      "surfaces": 0,
+      "states": 0,
+      "transitions": 0,
+      "journeys": 0,
+      "by_status": {
+        "Discovered": 0,
+        "Observed": 0,
+        "Interactive": 0,
+        "Checked": 0,
+        "Verified live": 0
+      },
+      "flags": {
+        "Missing": 0,
+        "Stale": 0,
+        "Approved exception": 0,
+        "Unclassified": 0
+      },
+      "unknown": 0,
+      "unverified": 0,
+      "evidence_labels": {
+        "CAPTURED": 0,
+        "BUILT RENDER": 0,
+        "RECONSTRUCTED": 0,
+        "MOCK": 0
+      },
+      "pictures_held_back": 0,
+      "journeys_by_maturity": {
+        "Today": 0,
+        "Proposed": 0,
+        "Candidate": 0,
+        "Superseded": 0,
+        "Unreviewed": 0,
+        "unset": 0
+      },
+      "check_results": {
+        "first pass": 0,
+        "passed on retry": 0,
+        "failed": 0,
+        "skipped": 0,
+        "known gap": 0,
+        "manual": 0,
+        "not run": 0
+      },
+      "epics": {}
+    },
+    "E": {
+      "surfaces": 0,
+      "states": 0,
+      "transitions": 0,
+      "journeys": 0,
+      "by_status": {
+        "Discovered": 0,
+        "Observed": 0,
+        "Interactive": 0,
+        "Checked": 0,
+        "Verified live": 0
+      },
+      "flags": {
+        "Missing": 0,
+        "Stale": 0,
+        "Approved exception": 0,
+        "Unclassified": 0
+      },
+      "unknown": 0,
+      "unverified": 0,
+      "evidence_labels": {
+        "CAPTURED": 0,
+        "BUILT RENDER": 0,
+        "RECONSTRUCTED": 0,
+        "MOCK": 0
+      },
+      "pictures_held_back": 0,
+      "journeys_by_maturity": {
+        "Today": 0,
+        "Proposed": 0,
+        "Candidate": 0,
+        "Superseded": 0,
+        "Unreviewed": 0,
+        "unset": 0
+      },
+      "check_results": {
+        "first pass": 0,
+        "passed on retry": 0,
+        "failed": 0,
+        "skipped": 0,
+        "known gap": 0,
+        "manual": 0,
+        "not run": 0
+      },
+      "epics": {}
+    },
+    "F": {
+      "surfaces": 0,
+      "states": 0,
+      "transitions": 0,
+      "journeys": 0,
+      "by_status": {
+        "Discovered": 0,
+        "Observed": 0,
+        "Interactive": 0,
+        "Checked": 0,
+        "Verified live": 0
+      },
+      "flags": {
+        "Missing": 0,
+        "Stale": 0,
+        "Approved exception": 0,
+        "Unclassified": 0
+      },
+      "unknown": 0,
+      "unverified": 0,
+      "evidence_labels": {
+        "CAPTURED": 0,
+        "BUILT RENDER": 0,
+        "RECONSTRUCTED": 0,
+        "MOCK": 0
+      },
+      "pictures_held_back": 0,
+      "journeys_by_maturity": {
+        "Today": 0,
+        "Proposed": 0,
+        "Candidate": 0,
+        "Superseded": 0,
+        "Unreviewed": 0,
+        "unset": 0
+      },
+      "check_results": {
+        "first pass": 0,
+        "passed on retry": 0,
+        "failed": 0,
+        "skipped": 0,
+        "known gap": 0,
+        "manual": 0,
+        "not run": 0
+      },
+      "epics": {}
+    },
+    "G": {
+      "surfaces": 0,
+      "states": 0,
+      "transitions": 0,
+      "journeys": 0,
+      "by_status": {
+        "Discovered": 0,
+        "Observed": 0,
+        "Interactive": 0,
+        "Checked": 0,
+        "Verified live": 0
+      },
+      "flags": {
+        "Missing": 0,
+        "Stale": 0,
+        "Approved exception": 0,
+        "Unclassified": 0
+      },
+      "unknown": 0,
+      "unverified": 0,
+      "evidence_labels": {
+        "CAPTURED": 0,
+        "BUILT RENDER": 0,
+        "RECONSTRUCTED": 0,
+        "MOCK": 0
+      },
+      "pictures_held_back": 0,
+      "journeys_by_maturity": {
+        "Today": 0,
+        "Proposed": 0,
+        "Candidate": 0,
+        "Superseded": 0,
+        "Unreviewed": 0,
+        "unset": 0
+      },
+      "check_results": {
+        "first pass": 0,
+        "passed on retry": 0,
+        "failed": 0,
+        "skipped": 0,
+        "known gap": 0,
+        "manual": 0,
+        "not run": 0
+      },
+      "epics": {}
+    },
+    "H": {
+      "surfaces": 0,
+      "states": 0,
+      "transitions": 0,
+      "journeys": 0,
+      "by_status": {
+        "Discovered": 0,
+        "Observed": 0,
+        "Interactive": 0,
+        "Checked": 0,
+        "Verified live": 0
+      },
+      "flags": {
+        "Missing": 0,
+        "Stale": 0,
+        "Approved exception": 0,
+        "Unclassified": 0
+      },
+      "unknown": 0,
+      "unverified": 0,
+      "evidence_labels": {
+        "CAPTURED": 0,
+        "BUILT RENDER": 0,
+        "RECONSTRUCTED": 0,
+        "MOCK": 0
+      },
+      "pictures_held_back": 0,
+      "journeys_by_maturity": {
+        "Today": 0,
+        "Proposed": 0,
+        "Candidate": 0,
+        "Superseded": 0,
+        "Unreviewed": 0,
+        "unset": 0
+      },
+      "check_results": {
+        "first pass": 0,
+        "passed on retry": 0,
+        "failed": 0,
+        "skipped": 0,
+        "known gap": 0,
+        "manual": 0,
+        "not run": 0
+      },
+      "epics": {}
+    },
+    "I": {
+      "surfaces": 0,
+      "states": 0,
+      "transitions": 0,
+      "journeys": 0,
+      "by_status": {
+        "Discovered": 0,
+        "Observed": 0,
+        "Interactive": 0,
+        "Checked": 0,
+        "Verified live": 0
+      },
+      "flags": {
+        "Missing": 0,
+        "Stale": 0,
+        "Approved exception": 0,
+        "Unclassified": 0
+      },
+      "unknown": 0,
+      "unverified": 0,
+      "evidence_labels": {
+        "CAPTURED": 0,
+        "BUILT RENDER": 0,
+        "RECONSTRUCTED": 0,
+        "MOCK": 0
+      },
+      "pictures_held_back": 0,
+      "journeys_by_maturity": {
+        "Today": 0,
+        "Proposed": 0,
+        "Candidate": 0,
+        "Superseded": 0,
+        "Unreviewed": 0,
+        "unset": 0
+      },
+      "check_results": {
+        "first pass": 0,
+        "passed on retry": 0,
+        "failed": 0,
+        "skipped": 0,
+        "known gap": 0,
+        "manual": 0,
+        "not run": 0
+      },
+      "epics": {}
+    },
+    "J": {
+      "surfaces": 0,
+      "states": 0,
+      "transitions": 0,
+      "journeys": 0,
+      "by_status": {
+        "Discovered": 0,
+        "Observed": 0,
+        "Interactive": 0,
+        "Checked": 0,
+        "Verified live": 0
+      },
+      "flags": {
+        "Missing": 0,
+        "Stale": 0,
+        "Approved exception": 0,
+        "Unclassified": 0
+      },
+      "unknown": 0,
+      "unverified": 0,
+      "evidence_labels": {
+        "CAPTURED": 0,
+        "BUILT RENDER": 0,
+        "RECONSTRUCTED": 0,
+        "MOCK": 0
+      },
+      "pictures_held_back": 0,
+      "journeys_by_maturity": {
+        "Today": 0,
+        "Proposed": 0,
+        "Candidate": 0,
+        "Superseded": 0,
+        "Unreviewed": 0,
+        "unset": 0
+      },
+      "check_results": {
+        "first pass": 0,
+        "passed on retry": 0,
+        "failed": 0,
+        "skipped": 0,
+        "known gap": 0,
+        "manual": 0,
+        "not run": 0
+      },
+      "epics": {}
+    },
+    "K": {
+      "surfaces": 0,
+      "states": 0,
+      "transitions": 0,
+      "journeys": 0,
+      "by_status": {
+        "Discovered": 0,
+        "Observed": 0,
+        "Interactive": 0,
+        "Checked": 0,
+        "Verified live": 0
+      },
+      "flags": {
+        "Missing": 0,
+        "Stale": 0,
+        "Approved exception": 0,
+        "Unclassified": 0
+      },
+      "unknown": 0,
+      "unverified": 0,
+      "evidence_labels": {
+        "CAPTURED": 0,
+        "BUILT RENDER": 0,
+        "RECONSTRUCTED": 0,
+        "MOCK": 0
+      },
+      "pictures_held_back": 0,
+      "journeys_by_maturity": {
+        "Today": 0,
+        "Proposed": 0,
+        "Candidate": 0,
+        "Superseded": 0,
+        "Unreviewed": 0,
+        "unset": 0
+      },
+      "check_results": {
+        "first pass": 0,
+        "passed on retry": 0,
+        "failed": 0,
+        "skipped": 0,
+        "known gap": 0,
+        "manual": 0,
+        "not run": 0
+      },
+      "epics": {}
+    },
+    "L": {
+      "surfaces": 0,
+      "states": 0,
+      "transitions": 0,
+      "journeys": 0,
+      "by_status": {
+        "Discovered": 0,
+        "Observed": 0,
+        "Interactive": 0,
+        "Checked": 0,
+        "Verified live": 0
+      },
+      "flags": {
+        "Missing": 0,
+        "Stale": 0,
+        "Approved exception": 0,
+        "Unclassified": 0
+      },
+      "unknown": 0,
+      "unverified": 0,
+      "evidence_labels": {
+        "CAPTURED": 0,
+        "BUILT RENDER": 0,
+        "RECONSTRUCTED": 0,
+        "MOCK": 0
+      },
+      "pictures_held_back": 0,
+      "journeys_by_maturity": {
+        "Today": 0,
+        "Proposed": 0,
+        "Candidate": 0,
+        "Superseded": 0,
+        "Unreviewed": 0,
+        "unset": 0
+      },
+      "check_results": {
+        "first pass": 0,
+        "passed on retry": 0,
+        "failed": 0,
+        "skipped": 0,
+        "known gap": 0,
+        "manual": 0,
+        "not run": 0
+      },
+      "epics": {}
+    }
+  },
+  "total": {
+    "surfaces": 0,
+    "states": 0,
+    "transitions": 0,
+    "journeys": 0,
+    "by_status": {
+      "Discovered": 0,
+      "Observed": 0,
+      "Interactive": 0,
+      "Checked": 0,
+      "Verified live": 0
+    },
+    "flags": {
+      "Missing": 0,
+      "Stale": 0,
+      "Approved exception": 0,
+      "Unclassified": 0
+    },
+    "unknown": 0,
+    "unverified": 0,
+    "evidence_labels": {
+      "CAPTURED": 0,
+      "BUILT RENDER": 0,
+      "RECONSTRUCTED": 0,
+      "MOCK": 0
+    },
+    "pictures_held_back": 0,
+    "journeys_by_maturity": {
+      "Today": 0,
+      "Proposed": 0,
+      "Candidate": 0,
+      "Superseded": 0,
+      "Unreviewed": 0,
+      "unset": 0
+    },
+    "check_results": {
+      "first pass": 0,
+      "passed on retry": 0,
+      "failed": 0,
+      "skipped": 0,
+      "known gap": 0,
+      "manual": 0,
+      "not run": 0
+    },
+    "epics": {}
+  }
+}
