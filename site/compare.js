@@ -10,7 +10,7 @@ let sim = null; let simKey = '';
 let fb = { verdict: VERDICTS[0], text: '' };
 // A number typed into the width box applies when the box loses focus. If that happens because the pointer went down on another
 // control, redrawing right then would swap that control out before the click lands, so the redraw waits until the click is over.
-let pointerDown = false; let afterPointer = null;
+let pointerDown = false; let afterPointer = null; let visit = 0;
 if (typeof document !== 'undefined') {
   document.addEventListener('pointerdown', () => { pointerDown = true; }, true);
   for (const ev of ['pointerup', 'pointercancel']) document.addEventListener(ev, () => setTimeout(() => { pointerDown = false; const f = afterPointer; afterPointer = null; if (f) f(); }, 0), true);
@@ -31,12 +31,15 @@ export function comparePage(ctx, id, query) {
   const opts = parseCompare(q);
   const key = `${opts.start}|${opts.lang}`;
   // every visit to the page starts fresh: nothing from an earlier visit (taps, wrong turns, draft feedback) carries over
+  visit += 1; afterPointer = null; const myVisit = visit;
   sim = initialState(opts.start, opts.lang); simKey = key; fb = { verdict: VERDICTS[0], text: '' };
+  // a late event (a box losing focus because the page was left) must not touch the address or draw over another page
+  const live = () => myVisit === visit && location.hash.startsWith(`#/compare/${encodeURIComponent(id)}`) && !!document.querySelector('.cmp');
   const widthNow = () => (q.w ? clampWidth(q.w) : Math.max(WIDTH_MIN, Math.min(430, document.documentElement.clientWidth - 32)));
   const save = () => history.replaceState(null, '', buildHash('compare', { id, query: q }));
-  const dispatch = (a) => { sim = reduce(sim, a); draw(true); };
-  const setQuery = (patch) => { Object.assign(q, patch); const o = parseCompare(q); const k = `${o.start}|${o.lang}`; if (k !== simKey) { sim = initialState(o.start, o.lang); simKey = k; } sim = reduce(sim, { type: 'width', width: widthNow() }); save(); draw(true); };
-  const setWidth = (w, soon = false) => { q.w = String(clampWidth(w)); sim = reduce(sim, { type: 'width', width: clampWidth(w) }); save(); if (soon && pointerDown) afterPointer = () => draw(true); else draw(true); };
+  const dispatch = (a) => { if (!live()) return; sim = reduce(sim, a); draw(true); };
+  const setQuery = (patch) => { if (!live()) return; Object.assign(q, patch); const o = parseCompare(q); const k = `${o.start}|${o.lang}`; if (k !== simKey) { sim = initialState(o.start, o.lang); simKey = k; } sim = reduce(sim, { type: 'width', width: widthNow() }); save(); draw(true); };
+  const setWidth = (w, soon = false) => { if (!live()) return; q.w = String(clampWidth(w)); sim = reduce(sim, { type: 'width', width: clampWidth(w) }); save(); if (soon && pointerDown) afterPointer = () => { if (live()) draw(true); }; else draw(true); };
 
   let pendingFocus = null;
   const draw = (keep) => { pendingFocus = document.activeElement?.dataset?.k ?? null; paint(keep); };
