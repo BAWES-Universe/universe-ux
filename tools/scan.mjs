@@ -173,6 +173,11 @@ function where(f) {
   return `${safePath(w.path).text}${f.line ? ':' + f.line : ''}${w.inFinalFiles === false ? ' (in an earlier commit only: removed or changed later, but still in the history)' : ''}`;
 }
 
+// GitHub reads `::command key=value::message` lines from the log. Anything that can sit in a path or a message must
+// not be able to end the line or start a new command, so line breaks, percent signs and (in values) colons and commas are encoded.
+export const annotationData = (s) => String(s).replace(/%/g, '%25').replace(/\r/g, '%0D').replace(/\n/g, '%0A');
+export const annotationValue = (s) => annotationData(s).replace(/:/g, '%3A').replace(/,/g, '%2C');
+
 export function report(result, { summaryFile, github } = {}) {
   const { findings, scanned, protectedChanged, suppressed } = result;
   const blocks = findings.filter((f) => f.severity === 'block');
@@ -182,15 +187,15 @@ export function report(result, { summaryFile, github } = {}) {
     const tail = `${f.redacted ? ` Match: ${f.redacted}.` : ''} Fingerprint ${f.rule}:${f.fingerprint}`;
     if (github) {
       const params = [];
-      if (f.where?.path && f.where.inFinalFiles !== false && safePath(f.where.path).safe) { params.push(`file=${f.where.path}`); if (f.line) params.push(`line=${f.line}`); }
-      params.push(`title=Scan ${f.severity === 'block' ? 'blocked' : 'warning'} (${f.rule})`);
-      console.log(`::${f.severity === 'block' ? 'error' : 'warning'} ${params.join(',')}::${loc}: ${f.message}.${tail}`);
+      if (f.where?.path && f.where.inFinalFiles !== false && safePath(f.where.path).safe) { params.push(`file=${annotationValue(f.where.path)}`); if (f.line) params.push(`line=${f.line}`); }
+      params.push(`title=${annotationValue(`Scan ${f.severity === 'block' ? 'blocked' : 'warning'} (${f.rule})`)}`);
+      console.log(`::${f.severity === 'block' ? 'error' : 'warning'} ${params.join(',')}::${annotationData(`${loc}: ${f.message}.${tail}`)}`);
     } else console.log(`${f.severity === 'block' ? 'BLOCKED' : 'warning'} [${f.rule}] ${loc}: ${f.message}.${tail}`);
   }
   if (protectedChanged.length) {
     const shownPaths = protectedChanged.map((p) => safePath(p).text);
     const msg = `This pull request changes the checks themselves (${shownPaths.join(', ')}). It was scanned by the version of the scanner on the base branch, not by its own changes. A named reviewer other than the author must approve it.`;
-    console.log(github ? `::warning title=Checks changed::${msg}` : `NOTE: ${msg}`);
+    console.log(github ? `::warning title=Checks changed::${annotationData(msg)}` : `NOTE: ${msg}`);
   }
   const line = `Scanned ${scanned.commits} commit(s) and ${scanned.files} file version(s) (${(scanned.bytes / 1024).toFixed(0)} KB): ${blocks.length} blocked, ${warns.length} warning(s)${suppressed.length ? `, ${suppressed.length} allowed by .uxscan.json` : ''}.`;
   console.log(line);

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { scanRepo, report, safePath, withoutXmlNamespaces } from '../tools/scan.mjs';
+import { scanRepo, report, safePath, withoutXmlNamespaces, annotationData, annotationValue } from '../tools/scan.mjs';
 import { makeRepo, fake, j } from './scan-helpers.mjs';
 import { png, chunk } from './scan-png.mjs';
 
@@ -339,5 +339,53 @@ test('an SVG address written with character references is blocked as an insecure
     r.write('c.svg', `<svg><desc>${j('&#104;', 'ttp://tracker.sample.org/pixel')}</desc></svg>\n`);
     const head = r.commit('encoded http address');
     assert.ok(blocks(scanRepo({ repo: r.dir, base, head })).some((f) => f.rule === 'insecure-link'));
+  } finally { r.done(); }
+});
+
+test('merging the base branch back into the pull request does not make its files the pull request\'s own', () => {
+  const { r, base } = setup();
+  try {
+    r.write('pr.md', 'only the pull request\n');
+    r.commit('pr work');
+    r.git('checkout', '-q', '-');
+    r.write('main-only.md', `already on main: ${fake.github()}\n`);
+    const mainTip = r.commit('main moves on');
+    r.git('checkout', '-q', '-');
+    r.git('merge', '-q', '--no-edit', mainTip);
+    const head = r.git('rev-parse', 'HEAD').trim();
+    const res = scanRepo({ repo: r.dir, base: mainTip, head });
+    assert.deepEqual(res.findings.map((f) => f.rule), [], 'files already on the base branch are not re-reported');
+    assert.ok(res.scanned.files <= 2, `scanned ${res.scanned.files} file versions`);
+  } finally { r.done(); }
+});
+
+test('a file the pull request copies from the base branch under a new name is still scanned', () => {
+  const { r, base } = setup();
+  try {
+    r.git('checkout', '-q', '-');
+    r.write('main-only.md', `already on main: ${fake.github()}\n`);
+    const mainTip = r.commit('main moves on');
+    r.git('checkout', '-q', '-');
+    r.git('merge', '-q', '--no-edit', mainTip);
+    r.write('copy.md', `already on main: ${fake.github()}\n`);
+    const head = r.commit('copy under a new name');
+    const res = scanRepo({ repo: r.dir, base: mainTip, head });
+    assert.ok(blocks(res).some((f) => f.where.path === 'copy.md'));
+  } finally { r.done(); }
+});
+
+test('annotation text cannot end the line or start another command', () => {
+  assert.equal(annotationData('a%b\r\n::error::x'), 'a%25b%0D%0A::error::x');
+  assert.equal(annotationValue('a,b:c%d\n'), 'a%2Cb%3Ac%25d%0A');
+  const { r, base } = setup();
+  try {
+    r.write('a,b%c.md', `key ${fake.github()}\n`);
+    r.write('x\ny.md', `key ${fake.anthropic()}\n`);
+    const head = r.commit('odd names');
+    const out = spawnSync('node', [SCAN, '--repo', r.dir, '--base', base, '--head', head, '--config', '/nonexistent'], { encoding: 'utf8', env: { ...process.env, GITHUB_ACTIONS: 'true', GITHUB_STEP_SUMMARY: '' } });
+    assert.match(out.stdout, /::error file=a%2Cb%25c\.md,/);
+    assert.match(out.stdout, /file=x%0Ay\.md,/);
+    for (const line of out.stdout.split('\n')) if (line.startsWith('::')) assert.ok(/^::(error|warning) [^\n]*::/.test(line));
+    assert.ok(!/^y\.md/m.test(out.stdout), 'a file name with a line break does not start a new log line');
   } finally { r.done(); }
 });
