@@ -54,3 +54,74 @@ test('grid columns never demand more width than a small phone screen has', () =>
   // The narrowest screen we design for is 320px wide, which leaves 288px inside the page padding.
   for (const [, px] of css.matchAll(/minmax\((\d+)px\s*,\s*1fr\)/g)) assert.ok(Number(px) <= 288, `a grid column needs ${px}px; wrap it as min(${px}px,100%)`);
 });
+
+// ---- E3: the build holds only allowlisted public material --------------------------------------------------------
+
+import { put } from './helpers.mjs';
+import { verifyBuild, publicView, mediaNamedIn } from '../tools/lib/publish.mjs';
+import { loadAndCheck } from '../tools/lib/problems.mjs';
+import { statSync, rmSync } from 'node:fs';
+
+const listAll = (dir, rel = '') => readdirSync(join(dir, rel), { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? listAll(dir, rel ? `${rel}/${e.name}` : e.name) : [rel ? `${rel}/${e.name}` : e.name]));
+const MARK = 'WITHHELD-MARKER-7Q2X';
+const planted = (extra = '') => `---\nid: A-J77\nkind: journey\narea: A\ntitle: "${MARK} private journey"\nstatus: Discovered\npublic: no\nsummary: "${MARK} summary"\n${extra}---\n${MARK} body text that must never be published. media/only-for-withheld.png\n`;
+
+test('E3: a record marked public: no and an orphan picture are both absent from the build, and so is anything that names them', () => {
+  const t = tempRoot();
+  try {
+    put(t.dir, 'records/a/A-J77.md', planted());
+    writeFileSync(join(t.dir, 'media', 'only-for-withheld.png'), readFileSync(join(t.dir, 'media', 'sample-start.png')));
+    writeFileSync(join(t.dir, 'media', 'orphan-secret.png'), readFileSync(join(t.dir, 'media', 'sample-start.png')));
+    const r = spawnSync('node', [BUILD, '--root', t.dir], { encoding: 'utf8' });
+    assert.equal(r.status, 0, r.stdout + r.stderr);
+    assert.match(r.stdout, /1 held back/);
+    const dist = join(t.dir, 'dist');
+    const files = listAll(dist);
+    assert.ok(!files.includes('media/orphan-secret.png'), 'an orphan picture is not copied');
+    assert.ok(!files.includes('media/only-for-withheld.png'), 'a picture only a withheld record names is not copied');
+    for (const f of files.filter((x) => /\.(json|md|html|js|mjs|css)$/.test(x))) {
+      const text = readFileSync(join(dist, f), 'utf8');
+      assert.ok(!text.includes(MARK), `${f} holds withheld text`);
+      assert.ok(!/A-J77/.test(text), `${f} names the withheld record`);
+    }
+    // The allowlist is exact: site files, the four data files, and pictures that included records name.
+    assert.deepEqual(files.filter((x) => !x.startsWith('media/')).sort(), ['app.js', 'data/coverage.json', 'data/export.md', 'data/index.json', 'data/records.json', 'index.html', 'lib.mjs', 'sentry-config.js', 'style.css']);
+    assert.ok(files.includes('media/sample-start.png'), 'a picture a public record names is copied');
+    // The counts do not count the withheld record either.
+    const idx = JSON.parse(readFileSync(join(dist, 'data/index.json'), 'utf8'));
+    assert.ok(!idx.records.some((x) => x.id === 'A-J77'));
+  } finally { t.done(); }
+});
+
+test('E3: a public record that points at a withheld record stops the build instead of naming it', () => {
+  const t = tempRoot();
+  try {
+    put(t.dir, 'records/a/A-J77.md', planted());
+    put(t.dir, 'records/a/A-J78.md', `---\nid: A-J78\nkind: journey\narea: A\ntitle: Public journey\nstatus: Discovered\ncounterparts: [A-J77]\n---\n`);
+    const r = spawnSync('node', [BUILD, '--root', t.dir], { encoding: 'utf8' });
+    assert.notEqual(r.status, 0);
+    assert.match(r.stderr, /held back/);
+    assert.ok(!existsSync(join(t.dir, 'dist')), 'nothing is left behind');
+  } finally { t.done(); }
+});
+
+test('E3: the check on the finished output catches a stray file and a withheld id', () => {
+  const t = tempRoot();
+  try {
+    execFileSync('node', [BUILD, '--root', t.dir], { encoding: 'utf8' });
+    const dist = join(t.dir, 'dist');
+    const loaded = loadAndCheck(t.dir).loaded;
+    const view = publicView(loaded, t.dir);
+    assert.deepEqual(verifyBuild(dist, { media: view.media, withheld: [] }), []);
+    writeFileSync(join(dist, 'stray.txt'), 'x');
+    writeFileSync(join(dist, 'media', 'orphan.png'), 'x');
+    assert.deepEqual(verifyBuild(dist, { media: view.media, withheld: [] }).sort(), ['unexpected file in the build: media/orphan.png', 'unexpected file in the build: stray.txt']);
+    rmSync(join(dist, 'stray.txt')); rmSync(join(dist, 'media', 'orphan.png'));
+    const someId = JSON.parse(readFileSync(join(dist, 'data/index.json'), 'utf8')).records[0].id;
+    assert.ok(verifyBuild(dist, { media: view.media, withheld: [someId] }).some((p) => p.includes(someId)));
+  } finally { t.done(); }
+});
+
+test('E3: pictures named in record text are copied; names are read from fields and from bodies', () => {
+  assert.deepEqual([...mediaNamedIn([{ a: [{ image: 'media/x.png' }] }, 'see ![](media/dir/y.png), and media/z.jpg.'])].sort(), ['media/dir/y.png', 'media/x.png', 'media/z.jpg']);
+});
