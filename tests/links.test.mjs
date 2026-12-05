@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
-import { mkdtempSync, writeFileSync, mkdirSync, rmSync } from 'node:fs';
+import { mkdtempSync, writeFileSync, mkdirSync, rmSync, cpSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { j } from './scan-helpers.mjs';
@@ -103,4 +104,17 @@ test('the repository boundary is a real folder boundary, not a name prefix', () 
 test('a heading that holds a link is slugged from its text alone, as GitHub does', () => {
   assert.deepEqual([...anchorsOf('## [Foo](https://example.com/z) and `code`\n')], ['foo-and-code']);
   assert.deepEqual([...anchorsOf('## Plain ![logo](a.png) heading\n')], ['plain-logo-heading']);
+});
+
+test('the command line check runs, and fails on a broken link, from a folder whose name has a space and a hash', () => {
+  const base = mkdtempSync(join(tmpdir(), 'ux-cli-'));
+  const dir = join(base, 'my repo #1');
+  try {
+    mkdirSync(dir);
+    cpSync(new URL('../tools', import.meta.url), join(dir, 'tools'), { recursive: true });
+    writeFileSync(join(dir, 'README.md'), '# T\n[bad](nope.md)\n');
+    const r = spawnSync(process.execPath, [join(dir, 'tools', 'check-links.mjs'), '--root', dir], { encoding: 'utf8' });
+    assert.equal(r.status, 1, `${r.stdout}${r.stderr}`);
+    assert.match(r.stdout + r.stderr, /broken link: nope\.md/);
+  } finally { rmSync(base, { recursive: true, force: true }); }
 });

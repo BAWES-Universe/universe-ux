@@ -17,6 +17,7 @@ import { newObjects, readBlob, readCommit, changedPaths, blobAtHead, gitText } f
 import { scanText, redact, fingerprint } from './scan/text.mjs';
 import { scanBinary, scanSvg } from './scan/binary.mjs';
 import { BLOCKED_NAME_PATTERNS, SENSITIVE_PROTECTED_PATHS, SAFE_EMAIL_ADDRESSES, SAFE_EMAIL_DOMAINS } from './scan/rules.mjs';
+import { fileURLToPath } from 'node:url';
 
 const MAX_FILE = 25 * 1024 * 1024;
 const MAX_TOTAL = 250 * 1024 * 1024;
@@ -161,7 +162,7 @@ export function report(result, { summaryFile, github } = {}) {
 
 // ---- command line --------------------------------------------------------------------------------------------
 
-if (process.argv[1] && resolve(process.argv[1]) === resolve(new URL(import.meta.url).pathname)) {
+if (process.argv[1] && resolve(process.argv[1]) === resolve(fileURLToPath(import.meta.url))) {
   const args = process.argv.slice(2);
   const flag = (n) => { const i = args.indexOf(n); return i === -1 ? null : args[i + 1]; };
   const repo = resolve(flag('--repo') ?? process.cwd());

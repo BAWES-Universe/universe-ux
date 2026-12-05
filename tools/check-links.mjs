@@ -10,6 +10,7 @@
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { join, dirname, relative, resolve, posix, isAbsolute, sep } from 'node:path';
 import { URL_RE } from './scan/rules.mjs';
+import { fileURLToPath } from 'node:url';
 
 const SKIP_DIRS = new Set(['.git', 'node_modules', 'generated', 'dist']);
 
@@ -139,7 +140,7 @@ export async function checkExternal(root, files, { fetchImpl = fetch, allowPriva
   return problems;
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === resolve(new URL(import.meta.url).pathname)) {
+if (process.argv[1] && resolve(process.argv[1]) === resolve(fileURLToPath(import.meta.url))) {
   const args = process.argv.slice(2);
   const flag = (n) => { const i = args.indexOf(n); return i === -1 ? null : args[i + 1]; };
   const root = resolve(flag('--root') ?? process.cwd());
