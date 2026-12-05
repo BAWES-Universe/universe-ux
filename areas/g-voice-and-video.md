@@ -16,16 +16,36 @@ Each item carries one status: Discovered, Observed, Interactive, Checked or Veri
 
 | | Count |
 |---|---|
-| Surfaces | 0 |
-| States | 0 |
-| Transitions | 0 |
-| Journeys | 0 |
-| Unknown (identified gaps) | not counted yet |
+| Surfaces | 1 |
+| States | 0 (not listed yet) |
+| Transitions | 0 (not listed yet) |
+| Journeys | 4 |
+| Items flagged Missing | 1 |
+| Unknown (identified gaps) | see records flagged Missing |
 
-## Journeys
+Counted by the editor on 2026-12-05 from `records/g/`. These counts will be generated once the index exists; do not edit them by hand after that.
 
-None listed yet.
+By status: Discovered 4, Observed 1, Interactive 0, Checked 0, Verified live 0.
+
+## Surfaces and journeys
+
+### Surfaces
+
+| ID | Title | Status | Maturity |
+|---|---|---|---|
+| [G-S01](../records/g/G-S01.md) | Two people in a proximity bubble | Observed | Today |
+
+### Journeys
+
+| ID | Title | Status | Maturity |
+|---|---|---|---|
+| [G-J01](../records/g/G-J01.md) | Start live voice with a Brick | Discovered | Candidate |
+| [G-J02](../records/g/G-J02.md) | Speaking while Chats covers the map on a phone | Discovered | Candidate |
+| [G-J03](../records/g/G-J03.md) | Voice with a bot in the room, on a phone, before Enter | Discovered | Candidate |
+| [G-J04](../records/g/G-J04.md) | Hearing a megaphone as a listener | Discovered · Missing | Today |
+
+These are the first records, imported from existing work. An area is not complete: listing what is still missing is the owner's first task (queue item Q-08).
 
 ## Known problems and decisions
 
-None recorded yet.
+- **Today on a phone:** with Chats over the map, the bar with mute is covered ([G-J02](../records/g/G-J02.md)).
