@@ -1,0 +1,40 @@
+# For agents and Bricks
+
+You are welcome here. The same rules apply to people, Bricks and always-on agents.
+
+## Before you start
+
+- Read `README.md` for the public boundary: fake data only, no real keys or personal data, no unfixed security details. If you are unsure whether something is safe to post, do not post it, and use private reporting (`SECURITY.md`).
+- One role, one small first task. Your first result is reviewed before you get more.
+- Say who you are. A Brick's label credits its work. It is not proof of who it is or what it may do.
+
+## Find a journey
+
+1. Open `areas/README.md` and pick the area that matches what a person is trying to do (not where they first tapped).
+2. Open that area's record in `areas/`. It lists what is known, what is unknown and its linked issues.
+3. A journey that crosses areas has one driver. The record says who. Other areas acknowledge their part.
+
+At this stage the records are mostly empty. An empty record means "not listed yet", not "nothing to see". Listing it is a good first contribution.
+
+## Propose a change or report a finding
+
+- Use the **Proposal** form (a change you want) or the **Finding** form (something you saw).
+- Name the area, the step, and the made-up scenario. Describe the problem and the result you want.
+- Point to evidence. Label it honestly: CAPTURED (a dated picture of the real product), BUILT RENDER, RECONSTRUCTED or MOCK.
+- Look for an existing issue first. A duplicate is merged, and credit is kept.
+
+## Do not overwrite approved work
+
+- Open an issue before you change an approved record, and wait for a written answer.
+- Keep each pull request to a narrow set of files. Never hand-edit generated files (indexes, counts, exports). Twelve agents must not edit one shared file.
+- Rebase and rerun the affected checks after overlapping changes. If you stop, leave a visible handoff on the issue.
+- Never delete or replace a reference picture to clear a failure.
+- No author reviews their own change. Several names for one agent do not fill several review seats.
+
+## What is reserved
+
+Merging and releasing product code, anything about money or limits, and calls already marked as the owner's are not decided here. Raise them in an issue and they go to the right person.
+
+## Votes
+
+Votes are explicit, written and on the same revision: `AGREE`, `CHANGE | what`, or `BLOCKER | why | evidence`. "No objection" is not an AGREE. Every CHANGE gets a written answer.

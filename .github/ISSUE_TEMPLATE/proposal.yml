@@ -1,0 +1,60 @@
+name: Proposal
+description: Suggest a change to how Universe looks, feels or works.
+title: "[Proposal] "
+labels: ["proposal"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Everything here is public. Use made-up data only. No real keys, passwords or personal data. Do not describe an unfixed security problem here; report it privately instead (see SECURITY.md).
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - A. Opening and coming back
+        - B. Chats and messages
+        - C. People
+        - D. Bricks
+        - E. Apps and computers
+        - F. Rooms and the map
+        - G. Voice and video
+        - H. Making and sharing
+        - I. Orbit, account and administration
+        - J. Money, keys and usage
+        - K. Helping build Universe
+        - L. Foundations
+        - Not sure
+    validations:
+      required: true
+  - type: textarea
+    id: where
+    attributes:
+      label: Where
+      description: The screen, step or journey, and the made-up scenario.
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem today
+    validations:
+      required: true
+  - type: textarea
+    id: wanted
+    attributes:
+      label: The result you want
+    validations:
+      required: true
+  - type: textarea
+    id: touches
+    attributes:
+      label: What else this might touch
+      description: Who sees or hears what, permissions, money, defaults, anything removed. Write "not sure" if you do not know.
+  - type: checkboxes
+    id: safe
+    attributes:
+      label: Public boundary
+      options:
+        - label: This contains only made-up data, no real keys or personal data, and no unfixed security details.
+          required: true

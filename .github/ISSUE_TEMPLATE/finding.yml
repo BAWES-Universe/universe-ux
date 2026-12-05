@@ -1,0 +1,61 @@
+name: Finding
+description: Report something you saw in Universe that is wrong, confusing or missing.
+title: "[Finding] "
+labels: ["finding"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Everything here is public. Use made-up data only. No real keys, passwords or personal data. Do not describe an unfixed security problem here; report it privately instead (see SECURITY.md).
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - A. Opening and coming back
+        - B. Chats and messages
+        - C. People
+        - D. Bricks
+        - E. Apps and computers
+        - F. Rooms and the map
+        - G. Voice and video
+        - H. Making and sharing
+        - I. Orbit, account and administration
+        - J. Money, keys and usage
+        - K. Helping build Universe
+        - L. Foundations
+        - Not sure
+    validations:
+      required: true
+  - type: textarea
+    id: saw
+    attributes:
+      label: What you saw
+      description: Steps, the device and width, the language, and the version if you know it.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: dropdown
+    id: evidence
+    attributes:
+      label: Evidence label
+      options:
+        - CAPTURED (dated picture of the real product)
+        - BUILT RENDER
+        - RECONSTRUCTED
+        - MOCK
+        - None yet
+    validations:
+      required: true
+  - type: checkboxes
+    id: safe
+    attributes:
+      label: Public boundary
+      options:
+        - label: This contains only made-up data, no real keys or personal data, and no unfixed security details.
+          required: true
