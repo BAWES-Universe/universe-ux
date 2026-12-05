@@ -84,6 +84,7 @@ Only cleaned copies go under `media/`. A scan of pictures and their hidden detai
 ```
 npm run validate     check every record
 npm run generate     build generated/ (index.json, coverage.json, records.json, export.md)
+npm run build        build the viewer into dist/ (see docs/viewer.md)
 npm test             unit tests
 ```
 
