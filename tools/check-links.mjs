@@ -25,8 +25,13 @@ function walk(dir, out = []) {
 }
 
 export function slugify(heading) {
-  return heading.trim().toLowerCase().replace(/<[^>]+>/g, '').replace(/[`*_~[\]()]/g, '').replace(/[^\p{L}\p{N}\s-]/gu, '').replace(/\s/g, '-');
+  // Like GitHub: an underscore inside a word stays (snake_case), one that only marks emphasis (_word_) goes.
+  return heading.trim().toLowerCase().replace(/<[^>]+>/g, '').replace(/[`*~[\]()]/g, '')
+    .replace(/(?<![\p{L}\p{N}])_+|_+(?![\p{L}\p{N}])/gu, '')
+    .replace(/[^\p{L}\p{N}\s_-]/gu, '').replace(/\s/g, '-');
 }
+/** Decode a percent-encoded link part; a malformed % is kept as written instead of crashing the whole check. */
+const safeDecode = (fn, s) => { try { return fn(s); } catch { return s; } };
 export function anchorsOf(text) {
   const seen = new Map(); const out = new Set();
   let fence = false;
@@ -79,11 +84,11 @@ export function checkInternal(root, files) {
       if (/^javascript:/i.test(url)) { problems.push({ level: 'error', file: rel, line, message: `link runs code: ${url.slice(0, 40)}` }); continue; }
       if (/^#\d+$/.test(url)) continue; // an issue number
       const [pathPart, anchor] = url.split('#');
-      const clean = decodeURI(pathPart.split('?')[0]);
+      const clean = safeDecode(decodeURI, pathPart.split('?')[0]);
       const target = clean === '' ? abs : clean.startsWith('/') ? join(root, clean) : resolve(dirname(abs), clean);
       if (!resolve(target).startsWith(resolve(root))) { problems.push({ level: 'error', file: rel, line, message: `link leaves the repository: ${url}` }); continue; }
       if (!existsSync(target)) { problems.push({ level: 'error', file: rel, line, message: `broken link: ${url} (no such file)` }); continue; }
-      if (anchor && /\.md$/i.test(target) && statSync(target).isFile() && !anchors(target).has(decodeURIComponent(anchor).toLowerCase())) {
+      if (anchor && /\.md$/i.test(target) && statSync(target).isFile() && !anchors(target).has(safeDecode(decodeURIComponent, anchor).toLowerCase())) {
         problems.push({ level: 'error', file: rel, line, message: `broken link: ${url} (no heading "${anchor}" in ${posix.basename(target)})` });
       }
     }

@@ -65,3 +65,17 @@ test('external links: 404 blocks, 5xx and unreachable only warn, private hosts a
     assert.ok(!hits.includes('/never'));
   } finally { server.close(); t.done(); }
 });
+
+test('anchors keep an underscore inside a word and drop one that only marks emphasis', () => {
+  const a = anchorsOf('## snake_case_name\n## _Emphasised_ title\n## `a_b` call\n## __init__\n');
+  assert.deepEqual([...a].sort(), ['a_b-call', 'emphasised-title', 'init', 'snake_case_name']);
+});
+
+test('a malformed percent sign in a link is reported or kept, never a crash', () => {
+  const t = tree({ 'a.md': '# A\n[x](100%.md) [y](b.md#100%) [z](%E0%A4%A.md)\n', 'b.md': '# B\n' });
+  try {
+    const msgs = checkInternal(t.dir, t.all).map((p) => p.message);
+    assert.equal(msgs.length, 3, msgs.join(' | '));
+    assert.ok(msgs.every((m) => /broken link/.test(m)));
+  } finally { t.done(); }
+});
