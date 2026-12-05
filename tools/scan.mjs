@@ -38,9 +38,32 @@ export function loadConfig(file) {
 // contain the link text the scan looks for.
 const PLAIN = ['ht', 'tp:'].join('');
 const XMLNS = new RegExp(`(\\bxmlns(?::[\\w.-]+)?\\s*=\\s*["'])${PLAIN}`, 'gi');
-const DOCTYPE = /<!DOCTYPE[^>[]*(?:\[[^\]]*\])?[^>]*>/gi;
 const upgradeScheme = (s) => s.split(PLAIN).join('https:');
-export const withoutXmlNamespaces = (text) => text.replace(XMLNS, '$1https:').replace(DOCTYPE, upgradeScheme);
+
+// A DOCTYPE runs from its opening to the first ">" that is not inside a [ ... ] subset. It is found by walking the text once
+// (no backtracking pattern), so a file full of unclosed DOCTYPE openings cannot make the scan slow.
+function upgradeDoctypes(text) {
+  const lower = text.toLowerCase();
+  let out = '';
+  let at = 0;
+  for (;;) {
+    const open = lower.indexOf('<!doctype', at);
+    if (open === -1) break;
+    let i = open + 9;
+    let inSubset = false;
+    while (i < text.length && (inSubset || text[i] !== '>')) {
+      if (text[i] === '[') inSubset = true;
+      else if (text[i] === ']') inSubset = false;
+      i += 1;
+    }
+    if (i >= text.length) break; // never closed: leave the rest as it is, so it is judged in full
+    out += text.slice(at, open) + upgradeScheme(text.slice(open, i + 1));
+    at = i + 1;
+  }
+  return out + text.slice(at);
+}
+
+export const withoutXmlNamespaces = (text) => upgradeDoctypes(text.replace(XMLNS, '$1https:'));
 
 const isBinary = (buf) => buf.subarray(0, 8000).includes(0);
 

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { scanRepo, report, safePath } from '../tools/scan.mjs';
+import { scanRepo, report, safePath, withoutXmlNamespaces } from '../tools/scan.mjs';
 import { makeRepo, fake, j } from './scan-helpers.mjs';
 import { png, chunk } from './scan-png.mjs';
 
@@ -280,6 +280,10 @@ test('a clean SVG with its normal w3.org namespace declarations passes; a real i
     r.write('pics/tool.svg', `<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "${dt}"><svg xmlns:dc="${dc}" xmlns="${ns}"><rect width="2" height="2"/></svg>\n`);
     const head3 = r.commit('svg from a design tool');
     assert.deepEqual(blocks(scanRepo({ repo: r.dir, base, head: head3 })), []);
+    const unclosed = '<!DOCTYPE svg PUBLIC "x" "y" '.repeat(20000);
+    const t0 = Date.now();
+    assert.equal(withoutXmlNamespaces(unclosed), unclosed);
+    assert.ok(Date.now() - t0 < 2000, 'a file of unclosed DOCTYPE openings is handled in linear time');
     r.write('pics/linked.svg', `<svg xmlns="${ns}"><desc>${j('ht', 'tp://tracker.sample.org/pixel')}</desc></svg>\n`);
     const head2 = r.commit('svg with a plain http link');
     assert.ok(blocks(scanRepo({ repo: r.dir, base, head: head2 })).some((f) => f.rule === 'insecure-link' && f.where.path === 'pics/linked.svg'));
