@@ -1,0 +1,263 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "common.schema.json",
+  "title": "Shared pieces of every universe-ux record",
+  "$defs": {
+    "areaLetter": {
+      "type": "string",
+      "enum": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F",
+        "G",
+        "H",
+        "I",
+        "J",
+        "K",
+        "L"
+      ]
+    },
+    "date": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+      "format": "calendar-date",
+      "description": "YYYY-MM-DD, a real day"
+    },
+    "shortText": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300
+    },
+    "longText": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4000
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "Discovered",
+        "Observed",
+        "Interactive",
+        "Checked",
+        "Verified live"
+      ]
+    },
+    "flag": {
+      "type": "string",
+      "enum": [
+        "Missing",
+        "Stale",
+        "Approved exception",
+        "Unclassified"
+      ]
+    },
+    "evidenceLabel": {
+      "type": "string",
+      "enum": [
+        "CAPTURED",
+        "BUILT RENDER",
+        "RECONSTRUCTED",
+        "MOCK"
+      ]
+    },
+    "maturity": {
+      "type": "string",
+      "enum": [
+        "Today",
+        "Proposed",
+        "Candidate",
+        "Superseded",
+        "Unreviewed"
+      ]
+    },
+    "class": {
+      "type": "string",
+      "enum": [
+        "Fact",
+        "Polish",
+        "Ordinary",
+        "High impact"
+      ],
+      "description": "Records: one of these words"
+    },
+    "reservedAuthority": {
+      "type": "string",
+      "enum": [
+        "money",
+        "default",
+        "merge",
+        "release",
+        "privacy",
+        "permissions",
+        "code-contribution"
+      ]
+    },
+    "checkResult": {
+      "type": "string",
+      "enum": [
+        "first pass",
+        "passed on retry",
+        "failed",
+        "skipped",
+        "known gap",
+        "manual",
+        "not run"
+      ]
+    },
+    "epicTag": {
+      "type": "string",
+      "pattern": "^E([1-9]|1[0-3])$",
+      "description": "E1 to E13: the epic packs of the 4 December plan"
+    },
+    "link": {
+      "type": "string",
+      "maxLength": 500,
+      "pattern": "^(https://[^\\s]+|media/(?!.*\\.\\.)[A-Za-z0-9._/-]+|records/(?!.*\\.\\.)[A-Za-z0-9._/-]+\\.md|imports/IMP-\\d+\\.md|IMP-\\d{2,3}|Q-\\d{2,3}|#\\d+)$",
+      "description": "An https link, a file under media/ or records/, an import id such as IMP-04, a queue id such as Q-20, or an issue number such as #12 in this repository"
+    },
+    "revisions": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Exact revisions behind a result. Each run pins the platform, the apps, the made-up data, the browser and the settings.",
+      "properties": {
+        "platform": {
+          "$ref": "#/$defs/shortText"
+        },
+        "game": {
+          "$ref": "#/$defs/shortText"
+        },
+        "orbit": {
+          "$ref": "#/$defs/shortText"
+        },
+        "data": {
+          "$ref": "#/$defs/shortText"
+        },
+        "browser": {
+          "$ref": "#/$defs/shortText"
+        },
+        "settings": {
+          "$ref": "#/$defs/shortText"
+        }
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": "warn",
+      "required": [
+        "label",
+        "source"
+      ],
+      "properties": {
+        "label": {
+          "$ref": "#/$defs/evidenceLabel"
+        },
+        "source": {
+          "$ref": "#/$defs/link",
+          "description": "Where to look: a cleaned picture under media/, or a link"
+        },
+        "date": {
+          "$ref": "#/$defs/date"
+        },
+        "revisions": {
+          "$ref": "#/$defs/revisions"
+        },
+        "live": {
+          "type": "boolean",
+          "description": "true when this was taken from the deployed product. Needed for Verified live"
+        },
+        "version": {
+          "$ref": "#/$defs/shortText",
+          "description": "Deployed version, needed when live is true"
+        },
+        "cleaned_copy": {
+          "type": "boolean",
+          "description": "true when the picture was cleaned before publishing (a cleaned capture is labelled as one)"
+        },
+        "note": {
+          "$ref": "#/$defs/shortText"
+        },
+        "revision": {
+          "$ref": "#/$defs/shortText",
+          "description": "Free text: the build or release the evidence was taken from"
+        },
+        "public": {
+          "$ref": "#/$defs/yesno",
+          "description": "no = the picture is held back until a cleaned copy exists"
+        }
+      }
+    },
+    "check": {
+      "type": "object",
+      "additionalProperties": "warn",
+      "required": [
+        "id",
+        "result",
+        "date"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+          "maxLength": 80,
+          "description": "One source per check. Refer to it by id, never copy it"
+        },
+        "result": {
+          "$ref": "#/$defs/checkResult"
+        },
+        "date": {
+          "$ref": "#/$defs/date"
+        },
+        "revisions": {
+          "$ref": "#/$defs/revisions"
+        },
+        "source": {
+          "$ref": "#/$defs/link"
+        },
+        "note": {
+          "$ref": "#/$defs/shortText"
+        }
+      }
+    },
+    "unknown": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "text"
+      ],
+      "properties": {
+        "text": {
+          "$ref": "#/$defs/shortText"
+        },
+        "issue": {
+          "$ref": "#/$defs/link"
+        }
+      }
+    },
+    "queueId": {
+      "type": "string",
+      "pattern": "^Q-\\d{2,3}$"
+    },
+    "importId": {
+      "type": "string",
+      "pattern": "^IMP-\\d{2,3}$"
+    },
+    "yesno": {
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "yes",
+            "no"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    }
+  }
+}

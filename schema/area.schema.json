@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "area.schema.json",
+  "title": "Area record: front matter of records/<letter>/_area.md",
+  "type": "object",
+  "additionalProperties": "warn",
+  "required": ["id", "name", "owner", "backup", "must_include", "next_action"],
+  "properties": {
+    "id": { "$ref": "common.schema.json#/$defs/areaLetter" },
+    "name": { "$ref": "common.schema.json#/$defs/shortText" },
+    "owner": { "type": "string", "minLength": 1, "maxLength": 80, "description": "\"Open\" until an agent passes the access test for the seat" },
+    "backup": { "type": "string", "minLength": 1, "maxLength": 80 },
+    "backup_role": { "$ref": "common.schema.json#/$defs/areaLetter", "description": "The owner seat that backs this one up" },
+    "must_include": { "$ref": "common.schema.json#/$defs/longText" },
+    "next_action": { "$ref": "common.schema.json#/$defs/shortText" },
+    "unknowns": { "type": "array", "items": { "$ref": "common.schema.json#/$defs/unknown" } }
+  }
+}
