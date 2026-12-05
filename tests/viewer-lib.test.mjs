@@ -79,3 +79,10 @@ test('status bar segments add up and keep the ladder order', () => {
   assert.equal(s.reduce((n, x) => n + x.share, 0), 1);
   assert.equal(statusSegments({}).every((x) => x.share === 0), true);
 });
+
+test('markdown never stalls: odd line ends and unusual headings always make progress', () => {
+  for (const src of ['# foo bar', '# foo\rbar', '# ', '# a # b', '#\t', '###### ', '>  x', '``` ', '1. '])
+    assert.ok(parseMarkdown(src).length >= 1, JSON.stringify(src));
+  // A lone CR or U+2028 is a line end: the heading and the text after it are two blocks.
+  assert.deepEqual(parseMarkdown('# foo bar').map((b) => b.type), ['heading', 'paragraph']);
+});

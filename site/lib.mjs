@@ -157,7 +157,8 @@ export function statusSegments(byStatus) {
 // ---- a small, safe markdown reader: returns plain blocks, never HTML ----
 
 export function parseMarkdown(src) {
-  const lines = String(src ?? '').split(/\r?\n/);
+  // Every kind of line end (including a lone CR, U+2028 and U+2029) splits lines, so no line can hide a heading from its own pattern.
+  const lines = String(src ?? '').split(/\r\n|[\r\n\u2028\u2029]/);
   const blocks = [];
   let i = 0;
   while (i < lines.length) {
@@ -187,7 +188,7 @@ export function parseMarkdown(src) {
       blocks.push({ type: 'table', head: head.map(parseInline), rows });
       continue;
     }
-    const para = [];
+    const para = [lines[i++]]; // always takes the current line, so a line that matches no block can never stall the loop
     while (i < lines.length && !/^\s*$/.test(lines[i]) && !/^(#{1,6}\s|\s*(```|~~~)|\s*>\s?|\s*[-*+]\s+|\s*\d+[.)]\s+)/.test(lines[i])) para.push(lines[i++]);
     blocks.push({ type: 'paragraph', inline: parseInline(para.join(' ')) });
   }
