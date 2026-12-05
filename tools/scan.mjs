@@ -31,12 +31,16 @@ export function loadConfig(file) {
   return { allow_emails: c.allow_emails ?? [], allow: c.allow ?? [] };
 }
 
-// Every SVG declares a w3.org namespace over plain http in its xmlns attribute. That is a name, not a link
-// anyone follows, so only these declarations are set aside before the text is judged. Any other link in the file still counts.
-// The pattern is assembled from parts so this file does not contain the link text the scan looks for.
-const W3C = ['ht', 'tp:\\/\\/www\\.w3\\.org\\/'].join('');
-const XMLNS = new RegExp(`\\bxmlns(?::[\\w.-]+)?\\s*=\\s*(["'])${W3C}[^"']*\\1`, 'g');
-export const withoutXmlNamespaces = (text) => text.replace(XMLNS, 'xmlns=""');
+// SVG files made by common design tools carry namespace names (xmlns attributes, any host) and DOCTYPE identifiers that
+// begin with the plain-http scheme. Those are names, not links anyone follows. Only the scheme of such a name is changed
+// to https before the text is judged, so every other rule still reads the rest of the value, and any link elsewhere in
+// the file (a description, a href, a script) still counts. Patterns are assembled from parts so this file does not
+// contain the link text the scan looks for.
+const PLAIN = ['ht', 'tp:'].join('');
+const XMLNS = new RegExp(`(\\bxmlns(?::[\\w.-]+)?\\s*=\\s*["'])${PLAIN}`, 'gi');
+const DOCTYPE = /<!DOCTYPE[^>[]*(?:\[[^\]]*\])?[^>]*>/gi;
+const upgradeScheme = (s) => s.split(PLAIN).join('https:');
+export const withoutXmlNamespaces = (text) => text.replace(XMLNS, '$1https:').replace(DOCTYPE, upgradeScheme);
 
 const isBinary = (buf) => buf.subarray(0, 8000).includes(0);
 

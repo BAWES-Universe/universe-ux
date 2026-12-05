@@ -275,6 +275,11 @@ test('a clean SVG with its normal w3.org namespace declarations passes; a real i
     r.write('pics/clean.svg', `<svg xmlns="${ns}" xmlns:xlink='${xl}' viewBox="0 0 2 2"><rect width="2" height="2"/></svg>\n`);
     const head = r.commit('clean svg');
     assert.deepEqual(blocks(scanRepo({ repo: r.dir, base, head })), []);
+    const dc = j('ht', 'tp://purl.org/dc/elements/1.1/');
+    const dt = j('ht', 'tp://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd');
+    r.write('pics/tool.svg', `<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "${dt}"><svg xmlns:dc="${dc}" xmlns="${ns}"><rect width="2" height="2"/></svg>\n`);
+    const head3 = r.commit('svg from a design tool');
+    assert.deepEqual(blocks(scanRepo({ repo: r.dir, base, head: head3 })), []);
     r.write('pics/linked.svg', `<svg xmlns="${ns}"><desc>${j('ht', 'tp://tracker.sample.org/pixel')}</desc></svg>\n`);
     const head2 = r.commit('svg with a plain http link');
     assert.ok(blocks(scanRepo({ repo: r.dir, base, head: head2 })).some((f) => f.rule === 'insecure-link' && f.where.path === 'pics/linked.svg'));
