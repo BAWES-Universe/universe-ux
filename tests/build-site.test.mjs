@@ -185,3 +185,10 @@ test('E3: a picture that is a link inside media/ is copied as the picture itself
     assert.equal(lstatSync(copy).isSymbolicLink(), false, 'and it is a real file');
   } finally { t.done(); }
 });
+
+test('E3: the viewer code names no real-looking record id, so a withheld record can never trip the output check by accident', () => {
+  for (const f of ['index.html', 'app.js', 'lib.mjs', 'style.css', 'sentry-config.js']) {
+    const text = readFileSync(new URL(`../site/${f}`, import.meta.url), 'utf8');
+    assert.doesNotMatch(text, /(?<![A-Za-z0-9-])[A-L]-[A-Z][0-9]{2}(?![A-Za-z0-9-])/, `${f} must use <id> placeholders in comments and examples`);
+  }
+});

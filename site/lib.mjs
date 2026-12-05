@@ -9,7 +9,7 @@ export const REPO = 'BAWES-Universe/universe-ux';
 export const DIMENSIONS = ['device', 'lang', 'role', 'state', 'network'];
 export const DIMENSION_LABELS = { device: 'Width', lang: 'Language', role: 'Role', state: 'State', network: 'Network' };
 
-// ---- routes: #/ , #/area/D , #/r/A-J01 , #/j/A-J01/step?device=phone , #/search?q=x , #/changes , #/propose?... ----
+// ---- routes: #/ , #/area/D , #/r/<id> , #/j/<id>/step?device=phone , #/search?q=x , #/changes , #/propose?... ----
 
 export function parseHash(hash) {
   const raw = String(hash || '').replace(/^#/, '');
