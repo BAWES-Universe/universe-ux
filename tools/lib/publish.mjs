@@ -13,13 +13,14 @@ export const DATA_FILES = ['index.json', 'coverage.json', 'records.json', 'expor
 
 export const isWithheld = (d) => d?.public === 'no' || d?.public === false;
 
-const MEDIA_REF = /media\/[^\s)"'<>\]]+/g;
+// A path ends at a space, a quote, a bracket or markdown emphasis/code marks (`media/a.png`, **media/a.png**, _media/a.png_).
+const MEDIA_REF = /media\/[^\s)"'<>\]`*|\\]+/g;
 
 /** Every media path named anywhere in the given values (front matter fields and body text). */
 export function mediaNamedIn(values) {
   const found = new Set();
   const visit = (v) => {
-    if (typeof v === 'string') { for (const m of v.matchAll(MEDIA_REF)) found.add(m[0].replace(/[.,;:]+$/, '')); }
+    if (typeof v === 'string') { for (const m of v.matchAll(MEDIA_REF)) found.add(m[0].replace(/[.,;:_]+$/, '')); }
     else if (Array.isArray(v)) v.forEach(visit);
     else if (v && typeof v === 'object') Object.values(v).forEach(visit);
   };

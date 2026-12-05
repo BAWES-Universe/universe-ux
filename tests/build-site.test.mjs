@@ -124,4 +124,5 @@ test('E3: the check on the finished output catches a stray file and a withheld i
 
 test('E3: pictures named in record text are copied; names are read from fields and from bodies', () => {
   assert.deepEqual([...mediaNamedIn([{ a: [{ image: 'media/x.png' }] }, 'see ![](media/dir/y.png), and media/z.jpg.'])].sort(), ['media/dir/y.png', 'media/x.png', 'media/z.jpg']);
+  assert.deepEqual([...mediaNamedIn(['see `media/a.png`, **media/b.png**, _media/c.png_ and |media/d.png|'])].sort(), ['media/a.png', 'media/b.png', 'media/c.png', 'media/d.png'], 'markdown marks around a path are not part of it');
 });
