@@ -21,7 +21,7 @@ if (problems.some((p) => p.level === 'error')) { console.error('Not building: fi
 
 rmSync(out, { recursive: true, force: true });
 mkdirSync(join(out, 'data'), { recursive: true });
-for (const f of ['index.html', 'app.js', 'lib.mjs', 'style.css']) cpSync(join(HERE, '..', 'site', f), join(out, f));
+for (const f of ['index.html', 'app.js', 'lib.mjs', 'style.css', 'sentry-config.js']) cpSync(join(HERE, '..', 'site', f), join(out, f));
 const files = generateAll(loaded);
 for (const [name, text] of Object.entries(files)) writeFileSync(join(out, 'data', name), text);
 let pictures = 0;

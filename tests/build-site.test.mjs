@@ -18,9 +18,12 @@ test('the site builds from valid records and is safe by construction (no inline 
     assert.match(html, /Content-Security-Policy/);
     assert.doesNotMatch(html, /<script(?![^>]*\bsrc=)[^>]*>[^<]/, 'no inline script');
     assert.doesNotMatch(html, /\sstyle=|<style/i, 'no inline style');
-    assert.doesNotMatch(html + readFileSync(join(dist, 'style.css'), 'utf8'), /https?:\/\/(?!github\.com)/i, 'nothing loaded from another site');
-    const js = readFileSync(join(dist, 'app.js'), 'utf8');
-    assert.doesNotMatch(js, /\binnerHTML\b|\binsertAdjacentHTML\b|\beval\(|new Function\(|document\.write/);
+    assert.doesNotMatch(readFileSync(join(dist, 'style.css'), 'utf8'), /https?:\/\//i, 'the stylesheet loads nothing from another site');
+    const remote = [...html.matchAll(/<(?:script|link|img)[^>]*\s(?:src|href)="(https?:[^"]+)"/g)].map((m) => m[1]);
+    assert.deepEqual(remote, ['https://js.sentry-cdn.com/463b70cbc4997a93c5e501e6c2a75c04.min.js'], 'the only outside file is the Sentry loader');
+    assert.ok(html.indexOf('sentry-config.js') < html.indexOf('src="https://js.sentry-cdn.com'), 'the config must load before the loader');
+    assert.doesNotMatch(html, /frame-ancestors/, 'frame-ancestors is a header, not a meta tag');
+    for (const f of ['app.js', 'sentry-config.js']) assert.doesNotMatch(readFileSync(join(dist, f), 'utf8'), /\binnerHTML\b|\binsertAdjacentHTML\b|\beval\(|new Function\(|document\.write/);
     assert.ok(readdirSync(join(dist, 'media')).length > 0, 'pictures copied');
   } finally { t.done(); }
 });
