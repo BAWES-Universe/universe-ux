@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
-import { mkdtempSync, writeFileSync, mkdirSync, rmSync, cpSync } from 'node:fs';
+import { mkdtempSync, writeFileSync, mkdirSync, rmSync, cpSync, symlinkSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -116,5 +116,19 @@ test('the command line check runs, and fails on a broken link, from a folder who
     const r = spawnSync(process.execPath, [join(dir, 'tools', 'check-links.mjs'), '--root', dir], { encoding: 'utf8' });
     assert.equal(r.status, 1, `${r.stdout}${r.stderr}`);
     assert.match(r.stdout + r.stderr, /broken link: nope\.md/);
+  } finally { rmSync(base, { recursive: true, force: true }); }
+});
+
+test('a dangling or looping symbolic link does not crash the check and is not followed', () => {
+  const base = mkdtempSync(join(tmpdir(), 'ux-sym-'));
+  try {
+    cpSync(new URL('../tools', import.meta.url), join(base, 'tools'), { recursive: true });
+    writeFileSync(join(base, 'README.md'), '# T\n[ok](#t)\n');
+    symlinkSync(join(base, 'missing-target'), join(base, 'dangling.md'));
+    mkdirSync(join(base, 'docs'));
+    symlinkSync(join(base, 'docs'), join(base, 'docs', 'loop'));
+    const r = spawnSync(process.execPath, [join(base, 'tools', 'check-links.mjs'), '--root', base], { encoding: 'utf8' });
+    assert.equal(r.status, 0, `${r.stdout}${r.stderr}`);
+    assert.match(r.stdout, /1 markdown file\(s\) checked/);
   } finally { rmSync(base, { recursive: true, force: true }); }
 });
