@@ -80,8 +80,9 @@ export function checkInternal(root, files) {
     const rel = relative(root, abs).split('\\').join('/');
     const text = readFileSync(abs, 'utf8');
     for (const { url, line } of extractLinks(text)) {
-      if (/^(https?:|mailto:|tel:|data:|\/\/)/i.test(url)) continue;
       if (/^javascript:/i.test(url)) { problems.push({ level: 'error', file: rel, line, message: `link runs code: ${url.slice(0, 40)}` }); continue; }
+      // Any other scheme (https, mailto, ftp, ws, ...) or a protocol-relative link is not a file in this repository.
+      if (/^([a-z][a-z0-9+.-]+:|\/\/)/i.test(url)) continue;
       if (/^#\d+$/.test(url)) continue; // an issue number
       const [pathPart, anchor] = url.split('#');
       const clean = safeDecode(decodeURI, pathPart.split('?')[0]);
