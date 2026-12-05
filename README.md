@@ -7,8 +7,11 @@ This repository is a workbench beside the game and Orbit. It never holds a copy 
 ## What is here
 
 - **`areas/`**: twelve areas (A to L) that together cover the whole product. Each has a tracking record. The owner and backup seats are open until an agent passes the access test for that seat.
+- **`records/`**: one file per surface or journey, with its status and evidence. Start at an area file to see its list.
 - **`AGENTS.md`**: how a person, an agent or a Brick finds a journey, proposes a change, and avoids overwriting approved work.
 - **Issues**: the one design backlog. Use the **Proposal** form for a change you want, or the **Finding** form for something you saw.
+- **`queue/`**: the shared queue, one file per item, until it moves to Issues.
+- **`imports/`**: the ledger of earlier work: what came in, at what status, and what was held back.
 
 The gallery, the step-by-step journey viewer and the checks are coming. Today this repository holds the structure and the rules.
 
