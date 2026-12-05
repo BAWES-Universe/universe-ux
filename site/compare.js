@@ -1,7 +1,7 @@
 // The Q-20 comparison page: three layouts for one wide-window problem, drawn side by side or one at a time.
 // Plain DOM like app.js: every text goes in with textContent, and sizes are set through the style object (the policy forbids style attributes).
 import {
-  BREAKPOINT, WIDTH_MIN, WIDTH_MAX, PRESET_WIDTHS, LAYOUTS, COMPARISONS, COPY, LANGS, STARTS, VERDICTS, GAPS, TARGET, BRICKS, GOALS,
+  BREAKPOINT, WIDTH_MIN, WIDTH_MAX, PRESET_WIDTHS, LAYOUTS, COMPARISONS, COPY, LANGS, STARTS, VERDICTS, DRAFT_MAX, GAPS, TARGET, BRICKS, GOALS,
   clampWidth, twoColumn, initialState, reduce, view, checks, parseCompare, feedbackDraft,
 } from './compare-lib.mjs';
 
@@ -110,9 +110,15 @@ export function comparePage(ctx, id, query) {
           default: return h('div', {});
         }
       };
+      // A typed draft changes other things on the page (the Chats-list preview, the checklist). Update those in place and leave the box being typed in alone.
+      function draftChanged(except) {
+        document.querySelectorAll('.u-draft').forEach((el) => { if (el !== except) el.value = sim.draft; });
+        document.querySelectorAll('[data-k$=":chat:c1"] .u-sub').forEach((el) => { el.textContent = sim.draft ? `${c.draftBadge}: ${sim.draft}` : c.messages.c1.at(-1)[1]; });
+        document.querySelector('ul.checks')?.replaceWith(checksList(checks(sim)));
+      }
       function chatPane(cid, assumed) {
-        const composer = h('input', { class: 'u-draft', type: 'text', value: cid === 'c1' ? sim.draft : '', placeholder: c.message, 'aria-label': c.message, dir: 'auto',
-          oninput: (e) => { if (cid !== 'c1') return; sim = reduce(sim, { type: 'draft', text: e.target.value }); document.querySelectorAll('.u-draft').forEach((el) => { if (el !== e.target) el.value = sim.draft; }); } });
+        const composer = h('input', { class: 'u-draft', type: 'text', value: cid === 'c1' ? sim.draft : '', placeholder: c.message, 'aria-label': c.message, dir: 'auto', maxlength: String(DRAFT_MAX),
+          oninput: (e) => { if (cid !== 'c1') return; sim = reduce(sim, { type: 'draft', text: e.target.value }); draftChanged(e.target); } });
         return h('div', { class: 'u-chat' },
           assumed ? h('div', { class: 'u-assumed' }, h('b', {}, c.assumedTitle), h('span', {}, ` ${c.assumedText}`)) : null,
           h('h4', {}, c.chats[cid]),
@@ -126,6 +132,7 @@ export function comparePage(ctx, id, query) {
 
     // ---- the side: task, run, feedback, gaps ----
     const run = checks(sim);
+    const checksList = (rows) => h('ul', { class: 'checks' }, rows.map((r) => h('li', { class: r.status }, h('span', { class: 'mk', 'aria-hidden': 'true' }, mark[r.status]), h('span', {}, r.text, h('span', { class: `tag basis ${r.basis === 'measured' ? 'meas' : 'sim'}` }, r.basis), r.note ? h('span', { class: 'small mut' }, ` ${r.note}`) : null))));
     const mark = { done: '✓', todo: '○', kept: '=', changed: '✗' };
     const tasks = h('div', { class: 'tile cmpside' },
       h('h3', {}, 'Try this'),
@@ -138,7 +145,7 @@ export function comparePage(ctx, id, query) {
         'Try “Open the saved Goals link”, then switch the language to Arabic and repeat.',
       ].map((t) => h('li', {}, t))),
       h('div', { class: 'small mut' }, `Your run: ${sim.taps} tap${sim.taps === 1 ? '' : 's'}, ${sim.wrong} wrong turn${sim.wrong === 1 ? '' : 's'}.`),
-      h('ul', { class: 'checks' }, run.map((r) => h('li', { class: r.status }, h('span', { class: 'mk', 'aria-hidden': 'true' }, mark[r.status]), h('span', {}, r.text, h('span', { class: `tag basis ${r.basis === 'measured' ? 'meas' : 'sim'}` }, r.basis), r.note ? h('span', { class: 'small mut' }, ` ${r.note}`) : null)))),
+      checksList(run),
       h('p', { class: 'small mut' }, 'Use the time and the wrong turns only to compare layouts that pass. “By the sample” ticks are kept by this page itself and prove nothing about the real app.'));
 
     const draft = () => feedbackDraft({ id, layout: o.layout, width, lang: o.lang, start: o.start, s: sim, verdict: fb.verdict, text: fb.text });
@@ -170,7 +177,7 @@ export function comparePage(ctx, id, query) {
       h('p', { class: 'small' }, link(buildHash('queue', { id }), `← ${id}`), ' · ', link(`https://github.com/${REPO}/issues/14`, 'Issue 14', { rel: 'noopener noreferrer', target: '_blank' })),
       h('h1', {}, `${id} · ${COMPARISONS[id].title}: compare the layouts`),
       h('div', { class: 'chips' }, labelTag('MOCK'), h('span', { class: 'tag hold' }, 'Sample data'), h('span', { class: 'tag hold' }, 'Made-up names, nothing private')),
-      h('p', { class: 'mut' }, `Same sample chat, Bricks and goals in every layout. Change the panel width and the layout follows the panel, not your screen (it splits into two columns from ${BREAKPOINT} px, a number taken from the review and not yet checked in the real app). “All three” shows them side by side, and a tap in one moves all three.`));
+      h('p', { class: 'mut' }, `Same sample chat, Bricks and goals in every layout. Change the panel width and the layout follows the panel, not your screen (it splits into two columns from ${BREAKPOINT} px, a number taken from the review and not yet checked in the real app). “All three” puts them side by side when there is room (otherwise two across or one under the other), and a tap in one moves all three.`));
 
     chrome('compare', h('div', { class: 'page cmp' }, intro, controls, scaleNote, h('div', { class: 'cmpgrid' }, h('div', { class: 'cmpframes', tabindex: '-1' }, frames), h('div', { class: 'cmpsides' }, tasks, feedback, gaps))));
     refresh();
@@ -191,8 +198,17 @@ export function comparePage(ctx, id, query) {
 
 /** Shrink a panel that is wider than the screen so it fits, and say so. The layout still follows the panel width, not the screen. */
 function fit(note) {
+  // "All three" go side by side when each can stay readable (at least 60% size), otherwise two across, otherwise one under the other.
+  const box = document.querySelector('.cmpframes');
+  const frames = [...document.querySelectorAll('.u-frame')];
+  if (box && frames.length) {
+    const w = Number(frames[0].dataset.w); const gap = 18; const avail = box.clientWidth || w;
+    let cols = 1;
+    for (let n = Math.min(3, frames.length); n > 1; n -= 1) { if ((avail - gap * (n - 1)) / n / w >= 0.6) { cols = n; break; } }
+    box.style.gridTemplateColumns = `repeat(${cols}, minmax(0, 1fr))`;
+  }
   let worst = 1;
-  for (const f of document.querySelectorAll('.u-frame')) {
+  for (const f of frames) {
     const w = Number(f.dataset.w); const avail = f.parentElement.clientWidth || w;
     const scale = Math.min(1, avail / w);
     worst = Math.min(worst, scale);

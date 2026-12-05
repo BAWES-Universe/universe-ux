@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
-  BREAKPOINT, CROSSING, COPY, LANGS, LAYOUT_IDS, TARGET, BRICKS, GOALS, COMPARISONS, GAPS, initialState, reduce, view, screen, checks, twoColumn, clampWidth, parseCompare, feedbackDraft, VERDICTS,
+  BREAKPOINT, CROSSING, COPY, LANGS, LAYOUT_IDS, TARGET, BRICKS, GOALS, COMPARISONS, GAPS, DRAFT_MAX, initialState, reduce, view, screen, checks, twoColumn, clampWidth, parseCompare, feedbackDraft, VERDICTS,
 } from '../site/compare-lib.mjs';
 import { parseHash, buildHash, leakWarnings, issueUrl, issueUrlFits, draftAsText } from '../site/lib.mjs';
 
@@ -157,4 +157,43 @@ test('names that exist on every object (constructor, __proto__, toString) are no
     assert.equal(d.area, '');
     assert.match(d.where, /language: English/);
   }
+});
+
+test('one column: the Chats tab opens the Chats list, the other chat is reachable, Back returns to the chat with the draft and call', () => {
+  let s = initialState('chat', 'en');
+  assert.equal(screen(s).kind, 'chat');
+  s = reduce(s, { type: 'tab', tab: 'chats' });
+  assert.equal(screen(s).kind, 'chats');
+  assert.equal(view(s, 'one-column', 400).panes[0].kind, 'chats');
+  s = reduce(s, { type: 'chat', id: 'c2' });
+  assert.equal(screen(s).chat, 'c2');
+  s = reduce(reduce(s, { type: 'back' }), { type: 'back' });
+  assert.equal(screen(s).kind, 'chat');
+  assert.equal(screen(s).chat, 'c1');
+  assert.equal(s.draft, COPY.en.draft);
+  assert.equal(s.call, true);
+  // two columns still show the chat beside the list
+  const two = view(reduce(initialState('chat', 'en'), { type: 'tab', tab: 'chats' }), 'list-detail', 900);
+  assert.equal(two.panes[1].kind, 'chat');
+});
+
+test('the Back check needs a real Back: saved link then the Chats tab does not tick it', () => {
+  let s = initialState('chat', 'en');
+  s = reduce(s, { type: 'savedLink' });
+  s = reduce(s, { type: 'tab', tab: 'chats' });
+  s = reduce(s, { type: 'chat', id: 'c1' });
+  assert.equal(checks(s).find((c) => c.id === 'back').status, 'todo');
+  // ...and a Back that really lands in the chat does
+  let t = initialState('chat', 'en');
+  t = reduce(t, { type: 'savedLink' });
+  t = reduce(t, { type: 'back' });
+  assert.equal(checks(t).find((c) => c.id === 'back').status, 'done');
+});
+
+test('a draft longer than the limit is cut at the same length the box allows', () => {
+  const long = 'x'.repeat(DRAFT_MAX + 25);
+  const s = reduce(initialState('chat', 'en'), { type: 'draft', text: long });
+  assert.equal(s.draft.length, DRAFT_MAX);
+  const src = readFileSync(new URL('../site/compare.js', import.meta.url), 'utf8');
+  assert.match(src, /maxlength: String\(DRAFT_MAX\)/);
 });

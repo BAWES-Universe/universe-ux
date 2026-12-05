@@ -19,7 +19,7 @@ The build refuses to run when the records fail validation. Nothing here deploys 
 
 ## Compare the options (Q-20)
 
-`#/compare/Q-20` shows the proposal for "wide window on Bricks and Goals" as one permanent page: **Today**, **List with detail** and **One column**, side by side or one at a time (`layout=today|list-detail|one-column|all`).
+`#/compare/Q-20` shows the proposal for "wide window on Bricks and Goals" as one permanent page: **Today**, **List with detail** and **One column**, side by side when there is room (two across or stacked on a smaller screen) or one at a time (`layout=today|list-detail|one-column|all`).
 
 - Same sample data and starting state in every panel. A width control (minus/plus one pixel, a number box, a slider and presets 360, 480, 669, 670, 671, 900, 1200) and a reset. Query: `w=` width, `lang=en|ar`, `start=chat|none`.
 - The journey from the advisory review is playable: two similarly named Bricks, an unsent draft, an active call, the Goals shortcut, Back, a resize across 669/670/671, a saved Goals link and Arabic right-to-left. A list of checks says which are **measured** (goal reached, resize, Back) and which hold **by the sample** (draft, call, selection are kept by construction, not proven).

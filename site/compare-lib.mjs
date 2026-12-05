@@ -55,6 +55,7 @@ export const COPY = {
   },
 };
 export const LANGS = ['en', 'ar'];
+export const DRAFT_MAX = 500;
 export const STARTS = [{ id: 'chat', label: 'Chat open, with a draft and a call' }, { id: 'none', label: 'Nothing open' }];
 
 export const clampWidth = (w) => Math.min(WIDTH_MAX, Math.max(WIDTH_MIN, Math.round(Number(w) || 0) || WIDTH_MIN));
@@ -64,17 +65,20 @@ export function initialState(start = 'chat', lang = 'en') {
   const s = STARTS.some((x) => x.id === start) ? start : 'chat';
   const l = Object.hasOwn(COPY, lang) ? lang : 'en';
   const open = s === 'chat';
-  return { start: s, lang: l, tab: 'chats', chat: open ? 'c1' : null, brick: null, brickGoals: false, goal: null, stack: [], draft: open ? COPY[l].draft : '', call: open, widths: [], taps: 0, wrong: 0, reached: false };
+  return { start: s, lang: l, tab: 'chats', chat: open ? 'c1' : null, list: !open, brick: null, brickGoals: false, goal: null, stack: [], draft: open ? COPY[l].draft : '', call: open, widths: [], taps: 0, wrong: 0, reached: false, returned: false };
 }
 
-const snap = (s) => ({ tab: s.tab, chat: s.chat, brick: s.brick, brickGoals: s.brickGoals, goal: s.goal });
+const snap = (s) => ({ tab: s.tab, chat: s.chat, list: s.list, brick: s.brick, brickGoals: s.brickGoals, goal: s.goal });
 const go = (s, patch, extra = {}) => ({ ...s, ...patch, stack: [...s.stack, snap(s)], taps: s.taps + 1, ...extra });
+
+/** Is the person where the journey started (the chat, or the Chats list when nothing was open)? */
+const isHome = (s) => { const here = screen(s); return s.start === 'chat' ? here.kind === 'chat' && here.chat === 'c1' : here.kind === 'chats'; };
 
 /** One tap or change. Returns a new state; the old one is never changed. */
 export function reduce(s, a) {
   switch (a.type) {
-    case 'tab': return ['chats', 'bricks', 'goals'].includes(a.tab) ? go(s, { tab: a.tab, brick: null, brickGoals: false, goal: null }) : s;
-    case 'chat': return CHATS.includes(a.id) ? go(s, { tab: 'chats', chat: a.id, brick: null, brickGoals: false, goal: null }) : s;
+    case 'tab': return ['chats', 'bricks', 'goals'].includes(a.tab) ? go(s, { tab: a.tab, ...(a.tab === 'chats' ? { list: true } : {}), brick: null, brickGoals: false, goal: null }) : s;
+    case 'chat': return CHATS.includes(a.id) ? go(s, { tab: 'chats', chat: a.id, list: false, brick: null, brickGoals: false, goal: null }) : s;
     case 'brick': return BRICKS.some((b) => b.id === a.id) ? go(s, { tab: 'bricks', brick: a.id, brickGoals: false, goal: null }, { wrong: s.wrong + (a.id === TARGET.brick ? 0 : 1) }) : s;
     case 'brickGoals': return BRICKS.some((b) => b.id === a.id) ? go(s, { tab: 'bricks', brick: a.id, brickGoals: true, goal: null }, { wrong: s.wrong + (a.id === TARGET.brick ? 0 : 1) }) : s;
     case 'goal': {
@@ -86,10 +90,11 @@ export function reduce(s, a) {
     case 'back': {
       if (!s.stack.length) return s;
       const prev = s.stack[s.stack.length - 1];
-      return { ...s, ...prev, stack: s.stack.slice(0, -1), taps: s.taps + 1 };
+      const next = { ...s, ...prev, stack: s.stack.slice(0, -1), taps: s.taps + 1 };
+      return { ...next, returned: s.returned || (s.reached && isHome(next)) };
     }
     case 'width': { const w = clampWidth(a.width); return s.widths.includes(w) ? s : { ...s, widths: [...s.widths, w] }; }
-    case 'draft': return s.chat ? { ...s, draft: String(a.text ?? '').slice(0, 500) } : s;
+    case 'draft': return s.chat ? { ...s, draft: String(a.text ?? '').slice(0, DRAFT_MAX) } : s;
     case 'reset': return initialState(s.start, s.lang);
     default: return s;
   }
@@ -97,7 +102,7 @@ export function reduce(s, a) {
 
 /** The one place the person has reached, whatever the layout. */
 export function screen(s) {
-  if (s.tab === 'chats') return { kind: s.chat ? 'chat' : 'chats', chat: s.chat };
+  if (s.tab === 'chats') return { kind: s.chat && !s.list ? 'chat' : 'chats', chat: s.chat };
   if (s.tab === 'bricks') return s.goal ? { kind: 'goal', goal: s.goal, brick: s.brick } : s.brickGoals ? { kind: 'brick-goals', brick: s.brick } : s.brick ? { kind: 'brick', brick: s.brick } : { kind: 'bricks' };
   return s.goal ? { kind: 'goal', goal: s.goal } : { kind: 'goals' };
 }
@@ -115,13 +120,11 @@ export function view(s, layout, width) {
 /** The review's checks. `basis` says how much to trust a tick: measured from what the person did, kept by the sample itself, or not simulated. */
 export function checks(s) {
   const crossed = CROSSING.filter((w) => s.widths.includes(w));
-  const here = screen(s);
-  const home = s.start === 'chat' ? here.kind === 'chat' && here.chat === 'c1' : here.kind === 'chats';
   const done = (ok) => (ok ? 'done' : 'todo');
   return [
     { id: 'goal', text: 'Reached the right goal: “Book the venue” of Sage Helper, not Sage Helper (old)', status: done(s.reached), basis: 'measured', note: s.wrong ? `${s.wrong} wrong turn${s.wrong === 1 ? '' : 's'} so far` : 'No wrong turns so far' },
     { id: 'resize', text: 'Resized across 669, 670 and 671 px', status: done(crossed.length === 3), basis: 'measured', note: crossed.length === 3 ? '' : `still to visit: ${CROSSING.filter((w) => !crossed.includes(w)).join(', ')}` },
-    { id: 'back', text: s.start === 'chat' ? 'Back until you are in the chat again' : 'Back until you are at the Chats list again', status: done(s.reached && home), basis: 'measured', note: '' },
+    { id: 'back', text: s.start === 'chat' ? 'Back until you are in the chat again' : 'Back until you are at the Chats list again', status: done(s.returned), basis: 'measured', note: '' },
     { id: 'selection', text: 'The picked Brick and goal stayed picked when the width changed', status: 'kept', basis: 'by the sample', note: 'The sample keeps them by construction. Whether the real app does is not tested here.' },
     ...(s.start === 'chat' ? [
       { id: 'draft', text: 'The unsent draft is exactly as it was', status: s.draft === COPY[s.lang].draft ? 'kept' : 'changed', basis: 'by the sample', note: 'Kept by construction here. Needs the real app.' },
