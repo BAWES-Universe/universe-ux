@@ -94,3 +94,10 @@ test('a draft whose address would be too long for GitHub is caught, short and lo
   assert.equal(issueUrlFits({ ...base, problem: arabic, wanted: arabic }), false);
   assert.ok(issueUrl({ ...base, problem: arabic, wanted: arabic }).length > ISSUE_URL_LIMIT);
 });
+
+test('words in other scripts are not cut at combining marks, and optional marks are ignored', () => {
+  const dev = 'हिन्दी'; // Devanagari vowel signs and a virama are combining marks
+  assert.deepEqual(tokenize(dev), [dev.toLowerCase().normalize('NFKD')]);
+  assert.deepEqual(tokenize('مَكْتَبٌ'), tokenize('مكتب'));
+  assert.deepEqual(tokenize('café'), ['cafe']);
+});
