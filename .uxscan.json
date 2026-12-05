@@ -35,6 +35,21 @@
       "rule": "email",
       "fingerprint": "0719e72e7140",
       "reason": "tests/viewer-lib.test.mjs (viewer PR #5): a made-up address on a real-looking domain, used as a test input for the leak warning."
+    },
+    {
+      "rule": "insecure-link",
+      "fingerprint": "c839cbd0cdd7",
+      "reason": "tests/links.test.mjs (PR #4, one earlier commit only): a scheme-skipping test input, now built at run time. Nothing is fetched or run."
+    },
+    {
+      "rule": "insecure-link",
+      "fingerprint": "25057ee6317a",
+      "reason": "tests/links.test.mjs (PR #4, one earlier commit only): a scheme-skipping test input, now built at run time. Nothing is fetched or run."
+    },
+    {
+      "rule": "dangerous-link",
+      "fingerprint": "1ca8340c49ff",
+      "reason": "tests/links.test.mjs (PR #4, one earlier commit only): a scheme-skipping test input, now built at run time. Nothing is fetched or run."
     }
   ]
 }

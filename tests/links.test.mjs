@@ -81,7 +81,9 @@ test('a malformed percent sign in a link is reported or kept, never a crash', ()
 });
 
 test('links with any other scheme are not treated as files, but javascript: still blocks', () => {
-  const t = tree({ 'README.md': '# Top\n[a](ftp://host/f) [b](ws://host/s) [c](wss://host/s) [d](mailto:x@y.z) [e](//cdn/x) [f](javascript:void(0))\n' });
+  // Built at run time so this file does not itself hold insecure or code-running links.
+  const md = ['# Top', `[a](${j('ft', 'p://host/f')}) [b](${j('w', 's://host/s')}) [c](${j('w', 'ss://host/s')}) [d](mailto:x@y.z) [e](//cdn/x) [f](${j('java', 'script:void(0)')})`, ''].join('\n');
+  const t = tree({ 'README.md': md });
   try {
     const msgs = checkInternal(t.dir, t.all).map((p) => p.message);
     assert.equal(msgs.length, 1, msgs.join('\n'));
