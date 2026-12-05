@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url';
 
 const SCHEMA_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'schema');
 const SUPPORTED = new Set(['$schema', '$id', 'title', 'description', '$defs', 'type', 'enum', 'const', 'pattern', 'minLength', 'maxLength',
-  'minItems', 'maxItems', 'uniqueItems', 'items', 'properties', 'required', 'additionalProperties', 'anyOf', '$ref']);
+  'minItems', 'maxItems', 'uniqueItems', 'items', 'properties', 'required', 'additionalProperties', 'anyOf', '$ref', 'format']);
 
 const cache = new Map();
 export function loadSchema(file) {
@@ -73,6 +73,11 @@ function walk(schema, file, v, path, errors, warnings) {
     if (schema.minLength !== undefined && v.length < schema.minLength) errors.push({ path: here, message: `must not be empty` });
     if (schema.maxLength !== undefined && v.length > schema.maxLength) errors.push({ path: here, message: `is ${v.length} characters, the limit is ${schema.maxLength}` });
     if (schema.pattern !== undefined && !new RegExp(schema.pattern).test(v)) errors.push({ path: here, message: `has the wrong form: ${JSON.stringify(v.length > 80 ? v.slice(0, 80) + '…' : v)} (expected ${schema.description ?? schema.pattern})` });
+    if (schema.format === 'calendar-date' && /^\d{4}-\d{2}-\d{2}$/.test(v)) {
+      const [y, m, d] = v.split('-').map(Number);
+      const t = new Date(Date.UTC(y, m - 1, d));
+      if (t.getUTCFullYear() !== y || t.getUTCMonth() !== m - 1 || t.getUTCDate() !== d) errors.push({ path: here, message: `${v} is not a real day` });
+    }
   }
   if (Array.isArray(v)) {
     if (schema.minItems !== undefined && v.length < schema.minItems) errors.push({ path: here, message: `needs at least ${schema.minItems} item(s)` });

@@ -13,14 +13,23 @@ export class YamlError extends Error {
   }
 }
 
+// A quote opens a quoted scalar only where a value can start: at the start of the line, after `key:` or `-`
+// (with a space), or after `[`, `{` or `,`. An apostrophe inside a plain value, such as `see 'help`, is just text.
+function quoteCanStart(raw, i) {
+  const before = raw.slice(0, i).replace(/\s+$/, '');
+  if (before === '') return true;
+  const last = before[before.length - 1];
+  if ('[{,'.includes(last)) return true;
+  return (last === ':' || last === '-') && /\s/.test(raw[i - 1] ?? '');
+}
+
 function stripComment(raw) {
   let inS = false, inD = false;
   for (let i = 0; i < raw.length; i++) {
     const ch = raw[i];
     if (inD) { if (ch === '\\') i++; else if (ch === '"') inD = false; continue; }
     if (inS) { if (ch === "'") { if (raw[i + 1] === "'") i++; else inS = false; } continue; }
-    if (ch === '"' && (i === 0 || /[\s:\[{,-]/.test(raw[i - 1]))) { inD = true; continue; }
-    if (ch === "'" && (i === 0 || /[\s:\[{,-]/.test(raw[i - 1]))) { inS = true; continue; }
+    if ((ch === '"' || ch === "'") && quoteCanStart(raw, i)) { if (ch === '"') inD = true; else inS = true; continue; }
     if (ch === '#' && (i === 0 || /\s/.test(raw[i - 1]))) return raw.slice(0, i).replace(/\s+$/, '');
   }
   return raw.replace(/\s+$/, '');
@@ -33,7 +42,11 @@ function unquoteDouble(s, ln) {
     if (ch !== '\\') { out += ch; continue; }
     const n = s[++i];
     const map = { n: '\n', t: '\t', '"': '"', '\\': '\\', '/': '/', r: '\r', 0: '\0' };
-    if (n === 'u') { out += String.fromCharCode(parseInt(s.slice(i + 1, i + 5), 16)); i += 4; }
+    if (n === 'u') {
+      const hex = s.slice(i + 1, i + 5);
+      if (!/^[0-9a-fA-F]{4}$/.test(hex)) throw new YamlError('\\u must be followed by exactly four hex digits', ln);
+      out += String.fromCharCode(parseInt(hex, 16)); i += 4;
+    }
     else if (n in map) out += map[n];
     else throw new YamlError(`unknown escape \\${n}`, ln);
   }
@@ -111,6 +124,8 @@ function parseFlow(text, ln) {
       ws();
       if (s[i] !== ':') throw new YamlError('expected : in flow map', ln);
       i++;
+      if (key === '<<') throw new YamlError('merge keys are not supported', ln);
+      if (key === '__proto__' || key === 'constructor' || key === 'prototype') throw new YamlError(`key "${key}" is not allowed`, ln);
       if (Object.prototype.hasOwnProperty.call(out, key)) throw new YamlError(`duplicate key "${key}"`, ln);
       out[key] = value(); ws();
       if (s[i] === ',') { i++; ws(); if (s[i] === '}') { i++; return out; } continue; }
@@ -172,7 +187,9 @@ export function parseYaml(source) {
     const body = [];
     let blockIndent = null;
     while (pos < lines.length) {
-      const l = lines[pos];
+      let l = lines[pos];
+      // A line that only looks like a comment (such as `# Heading`) is text inside a block scalar.
+      if (l.blank && l.full.trim() !== '' && l.full.length - l.full.trimStart().length > parentIndent) { l = { ...l, blank: false }; }
       if (l.blank) { body.push(''); pos++; continue; }
       const raw = l.full;
       const ind = raw.length - raw.trimStart().length;

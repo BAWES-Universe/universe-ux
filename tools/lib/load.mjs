@@ -33,7 +33,7 @@ function readOne(root, abs, schemaFile, problems) {
   const { errors, warnings } = validate(schemaFile, parsed.data);
   for (const e of errors) problems.push({ level: 'error', file: rel, path: e.path, message: e.message });
   for (const w of warnings) problems.push({ level: 'warning', file: rel, path: w.path, message: w.message });
-  return { file: rel, data: parsed.data, body: parsed.body.trim(), ok: errors.length === 0 };
+  return { file: rel, data: parsed.data, body: parsed.body.replace(/^(?:[ \t]*\r?\n)+/, '').replace(/\s+$/, ''), ok: errors.length === 0 };
 }
 
 /** Load everything under `root`. Returns { areas, records, queue, imports, problems }. */

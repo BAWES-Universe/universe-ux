@@ -141,3 +141,39 @@ records:
     assert.deepEqual(errorsOf(t.dir), []);
   } finally { t.done(); }
 });
+
+test('a date must be a real day: 2026-02-30 cannot back a status', () => {
+  const t = tempRoot();
+  try {
+    put(t.dir, 'records/a/A-J09.md', rec('status: Observed\nevidence:\n  - {label: CAPTURED, source: IMP-04, date: 2026-02-30}\n'));
+    assert.match(errorsOf(t.dir).join('\n'), /not a real day/);
+    put(t.dir, 'records/a/A-J09.md', rec('status: Observed\nevidence:\n  - {label: CAPTURED, source: IMP-04, date: 2028-02-29}\n'));
+    assert.deepEqual(errorsOf(t.dir), []);
+  } finally { t.done(); }
+});
+
+test('picture and file paths cannot climb out of media/ or records/', () => {
+  const t = tempRoot();
+  try {
+    put(t.dir, 'records/a/A-J09.md', rec('status: Discovered\nevidence:\n  - {label: MOCK, source: media/../outside.png}\n'));
+    assert.match(errorsOf(t.dir).join('\n'), /wrong form/);
+  } finally { t.done(); }
+});
+
+test('an imports/IMP-nn.md reference must name an import that exists', () => {
+  const t = tempRoot();
+  try {
+    put(t.dir, 'records/a/A-J09.md', rec('status: Discovered\nevidence:\n  - {label: MOCK, source: imports/IMP-99.md}\n'));
+    assert.match(errorsOf(t.dir).join('\n'), /IMP-99\.md, which is not in imports/);
+  } finally { t.done(); }
+});
+
+test('a broken counterpart does not crash the check; its own errors are reported', () => {
+  const t = tempRoot();
+  try {
+    put(t.dir, 'records/a/A-J09.md', rec('status: Discovered\ncounterparts: [A-J10]\nsteps:\n  - {id: one, title: One, text: x, moved_to: x}\n'));
+    put(t.dir, 'records/a/A-J10.md', rec('status: Discovered\nsteps: broken\n', 'A-J10'));
+    const e = errorsOf(t.dir).join('\n');
+    assert.match(e, /A-J10\.md steps/);
+  } finally { t.done(); }
+});

@@ -236,7 +236,7 @@
       "properties": {
         "image": {
           "type": "string",
-          "pattern": "^media/[A-Za-z0-9._/-]+\\.(png|jpg|jpeg|webp|gif|svg)$",
+          "pattern": "^media/(?!.*\\.\\.)[A-Za-z0-9._/-]+\\.(png|jpg|jpeg|webp|gif|svg)$",
           "description": "A cleaned picture under media/"
         },
         "label": {

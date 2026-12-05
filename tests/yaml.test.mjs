@@ -47,3 +47,25 @@ test('front matter is required and must be a map', () => {
   assert.equal(data.id, 'x');
   assert.equal(body, 'Body here\n');
 });
+
+test('an apostrophe inside a plain value does not hide a comment', () => {
+  assert.deepEqual(parseYaml("summary: see 'help # editor note\n"), { summary: "see 'help" });
+  assert.deepEqual(parseYaml("a: 'x # kept'  # dropped\nb: \"y # kept\" # dropped\n"), { a: 'x # kept', b: 'y # kept' });
+});
+
+test('a malformed unicode escape is refused, a valid one works', () => {
+  assert.throws(() => parseYaml('title: "\\uZZZZ"'), YamlError);
+  assert.throws(() => parseYaml('title: "\\u12"'), YamlError);
+  assert.equal(parseYaml('title: "\\u0041"').title, 'A');
+});
+
+test('flow maps refuse merge keys and prototype keys too', () => {
+  for (const bad of ['a: {<<: x}', 'a: {__proto__: 1}', 'a: {constructor: 1}']) assert.throws(() => parseYaml(bad), YamlError, bad);
+  assert.deepEqual(parseYaml('a: {b: 1, c: two}'), { a: { b: 1, c: 'two' } });
+});
+
+test('comment-shaped lines inside a text block are text', () => {
+  const v = parseYaml('summary: |\n  # Heading\n  body\n\n  # Another\nnext: 1\n');
+  assert.equal(v.summary, '# Heading\nbody\n\n# Another\n');
+  assert.equal(v.next, 1);
+});
