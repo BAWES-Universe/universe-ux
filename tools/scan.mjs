@@ -43,12 +43,14 @@ const upgradeScheme = (s) => s.split(PLAIN).join('https:');
 // A DOCTYPE runs from its opening to the first ">" that is not inside a [ ... ] subset. It is found by walking the text once
 // (no backtracking pattern), so a file full of unclosed DOCTYPE openings cannot make the scan slow.
 function upgradeDoctypes(text) {
-  const lower = text.toLowerCase();
+  const opening = /<!doctype/gi; // searched in the text itself: lower-casing can change a string's length and shift every position
   let out = '';
   let at = 0;
   for (;;) {
-    const open = lower.indexOf('<!doctype', at);
-    if (open === -1) break;
+    opening.lastIndex = at;
+    const found = opening.exec(text);
+    if (!found) break;
+    const open = found.index;
     let i = open + 9;
     let inSubset = false;
     while (i < text.length && (inSubset || text[i] !== '>')) {

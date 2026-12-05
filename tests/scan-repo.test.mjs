@@ -284,6 +284,8 @@ test('a clean SVG with its normal w3.org namespace declarations passes; a real i
     const t0 = Date.now();
     assert.equal(withoutXmlNamespaces(unclosed), unclosed);
     assert.ok(Date.now() - t0 < 2000, 'a file of unclosed DOCTYPE openings is handled in linear time');
+    const shifted = `${'\u0130'.repeat(5)}<!DOCTYPE svg SYSTEM "${j('ht', 'tp://sample.org/a.dtd')}">`;
+    assert.equal(withoutXmlNamespaces(shifted), `${'\u0130'.repeat(5)}<!DOCTYPE svg SYSTEM "https://sample.org/a.dtd">`);
     r.write('pics/linked.svg', `<svg xmlns="${ns}"><desc>${j('ht', 'tp://tracker.sample.org/pixel')}</desc></svg>\n`);
     const head2 = r.commit('svg with a plain http link');
     assert.ok(blocks(scanRepo({ repo: r.dir, base, head: head2 })).some((f) => f.rule === 'insecure-link' && f.where.path === 'pics/linked.svg'));
