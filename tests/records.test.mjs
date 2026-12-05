@@ -41,6 +41,38 @@ test('Interactive, Checked and Verified live each need their own kind of evidenc
   } finally { t.done(); }
 });
 
+test('Checked needs EVERY required check to pass first time, not just one', () => {
+  const t = tempRoot();
+  const pin = 'revisions: {platform: "ux-0.1", game: "0.5.4", browser: "chromium 130"}';
+  const one = `  - {id: c-one, result: first pass, date: 2026-12-01, ${pin}}\n`;
+  try {
+    // One first pass is not enough while another check failed, was skipped, is not run, passed on retry, or is missing.
+    for (const [other, word] of [['failed', 'failed: c-two'], ['skipped', 'skipped: c-two'], ['not run', 'not run: c-two'], ['passed on retry', 'passed on retry only: c-two'], ['known gap', 'known gap or manual: c-two']]) {
+      put(t.dir, 'records/a/A-J09.md', rec(`status: Checked\nchecks:\n${one}  - {id: c-two, result: ${other}, date: 2026-12-01, ${pin}}\n`));
+      assert.match(errorsOf(t.dir).join('\n'), new RegExp(`every required check must be a "first pass".*${word}`), other);
+    }
+    // A required check that is not listed at all.
+    put(t.dir, 'records/a/A-J09.md', rec(`status: Checked\nrequired_checks: [c-one, c-two]\nchecks:\n${one}`));
+    assert.match(errorsOf(t.dir).join('\n'), /missing: c-two/);
+    // Each kind is named separately in one message.
+    put(t.dir, 'records/a/A-J09.md', rec(`status: Checked\nrequired_checks: [c-one, c-two, c-three, c-four]\nchecks:\n${one}  - {id: c-two, result: failed, date: 2026-12-01}\n  - {id: c-three, result: skipped, date: 2026-12-01}\n`));
+    const msg = errorsOf(t.dir).join('\n');
+    assert.match(msg, /missing: c-four; failed: c-two; skipped: c-three/);
+    // Every required check passes, each pinned: Checked reads as Checked.
+    put(t.dir, 'records/a/A-J09.md', rec(`status: Checked\nrequired_checks: [c-one, c-two]\nchecks:\n${one}  - {id: c-two, result: first pass, date: 2026-12-01, ${pin}}\n`));
+    assert.deepEqual(errorsOf(t.dir), []);
+    // A check that is not required may fail without blocking.
+    put(t.dir, 'records/a/A-J09.md', rec(`status: Checked\nrequired_checks: [c-one]\nchecks:\n${one}  - {id: c-extra, result: failed, date: 2026-12-01}\n`));
+    assert.deepEqual(errorsOf(t.dir), []);
+    // Without required_checks, every listed check is required, and each needs its revisions pinned.
+    put(t.dir, 'records/a/A-J09.md', rec(`status: Checked\nchecks:\n${one}  - {id: c-two, result: first pass, date: 2026-12-01}\n`));
+    assert.match(errorsOf(t.dir).join('\n'), /pin the platform.*c-two/);
+    // No check at all.
+    put(t.dir, 'records/a/A-J09.md', rec('status: Checked\n'));
+    assert.match(errorsOf(t.dir).join('\n'), /lists no check/);
+  } finally { t.done(); }
+});
+
 test('references must exist: imports, queue items, pictures, surfaces, counterparts', () => {
   const t = tempRoot();
   try {

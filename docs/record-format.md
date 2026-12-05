@@ -28,6 +28,7 @@ A file is **front matter** between two `---` lines (a small, strict YAML subset)
 | `flags` | no | Missing, Stale, Approved exception, Unclassified |
 | `evidence` | to claim a status above Discovered | list of `{label, source, date, revision, public}` |
 | `checks` | to claim Checked | list of `{id, result, date, revisions}` |
+| `required_checks` | no | The ids of the checks this record needs before it can be Checked. Every one must be in `checks` with the result `first pass`. When absent, every listed check is required |
 | `reserved_authority`, `epic`, `queue` | no | An existing authority that still applies, in words; an epic tag E1 to E13 or `none`; queue ids |
 | `summary`, `reach` | no | One paragraph; how to get to it (part of what Discovered means) |
 | `unknowns` | no | List of `{text, issue}`: identified gaps, counted per area |
@@ -47,7 +48,7 @@ Missing evidence never passes. `npm run validate` refuses a status that is not b
 | Discovered | A permanent name (the id) and the area's owner. For a surface, state or transition, `reach` (a way to get there) is expected and its absence is a warning; a journey is its own path, so it needs none |
 | Observed | An evidence entry labelled CAPTURED with a date: a dated, untouched picture of the real product |
 | Interactive | An evidence entry labelled BUILT RENDER with a date: the real part rendered with made-up data. Not proof of a journey |
-| Checked | A check with result `first pass`, with `revisions` pinning the platform, the game or Orbit, and the browser. A pass on retry, a skip or a blank does not count |
+| Checked | **Every** required check has the result `first pass`, with `revisions` pinning the platform, the game or Orbit, and the browser. One pass is not enough while another required check failed, was skipped, is not run, passed only on retry, or is missing: the error names each group separately. A check that is not in `required_checks` may fail without blocking |
 | Verified live | An evidence entry with `live: true`, the deployed `version` and a `date` |
 
 Evidence labels: CAPTURED, BUILT RENDER, RECONSTRUCTED, MOCK. They stay visible everywhere. A cleaned-up capture says `cleaned_copy: true`. A picture that is held back until a cleaned copy exists uses an import id as its `source` and `public: no`.
