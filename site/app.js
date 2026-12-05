@@ -28,8 +28,10 @@ const go = (hash) => { location.hash = hash; };
 const plus = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 
 // ---- small pieces ----
-const statusTag = (s) => h('span', { class: `tag st-${s}`, title: `Status: ${s}` }, s);
-const labelTag = (l) => h('span', { class: `tag ev-${l}`, title: `Evidence label: ${l}` }, l);
+// A class token cannot hold a space, so 'Verified live' becomes 'Verified-live' (style.css uses the same spelling).
+const cls = (v) => String(v).trim().replace(/\s+/g, '-');
+const statusTag = (s) => h('span', { class: `tag st-${cls(s)}`, title: `Status: ${s}` }, s);
+const labelTag = (l) => h('span', { class: `tag ev-${cls(l)}`, title: `Evidence label: ${l}` }, l);
 const flagTag = (f) => h('span', { class: 'tag flag', title: `Flag: ${f}` }, f);
 const matTag = (m) => h('span', { class: `tag mat m-${m}`, title: `Version: ${m}` }, m);
 const unvTag = () => h('span', { class: 'tag unv', title: 'Nothing has run yet. A written record only' }, 'Unverified');
@@ -84,7 +86,15 @@ function chrome(active, ...content) {
     link('data/export.md', 'Whole export (one markdown file)'), link('data/index.json', 'Machine index'), link('data/records.json', 'All records'),
     h('span', {}, 'Public and open source. Made-up data only. Unfixed security problems are reported privately, never here.'),
     link(`https://github.com/${REPO}/blob/main/SECURITY.md`, 'Report privately', { rel: 'noopener noreferrer', target: '_blank' }));
+  // Controls are rebuilt on every change; put keyboard focus back on the same button so keyboard users keep their place.
+  const was = document.activeElement;
+  const spot = was && was !== document.body && app.contains(was) && was.tagName === 'BUTTON' && was.closest('[aria-label]')
+    ? { group: was.closest('[aria-label]').getAttribute('aria-label'), text: was.textContent } : null;
   app.replaceChildren(header, h('main', { id: 'main' }, content), foot);
+  if (spot) {
+    const again = [...app.querySelectorAll('[aria-label] button')].find((b) => !b.disabled && b.textContent === spot.text && b.closest('[aria-label]').getAttribute('aria-label') === spot.group);
+    again?.focus();
+  }
 }
 const page = (...c) => h('div', { class: 'page' }, c);
 
@@ -169,7 +179,7 @@ function evidenceBlock(r) {
   const ev = r.evidence ?? [];
   if (!ev.length && !(r.checks ?? []).length) return h('p', { class: 'note' }, 'Unverified: nothing has run yet. This record is written down only.');
   return h('div', {},
-    ev.length ? h('ul', { class: 'list' }, ev.map((e) => h('li', {}, labelTag(e.label), ' ', e.live ? h('span', { class: 'tag st-Verified live' }, `live ${e.version ?? ''}`) : null, ' ', e.cleaned_copy ? h('span', { class: 'tag hold' }, 'cleaned copy') : null, isHeld(e) ? [' ', heldTag()] : null,
+    ev.length ? h('ul', { class: 'list' }, ev.map((e) => h('li', {}, labelTag(e.label), ' ', e.live ? h('span', { class: 'tag st-Verified-live' }, `live ${e.version ?? ''}`) : null, ' ', e.cleaned_copy ? h('span', { class: 'tag hold' }, 'cleaned copy') : null, isHeld(e) ? [' ', heldTag()] : null,
       h('div', { class: 'small mut' }, [e.source, e.date, e.revision].filter(Boolean).join(' · ')), e.note ? h('div', { class: 'small', dir: 'auto' }, e.note) : null))) : null,
     (r.checks ?? []).length ? h('ul', { class: 'list' }, r.checks.map((k) => h('li', {}, h('b', {}, k.id), ` — ${k.result}`, h('div', { class: 'small mut' }, [k.date, Object.entries(k.revisions ?? {}).map(([a, b]) => `${a} ${b}`).join(', ')].filter(Boolean).join(' · '))))) : null);
 }

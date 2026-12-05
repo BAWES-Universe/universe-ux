@@ -58,8 +58,8 @@ p{margin:0 0 10px}
 .legend span::before{content:"";display:inline-block;width:8px;height:8px;border-radius:2px;margin-inline-end:4px;background:var(--c,#888)}
 .chips{display:flex;flex-wrap:wrap;gap:5px}
 .tag{display:inline-block;padding:1px 7px;border-radius:5px;font-size:11px;font-weight:700;letter-spacing:.03em;color:#101014;background:#c9c9d4;white-space:nowrap;vertical-align:1px}
-.tag.st-Discovered{background:var(--s0)}.tag.st-Observed{background:var(--s1)}.tag.st-Interactive{background:var(--s2)}.tag.st-Checked{background:var(--s3)}.tag.st-Verified\ live{background:var(--s4)}
-.tag.ev-CAPTURED{background:var(--e-cap)}.tag.ev-BUILT\ RENDER{background:var(--e-bui)}.tag.ev-RECONSTRUCTED{background:var(--e-rec)}.tag.ev-MOCK{background:var(--e-moc)}
+.tag.st-Discovered{background:var(--s0)}.tag.st-Observed{background:var(--s1)}.tag.st-Interactive{background:var(--s2)}.tag.st-Checked{background:var(--s3)}.tag.st-Verified-live{background:var(--s4)}
+.tag.ev-CAPTURED{background:var(--e-cap)}.tag.ev-BUILT-RENDER{background:var(--e-bui)}.tag.ev-RECONSTRUCTED{background:var(--e-rec)}.tag.ev-MOCK{background:var(--e-moc)}
 .tag.mat{background:#2b2640;color:#e7defe;border:1px solid #4a3f78}
 .tag.mat.m-Today{background:#1e3b33;color:#bdf1de;border-color:#2f6a58}
 .tag.mat.m-Proposed{background:#22344a;color:#cfe5ff;border-color:#35557c}

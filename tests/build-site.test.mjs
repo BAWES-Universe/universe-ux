@@ -35,3 +35,12 @@ test('the site does not build from records that fail validation', () => {
     assert.ok(!existsSync(join(t.dir, 'dist')));
   } finally { t.done(); }
 });
+
+test('tag colours use one-word class names: no escaped spaces in the stylesheet, and the viewer joins words with a hyphen', () => {
+  const css = readFileSync(new URL('../site/style.css', import.meta.url), 'utf8');
+  const app = readFileSync(new URL('../site/app.js', import.meta.url), 'utf8');
+  assert.ok(!/\\ /.test(css), 'style.css has an escaped space in a selector; a class name cannot contain a space');
+  assert.match(css, /\.tag\.st-Verified-live/);
+  assert.match(css, /\.tag\.ev-BUILT-RENDER/);
+  assert.match(app, /replace\(\/\\s\+\/g, '-'\)/);
+});
