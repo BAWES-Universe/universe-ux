@@ -69,3 +69,15 @@ test('comment-shaped lines inside a text block are text', () => {
   assert.equal(v.summary, '# Heading\nbody\n\n# Another\n');
   assert.equal(v.next, 1);
 });
+
+test('a quoted value right after a quoted key keeps its # (compact flow pair)', () => {
+  const v = parseYaml('evidence: [{label: MOCK, source: "https://example.com", "note":"Keep # as text"}]\n');
+  assert.equal(v.evidence[0].note, 'Keep # as text');
+  assert.equal(v.evidence[0].source, 'https://example.com');
+});
+
+test('a comment less indented than the text block ends the block and stays out of it', () => {
+  const v = parseYaml('summary: |\n    body\n  # editor note\nnext: value\n');
+  assert.equal(v.summary, 'body\n');
+  assert.equal(v.next, 'value');
+});

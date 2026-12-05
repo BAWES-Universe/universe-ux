@@ -20,6 +20,7 @@ function quoteCanStart(raw, i) {
   if (before === '') return true;
   const last = before[before.length - 1];
   if ('[{,'.includes(last)) return true;
+  if (last === ':' && /["']/.test(before[before.length - 2] ?? '')) return true; // compact JSON-style pair: "key":"value"
   return (last === ':' || last === '-') && /\s/.test(raw[i - 1] ?? '');
 }
 
@@ -189,7 +190,12 @@ export function parseYaml(source) {
     while (pos < lines.length) {
       let l = lines[pos];
       // A line that only looks like a comment (such as `# Heading`) is text inside a block scalar.
-      if (l.blank && l.full.trim() !== '' && l.full.length - l.full.trimStart().length > parentIndent) { l = { ...l, blank: false }; }
+      // One that is less indented than the text above it (or not indented past the key) is a real comment and ends the block.
+      if (l.blank && l.full.trim() !== '') {
+        const ci = l.full.length - l.full.trimStart().length;
+        if (ci <= parentIndent || (blockIndent !== null && ci < blockIndent)) break;
+        l = { ...l, blank: false };
+      }
       if (l.blank) { body.push(''); pos++; continue; }
       const raw = l.full;
       const ind = raw.length - raw.trimStart().length;
