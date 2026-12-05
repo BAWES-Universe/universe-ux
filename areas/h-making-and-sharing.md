@@ -14,18 +14,27 @@ Discover, Picks, Starred; versions; ownership; sharing; publishing; revoked acce
 
 Each item carries one status: Discovered, Observed, Interactive, Checked or Verified live. Flags: Missing, Stale, Approved exception, Unclassified.
 
-| | Count |
-|---|---|
-| Surfaces | 0 |
-| States | 0 |
-| Transitions | 0 |
-| Journeys | 0 |
-| Unknown (identified gaps) | not counted yet |
+Counts of surfaces, states, transitions and journeys, by status and flag, are generated from `records/` by the index and are never typed by hand. Until the generator runs on `main`, use the list below.
 
-## Journeys
+## Surfaces and journeys
 
-None listed yet.
+### Surfaces
+
+| ID | Title | Status | Maturity |
+|---|---|---|---|
+| [H-S01](../records/h/H-S01.md) | Share menu for something a Brick made | Discovered | Today |
+| [H-S02](../records/h/H-S02.md) | Start from a template | Discovered | Today |
+
+### Journeys
+
+| ID | Title | Status | Maturity |
+|---|---|---|---|
+| [H-J01](../records/h/H-J01.md) | Publish a version and send the safe link | Discovered | Candidate |
+| [H-J02](../records/h/H-J02.md) | Find a Brick template and make your own | Discovered | Candidate |
+
+These are the first records, imported from existing work. An area is not complete: listing what is still missing is the owner's first task (queue item Q-09).
 
 ## Known problems and decisions
 
-None recorded yet.
+- **Publishing:** behaviour agreed in October was partly lost in 0.5.2 ([H-S01](../records/h/H-S01.md)).
+- **Rule that stands:** a newly published version leaves Picks until reviewed again ([H-J02](../records/h/H-J02.md)).
