@@ -91,7 +91,7 @@ export function reduce(s, a) {
       if (!s.stack.length) return s;
       const prev = s.stack[s.stack.length - 1];
       const next = { ...s, ...prev, stack: s.stack.slice(0, -1), taps: s.taps + 1 };
-      return { ...next, returned: s.returned || (s.reached && isHome(next)) };
+      return { ...next, returned: s.returned || (s.reached && !isHome(s) && isHome(next)) };
     }
     case 'width': { const w = clampWidth(a.width); return s.widths.includes(w) ? s : { ...s, widths: [...s.widths, w] }; }
     case 'draft': return s.chat ? { ...s, draft: String(a.text ?? '').slice(0, DRAFT_MAX) } : s;

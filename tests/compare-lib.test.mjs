@@ -197,3 +197,15 @@ test('a draft longer than the limit is cut at the same length the box allows', (
   const src = readFileSync(new URL('../site/compare.js', import.meta.url), 'utf8');
   assert.match(src, /maxlength: String\(DRAFT_MAX\)/);
 });
+
+test('the Back check is not ticked by a Back that starts and ends at the start (repeated Chats taps)', () => {
+  let s = initialState('none', 'en');
+  s = reduce(s, { type: 'savedLink' });
+  s = reduce(reduce(s, { type: 'tab', tab: 'chats' }), { type: 'tab', tab: 'chats' });
+  s = reduce(s, { type: 'back' });
+  assert.equal(screen(s).kind, 'chats');
+  assert.equal(checks(s).find((c) => c.id === 'back').status, 'todo');
+  // two more Backs reach the goal and then the start: that is a real return
+  s = reduce(reduce(s, { type: 'back' }), { type: 'back' });
+  assert.equal(checks(s).find((c) => c.id === 'back').status, 'done');
+});
