@@ -8,6 +8,13 @@ import {
 const PANEL_HEIGHT = 540;
 let sim = null; let simKey = '';
 let fb = { verdict: VERDICTS[0], text: '' };
+// A number typed into the width box applies when the box loses focus. If that happens because the pointer went down on another
+// control, redrawing right then would swap that control out before the click lands, so the redraw waits until the click is over.
+let pointerDown = false; let afterPointer = null;
+if (typeof document !== 'undefined') {
+  document.addEventListener('pointerdown', () => { pointerDown = true; }, true);
+  for (const ev of ['pointerup', 'pointercancel']) document.addEventListener(ev, () => setTimeout(() => { pointerDown = false; const f = afterPointer; afterPointer = null; if (f) f(); }, 0), true);
+}
 
 export function comparisonIds() { return Object.keys(COMPARISONS); }
 
@@ -29,7 +36,7 @@ export function comparePage(ctx, id, query) {
   const save = () => history.replaceState(null, '', buildHash('compare', { id, query: q }));
   const dispatch = (a) => { sim = reduce(sim, a); draw(true); };
   const setQuery = (patch) => { Object.assign(q, patch); const o = parseCompare(q); const k = `${o.start}|${o.lang}`; if (k !== simKey) { sim = initialState(o.start, o.lang); simKey = k; } sim = reduce(sim, { type: 'width', width: widthNow() }); save(); draw(true); };
-  const setWidth = (w) => { q.w = String(clampWidth(w)); sim = reduce(sim, { type: 'width', width: clampWidth(w) }); save(); draw(true); };
+  const setWidth = (w, soon = false) => { q.w = String(clampWidth(w)); sim = reduce(sim, { type: 'width', width: clampWidth(w) }); save(); if (soon && pointerDown) afterPointer = () => draw(true); else draw(true); };
 
   let pendingFocus = null;
   const draw = (keep) => { pendingFocus = document.activeElement?.dataset?.k ?? null; paint(keep); };
@@ -43,10 +50,10 @@ export function comparePage(ctx, id, query) {
 
     const seg = (label, items, current, on) => h('div', { class: 'grp' }, h('span', {}, label), h('div', { class: 'seg', role: 'group', 'aria-label': label }, items.map(([v, t]) => h('button', { type: 'button', 'data-k': `ctl:${label}:${v}`, 'aria-pressed': String(current === v), onclick: () => on(v) }, t))));
     const widthRow = h('div', { class: 'grp wrap' }, h('span', {}, 'Panel width'),
-      h('button', { class: 'btn', type: 'button', 'data-k': 'ctl:w-1', 'aria-label': 'One pixel narrower', onclick: () => setWidth(width - 1) }, '−1'),
-      h('input', { class: 'wnum', 'data-k': 'ctl:wnum', type: 'number', min: WIDTH_MIN, max: WIDTH_MAX, step: 1, value: width, 'aria-label': 'Panel width in pixels', onchange: (e) => setWidth(e.target.value) }),
-      h('button', { class: 'btn', type: 'button', 'data-k': 'ctl:w+1', 'aria-label': 'One pixel wider', onclick: () => setWidth(width + 1) }, '+1'),
-      h('input', { class: 'wrange', 'data-k': 'ctl:wrange', type: 'range', min: WIDTH_MIN, max: WIDTH_MAX, step: 1, value: width, 'aria-label': 'Panel width slider', oninput: (e) => { const n = e.target.parentElement.querySelector('.wnum'); if (n) n.value = e.target.value; }, onchange: (e) => setWidth(e.target.value) }),
+      h('button', { class: 'btn', type: 'button', 'data-k': 'ctl:w-1', 'aria-label': 'One pixel narrower', onclick: () => setWidth(widthNow() - 1) }, '−1'),
+      h('input', { class: 'wnum', 'data-k': 'ctl:wnum', type: 'number', min: WIDTH_MIN, max: WIDTH_MAX, step: 1, value: width, 'aria-label': 'Panel width in pixels', onchange: (e) => setWidth(e.target.value, true) }),
+      h('button', { class: 'btn', type: 'button', 'data-k': 'ctl:w+1', 'aria-label': 'One pixel wider', onclick: () => setWidth(widthNow() + 1) }, '+1'),
+      h('input', { class: 'wrange', 'data-k': 'ctl:wrange', type: 'range', min: WIDTH_MIN, max: WIDTH_MAX, step: 1, value: width, 'aria-label': 'Panel width slider', oninput: (e) => { const n = e.target.parentElement.querySelector('.wnum'); if (n) n.value = e.target.value; }, onchange: (e) => setWidth(e.target.value, true) }),
       h('div', { class: 'seg', role: 'group', 'aria-label': 'Width presets' }, PRESET_WIDTHS.map((w) => h('button', { type: 'button', 'data-k': `ctl:preset:${w}`, 'aria-pressed': String(w === width), onclick: () => setWidth(w) }, String(w)))));
 
     const controls = h('div', { class: 'ctl cmpctl' },
