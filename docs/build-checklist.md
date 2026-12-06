@@ -7,7 +7,7 @@ How to take a line: open an issue that names the line, say you are on it, work i
 ## Done
 
 - [x] Universe look: light ground, Universe ink behind every screen, the Universe logo, Space Grotesk and Inter served from this site, the gradient only on the main action.
-- [x] Home leads with pictures: "Journeys with pictures" gallery, then the four doors (Try a journey, Explore Universe, Propose a change, See what changed), then the twelve parts. The counts sit under Details.
+- [x] Home shows pictures on the first screen: a one-line welcome, the four doors (Try a journey, Explore Universe, Propose a change, See what changed), then the "Journeys with pictures" gallery, then the twelve parts. Each gallery picture keeps its evidence label. The counts sit under Details.
 - [x] Today beside Proposed: on a journey with a counterpart, "Side by side" shows both at the same step (default on a wide screen; "This one only" on a phone). A step with no equal says so.
 - [x] Phone and desktop frames: a picture's `device` gives it a phone or desktop frame. The Width control switches between them.
 - [x] "Suggest a change on this step" under every step and in the side panel. It opens the existing form: exact public text first, then a prefilled GitHub issue.
@@ -28,7 +28,7 @@ How to take a line: open an issue that names the line, say you are on it, work i
 1. Put each cleaned picture under `media/<area letter>/`, as `.webp` or `.png`. Re-save it so no hidden details (camera, place, editor history) are carried over, and look at every picture: made-up people and Bricks only, no real email addresses, keys or other people's names.
 2. Write `records/<area letter>/<ID>.md` with `steps`, and a `frames` list on each step (`image`, `label`, `device`, `lang`, `caption`, `date`). See `docs/record-format.md`.
 3. For Today and Proposed, write two journeys with the same step ids and point them at each other with `counterparts`. A step that exists on one side only gets `no_equal` with one plain sentence.
-4. Name the source pack in `evidence` (an `IMP-nn` id) and update that import's ledger line.
+4. Name the source pack in `evidence` (an `IMP-nn` id). If `imports/IMP-nn.md` does not exist yet, create it first, following `schema/import.schema.json` and the existing import files. Then update that import's ledger line.
 5. Run `npm run validate`, `npm test`, `npm run scan` and `npm run build`, then `npm run serve` and open the journey on a phone width and a desktop width.
 
 ## How a line is accepted

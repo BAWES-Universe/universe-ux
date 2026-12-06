@@ -16,7 +16,7 @@ Universe's own look, as in Orbit's light theme and on bawes.net: a light ground,
 ## What it shows
 
 - **Home**: journeys with pictures first, as a gallery (a Proposed journey shows its Today picture beside it), then the four doors and the twelve parts. The counts are under Details.
-- **Side by side**: a journey with a counterpart shows Today beside Proposed at the same step (the default on a wide screen). A step with no equal says why.
+- **Side by side**: a journey with a counterpart shows Today beside Proposed at the same step (the default on a wide screen). A step that moved shows the step it moved to; a step with no equal says why.
 - **Suggest a change on this step** sits under every step.
 
 - **Explore**: the twelve areas A to L, with counts made from the records (never typed in), the status ladder (Discovered, Observed, Interactive, Checked, Verified live) and the flags (Missing, Stale, Approved exception, Unclassified). A record whose evidence is only written down is marked Unverified.

@@ -116,7 +116,7 @@ function galleryCard(j) {
   const shots = [otherPic && j.maturity !== 'Today' ? otherPic : null, pics[0] ?? firstFrames(j)[0]].filter(Boolean);
   const a = link(recordHref(j), '', { class: 'gcard' });
   a.append(
-    h('div', { class: `shot${shots.length === 1 ? ' one' : ''}` }, shots.map((f) => h('img', { src: f.image, alt: '', loading: 'lazy' }))),
+    h('div', { class: `shot${shots.length === 1 ? ' one' : ''}` }, shots.map((f) => h('figure', {}, h('img', { src: f.image, alt: '', loading: 'lazy' }), f.label ? labelTag(f.label) : null))),
     h('b', { dir: 'auto' }, j.title),
     h('div', { class: 'chips' }, j.maturity ? matTag(j.maturity) : null, others.map((m) => h('span', { class: 'tag hold' }, `+ ${m}`))),
     h('span', { class: 'sub' }, `${areaName(j.area)} · ${plus(j.steps.length, 'step', 'steps')}`));
@@ -308,12 +308,13 @@ function journeyPage(id, stepId, query) {
   const nav = h('nav', { class: 'steps', 'aria-label': 'Steps' }, steps.map((s, i) => h('button', { type: 'button', 'aria-current': i === idx ? 'step' : null, onclick: () => goStep(s.id) }, h('span', { class: 'n' }, i + 1), h('span', { dir: 'auto' }, s.title))));
 
   const picked = pickFrames(step, choice);
-  const framesOf = (p, st) => h('div', { class: 'frames' }, p.frames.length ? p.frames.map((f) => frameView(f, st)) : h('div', { class: 'empty' }, h('p', {}, 'No picture for this step yet.'), h('p', { class: 'small' }, 'A picture appears here once a cleaned copy exists. The step is still described on the right.')));
+  // A side's own note (for example, no picture for this exact combination) sits above that side's pictures.
+  const framesOf = (p, st) => [p.note ? h('div', { class: 'note' }, p.note) : null, h('div', { class: 'frames' }, p.frames.length ? p.frames.map((f) => frameView(f, st)) : h('div', { class: 'empty' }, h('p', {}, 'No picture for this step yet.'), h('p', { class: 'small' }, 'A picture appears here once a cleaned copy exists. The step is still described on the right.')))];
   let frames = framesOf(picked, step);
   if (view === 'pair') {
     const sw = switchMaturity(j, step.id, other);
     const oStep = (other.steps ?? []).find((x) => x.id === sw.stepId);
-    const same = oStep && oStep.id === step.id;
+    const same = oStep && (oStep.id === step.id || oStep.id === step.moved_to);
     const oSide = h('section', { 'aria-label': other.maturity },
       h('h3', {}, matTag(other.maturity), h('span', { dir: 'auto' }, oStep ? oStep.title : 'No steps')),
       same ? framesOf(pickFrames(oStep, choice), oStep) : h('div', { class: 'frames' }, h('div', { class: 'empty' }, h('p', {}, `No equal step in ${other.maturity}.`), step.no_equal ? h('p', { class: 'small' }, step.no_equal) : null)));
@@ -323,7 +324,7 @@ function journeyPage(id, stepId, query) {
   const switched = query.switched ? h('div', { class: 'note warn', role: 'status' }, query.switched) : null;
   const stage = h('section', { class: 'stage', 'aria-label': 'Stage' },
     h('h2', { dir: 'auto' }, `${idx + 1}. ${step.title}`, h('span', { class: 'mut small' }, `  of ${steps.length}`)),
-    switched, picked.note ? h('div', { class: 'note' }, picked.note) : null, frames,
+    switched, frames,
     h('div', { class: 'pager' }, h('button', { type: 'button', disabled: idx === 0, onclick: () => goStep(steps[idx - 1].id) }, '← Previous'), h('span', { class: 'sp' }), link(buildHash('propose', { query: { record: id, step: step.id, ...choice } }), 'Suggest a change on this step', { class: 'btn primary' }), h('span', { class: 'sp' }), h('button', { type: 'button', disabled: idx === steps.length - 1, onclick: () => goStep(steps[idx + 1].id) }, 'Next →')));
 
   const itemRecs = (step.items ?? []).map((i) => BY_ID.get(i)).filter(Boolean);
