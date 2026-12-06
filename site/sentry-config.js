@@ -45,9 +45,9 @@ window.sentryOnLoad = function () {
 };
 
 // ---- the gate: telemetry loads only on the real site, over HTTPS, and only when it has been switched on ----
-// A reviewed pull request flips TELEMETRY_ON after the live check (docs/viewer.md). Until then, the one way to
-// try it is the check flag: in the browser console on https://ux.bawes.net, localStorage.setItem('ux-telemetry-check', '1').
-var TELEMETRY_ON = false;
+// Switched on 6 Dec 2026 (Khalid's decision). The check flag below still works for testing:
+// in the browser console on https://ux.bawes.net, localStorage.setItem('ux-telemetry-check', '1').
+var TELEMETRY_ON = true;
 var TELEMETRY_LOADER = 'https://js.sentry-cdn.com/463b70cbc4997a93c5e501e6c2a75c04.min.js';
 
 // host exactly ux.bawes.net, protocol https:, and either the switch is on or the check flag is set.
