@@ -25,8 +25,11 @@ export function isSafeMedia(root, rel) {
 
 export const isWithheld = (d) => d?.public === 'no' || d?.public === false;
 
-/** A held-back evidence entry keeps only what says a picture exists and is held back. Nothing that says where it is or what it shows. */
-export const reduceEvidence = (list) => (Array.isArray(list) ? list.map((e) => (isWithheld(e) ? { label: e.label, public: 'no' } : e)) : list);
+// Fixed text published for a held-back evidence entry. Never the entry's own label, which is free text in practice (C9).
+export const HELD_BACK_LABEL = 'Evidence held back';
+
+/** A held-back evidence entry keeps only fixed text and the held-back mark. Nothing it said (label, source, note, revision, date, version, picture path, any nested field) is published. */
+export const reduceEvidence = (list) => (Array.isArray(list) ? list.map((e) => (isWithheld(e) ? { label: HELD_BACK_LABEL, public: 'no' } : e)) : list);
 
 // A record, queue item or import whose evidence list holds a held-back entry is replaced by a copy with that entry reduced.
 const reduced = (r) => (Array.isArray(r.data?.evidence) && r.data.evidence.some(isWithheld) ? { ...r, data: { ...r.data, evidence: reduceEvidence(r.data.evidence) } } : r);

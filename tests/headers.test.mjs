@@ -11,7 +11,7 @@ import net from 'node:net';
 import vm from 'node:vm';
 import { tempRoot, put } from './helpers.mjs';
 import { CSP, CSP_META, COMMON_HEADERS, HSTS_HEADER, buildHeadersFile, checkHeadersFile } from '../tools/lib/policy.mjs';
-import { verifyBuild, publicView, SITE_FILES } from '../tools/lib/publish.mjs';
+import { verifyBuild, publicView, reduceEvidence, HELD_BACK_LABEL, SITE_FILES } from '../tools/lib/publish.mjs';
 import { loadAndCheck } from '../tools/lib/problems.mjs';
 
 const BUILD = fileURLToPath(new URL('../tools/build-site.mjs', import.meta.url));
@@ -126,6 +126,9 @@ evidence:
     date: 2026-12-03
     revision: "${MARK1}-revision"
     note: "${MARK1} note about media/held-${MARK1}.png"
+    detail:
+      nested:
+        text: "${MARK1}-nested media/held-${MARK1}.png"
     public: no
 ---
 Public body text.
@@ -153,10 +156,15 @@ ${MARK2} body.
     // The public record is still there, and its held-back evidence shows only a label marked held back.
     const rec = JSON.parse(readFileSync(join(dist, 'data/records.json'), 'utf8')).records.find((r) => r.id === 'A-J90');
     assert.ok(rec, 'the public record is published');
-    assert.deepEqual(rec.evidence, [{ label: 'CAPTURED', source: 'media/sample-start.png', date: '2026-12-04', revision: 'Sample build' }, { label: 'MOCK', public: 'no' }]);
+    assert.deepEqual(rec.evidence, [{ label: 'CAPTURED', source: 'media/sample-start.png', date: '2026-12-04', revision: 'Sample build' }, { label: 'Evidence held back', public: 'no' }]);
     const exp = readFileSync(join(dist, 'data/export.md'), 'utf8');
-    assert.match(exp, /^- MOCK \(picture held back: no cleaned copy yet\)$/m);
+    assert.match(exp, /^- Evidence held back \(picture held back: no cleaned copy yet\)$/m);
     assert.doesNotMatch(exp, /undefined/);
+    const all = JSON.parse(readFileSync(join(dist, 'data/coverage.json'), 'utf8'));
+    assert.ok(Object.values(all.total.evidence_labels).every(Number.isInteger), 'no NaN in the label counts');
+    assert.ok(!('Evidence held back' in all.total.evidence_labels));
+    const idx = JSON.parse(readFileSync(join(dist, 'data/index.json'), 'utf8')).records.find((r) => r.id === 'A-J90');
+    assert.deepEqual(idx.evidence_labels, ['CAPTURED'], 'the held-back entry adds no label to the index');
     assert.ok(files.includes('media/sample-start.png'), 'the public picture is still copied');
     // The count of held-back pictures still counts it.
     assert.ok(JSON.parse(readFileSync(join(dist, 'data/coverage.json'), 'utf8')).total.pictures_held_back >= 1);
@@ -225,5 +233,31 @@ test('T7: the build holds exactly the expected files, and one planted extra file
     assert.deepEqual(verifyBuild(dist, { media: view.media, withheld: [] }), []);
     writeFileSync(join(dist, 'notes.txt'), 'x');
     assert.deepEqual(verifyBuild(dist, { media: view.media, withheld: [] }), ['unexpected file in the build: notes.txt']);
+  } finally { t.done(); }
+});
+
+test('C9: a held-back evidence entry publishes fixed text, never its own label, however deep its details sit', () => {
+  const LABEL = 'FREE-TEXT-LABEL-MARKER-2W6R';
+  const out = reduceEvidence([
+    { label: 'CAPTURED', source: 'media/a.png', date: '2026-12-04' },
+    { label: LABEL, source: `https://example.test/${LABEL}`, note: LABEL, revision: LABEL, date: '2026-12-01', version: LABEL, image: `media/${LABEL}.png`, nested: { deeper: [{ text: LABEL }] }, public: false },
+    { label: LABEL, public: 'no' },
+  ]);
+  assert.deepEqual(out, [{ label: 'CAPTURED', source: 'media/a.png', date: '2026-12-04' }, { label: HELD_BACK_LABEL, public: 'no' }, { label: HELD_BACK_LABEL, public: 'no' }]);
+  assert.equal(HELD_BACK_LABEL, 'Evidence held back');
+  assert.ok(!JSON.stringify(out).includes(LABEL));
+  assert.equal(reduceEvidence(undefined), undefined);
+});
+
+test('C9: the whole public view carries the fixed text even when the record data holds a free-text label', () => {
+  const t = tempRoot();
+  try {
+    const loaded = loadAndCheck(t.dir).loaded;
+    const rec = loaded.records.find((r) => r.ok && r.data.id === 'A-J01');
+    rec.data.evidence = [...rec.data.evidence, { label: 'FREE-TEXT-LABEL-MARKER-2W6R', source: 'https://example.test/x', public: 'no' }];
+    const view = publicView(loaded, t.dir);
+    const shown = view.loaded.records.find((r) => r.data.id === 'A-J01').data.evidence;
+    assert.deepEqual(shown[shown.length - 1], { label: 'Evidence held back', public: 'no' });
+    assert.ok(!JSON.stringify(view.loaded).includes('FREE-TEXT-LABEL-MARKER-2W6R'));
   } finally { t.done(); }
 });

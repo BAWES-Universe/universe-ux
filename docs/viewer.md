@@ -34,7 +34,7 @@ The build refuses to run when the records fail validation. Nothing here deploys 
 - Record text is only ever put into the page with `textContent`. Markdown is turned into plain blocks, and a link is kept only when it is `https://` or an in-page `#/` route.
 - `frame-ancestors` cannot be set in a meta tag, so it goes in the response headers. One file, `tools/lib/policy.mjs`, holds the policy, the common headers and the content types. Cloudflare Pages reads `_headers` from the build (`dist/_headers`, written from that file; at most 100 rules, every line under 2,000 characters). `tools/serve.mjs` sends the same policy locally, on every response including 404s (no HSTS, because it is plain HTTP). A test checks that the page's meta policy is the same policy without `frame-ancestors`.
 - `site/404.html` is a plain page with no script or style of its own. A top-level `404.html` makes Cloudflare Pages answer unknown addresses with a real 404 instead of the home page.
-- Held-back evidence (`public: no`) inside a public record is reduced to its label before anything is generated: its source, note, revision, date, version and picture path are dropped, and a picture named only by held-back evidence is not copied. `tests/headers.test.mjs` plants markers to prove it.
+- Held-back evidence (`public: no`) inside a public record is reduced to the fixed text "Evidence held back" (never its own label) before anything is generated: its label, source, note, revision, date, version, picture path and any nested field are dropped, and a picture named only by held-back evidence is not copied. `tests/headers.test.mjs` plants markers to prove it.
 
 ## Error monitoring (Sentry)
 

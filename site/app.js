@@ -136,7 +136,7 @@ function areaTile(a) {
 }
 
 function recordRow(r) {
-  const ev = [...new Set((r.evidence ?? []).map((e) => e.label))];
+  const ev = [...new Set((r.evidence ?? []).filter((e) => !isHeld(e)).map((e) => e.label))];
   return h('tr', {},
     h('td', {}, link(buildHash('record', { id: r.id }), r.id)),
     h('td', { dir: 'auto' }, r.title),
@@ -181,7 +181,7 @@ function evidenceBlock(r) {
   const ev = r.evidence ?? [];
   if (!ev.length && !(r.checks ?? []).length) return h('p', { class: 'note' }, 'Unverified: nothing has run yet. This record is written down only.');
   return h('div', {},
-    ev.length ? h('ul', { class: 'list' }, ev.map((e) => h('li', {}, labelTag(e.label), ' ', e.live ? h('span', { class: 'tag st-Verified-live' }, `live ${e.version ?? ''}`) : null, ' ', e.cleaned_copy ? h('span', { class: 'tag hold' }, 'cleaned copy') : null, isHeld(e) ? [' ', heldTag()] : null,
+    ev.length ? h('ul', { class: 'list' }, ev.map((e) => h('li', {}, isHeld(e) ? null : [labelTag(e.label), ' '], e.live ? h('span', { class: 'tag st-Verified-live' }, `live ${e.version ?? ''}`) : null, ' ', e.cleaned_copy ? h('span', { class: 'tag hold' }, 'cleaned copy') : null, isHeld(e) ? [' ', heldTag()] : null,
       h('div', { class: 'small mut' }, [e.source, e.date, e.revision].filter(Boolean).join(' · ')), e.note ? h('div', { class: 'small', dir: 'auto' }, e.note) : null))) : null,
     (r.checks ?? []).length ? h('ul', { class: 'list' }, r.checks.map((k) => h('li', {}, h('b', {}, k.id), ` — ${k.result}`, h('div', { class: 'small mut' }, [k.date, Object.entries(k.revisions ?? {}).map(([a, b]) => `${a} ${b}`).join(', ')].filter(Boolean).join(' · '))))) : null);
 }
