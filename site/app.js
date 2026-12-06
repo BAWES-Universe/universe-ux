@@ -114,12 +114,18 @@ function galleryCard(j) {
   const other = others.map((m) => group[m]).find((o) => firstFrames(o).length);
   const otherPic = other ? firstFrames(other).filter((f) => !/desktop|wide|tablet|pane/.test(f.device ?? ''))[0] : null;
   const shots = [otherPic && j.maturity !== 'Today' ? otherPic : null, pics[0] ?? firstFrames(j)[0]].filter(Boolean);
+  // "Today" is the comparison side, not proof of the live product: a Today picture that is not a capture says so on the card too.
+  const todayPic = j.maturity === 'Today' ? shots[shots.length - 1] : (other?.maturity === 'Today' && shots.length > 1 ? shots[0] : null);
+  const todayRec = j.maturity === 'Today' ? j : other;
+  const todayEv = todayPic ? ((todayRec?.evidence ?? []).find((e) => e.label === todayPic.label) ?? (todayRec?.evidence ?? [])[0]) : null;
+  const todayNote = todayPic && todayPic.label !== 'CAPTURED'
+    ? h('span', { class: 'sub', dir: 'auto' }, `Today picture: ${String(todayPic.label).toLowerCase()}${todayEv?.revision ? ` from ${todayEv.revision}` : ''}${todayPic.date && !String(todayEv?.revision ?? '').includes(String(todayPic.date).slice(0, 4)) ? `, ${todayPic.date}` : ''}. Not checked on the current release.`) : null;
   const a = link(recordHref(j), '', { class: 'gcard' });
   a.append(
     h('div', { class: `shot${shots.length === 1 ? ' one' : ''}` }, shots.map((f) => h('figure', {}, h('img', { src: f.image, alt: '', loading: 'lazy' }), f.label ? labelTag(f.label) : null))),
     h('b', { dir: 'auto' }, j.title),
     h('div', { class: 'chips' }, j.maturity ? matTag(j.maturity) : null, others.map((m) => h('span', { class: 'tag hold' }, `+ ${m}`))),
-    h('span', { class: 'sub' }, `${areaName(j.area)} · ${plus(j.steps.length, 'step', 'steps')}`));
+    h('span', { class: 'sub' }, `${areaName(j.area)} · ${plus(j.steps.length, 'step', 'steps')}`), ...(todayNote ? [todayNote] : []));
   return a;
 }
 function recordHref(r) { return r.kind === 'journey' && (r.steps ?? []).length ? buildHash('journey', { id: r.id, step: r.steps[0].id }) : buildHash('record', { id: r.id }); }
