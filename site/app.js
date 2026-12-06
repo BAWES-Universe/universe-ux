@@ -283,13 +283,15 @@ function journeyPage(id, stepId, query) {
     const want = query[d];
     choice[d] = values[d].includes(want) ? want : (d === 'lang' ? (values.lang.includes('en') ? 'en' : values.lang[0]) : values[d][0]) ?? '';
   }
-  const goStep = (sid, extra = {}) => go(buildHash('journey', { id, step: sid, query: { ...choice, ...extra } }));
-  const setControl = (d, v) => { const q = { ...choice, [d]: v }; history.replaceState(null, '', buildHash('journey', { id, step: step.id, query: q })); render(); };
+  // The chosen Compare view (side by side or one) is kept on every move inside the journey.
+  const keepView = query.view === 'one' || query.view === 'pair' ? { view: query.view } : {};
+  const goStep = (sid, extra = {}) => go(buildHash('journey', { id, step: sid, query: { ...choice, ...keepView, ...extra } }));
+  const setControl = (d, v) => { const q = { ...choice, ...keepView, [d]: v }; history.replaceState(null, '', buildHash('journey', { id, step: step.id, query: q })); render(); };
 
   const matSeg = h('div', { class: 'seg', role: 'group', 'aria-label': 'Version' }, MATURITIES.map((m) => {
     const target = group[m];
     return h('button', { type: 'button', 'aria-pressed': String(j.maturity === m), disabled: !target, title: target ? `Show ${m} at this step` : `No ${m} version of this journey`,
-      onclick: () => { if (!target || target.id === id) return; const sw = switchMaturity(j, step.id, target); go(buildHash('journey', { id: target.id, step: sw.stepId, query: { ...choice, switched: sw.message ?? '' } })); } }, m);
+      onclick: () => { if (!target || target.id === id) return; const sw = switchMaturity(j, step.id, target); go(buildHash('journey', { id: target.id, step: sw.stepId, query: { ...choice, ...keepView, switched: sw.message ?? '' } })); } }, m);
   }));
   // Side by side: the other version of this journey at the same point (Today beside Proposed), as agreed in plan v3.1 (Compare).
   const other = ['Today', 'Proposed', 'Candidate'].map((m) => group[m]).find((o) => o && o.id !== id) ?? null;

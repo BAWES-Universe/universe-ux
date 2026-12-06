@@ -114,8 +114,9 @@ code{background:var(--panel);padding:0 4px;border-radius:4px}
 .fr .cap{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;font-size:12px;color:rgba(255,255,255,.72);font-weight:600;letter-spacing:.03em}
 .fr figcaption{color:rgba(255,255,255,.72)!important}
 .fr button.pic{border:0;background:#000;padding:0;border-radius:12px;overflow:hidden;max-width:100%;box-shadow:0 0 0 1px rgba(255,255,255,.08)}
-.fr.dev-phone button.pic,.fr.dev-small-phone button.pic{border:7px solid #2a2738;border-radius:30px;width:300px}
-.fr.dev-phone img,.fr.dev-small-phone img{width:100%}
+/* A phone picture keeps its shape: the frame's width follows the screen height, so the picture never needs max-height. */
+.fr.dev-phone button.pic,.fr.dev-small-phone button.pic{border:7px solid #2a2738;border-radius:30px;width:clamp(200px,32vh,300px)}
+.fr.dev-phone img,.fr.dev-small-phone img{width:100%;max-height:none;object-fit:contain}
 .fr.dev-desktop button.pic,.fr.dev-wide button.pic,.fr.dev-narrow-pane button.pic,.fr.dev-tablet button.pic{border:5px solid #2a2738;border-radius:12px}
 .fr img{display:block;max-width:100%;max-height:70vh;height:auto}
 .empty{border:1px dashed var(--line);border-radius:12px;padding:30px 18px;text-align:center;color:var(--mut);width:100%}
@@ -246,4 +247,4 @@ details.more>*:not(summary){margin-top:10px}
 .pair>section{display:flex;flex-direction:column;gap:8px;min-width:0}
 .pair>section>h3{margin:0;display:flex;gap:8px;align-items:center;color:var(--ink);font-size:14px;letter-spacing:0;text-transform:none}
 .pair .frames{flex:1}
-@media (max-width:620px){.gcard .shot{height:210px}.fr.dev-phone button.pic,.fr.dev-small-phone button.pic{width:min(260px,72vw)}}
+@media (max-width:620px){.gcard .shot{height:210px}.fr.dev-phone button.pic,.fr.dev-small-phone button.pic{width:min(260px,72vw,32vh)}}
