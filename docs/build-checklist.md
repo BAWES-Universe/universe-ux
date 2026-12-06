@@ -12,16 +12,19 @@ How to take a line: open an issue that names the line, say you are on it, work i
 - [x] Phone and desktop frames: a picture's `device` gives it a phone or desktop frame. The Width control switches between them.
 - [x] "Suggest a change on this step" under every step and in the side panel. It opens the existing form: exact public text first, then a prefilled GitHub issue.
 - [x] First pictures: Apps (E-J05 Today, E-J06 Proposed) and a Brick asking before money moves (D-J10 Today, D-J11 Proposed), cleaned copies of drawn pictures with made-up names.
+- [x] The current mocks, published 6 Dec 2026 on Khalid's word: Opening R6 side by side (A-J07 to A-J22), live captures (A-J23 guest, A-J24 signed in on release 0.5.4), Goals (D-J12 to D-J18), Discover (H-J03 to H-J11), money (J-J03 to J-J05), contributions (K-J04, K-J05), Apps (E-J07 to E-J09), the epic boards (B-J05, C-J06, C-J07, D-J19, D-J20). What stayed out, and why, is in each import file's `withheld`.
 
 ## Open, in this order
 
-1. [ ] **Import the agreed packs as walkable journeys**, one pull request per pack, each step with `frames`, Today and Proposed linked with `counterparts`. Packs (decision record v3.1, section 7): Opening R6 (A), Chat and Brick chat fixes (B, D), Missing Goals screens (D), Goal checks pause (D, J), Discover and publishing (H), Money v5 drawn behaviour (J), Contributions (K), F1 and F2 (D). Only drawn pictures with made-up people; real screenshots stay held back until a cleaned copy exists.
-2. [ ] **Today pictures from the real product.** Capture each Today step from the game's and Orbit's own test runs with made-up data, label it CAPTURED with date and revision, and replace RECONSTRUCTED pictures when a capture exists.
-3. [ ] **Decision line on each journey.** Show where the decision stands (proposed, agreed, built, released, verified) from the record, in plain words, at the top of the journey.
-4. [ ] **Comments that show on the page.** List the open GitHub issues that name a journey and step under that step, so people see each other's feedback.
-5. [ ] **Per-area exports** and the related-issues list (known gaps in `docs/viewer.md`).
-6. [ ] **Browser check in CI:** open the home page, one journey side by side and the Suggest form, and fail on a broken picture or a script error.
-7. [ ] **Text-size control.**
+1. [ ] **Split the tall boards into one step per frame.** C-J06, C-J07, D-J19, B-J05, D-J20, J-J05 and K-J04 each hold whole boards (one tall picture per step). Cut each board into its phone and desktop frames, one step each, with the board's own words as the step text. Keep the labels, dates and captions.
+2. [ ] **Pair Today and Proposed where both exist.** Discover (H-J03 to H-J11) and Contributions (K-J05) show Today and Proposed in the same journey. Where a step has both, split it into a Today journey and a Proposed journey linked with `counterparts`, so Side by side works.
+3. [ ] **Redraw the held-back packs with made-up data** (see `withheld` in imports/IMP-02, IMP-04 and IMP-09): Brick chat fixes, the goal-check pause, and the F1 and F2 findings. Same screens, a made-up inbox and made-up Bricks.
+4. [ ] **Today pictures from the real product.** Capture each Today step from the game's and Orbit's own test runs with made-up data, label it CAPTURED with date and revision, and replace RECONSTRUCTED pictures when a capture exists.
+5. [ ] **Decision line on each journey.** Show where the decision stands (proposed, agreed, built, released, verified) from the record, in plain words, at the top of the journey.
+6. [ ] **Comments that show on the page.** List the open GitHub issues that name a journey and step under that step, so people see each other's feedback.
+7. [ ] **Per-area exports** and the related-issues list (known gaps in `docs/viewer.md`).
+8. [ ] **Browser check in CI:** open the home page, one journey side by side and the Suggest form, and fail on a broken picture or a script error.
+9. [ ] **Text-size control.**
 
 ## How to add a journey with pictures
 
