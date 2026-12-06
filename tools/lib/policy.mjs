@@ -37,16 +37,22 @@ export const CONTENT_TYPES = {
 };
 
 // Where a host's own defaults are not enough for us (Cloudflare Pages guesses the rest from the extension).
-const TYPE_RULES = [
-  ['/*.js', '.js'],
-  ['/*.mjs', '.mjs'],
-  ['/data/export.md', '.md'],
-];
+// Content-type rules name EXACT files, never a glob such as /*.js: a rule is matched on the requested path, so a glob would also
+// match a missing script address and give the HTML 404 page a JavaScript content type (shown as source text).
+const EXTRA_TYPE_FILES = ['data/export.md'];
 
-/** The text of dist/_headers (Cloudflare Pages format). */
-export function buildHeadersFile() {
+/** The exact files that get their own content type: the site's .js and .mjs files, and the export. */
+export function typedFiles(siteFiles) {
+  return [...siteFiles.filter((f) => /\.m?js$/.test(f)), ...EXTRA_TYPE_FILES];
+}
+
+/** The text of dist/_headers (Cloudflare Pages format). `siteFiles` is the build's list of copied site files (SITE_FILES). */
+export function buildHeadersFile(siteFiles) {
   const lines = ['/*', ...[...COMMON_HEADERS, HSTS_HEADER].map(([k, v]) => `  ${k}: ${v}`)];
-  for (const [path, ext] of TYPE_RULES) lines.push(path, `  Content-Type: ${CONTENT_TYPES[ext]}`);
+  for (const f of typedFiles(siteFiles)) {
+    const ext = f.slice(f.lastIndexOf('.'));
+    lines.push(`/${f}`, `  Content-Type: ${CONTENT_TYPES[ext]}`);
+  }
   return lines.join('\n') + '\n';
 }
 

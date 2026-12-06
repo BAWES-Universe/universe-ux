@@ -10,7 +10,7 @@ import http from 'node:http';
 import net from 'node:net';
 import vm from 'node:vm';
 import { tempRoot, put } from './helpers.mjs';
-import { CSP, CSP_META, COMMON_HEADERS, HSTS_HEADER, buildHeadersFile, checkHeadersFile } from '../tools/lib/policy.mjs';
+import { CSP, CSP_META, COMMON_HEADERS, HSTS_HEADER, buildHeadersFile, checkHeadersFile, typedFiles } from '../tools/lib/policy.mjs';
 import { verifyBuild, publicView, reduceEvidence, HELD_BACK_LABEL, SITE_FILES } from '../tools/lib/publish.mjs';
 import { loadAndCheck } from '../tools/lib/problems.mjs';
 
@@ -26,7 +26,7 @@ test('T1: a clean build writes dist/_headers from the one policy, within the hos
   try {
     const dist = build(t.dir);
     const text = readFileSync(join(dist, '_headers'), 'utf8');
-    assert.equal(text, buildHeadersFile());
+    assert.equal(text, buildHeadersFile(SITE_FILES));
     assert.ok(text.includes(`  Content-Security-Policy: ${CSP}\n`), 'the full policy, from policy.mjs');
     assert.match(CSP, /; frame-ancestors 'none'$/);
     for (const [k, v] of [...COMMON_HEADERS, HSTS_HEADER]) assert.ok(text.includes(`  ${k}: ${v}\n`), k);
@@ -42,7 +42,7 @@ test('T1: a clean build writes dist/_headers from the one policy, within the hos
     const rules = text.split('\n').filter((l) => l && !/^\s/.test(l));
     assert.ok(rules.length <= 100);
     assert.ok(text.split('\n').every((l) => l.length < 2000));
-    assert.deepEqual(rules, ['/*', '/*.js', '/*.mjs', '/data/export.md']);
+    assert.deepEqual(rules, ['/*', '/app.js', '/lib.mjs', '/compare.js', '/compare-lib.mjs', '/sentry-config.js', '/data/export.md']);
     // The limits check does fail when they are broken.
     assert.match(checkHeadersFile('/*\n  X: ' + 'a'.repeat(2000)).join(), /2000|2,000|line/);
     assert.match(checkHeadersFile(Array.from({ length: 101 }, (_, i) => `/p${i}\n  X: y`).join('\n')).join(), /101 rules/);
@@ -259,5 +259,29 @@ test('C9: the whole public view carries the fixed text even when the record data
     const shown = view.loaded.records.find((r) => r.data.id === 'A-J01').data.evidence;
     assert.deepEqual(shown[shown.length - 1], { label: 'Evidence held back', public: 'no' });
     assert.ok(!JSON.stringify(view.loaded).includes('FREE-TEXT-LABEL-MARKER-2W6R'));
+  } finally { t.done(); }
+});
+
+// Cloudflare matches a rule path against the REQUESTED path ('*' is a splat). Only what is in _headers can match.
+const ruleMatches = (rule, path) => new RegExp('^' + rule.split('*').map((x) => x.replace(/[.+?^${}()|[\]\\]/g, '\\$&')).join('.*') + '$').test(path);
+
+test('a missing script or data path never matches a content-type rule, so its 404 page stays HTML', () => {
+  const t = tempRoot();
+  try {
+    const text = readFileSync(join(build(t.dir), '_headers'), 'utf8');
+    const lines = text.split('\n');
+    const typed = []; // the rules that set a Content-Type
+    let current = null;
+    for (const l of lines) { if (l && !/^\s/.test(l)) current = l; else if (/^\s+Content-Type:/.test(l)) typed.push(current); }
+    assert.ok(typed.length >= 6);
+    assert.ok(typed.every((r) => !r.includes('*')), 'a content-type rule names one exact file, with no glob');
+    for (const missing of ['/missing.js', '/no/such/missing.js', '/missing.mjs', '/data/missing.mjs', '/data/export.md/x', '/app.js/x', '/app.js.map', '/lib.mjs/', '/sentry-config.js2', '/data/other.md', '/export.md']) {
+      assert.deepEqual(typed.filter((r) => ruleMatches(r, missing)), [], `${missing} must not match a content-type rule`);
+    }
+    // And every real script of the site, plus the export, does match exactly its own rule.
+    for (const f of typedFiles(SITE_FILES)) assert.deepEqual(typed.filter((r) => ruleMatches(r, `/${f}`)), [`/${f}`], f);
+    assert.ok(typedFiles(SITE_FILES).includes('compare-lib.mjs') && typedFiles(SITE_FILES).includes('sentry-config.js'));
+    // The matcher itself is sound: a glob would have matched.
+    assert.ok(ruleMatches('/*.js', '/missing.js'));
   } finally { t.done(); }
 });

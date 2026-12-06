@@ -33,7 +33,7 @@ rmSync(out, { recursive: true, force: true });
 mkdirSync(join(out, 'data'), { recursive: true });
 for (const f of SITE_FILES) cpSync(join(HERE, '..', 'site', f), join(out, f));
 // The host's headers come from the same module the local server uses, and must fit the host's limits.
-const headers = buildHeadersFile();
+const headers = buildHeadersFile(SITE_FILES);
 const headerProblems = checkHeadersFile(headers);
 if (headerProblems.length) { for (const p of headerProblems) console.error(`ERROR  ${p}`); rmSync(out, { recursive: true, force: true }); console.error('Not building: _headers does not fit the host limits.'); process.exit(1); }
 writeFileSync(join(out, '_headers'), headers);
