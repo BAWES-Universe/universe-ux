@@ -6,12 +6,12 @@ revision: "Code read at game universe-develop 639df842 and Orbit develop 2f5ae8d
 maturity: "Candidate"
 authority: "The October rule stands: a new published version leaves Picks until reviewed."
 built: "Not built."
-disposition: "Imported as text records. The text records come in with the records pull request (#2) and are pending until it merges."
-records: "H-S01, H-S02, H-J01, H-J02"
+disposition: "Imported as text records. On 6 Dec 2026 (Khalid: the current mocks are fine to show) the Discover mock was published as nine walkable journeys with pictures, H-J03 to H-J11: one per section, real screens from before release 0.5.4 next to the drawings."
+records: "H-S01, H-S02, H-J01, H-J02, H-J03 to H-J11"
 withheld:
-  - "public: no. The mock pages, until checked for real names and pictures."
+  - "One real screen of Orbit Space (October): it lists real people who were online."
 carried_open: "The pending redraw. Conflicting earlier rules: the October publishing decisions, the later reviewer amendments and the 21 Nov ledger are recorded side by side in H-J01 and not merged into one."
-scanned: "2026-12-05"
+scanned: "2026-12-06"
 ---
 
 # IMP-06 · Discover and publishing
@@ -26,10 +26,10 @@ Four separate facts, as the decision record requires:
 - **Built, released, verified:** Not built.
 - **Carried open:** The pending redraw. Conflicting earlier rules: the October publishing decisions, the later reviewer amendments and the 21 Nov ledger are recorded side by side in H-J01 and not merged into one.
 
-**Disposition:** Imported as text records. The text records come in with the records pull request (#2) and are pending until it merges.
+**Disposition:** Imported as text records. On 6 Dec 2026 (Khalid: the current mocks are fine to show) the Discover mock was published as nine walkable journeys with pictures, H-J03 to H-J11: one per section, real screens from before release 0.5.4 next to the drawings.
 
-**Records:** H-S01, H-S02, H-J01, H-J02
+**Records:** H-S01, H-S02, H-J01, H-J02, H-J03 to H-J11
 
 **Withheld from this repository, and why:**
 
-- public: no. The mock pages, until checked for real names and pictures.
+- One real screen of Orbit Space (October): it lists real people who were online.

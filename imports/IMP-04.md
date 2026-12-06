@@ -9,9 +9,9 @@ built: "Not built."
 disposition: "Imported as one text record with a made-up person. The text records come in with the records pull request (#2) and are pending until it merges."
 records: "D-J05"
 withheld:
-  - "public: no. The consensus file and the mock frames: they quote the owner's own Brick notice, times and usage figures, and the frames are captures of a real account."
+  - "All pictures: the Today side is the owner's real Email Brick chat (real emails, billing and account security notices), and the drawn After side repeats details from it. To publish, redraw both sides with a made-up inbox."
 carried_open: "Outside review not yet returned."
-scanned: "2026-12-05"
+scanned: "2026-12-06"
 ---
 
 # IMP-04 · Goal checks pause
@@ -32,4 +32,4 @@ Four separate facts, as the decision record requires:
 
 **Withheld from this repository, and why:**
 
-- public: no. The consensus file and the mock frames: they quote the owner's own Brick notice, times and usage figures, and the frames are captures of a real account.
+- All pictures: the Today side is the owner's real Email Brick chat (real emails, billing and account security notices), and the drawn After side repeats details from it. To publish, redraw both sides with a made-up inbox.
