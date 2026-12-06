@@ -76,7 +76,7 @@ export function buildModel(loaded) {
       if (asList(r.flags).includes('Missing')) c.unknown++;
       c.unknown += asList(r.unknowns).length;
       if (r.unverified) c.unverified++;
-      for (const e of asList(r.evidence)) { c.evidence_labels[e.label]++; if (isHeldBack(e)) c.pictures_held_back++; }
+      for (const e of asList(r.evidence)) { if (e.label in c.evidence_labels) c.evidence_labels[e.label]++; if (isHeldBack(e)) c.pictures_held_back++; } // the fixed text of a held-back entry is not a label
       for (const k of asList(r.checks)) c.check_results[k.result]++;
       if (r.kind === 'journey') c.journeys_by_maturity[r.maturity ?? 'unset']++;
       if (r.epic && r.epic !== 'none') c.epics[r.epic] = (c.epics[r.epic] ?? 0) + 1;
@@ -103,7 +103,7 @@ export function buildIndex(model) {
       id: r.id, kind: r.kind, area: r.area, title: r.title, status: r.status, maturity: r.maturity ?? null,
       flags: asList(r.flags), driver: r.driver ?? null, acknowledges: asList(r.acknowledges),
       epic: r.epic ?? null, queue: asList(r.queue), unverified: r.unverified,
-      evidence_labels: [...new Set(asList(r.evidence).map((e) => e.label))],
+      evidence_labels: [...new Set(asList(r.evidence).map((e) => e.label).filter((l) => EVIDENCE_LABELS.includes(l)))],
       steps: asList(r.steps).length, counterparts: asList(r.counterparts), summary: r.summary ?? null, path: r.path,
     })),
     queue: model.queue.map(({ body, ...q }) => q),
@@ -133,7 +133,8 @@ const nz = (o) => Object.entries(o).filter(([, v]) => v > 0).map(([k, v]) => `${
 function evidenceLines(d) {
   const out = [];
   for (const e of asList(d.evidence)) {
-    out.push(`- ${e.label}${e.live ? ' (live ' + (e.version ?? '') + ')' : ''}: ${e.source}${e.date ? ', ' + e.date : ''}${e.revision ? ', ' + e.revision : ''}${isHeldBack(e) ? ' (picture held back: no cleaned copy yet)' : ''}${e.cleaned_copy ? ' (cleaned copy)' : ''}${e.note ? ' — ' + e.note : ''}`);
+    // A held-back entry in the public view has only its label, so there may be no source to show.
+    out.push(`- ${e.label}${e.live ? ' (live ' + (e.version ?? '') + ')' : ''}${e.source ? ': ' + e.source : ''}${e.date ? ', ' + e.date : ''}${e.revision ? ', ' + e.revision : ''}${isHeldBack(e) ? ' (picture held back: no cleaned copy yet)' : ''}${e.cleaned_copy ? ' (cleaned copy)' : ''}${e.note ? ' — ' + e.note : ''}`);
   }
   return out;
 }

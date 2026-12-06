@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { loadAndCheck, printProblems } from './lib/problems.mjs';
 import { generateAll } from './lib/generate.mjs';
 import { publicView, verifyBuild, PICTURE_EXT, SITE_FILES } from './lib/publish.mjs';
+import { buildHeadersFile, checkHeadersFile } from './lib/policy.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2);
@@ -31,6 +32,11 @@ if (view.problems.length) {
 rmSync(out, { recursive: true, force: true });
 mkdirSync(join(out, 'data'), { recursive: true });
 for (const f of SITE_FILES) cpSync(join(HERE, '..', 'site', f), join(out, f));
+// The host's headers come from the same module the local server uses, and must fit the host's limits.
+const headers = buildHeadersFile(SITE_FILES);
+const headerProblems = checkHeadersFile(headers);
+if (headerProblems.length) { for (const p of headerProblems) console.error(`ERROR  ${p}`); rmSync(out, { recursive: true, force: true }); console.error('Not building: _headers does not fit the host limits.'); process.exit(1); }
+writeFileSync(join(out, '_headers'), headers);
 const files = generateAll(view.loaded);
 for (const [name, text] of Object.entries(files)) writeFileSync(join(out, 'data', name), text);
 let pictures = 0;

@@ -1,5 +1,6 @@
-// Error monitoring for the viewer, through Sentry's Loader Script (see index.html).
-// This file must load BEFORE the loader, which calls window.sentryOnLoad once the SDK has arrived.
+// Error monitoring for the viewer, through Sentry's Loader Script.
+// Telemetry is OFF at launch: this file adds the loader script only when shouldLoadTelemetry() says yes (bottom of the file).
+// window.sentryOnLoad is defined first, because the loader calls it once the SDK has arrived.
 // Nothing here is a secret: the key in the loader address is a public, send-only key.
 // If the loader is blocked (an ad blocker, no network) the viewer works the same, it is just not monitored.
 window.sentryOnLoad = function () {
@@ -42,3 +43,25 @@ window.sentryOnLoad = function () {
     beforeSendLog: function (log) { return deep(log, 0); },
   });
 };
+
+// ---- the gate: telemetry loads only on the real site, over HTTPS, and only when it has been switched on ----
+// A reviewed pull request flips TELEMETRY_ON after the live check (docs/viewer.md). Until then, the one way to
+// try it is the check flag: in the browser console on https://ux.bawes.net, localStorage.setItem('ux-telemetry-check', '1').
+var TELEMETRY_ON = false;
+var TELEMETRY_LOADER = 'https://js.sentry-cdn.com/463b70cbc4997a93c5e501e6c2a75c04.min.js';
+
+// host exactly ux.bawes.net, protocol https:, and either the switch is on or the check flag is set.
+function shouldLoadTelemetry(hostname, protocol, on, checkFlag) {
+  return hostname === 'ux.bawes.net' && protocol === 'https:' && (on === true || checkFlag === true);
+}
+
+(function () {
+  if (typeof location === 'undefined' || typeof document === 'undefined') return;
+  var checkFlag = false;
+  try { checkFlag = localStorage.getItem('ux-telemetry-check') === '1'; } catch (e) { checkFlag = false; }
+  if (!shouldLoadTelemetry(location.hostname, location.protocol, TELEMETRY_ON, checkFlag)) return;
+  var s = document.createElement('script');
+  s.src = TELEMETRY_LOADER;
+  s.crossOrigin = 'anonymous';
+  document.head.appendChild(s);
+})();
