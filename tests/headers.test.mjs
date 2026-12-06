@@ -178,12 +178,12 @@ function loadGate(dist) {
   return ctx;
 }
 
-test('T6: telemetry is off at launch and loads only on https://ux.bawes.net with the switch or the check flag', () => {
+test('T6: telemetry is on and loads only on https://ux.bawes.net with the switch or the check flag', () => {
   const t = tempRoot();
   try {
     const dist = build(t.dir);
     const src = readFileSync(join(dist, 'sentry-config.js'), 'utf8');
-    assert.ok(src.split('\n').includes('var TELEMETRY_ON = false;'), 'the exact switch line');
+    assert.ok(src.split('\n').includes('var TELEMETRY_ON = true;'), 'the exact switch line');
     const { shouldLoadTelemetry: ok } = loadGate(dist);
     for (const host of ['universe-ux.pages.dev', 'abc123.universe-ux.pages.dev', 'localhost', '127.0.0.1', 'evil-ux.bawes.net', 'ux.bawes.net.evil.example', 'UX.BAWES.NET.']) {
       assert.equal(ok(host, 'https:', true, true), false, `${host} never loads it, even with the switch on`);
@@ -210,11 +210,13 @@ test('T6: on the page, the loader element is added only when the gate says yes (
       vm.runInNewContext(src, { window: {}, document, location: { hostname, protocol }, localStorage });
       return added;
     };
-    assert.equal(run({ hostname: 'ux.bawes.net', protocol: 'https:', flag: null }).length, 0, 'off by default');
-    assert.equal(run({ hostname: 'ux.bawes.net', protocol: 'https:', flag: '0' }).length, 0);
+    assert.equal(run({ hostname: 'ux.bawes.net', protocol: 'https:', flag: null }).length, 1, 'on for the real site');
+    assert.equal(run({ hostname: 'ux.bawes.net', protocol: 'https:', flag: '0' }).length, 1);
     assert.equal(run({ hostname: 'localhost', protocol: 'http:', flag: '1' }).length, 0);
     assert.equal(run({ hostname: 'universe-ux.pages.dev', protocol: 'https:', flag: '1' }).length, 0);
-    assert.equal(run({ hostname: 'ux.bawes.net', protocol: 'https:', storageThrows: true }).length, 0, 'blocked storage does not break the page');
+    assert.equal(run({ hostname: 'abc123.universe-ux.pages.dev', protocol: 'https:', flag: null }).length, 0, 'never on a deployment address');
+    assert.equal(run({ hostname: 'ux.bawes.net', protocol: 'http:', flag: null }).length, 0, 'never over plain http');
+    assert.equal(run({ hostname: 'ux.bawes.net', protocol: 'https:', storageThrows: true }).length, 1, 'blocked storage does not break the page');
     const [el, ...rest] = run({ hostname: 'ux.bawes.net', protocol: 'https:', flag: '1' });
     assert.equal(rest.length, 0);
     assert.equal(el.src, 'https://js.sentry-cdn.com/463b70cbc4997a93c5e501e6c2a75c04.min.js');

@@ -8,7 +8,7 @@ import { join, extname, sep } from 'node:path';
 import { checkModel } from './rules.mjs';
 
 export const PICTURE_EXT = new Set(['.png', '.jpg', '.jpeg', '.webp', '.gif', '.svg']);
-export const SITE_FILES = ['index.html', '404.html', 'app.js', 'lib.mjs', 'compare.js', 'compare-lib.mjs', 'style.css', 'sentry-config.js', 'logo.svg', 'inter.woff2', 'space-grotesk.woff2'];
+export const SITE_FILES = ['index.html', '404.html', 'app.js', 'lib.mjs', 'compare.js', 'compare-lib.mjs', 'style.css', 'sentry-config.js', 'logo.svg', 'favicon.svg', 'inter.woff2', 'space-grotesk.woff2'];
 // Written by the build from tools/lib/policy.mjs, not copied from site/.
 export const GENERATED_FILES = ['_headers'];
 export const DATA_FILES = ['index.json', 'coverage.json', 'records.json', 'export.md'];

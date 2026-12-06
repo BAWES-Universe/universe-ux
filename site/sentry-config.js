@@ -1,5 +1,5 @@
 // Error monitoring for the viewer, through Sentry's Loader Script.
-// Telemetry is OFF at launch: this file adds the loader script only when shouldLoadTelemetry() says yes (bottom of the file).
+// Telemetry is on (6 Dec 2026): this file adds the loader script only when shouldLoadTelemetry() says yes (bottom of the file).
 // window.sentryOnLoad is defined first, because the loader calls it once the SDK has arrived.
 // Nothing here is a secret: the key in the loader address is a public, send-only key.
 // If the loader is blocked (an ad blocker, no network) the viewer works the same, it is just not monitored.
@@ -15,8 +15,16 @@ window.sentryOnLoad = function () {
     for (var k of Object.keys(v)) v[k] = deep(v[k], depth + 1);
     return v;
   };
+  // Tracing needs the tracing bundle, which the loader fetches only when Tracing is on in the project's loader settings.
+  // With that bundle, add the page-load and navigation tracing explicitly; with an errors-only bundle the function is
+  // missing, nothing is added, and the viewer sends errors (and logs, if that bundle has them) without traces.
+  var integrations = [];
+  if (typeof window.Sentry.browserTracingIntegration === 'function') {
+    integrations.push(window.Sentry.browserTracingIntegration({ enableInp: true }));
+  }
   window.Sentry.init({
     // The loader supplies the key. Replay stays off (it is not selected in the project's loader settings).
+    integrations: integrations,
     sendDefaultPii: false,
     tracesSampleRate: 1.0,
     tracePropagationTargets: [], // never add tracing headers to a request: the viewer only talks to itself
@@ -45,9 +53,9 @@ window.sentryOnLoad = function () {
 };
 
 // ---- the gate: telemetry loads only on the real site, over HTTPS, and only when it has been switched on ----
-// A reviewed pull request flips TELEMETRY_ON after the live check (docs/viewer.md). Until then, the one way to
-// try it is the check flag: in the browser console on https://ux.bawes.net, localStorage.setItem('ux-telemetry-check', '1').
-var TELEMETRY_ON = false;
+// Switched on 6 Dec 2026 (Khalid's decision). The check flag below still works for testing:
+// in the browser console on https://ux.bawes.net, localStorage.setItem('ux-telemetry-check', '1').
+var TELEMETRY_ON = true;
 var TELEMETRY_LOADER = 'https://js.sentry-cdn.com/463b70cbc4997a93c5e501e6c2a75c04.min.js';
 
 // host exactly ux.bawes.net, protocol https:, and either the switch is on or the check flag is set.
