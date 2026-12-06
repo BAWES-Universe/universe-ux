@@ -5,7 +5,7 @@ import vm from 'node:vm';
 
 const SRC = readFileSync(new URL('../site/sentry-config.js', import.meta.url), 'utf8');
 const html = readFileSync(new URL('../site/index.html', import.meta.url), 'utf8');
-const serve = readFileSync(new URL('../tools/serve.mjs', import.meta.url), 'utf8');
+import { CSP, CSP_META } from '../tools/lib/policy.mjs';
 
 function load() {
   let options = null;
@@ -75,7 +75,8 @@ test('a whole transaction, its spans, breadcrumbs and logs leave without what wa
 
 test('the page and the local server send the same security policy, opened only for Sentry', () => {
   const meta = /Content-Security-Policy" content="([^"]+)"/.exec(html)[1];
-  assert.ok(serve.includes(meta), 'tools/serve.mjs must carry the same policy as index.html');
+  assert.equal(meta, CSP_META, 'index.html must carry the policy from tools/lib/policy.mjs, which tools/serve.mjs and _headers also use');
+  assert.equal(CSP, `${CSP_META}; frame-ancestors 'none'`);
   assert.match(meta, /script-src 'self' https:\/\/js\.sentry-cdn\.com https:\/\/browser\.sentry-cdn\.com;/);
   assert.match(meta, /connect-src 'self' https:\/\/o70039\.ingest\.us\.sentry\.io;/);
   assert.doesNotMatch(meta, /unsafe-|\*/);

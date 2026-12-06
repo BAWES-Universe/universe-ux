@@ -133,7 +133,8 @@ const nz = (o) => Object.entries(o).filter(([, v]) => v > 0).map(([k, v]) => `${
 function evidenceLines(d) {
   const out = [];
   for (const e of asList(d.evidence)) {
-    out.push(`- ${e.label}${e.live ? ' (live ' + (e.version ?? '') + ')' : ''}: ${e.source}${e.date ? ', ' + e.date : ''}${e.revision ? ', ' + e.revision : ''}${isHeldBack(e) ? ' (picture held back: no cleaned copy yet)' : ''}${e.cleaned_copy ? ' (cleaned copy)' : ''}${e.note ? ' — ' + e.note : ''}`);
+    // A held-back entry in the public view has only its label, so there may be no source to show.
+    out.push(`- ${e.label}${e.live ? ' (live ' + (e.version ?? '') + ')' : ''}${e.source ? ': ' + e.source : ''}${e.date ? ', ' + e.date : ''}${e.revision ? ', ' + e.revision : ''}${isHeldBack(e) ? ' (picture held back: no cleaned copy yet)' : ''}${e.cleaned_copy ? ' (cleaned copy)' : ''}${e.note ? ' — ' + e.note : ''}`);
   }
   return out;
 }

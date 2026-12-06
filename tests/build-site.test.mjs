@@ -20,8 +20,7 @@ test('the site builds from valid records and is safe by construction (no inline 
     assert.doesNotMatch(html, /\sstyle=|<style/i, 'no inline style');
     assert.doesNotMatch(readFileSync(join(dist, 'style.css'), 'utf8'), /https?:\/\//i, 'the stylesheet loads nothing from another site');
     const remote = [...html.matchAll(/<(?:script|link|img)[^>]*\s(?:src|href)="(https?:[^"]+)"/g)].map((m) => m[1]);
-    assert.deepEqual(remote, ['https://js.sentry-cdn.com/463b70cbc4997a93c5e501e6c2a75c04.min.js'], 'the only outside file is the Sentry loader');
-    assert.ok(html.indexOf('sentry-config.js') < html.indexOf('src="https://js.sentry-cdn.com'), 'the config must load before the loader');
+    assert.deepEqual(remote, [], 'the page names no outside file: the Sentry loader is added by sentry-config.js, and only when telemetry is on');
     assert.doesNotMatch(html, /frame-ancestors/, 'frame-ancestors is a header, not a meta tag');
     for (const f of ['app.js', 'compare.js', 'sentry-config.js']) assert.doesNotMatch(readFileSync(join(dist, f), 'utf8'), /\binnerHTML\b|\binsertAdjacentHTML\b|\beval\(|new Function\(|document\.write/);
     assert.ok(readdirSync(join(dist, 'media')).length > 0, 'pictures copied');
@@ -85,7 +84,7 @@ test('E3: a record marked public: no and an orphan picture are both absent from 
       assert.ok(!/A-J77/.test(text), `${f} names the withheld record`);
     }
     // The allowlist is exact: site files, the four data files, and pictures that included records name.
-    assert.deepEqual(files.filter((x) => !x.startsWith('media/')).sort(), ['app.js', 'compare-lib.mjs', 'compare.js', 'data/coverage.json', 'data/export.md', 'data/index.json', 'data/records.json', 'index.html', 'lib.mjs', 'sentry-config.js', 'style.css']);
+    assert.deepEqual(files.filter((x) => !x.startsWith('media/')).sort(), ['404.html', '_headers', 'app.js', 'compare-lib.mjs', 'compare.js', 'data/coverage.json', 'data/export.md', 'data/index.json', 'data/records.json', 'index.html', 'lib.mjs', 'sentry-config.js', 'style.css']);
     assert.ok(files.includes('media/sample-start.png'), 'a picture a public record names is copied');
     // The counts do not count the withheld record either.
     const idx = JSON.parse(readFileSync(join(dist, 'data/index.json'), 'utf8'));

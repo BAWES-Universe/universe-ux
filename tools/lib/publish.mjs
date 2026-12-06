@@ -8,7 +8,9 @@ import { join, extname, sep } from 'node:path';
 import { checkModel } from './rules.mjs';
 
 export const PICTURE_EXT = new Set(['.png', '.jpg', '.jpeg', '.webp', '.gif', '.svg']);
-export const SITE_FILES = ['index.html', 'app.js', 'lib.mjs', 'compare.js', 'compare-lib.mjs', 'style.css', 'sentry-config.js'];
+export const SITE_FILES = ['index.html', '404.html', 'app.js', 'lib.mjs', 'compare.js', 'compare-lib.mjs', 'style.css', 'sentry-config.js'];
+// Written by the build from tools/lib/policy.mjs, not copied from site/.
+export const GENERATED_FILES = ['_headers'];
 export const DATA_FILES = ['index.json', 'coverage.json', 'records.json', 'export.md'];
 
 /** A media path is safe only if it has no empty, `.` or `..` part and, once symlinks are resolved, is still inside the repository's media folder. */
@@ -22,6 +24,12 @@ export function isSafeMedia(root, rel) {
 }
 
 export const isWithheld = (d) => d?.public === 'no' || d?.public === false;
+
+/** A held-back evidence entry keeps only what says a picture exists and is held back. Nothing that says where it is or what it shows. */
+export const reduceEvidence = (list) => (Array.isArray(list) ? list.map((e) => (isWithheld(e) ? { label: e.label, public: 'no' } : e)) : list);
+
+// A record, queue item or import whose evidence list holds a held-back entry is replaced by a copy with that entry reduced.
+const reduced = (r) => (Array.isArray(r.data?.evidence) && r.data.evidence.some(isWithheld) ? { ...r, data: { ...r.data, evidence: reduceEvidence(r.data.evidence) } } : r);
 
 // A path ends at a space, a quote, a bracket, an unmatched `)` (as in ![](media/x.png)) or markdown emphasis/code marks (`media/a.png`, **media/a.png**, _media/a.png_).
 const MEDIA_REF = /media\/(?:[^\s()"'<>\]`*|\\]|\([^\s()"'<>\]`*|\\]*\))+/g;
@@ -45,11 +53,13 @@ export function mediaNamedIn(values) {
 export function publicView(loaded, root) {
   const withheld = loaded.records.filter((r) => r.ok && isWithheld(r.data)).map((r) => r.data.id);
   const kept = loaded.records.filter((r) => !(r.ok && isWithheld(r.data)));
-  const view = { ...loaded, records: kept };
   // A public record that points at a record held back would name it in the output, or point at nothing.
-  const problems = withheld.length ? checkModel(view, root).filter((p) => p.level === 'error') : [];
+  const problems = withheld.length ? checkModel({ ...loaded, records: kept }, root).filter((p) => p.level === 'error') : [];
+  // What is generated and published is the reduced copy: held-back evidence entries lose their source, note, date, revision, version and picture path.
+  const view = { ...loaded, records: kept.map(reduced), queue: loaded.queue.map(reduced), imports: loaded.imports.map(reduced) };
+  // Pictures are collected only from what is left, so a picture named only by held-back evidence is never copied.
   const named = [];
-  for (const group of [kept, loaded.queue, loaded.imports]) for (const r of group) named.push(r.data, r.body ?? '');
+  for (const group of [view.records, view.queue, view.imports]) for (const r of group) named.push(r.data, r.body ?? '');
   for (const a of Object.values(loaded.areas ?? {})) named.push(a.data, a.body ?? '');
   const media = new Set([...mediaNamedIn(named)].filter((m) => existsSync(join(root, m)) && isSafeMedia(root, m)));
   return { loaded: view, withheld, media, problems };
@@ -70,13 +80,13 @@ function listFiles(dir, rel = '') {
  */
 export function verifyBuild(outDir, { media, withheld }) {
   const problems = [];
-  const allowed = new Set([...SITE_FILES, ...DATA_FILES.map((f) => `data/${f}`), ...[...media]]);
+  const allowed = new Set([...SITE_FILES, ...GENERATED_FILES, ...DATA_FILES.map((f) => `data/${f}`), ...[...media]]);
   const files = listFiles(outDir);
   for (const f of files) if (!allowed.has(f)) problems.push(`unexpected file in the build: ${f}`);
   for (const f of allowed) if (!files.includes(f)) problems.push(`missing from the build: ${f}`);
   const textExt = new Set(['.html', '.js', '.mjs', '.css', '.json', '.md', '.svg']);
   for (const f of files) {
-    if (!textExt.has(extname(f).toLowerCase())) continue;
+    if (!textExt.has(extname(f).toLowerCase()) && !GENERATED_FILES.includes(f)) continue;
     const text = readFileSync(join(outDir, f), 'utf8');
     for (const id of withheld) if (new RegExp(`(?<![A-Za-z0-9-])${id}(?![A-Za-z0-9-])`).test(text)) problems.push(`${f} names the withheld record ${id}`);
   }
