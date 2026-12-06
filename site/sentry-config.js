@@ -1,5 +1,5 @@
 // Error monitoring for the viewer, through Sentry's Loader Script.
-// Telemetry is OFF at launch: this file adds the loader script only when shouldLoadTelemetry() says yes (bottom of the file).
+// Telemetry is on (6 Dec 2026): this file adds the loader script only when shouldLoadTelemetry() says yes (bottom of the file).
 // window.sentryOnLoad is defined first, because the loader calls it once the SDK has arrived.
 // Nothing here is a secret: the key in the loader address is a public, send-only key.
 // If the loader is blocked (an ad blocker, no network) the viewer works the same, it is just not monitored.
@@ -15,8 +15,16 @@ window.sentryOnLoad = function () {
     for (var k of Object.keys(v)) v[k] = deep(v[k], depth + 1);
     return v;
   };
+  // Tracing needs the tracing bundle, which the loader fetches only when Tracing is on in the project's loader settings.
+  // With that bundle, add the page-load and navigation tracing explicitly; with an errors-only bundle the function is
+  // missing, nothing is added, and the viewer sends errors (and logs, if that bundle has them) without traces.
+  var integrations = [];
+  if (typeof window.Sentry.browserTracingIntegration === 'function') {
+    integrations.push(window.Sentry.browserTracingIntegration({ enableInp: true }));
+  }
   window.Sentry.init({
     // The loader supplies the key. Replay stays off (it is not selected in the project's loader settings).
+    integrations: integrations,
     sendDefaultPii: false,
     tracesSampleRate: 1.0,
     tracePropagationTargets: [], // never add tracing headers to a request: the viewer only talks to itself

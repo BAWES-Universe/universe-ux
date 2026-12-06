@@ -7,9 +7,9 @@ const SRC = readFileSync(new URL('../site/sentry-config.js', import.meta.url), '
 const html = readFileSync(new URL('../site/index.html', import.meta.url), 'utf8');
 import { CSP, CSP_META } from '../tools/lib/policy.mjs';
 
-function load() {
+function load(extra = {}) {
   let options = null;
-  const window = { Sentry: { init: (o) => { options = o; } } };
+  const window = { Sentry: { init: (o) => { options = o; }, ...extra } };
   vm.runInNewContext(SRC, { window });
   assert.equal(typeof window.sentryOnLoad, 'function');
   window.sentryOnLoad();
@@ -23,7 +23,16 @@ test('init keeps tracing and logs on, replay and personal data off, and adds no 
   assert.equal(o.sendDefaultPii, false);
   assert.equal(JSON.stringify(o.tracePropagationTargets), '[]');
   assert.equal(o.dsn, undefined, 'the loader supplies the key');
-  assert.ok(!('replaysSessionSampleRate' in o) && !('integrations' in o), 'no replay');
+  assert.ok(!('replaysSessionSampleRate' in o) && !('replaysOnErrorSampleRate' in o), 'no replay');
+  assert.equal(JSON.stringify(o.integrations), '[]', 'an errors-only bundle gets no tracing integration and no replay');
+});
+
+test('with the tracing bundle, page-load and navigation tracing is added, once, and nothing else', () => {
+  const calls = [];
+  const o = load({ browserTracingIntegration: (opts) => { calls.push(opts); return { name: 'BrowserTracing' }; }, replayIntegration: () => { throw new Error('replay must stay off'); } });
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].enableInp, true);
+  assert.equal(JSON.stringify(o.integrations.map((i) => i.name)), '["BrowserTracing"]');
 });
 
 test('events lose the user, cookies, headers, body and any query text', () => {
