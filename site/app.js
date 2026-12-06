@@ -80,7 +80,7 @@ function chrome(active, ...content) {
   const input = h('input', { type: 'search', name: 'q', placeholder: 'Search in ordinary words', 'aria-label': 'Search', value: q, autocomplete: 'off' });
   const form = h('form', { role: 'search', onsubmit: (e) => { e.preventDefault(); go(buildHash('search', { query: { q: input.value.trim() } })); } }, input, h('button', { class: 'btn', type: 'submit' }, 'Search'));
   const header = h('header', { class: 'top' },
-    link('#/', 'Universe UX', { class: 'brand' }),
+    h('a', { href: '#/', class: 'brand', 'aria-label': 'Universe UX, home' }, h('img', { src: 'logo.svg', alt: 'BAWES Universe', width: 122, height: 38 }), h('b', {}, 'UX')),
     h('nav', { 'aria-label': 'Main' }, nav.map(([k, t, href]) => link(href, t, active === k ? { 'aria-current': 'page' } : {}))),
     form);
   const foot = h('footer', { class: 'foot' },
@@ -101,24 +101,68 @@ function chrome(active, ...content) {
 const page = (...c) => h('div', { class: 'page' }, c);
 
 // ---- pages ----
+// The screens of a journey that has pictures: its first frames, for the gallery card.
+function firstFrames(j) {
+  for (const st of j.steps ?? []) { const f = (st.frames ?? []).filter((x) => x.image); if (f.length) return f; }
+  return [];
+}
+function areaName(id) { return DATA.areas.find((a) => a.id === id)?.name ?? `Area ${id}`; }
+function galleryCard(j) {
+  const group = maturityGroup(BY_ID, j.id);
+  const others = MATURITIES.filter((m) => group[m] && group[m].id !== j.id);
+  const pics = firstFrames(j).filter((f) => !/desktop|wide|tablet|pane/.test(f.device ?? '')).slice(0, 1);
+  const other = others.map((m) => group[m]).find((o) => firstFrames(o).length);
+  const otherPic = other ? firstFrames(other).filter((f) => !/desktop|wide|tablet|pane/.test(f.device ?? ''))[0] : null;
+  const shots = [otherPic && j.maturity !== 'Today' ? otherPic : null, pics[0] ?? firstFrames(j)[0]].filter(Boolean);
+  const a = link(recordHref(j), '', { class: 'gcard' });
+  a.append(
+    h('div', { class: `shot${shots.length === 1 ? ' one' : ''}` }, shots.map((f) => h('img', { src: f.image, alt: '', loading: 'lazy' }))),
+    h('b', { dir: 'auto' }, j.title),
+    h('div', { class: 'chips' }, j.maturity ? matTag(j.maturity) : null, others.map((m) => h('span', { class: 'tag hold' }, `+ ${m}`))),
+    h('span', { class: 'sub' }, `${areaName(j.area)} · ${plus(j.steps.length, 'step', 'steps')}`));
+  return a;
+}
+function recordHref(r) { return r.kind === 'journey' && (r.steps ?? []).length ? buildHash('journey', { id: r.id, step: r.steps[0].id }) : buildHash('record', { id: r.id }); }
+
 function homePage() {
   const t = INDEX.coverage.total;
-  const cards = h('div', { class: 'cards' },
-    link('#/journeys', '', { class: 'card' }), link('#/', '', { class: 'card', id: 'explore-card' }), link('#/propose', '', { class: 'card' }), link('#/changes', '', { class: 'card' }));
-  const c = [['Try a journey', 'Walk a path step by step, and switch between Today, Proposed and Candidate.'], ['Explore Universe', 'The twelve areas and how much of each is listed, observed, checked and live.'], ['Propose a change', 'Say what is wrong and what you want. You see the exact public text first.'], ['See what changed', 'The newest records and the open queue.']];
-  [...cards.children].forEach((a, i) => { a.append(h('b', {}, c[i][0]), h('span', {}, c[i][1])); });
-  cards.children[1].addEventListener('click', (e) => { e.preventDefault(); document.getElementById('areas')?.scrollIntoView({ behavior: 'smooth' }); });
+  // One card per journey group, led by the Proposed side when there is one, so Today and Proposed are not shown twice.
+  const withPics = DATA.records.filter((r) => r.kind === 'journey' && firstFrames(r).length);
+  const shown = new Set(); const cards = [];
+  for (const m of ['Proposed', 'Candidate', 'Today', 'Superseded', 'Unreviewed']) {
+    for (const j of withPics.filter((r) => (r.maturity ?? 'Unreviewed') === m)) {
+      if (shown.has(j.id)) continue;
+      for (const o of Object.values(maturityGroup(BY_ID, j.id))) shown.add(o.id);
+      cards.push(galleryCard(j));
+    }
+  }
+  const quick = h('div', { class: 'quick' },
+    link('#/journeys', '', { class: 'main' }), link('#/', ''), link('#/propose', ''), link('#/changes', ''));
+  const q = [['Try a journey', 'Walk it step by step, Today beside Proposed.'], ['Explore Universe', 'Every part of the product, A to L.'], ['Propose a change', 'Say what is wrong and what you want.'], ['See what changed', 'The newest records and the open queue.']];
+  [...quick.children].forEach((a, i) => { a.append(h('b', {}, q[i][0]), h('span', {}, q[i][1])); });
+  quick.children[1].addEventListener('click', (e) => { e.preventDefault(); document.getElementById('areas-h')?.scrollIntoView({ behavior: 'smooth' }); });
   const totals = h('div', { class: 'totals', 'aria-label': 'Totals across the whole product' },
     ...[['Surfaces', t.surfaces], ['States', t.states], ['Transitions', t.transitions], ['Journeys', t.journeys], ['Unknown', t.unknown], ['Unverified', t.unverified], ['Pictures held back', t.pictures_held_back]]
       .map(([k, v]) => h('div', {}, h('b', {}, v), h('span', {}, k))));
-  const tiles = h('div', { class: 'areas', id: 'areas' }, DATA.areas.map((a) => areaTile(a)));
+  const parts = h('div', { class: 'plist', id: 'areas' }, DATA.areas.map((a) => {
+    const n = DATA.records.filter((r) => r.area === a.id && r.kind === 'journey').length;
+    const p = DATA.records.filter((r) => r.area === a.id && r.kind === 'journey' && firstFrames(r).length).length;
+    const el = link(buildHash('area', { id: a.id }), '');
+    el.append(h('b', {}, `${a.id}. ${a.name}`), h('span', {}, p ? `${plus(n, 'journey', 'journeys')} · ${p} with pictures` : plus(n, 'journey', 'journeys')));
+    return el;
+  }));
   chrome('home', page(
-    h('h1', {}, 'How Universe looks, feels and works'),
-    h('p', { class: 'mut' }, 'A public workbench for people and Bricks. Everything here uses made-up data. A record that is only written down is marked Unverified.'),
-    cards,
-    h('h2', {}, 'Whole product'), totals,
-    h('p', { class: 'note' }, 'Surfaces, states, transitions and journeys are counted separately. "Unknown" is an identified gap. Missing evidence never passes: a status is shown only when the evidence behind it is on the record.'),
-    h('h2', { id: 'areas-h' }, 'The twelve areas'), legend(), tiles,
+    h('div', { class: 'hero' },
+      h('h1', {}, 'See Universe, screen by screen'),
+      h('p', { class: 'mut' }, 'Today next to what is proposed, on phone and desktop. Made-up people only. Anyone, person or Brick, can suggest a change.')),
+    quick,
+    h('h2', {}, `Journeys with pictures (${cards.length})`),
+    cards.length ? h('div', { class: 'gallery' }, cards) : h('p', { class: 'note' }, 'No journey has pictures yet. Adding one is a good first job: see docs/build-checklist.md.'),
+    h('h2', { id: 'areas-h' }, 'Explore Universe'), parts,
+    h('details', { class: 'more' }, h('summary', {}, 'Details: how much of each part is listed and checked'),
+      totals,
+      h('p', { class: 'note' }, 'Surfaces, states, transitions and journeys are counted separately. "Unknown" is an identified gap. Missing evidence never passes: a status is shown only when the evidence behind it is on the record.'),
+      legend(), h('div', { class: 'areas' }, DATA.areas.map((a) => areaTile(a)))),
   ));
   document.title = 'Universe UX';
 }
@@ -247,7 +291,14 @@ function journeyPage(id, stepId, query) {
     return h('button', { type: 'button', 'aria-pressed': String(j.maturity === m), disabled: !target, title: target ? `Show ${m} at this step` : `No ${m} version of this journey`,
       onclick: () => { if (!target || target.id === id) return; const sw = switchMaturity(j, step.id, target); go(buildHash('journey', { id: target.id, step: sw.stepId, query: { ...choice, switched: sw.message ?? '' } })); } }, m);
   }));
-  const ctl = h('div', { class: 'ctl' }, h('div', { class: 'grp' }, h('span', {}, 'Version'), matSeg),
+  // Side by side: the other version of this journey at the same point (Today beside Proposed), as agreed in plan v3.1 (Compare).
+  const other = ['Today', 'Proposed', 'Candidate'].map((m) => group[m]).find((o) => o && o.id !== id) ?? null;
+  const view = other ? (query.view === 'one' || query.view === 'pair' ? query.view : (window.innerWidth >= 900 ? 'pair' : 'one')) : 'one';
+  const setView = (v) => { history.replaceState(null, '', buildHash('journey', { id, step: step.id, query: { ...choice, view: v } })); render(); };
+  const viewSeg = other ? h('div', { class: 'grp' }, h('span', {}, 'Compare'), h('div', { class: 'seg', role: 'group', 'aria-label': 'Compare' },
+    h('button', { type: 'button', 'aria-pressed': String(view === 'pair'), onclick: () => setView('pair') }, `Side by side with ${other.maturity}`),
+    h('button', { type: 'button', 'aria-pressed': String(view === 'one'), onclick: () => setView('one') }, 'This one only'))) : null;
+  const ctl = h('div', { class: 'ctl' }, h('div', { class: 'grp' }, h('span', {}, 'Version'), matSeg), viewSeg,
     ...DIMENSIONS.filter((d) => values[d].length).map((d) => h('div', { class: 'grp' }, h('span', {}, DIMENSION_LABELS[d]), h('div', { class: 'seg', role: 'group', 'aria-label': DIMENSION_LABELS[d] },
       values[d].map((v) => h('button', { type: 'button', 'aria-pressed': String(choice[d] === v), onclick: () => setControl(d, v) }, v))))),
     h('div', { class: 'grp' }, h('button', { class: 'btn', type: 'button', onclick: () => history.back() }, '← Back'), h('button', { class: 'btn', type: 'button', onclick: () => go(buildHash('journey', { id, step: steps[0].id })) }, 'Reset')));
@@ -255,12 +306,23 @@ function journeyPage(id, stepId, query) {
   const nav = h('nav', { class: 'steps', 'aria-label': 'Steps' }, steps.map((s, i) => h('button', { type: 'button', 'aria-current': i === idx ? 'step' : null, onclick: () => goStep(s.id) }, h('span', { class: 'n' }, i + 1), h('span', { dir: 'auto' }, s.title))));
 
   const picked = pickFrames(step, choice);
-  const frames = h('div', { class: 'frames' }, picked.frames.length ? picked.frames.map((f) => frameView(f, step)) : h('div', { class: 'empty' }, h('p', {}, 'No picture for this step yet.'), h('p', { class: 'small' }, 'A picture appears here once a cleaned copy exists. The step is still described on the right.')));
+  const framesOf = (p, st) => h('div', { class: 'frames' }, p.frames.length ? p.frames.map((f) => frameView(f, st)) : h('div', { class: 'empty' }, h('p', {}, 'No picture for this step yet.'), h('p', { class: 'small' }, 'A picture appears here once a cleaned copy exists. The step is still described on the right.')));
+  let frames = framesOf(picked, step);
+  if (view === 'pair') {
+    const sw = switchMaturity(j, step.id, other);
+    const oStep = (other.steps ?? []).find((x) => x.id === sw.stepId);
+    const same = oStep && oStep.id === step.id;
+    const oSide = h('section', { 'aria-label': other.maturity },
+      h('h3', {}, matTag(other.maturity), h('span', { dir: 'auto' }, oStep ? oStep.title : 'No steps')),
+      same ? framesOf(pickFrames(oStep, choice), oStep) : h('div', { class: 'frames' }, h('div', { class: 'empty' }, h('p', {}, `No equal step in ${other.maturity}.`), step.no_equal ? h('p', { class: 'small' }, step.no_equal) : null)));
+    const mSide = h('section', { 'aria-label': j.maturity ?? 'This version' }, h('h3', {}, j.maturity ? matTag(j.maturity) : null, h('span', { dir: 'auto' }, step.title)), frames);
+    frames = h('div', { class: 'pair' }, other.maturity === 'Today' ? [oSide, mSide] : [mSide, oSide]);
+  }
   const switched = query.switched ? h('div', { class: 'note warn', role: 'status' }, query.switched) : null;
   const stage = h('section', { class: 'stage', 'aria-label': 'Stage' },
     h('h2', { dir: 'auto' }, `${idx + 1}. ${step.title}`, h('span', { class: 'mut small' }, `  of ${steps.length}`)),
     switched, picked.note ? h('div', { class: 'note' }, picked.note) : null, frames,
-    h('div', { class: 'pager' }, h('button', { type: 'button', disabled: idx === 0, onclick: () => goStep(steps[idx - 1].id) }, '← Previous'), h('span', { class: 'sp' }), h('button', { type: 'button', disabled: idx === steps.length - 1, onclick: () => goStep(steps[idx + 1].id) }, 'Next →')));
+    h('div', { class: 'pager' }, h('button', { type: 'button', disabled: idx === 0, onclick: () => goStep(steps[idx - 1].id) }, '← Previous'), h('span', { class: 'sp' }), link(buildHash('propose', { query: { record: id, step: step.id, ...choice } }), 'Suggest a change on this step', { class: 'btn primary' }), h('span', { class: 'sp' }), h('button', { type: 'button', disabled: idx === steps.length - 1, onclick: () => goStep(steps[idx + 1].id) }, 'Next →')));
 
   const itemRecs = (step.items ?? []).map((i) => BY_ID.get(i)).filter(Boolean);
   const side = h('aside', { class: 'side', 'aria-label': 'About this step' },
@@ -273,7 +335,7 @@ function journeyPage(id, stepId, query) {
     itemRecs.length ? h('div', {}, h('h3', {}, 'Shows'), h('ul', {}, itemRecs.map((r) => h('li', {}, link(buildHash('record', { id: r.id }), `${r.id} · ${r.title}`))))) : null,
     h('details', {}, h('summary', {}, 'Impact and checks'), ...impactBlocks(j)),
     h('details', {}, h('summary', {}, 'Evidence'), evidenceBlock(j)),
-    h('div', {}, link(buildHash('propose', { query: { record: id, step: step.id, ...choice } }), 'Suggest a change here', { class: 'btn' })));
+    h('div', {}, link(buildHash('propose', { query: { record: id, step: step.id, ...choice } }), 'Suggest a change on this step', { class: 'btn primary' })));
 
   chrome('journeys', h('div', { class: 'jv' },
     h('div', { class: 'bar2' }, h('h1', { dir: 'auto' }, `${j.id} · ${j.title}`), j.maturity ? matTag(j.maturity) : null, statusTag(j.status), j.unverified ? unvTag() : null, (j.flags ?? []).map(flagTag)),
@@ -284,7 +346,7 @@ function journeyPage(id, stepId, query) {
 
 function frameView(f, step) {
   const img = h('img', { src: f.image, alt: f.caption ?? `${step.title}: ${[f.device, f.lang, f.role, f.state].filter(Boolean).join(', ')}`, loading: 'lazy' });
-  return h('figure', { class: 'fr' },
+  return h('figure', { class: `fr${f.device ? ' dev-' + cls(f.device) : ''}` },
     h('div', { class: 'cap' }, labelTag(f.label), ...[f.device, f.lang, f.role, f.state, f.network].filter(Boolean).map((x) => h('span', {}, x)), f.date ? h('span', {}, f.date) : null),
     h('button', { class: 'pic', type: 'button', 'aria-label': 'Open the picture larger', onclick: () => lightbox(f) }, img),
     f.caption ? h('figcaption', { class: 'small mut', dir: 'auto' }, f.caption) : null);
