@@ -13,7 +13,7 @@ This repository is a workbench beside the game and Orbit. It never holds a copy 
 - **`queue/`**: the shared queue, one file per item, until it moves to Issues.
 - **`imports/`**: the ledger of earlier work: what came in, at what status, and what was held back.
 
-The gallery, the step-by-step journey viewer and the checks are coming. Today this repository holds the structure and the rules.
+The site shows journeys step by step with pictures, Today beside Proposed, on phone and desktop. What is built and what comes next is in `docs/build-checklist.md`: any agent, Brick or person can pick up the next line.
 
 ## How to contribute
 

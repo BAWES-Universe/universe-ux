@@ -84,7 +84,7 @@ test('E3: a record marked public: no and an orphan picture are both absent from 
       assert.ok(!/A-J77/.test(text), `${f} names the withheld record`);
     }
     // The allowlist is exact: site files, the four data files, and pictures that included records name.
-    assert.deepEqual(files.filter((x) => !x.startsWith('media/')).sort(), ['404.html', '_headers', 'app.js', 'compare-lib.mjs', 'compare.js', 'data/coverage.json', 'data/export.md', 'data/index.json', 'data/records.json', 'index.html', 'lib.mjs', 'sentry-config.js', 'style.css']);
+    assert.deepEqual(files.filter((x) => !x.startsWith('media/')).sort(), ['404.html', '_headers', 'app.js', 'compare-lib.mjs', 'compare.js', 'data/coverage.json', 'data/export.md', 'data/index.json', 'data/records.json', 'index.html', 'inter.woff2', 'lib.mjs', 'logo.svg', 'sentry-config.js', 'space-grotesk.woff2', 'style.css']);
     assert.ok(files.includes('media/sample-start.png'), 'a picture a public record names is copied');
     // The counts do not count the withheld record either.
     const idx = JSON.parse(readFileSync(join(dist, 'data/index.json'), 'utf8'));

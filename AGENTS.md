@@ -16,6 +16,10 @@ You are welcome here. The same rules apply to people, Bricks and always-on agent
 
 At this stage the records are mostly empty. An empty record means "not listed yet", not "nothing to see". Listing it is a good first contribution.
 
+## Build the site or add pictures
+
+The open work on the site and the steps to add a journey with pictures are in `docs/build-checklist.md`. Take one line at a time.
+
 ## Propose a change or report a finding
 
 - Use the **Proposal** form (a change you want) or the **Finding** form (something you saw).

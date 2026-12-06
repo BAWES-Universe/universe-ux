@@ -4,7 +4,7 @@
 // tests/headers.test.mjs checks that the two match.
 
 // Directives that also work in a meta tag. Opened only for the Sentry loader and Sentry's ingest address.
-export const CSP_META = "default-src 'none'; script-src 'self' https://js.sentry-cdn.com https://browser.sentry-cdn.com; style-src 'self'; img-src 'self' data:; connect-src 'self' https://o70039.ingest.us.sentry.io; base-uri 'none'; form-action 'none'";
+export const CSP_META = "default-src 'none'; script-src 'self' https://js.sentry-cdn.com https://browser.sentry-cdn.com; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://o70039.ingest.us.sentry.io; base-uri 'none'; form-action 'none'";
 // The full policy, as a response header. frame-ancestors only works as a header.
 export const CSP = `${CSP_META}; frame-ancestors 'none'`;
 
@@ -34,6 +34,7 @@ export const CONTENT_TYPES = {
   '.webp': 'image/webp',
   '.gif': 'image/gif',
   '.svg': 'image/svg+xml',
+  '.woff2': 'font/woff2',
 };
 
 // Where a host's own defaults are not enough for us (Cloudflare Pages guesses the rest from the extension).

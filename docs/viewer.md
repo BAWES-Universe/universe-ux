@@ -9,7 +9,15 @@ npm run serve   # serves dist/ on http://127.0.0.1:4173 (local only)
 
 The build refuses to run when the records fail validation. Nothing here deploys the site: putting `dist/` on ux.bawes.net is a separate step.
 
+## The look
+
+Universe's own look, as in Orbit's light theme and on bawes.net: a light ground, Universe ink (#14121e) for text and behind every screen picture, the Universe logo, Space Grotesk headings and Inter text (served from this site; see `docs/third-party.md`), and the Universe gradient only on the main action. Pictures carry a phone or desktop frame from their `device`.
+
 ## What it shows
+
+- **Home**: journeys with pictures first, as a gallery (a Proposed journey shows its Today picture beside it), then the four doors and the twelve parts. The counts are under Details.
+- **Side by side**: a journey with a counterpart shows Today beside Proposed at the same step (the default on a wide screen). A step that moved shows the step it moved to; a step with no equal says why.
+- **Suggest a change on this step** sits under every step.
 
 - **Explore**: the twelve areas A to L, with counts made from the records (never typed in), the status ladder (Discovered, Observed, Interactive, Checked, Verified live) and the flags (Missing, Stale, Approved exception, Unclassified). A record whose evidence is only written down is marked Unverified.
 - **Try a journey**: step by step, with width, language, role and state controls where the pictures differ. **Today / Proposed / Candidate** switch lands on the same step, a step that moved, or says plainly that the step has no equal. Pictures carry their evidence label: CAPTURED, BUILT RENDER, RECONSTRUCTED or MOCK. Arrow keys move between steps.
@@ -30,7 +38,7 @@ The build refuses to run when the records fail validation. Nothing here deploys 
 
 ## Safe by construction
 
-- Strict Content Security Policy (`default-src 'none'; script-src 'self' <Sentry hosts>; style-src 'self'; img-src 'self' data:`). No inline script and no inline style, which `tests/build-site.test.mjs` checks. The only outside file is the Sentry loader (see below).
+- Strict Content Security Policy (`default-src 'none'; script-src 'self' <Sentry hosts>; style-src 'self'; font-src 'self'; img-src 'self' data:`). No inline script and no inline style, which `tests/build-site.test.mjs` checks. The only outside file is the Sentry loader (see below).
 - Record text is only ever put into the page with `textContent`. Markdown is turned into plain blocks, and a link is kept only when it is `https://` or an in-page `#/` route.
 - `frame-ancestors` cannot be set in a meta tag, so it goes in the response headers. One file, `tools/lib/policy.mjs`, holds the policy, the common headers and the content types. Cloudflare Pages reads `_headers` from the build (`dist/_headers`, written from that file; at most 100 rules, every line under 2,000 characters). Content-type rules name exact files (the site's `.js`/`.mjs` files and `data/export.md`), never a glob like `/*.js`, because a host matches rules on the requested path and a glob would give a missing script address's HTML 404 page a JavaScript type. `tools/serve.mjs` sends the same policy locally, on every response including 404s (no HSTS, because it is plain HTTP). A test checks that the page's meta policy is the same policy without `frame-ancestors`.
 - `site/404.html` is a plain page with no script or style of its own. A top-level `404.html` makes Cloudflare Pages answer unknown addresses with a real 404 instead of the home page.
