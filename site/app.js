@@ -4,6 +4,8 @@ import {
   STATUSES, FLAGS, EVIDENCE_LABELS, MATURITIES, DIMENSIONS, DIMENSION_LABELS, REPO, parseHash, buildHash, buildSearchIndex, search,
   controlValues, pickFrames, maturityGroup, switchMaturity, statusSegments, parseMarkdown, suggestionDraft, leakWarnings, issueUrl, issueUrlFits, draftAsText,
 } from './lib.mjs';
+import { comparePage } from './compare.js';
+import { COMPARISONS } from './compare-lib.mjs';
 
 const app = document.getElementById('app');
 let DATA; let INDEX; let SEARCH; let BY_ID;
@@ -216,6 +218,7 @@ function recordPage(id) {
     h('div', { class: 'cards' }, ...impactBlocks(r).map((b) => h('div', { class: 'tile' }, b))),
     (r.unknowns ?? []).length ? [h('h2', {}, 'Unknown'), h('ul', {}, r.unknowns.map((u) => h('li', {}, u.text)))] : null,
     (r.queue ?? []).length ? h('p', {}, 'Queue: ', r.queue.map((q) => [link(buildHash('queue', { id: q }), q), ' '])) : null,
+    (r.queue ?? []).some((q) => Object.hasOwn(COMPARISONS, q)) ? h('p', {}, r.queue.filter((q) => Object.hasOwn(COMPARISONS, q)).map((q) => link(buildHash('compare', { id: q }), `Compare the options for ${q} →`, { class: 'btn' }))) : null,
     r.body ? [h('h2', {}, 'Notes'), markdown(r.body)] : null,
   ));
   document.title = `${r.id} · ${r.title} · Universe UX`;
@@ -326,7 +329,7 @@ function queuePage(id) {
   if (!x) return notFound(`There is no queue item or import ${id}.`);
   const skip = new Set(['id', 'title', 'path', 'body']);
   const rows = Object.entries(x).filter(([k]) => !skip.has(k)).map(([k, v]) => h('tr', {}, h('th', {}, k.replace(/_/g, ' ')), h('td', { dir: 'auto' }, typeof v === 'object' ? JSON.stringify(v) : String(v))));
-  chrome('changes', page(h('p', { class: 'small' }, link('#/queue', '← Queue')), h('h1', { dir: 'auto' }, `${x.id} · ${x.title}`), rows.length ? h('div', { class: 'scroll' }, h('table', {}, h('tbody', {}, rows))) : null, x.body ? markdown(x.body) : null));
+  chrome('changes', page(h('p', { class: 'small' }, link('#/queue', '← Queue')), h('h1', { dir: 'auto' }, `${x.id} · ${x.title}`), rows.length ? h('div', { class: 'scroll' }, h('table', {}, h('tbody', {}, rows))) : null, Object.hasOwn(COMPARISONS, x.id) ? h('p', {}, link(buildHash('compare', { id: x.id }), 'Compare the options (sample data) →', { class: 'btn primary' })) : null, x.body ? markdown(x.body) : null));
   document.title = `${x.id} · Universe UX`;
 }
 
@@ -391,6 +394,7 @@ function render() {
     case 'search': return searchPage(r.query);
     case 'changes': return changesPage();
     case 'queue': return queuePage(r.id);
+    case 'compare': return comparePage({ h, link, chrome, labelTag, buildHash, notFound, REPO, suggestion: { asText: draftAsText, leak: leakWarnings, fits: issueUrlFits, url: issueUrl } }, r.id, r.query);
     case 'propose': return proposePage(r.query);
     default: return homePage();
   }
