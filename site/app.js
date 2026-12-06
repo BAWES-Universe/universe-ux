@@ -125,7 +125,7 @@ function galleryCard(j) {
     h('div', { class: `shot${shots.length === 1 ? ' one' : ''}` }, shots.map((f) => h('figure', {}, h('img', { src: f.image, alt: '', loading: 'lazy' }), f.label ? labelTag(f.label) : null))),
     h('b', { dir: 'auto' }, j.title),
     h('div', { class: 'chips' }, j.maturity ? matTag(j.maturity) : null, others.map((m) => h('span', { class: 'tag hold' }, `+ ${m}`))),
-    h('span', { class: 'sub' }, `${areaName(j.area)} · ${plus(j.steps.length, 'step', 'steps')}`), todayNote);
+    h('span', { class: 'sub' }, `${areaName(j.area)} · ${plus(j.steps.length, 'step', 'steps')}`), ...(todayNote ? [todayNote] : []));
   return a;
 }
 function recordHref(r) { return r.kind === 'journey' && (r.steps ?? []).length ? buildHash('journey', { id: r.id, step: r.steps[0].id }) : buildHash('record', { id: r.id }); }
