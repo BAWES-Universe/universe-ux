@@ -20,7 +20,8 @@ test('the site builds from valid records and is safe by construction (no inline 
     assert.doesNotMatch(html, /\sstyle=|<style/i, 'no inline style');
     assert.doesNotMatch(readFileSync(join(dist, 'style.css'), 'utf8'), /https?:\/\//i, 'the stylesheet loads nothing from another site');
     const remote = [...html.matchAll(/<(?:script|link|img)[^>]*\s(?:src|href)="(https?:[^"]+)"/g)].map((m) => m[1]);
-    assert.deepEqual(remote, [], 'the page names no outside file: the Sentry loader is added by sentry-config.js, and only when telemetry is on');
+    assert.deepEqual(remote, ['https://ux.bawes.net/'], 'only the non-fetching canonical link may be absolute');
+    assert.match(html, /<link rel="canonical" href="https:\/\/ux\.bawes\.net\/">/);
     assert.doesNotMatch(html, /frame-ancestors/, 'frame-ancestors is a header, not a meta tag');
     for (const f of ['app.js', 'compare.js', 'sentry-config.js']) assert.doesNotMatch(readFileSync(join(dist, f), 'utf8'), /\binnerHTML\b|\binsertAdjacentHTML\b|\beval\(|new Function\(|document\.write/);
     assert.ok(readdirSync(join(dist, 'media')).length > 0, 'pictures copied');
@@ -84,7 +85,7 @@ test('E3: a record marked public: no and an orphan picture are both absent from 
       assert.ok(!/A-J77/.test(text), `${f} names the withheld record`);
     }
     // The allowlist is exact: site files, the four data files, and pictures that included records name.
-    assert.deepEqual(files.filter((x) => !x.startsWith('media/')).sort(), ['404.html', '_headers', 'app.js', 'compare-lib.mjs', 'compare.js', 'data/coverage.json', 'data/export.md', 'data/index.json', 'data/records.json', 'favicon.svg', 'index.html', 'inter.woff2', 'lib.mjs', 'logo.svg', 'sentry-config.js', 'space-grotesk.woff2', 'style.css']);
+    assert.deepEqual(files.filter((x) => !x.startsWith('media/')).sort(), ['404.html', '_headers', 'app.js', 'apple-touch-icon.png', 'compare-lib.mjs', 'compare.js', 'data/coverage.json', 'data/export.md', 'data/index.json', 'data/records.json', 'favicon.png', 'favicon.svg', 'index.html', 'inter.woff2', 'lib.mjs', 'logo.svg', 'sentry-config.js', 'space-grotesk.woff2', 'style.css', 'universe-ux-social.png']);
     assert.ok(files.includes('media/sample-start.png'), 'a picture a public record names is copied');
     // The counts do not count the withheld record either.
     const idx = JSON.parse(readFileSync(join(dist, 'data/index.json'), 'utf8'));
@@ -190,4 +191,27 @@ test('E3: the viewer code names no real-looking record id, so a withheld record 
     const text = readFileSync(new URL(`../site/${f}`, import.meta.url), 'utf8');
     assert.doesNotMatch(text, /(?<![A-Za-z0-9-])[A-L]-[A-Z][0-9]{2}(?![A-Za-z0-9-])/, `${f} must use <id> placeholders in comments and examples`);
   }
+});
+
+
+test('branding: the published link card and official icons exist and have correct dimensions', () => {
+  const t = tempRoot();
+  try {
+    execFileSync('node', [BUILD, '--root', t.dir], { encoding: 'utf8' });
+    const dist = join(t.dir, 'dist');
+    const html = readFileSync(join(dist, 'index.html'), 'utf8');
+    for (const [file, w, h] of [['universe-ux-social.png', 1200, 630], ['favicon.png', 512, 512], ['apple-touch-icon.png', 180, 180]]) {
+      const buf = readFileSync(join(dist, file));
+      assert.equal(buf.subarray(0, 8).toString('hex'), '89504e470d0a1a0a', file);
+      assert.equal(buf.readUInt32BE(16), w, file);
+      assert.equal(buf.readUInt32BE(20), h, file);
+    }
+    for (const [key, val] of [['og:image', 'https://ux.bawes.net/universe-ux-social.png'], ['og:image:width', '1200'], ['og:image:height', '630']]) assert.ok(html.includes('<meta property="' + key + '" content="' + val + '">'), key);
+    assert.ok(html.includes('<meta name="twitter:card" content="summary_large_image">'));
+    assert.ok(html.includes('<meta name="twitter:image" content="https://ux.bawes.net/universe-ux-social.png">'));
+    for (const page of ['index.html', '404.html']) {
+      const markup = readFileSync(join(dist, page), 'utf8');
+      for (const icon of ['favicon.svg', 'favicon.png', 'apple-touch-icon.png']) assert.ok(markup.includes('href="/' + icon + '"'), page + ': ' + icon);
+    }
+  } finally { t.done(); }
 });
