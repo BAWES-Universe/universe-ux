@@ -315,7 +315,7 @@ function journeyPage(id, stepId, query) {
 
   const picked = pickFrames(step, choice);
   // A side's own note (for example, no picture for this exact combination) sits above that side's pictures.
-  const framesOf = (p, st) => [p.note ? h('div', { class: 'note' }, p.note) : null, h('div', { class: 'frames' }, p.frames.length ? p.frames.map((f) => frameView(f, st)) : h('div', { class: 'empty' }, h('p', {}, 'No picture for this step yet.'), h('p', { class: 'small' }, 'A picture appears here once a cleaned copy exists. The step is still described on the right.')))];
+  const framesOf = (p, st) => [p.note ? h('div', { class: 'note' }, p.note) : null, h('div', { class: 'frames' }, p.frames.length ? p.frames.map((f) => frameView(f, st)) : h('div', { class: 'empty' }, h('p', {}, 'No picture for this step yet.'), h('p', { class: 'small' }, 'A picture appears here once a cleaned copy exists. The step is still described beside the pictures.')))];
   let frames = framesOf(picked, step);
   if (view === 'pair') {
     const sw = switchMaturity(j, step.id, other);
@@ -331,7 +331,7 @@ function journeyPage(id, stepId, query) {
   const stage = h('section', { class: 'stage', 'aria-label': 'Stage' },
     h('h2', { dir: 'auto' }, `${idx + 1}. ${step.title}`, h('span', { class: 'mut small' }, `  of ${steps.length}`)),
     switched, frames,
-    h('div', { class: 'pager' }, h('button', { type: 'button', disabled: idx === 0, onclick: () => goStep(steps[idx - 1].id) }, '← Previous'), h('span', { class: 'sp' }), link(buildHash('propose', { query: { record: id, step: step.id, ...choice } }), 'Suggest a change on this step', { class: 'btn primary' }), h('span', { class: 'sp' }), h('button', { type: 'button', disabled: idx === steps.length - 1, onclick: () => goStep(steps[idx + 1].id) }, 'Next →')));
+    h('div', { class: 'pager' }, h('button', { type: 'button', disabled: idx === 0, onclick: () => goStep(steps[idx - 1].id) }, '← Previous'), h('span', { class: 'sp' }), h('button', { type: 'button', disabled: idx === steps.length - 1, onclick: () => goStep(steps[idx + 1].id) }, 'Next →')));
 
   const itemRecs = (step.items ?? []).map((i) => BY_ID.get(i)).filter(Boolean);
   const side = h('aside', { class: 'side', 'aria-label': 'About this step' },
@@ -342,13 +342,15 @@ function journeyPage(id, stepId, query) {
     step.no_equal ? h('div', { class: 'note' }, `No equal on the other side: ${step.no_equal}`) : null,
     step.moved_to ? h('div', { class: 'note' }, `This step moved to "${step.moved_to}" in the other version.`) : null,
     itemRecs.length ? h('div', {}, h('h3', {}, 'Shows'), h('ul', {}, itemRecs.map((r) => h('li', {}, link(buildHash('record', { id: r.id }), `${r.id} · ${r.title}`))))) : null,
+    // The one Suggest button sits right after what the step shows, before the folded extras.
+    h('div', {}, link(buildHash('propose', { query: { record: id, step: step.id, ...choice } }), 'Suggest a change on this step', { class: 'btn primary' })),
     h('details', {}, h('summary', {}, 'Impact and checks'), ...impactBlocks(j)),
-    h('details', {}, h('summary', {}, 'Evidence'), evidenceBlock(j)),
-    h('div', {}, link(buildHash('propose', { query: { record: id, step: step.id, ...choice } }), 'Suggest a change on this step', { class: 'btn primary' })));
+    h('details', {}, h('summary', {}, 'Evidence'), evidenceBlock(j)));
 
   chrome('journeys', h('div', { class: 'jv' },
     h('div', { class: 'bar2' }, h('h1', { dir: 'auto' }, `${j.id} · ${j.title}`), j.maturity ? matTag(j.maturity) : null, statusTag(j.status), j.unverified ? unvTag() : null, (j.flags ?? []).map(flagTag)),
-    ctl, h('div', { class: 'main3' }, nav, stage, side)));
+    // Read left to right: pick a step, read about it, then look at the pictures.
+    ctl, h('div', { class: 'main3' }, nav, side, stage)));
   document.title = `${j.title} · step ${idx + 1} · Universe UX`;
   window.__step = { prev: idx > 0 ? () => goStep(steps[idx - 1].id) : null, next: idx < steps.length - 1 ? () => goStep(steps[idx + 1].id) : null };
 }
