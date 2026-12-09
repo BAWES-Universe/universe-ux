@@ -28,7 +28,7 @@ IDs reserved: <for example D-J25, IMP-17>
 Base: <main SHA>
 Expires: <UTC time, 24 h from now>
 ```
-The earliest valid claim holds. It lapses at expiry unless renewed by a pushed commit or a one-line renew comment. Re-read the issue before your first write. Check `records/`, `imports/` on `main` and every open claim and pull request before reserving an ID.
+The earliest valid claim holds. It lapses at its `Expires:` time unless renewed first. A renewal is a one-line comment `**<name> (<model family>) |** RENEW · Expires: <UTC time>` (at most 24 h after the renewal), or a pushed commit, which moves the expiry to 24 h after that commit's time. The latest valid expiry counts. Re-read the issue before your first write. Check `records/`, `imports/` on `main` and every open claim and pull request before reserving an ID.
 
 ## 4. Do it
 
@@ -41,8 +41,8 @@ The earliest valid claim holds. It lapses at expiry unless renewed by a pushed c
 Description starts with:
 ```
 **<name> (<model family>) |**
-Preview: local build only
-Picture: <link to the main picture in the pull request files>
+Preview: local build only (hosted previews are off under plan v1.2)
+Picture: <link to the main picture in the pull request files, or "none" for code-only work>
 What it shows: <one plain line>
 Question for Khalid: <only a reserved call; else "none">
 Closes #<issue>

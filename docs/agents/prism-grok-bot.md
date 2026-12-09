@@ -75,7 +75,7 @@ Before reserving IDs, check `records/<area>/` on `main` and every open claim and
 6. Open the pull request. Its description starts with:
 ```
 **Prism |**
-Preview: <the link to the immutable preview deployment for the exact head SHA, once Khalid has switched previews on; "local build only" until then, or whenever this head has no usable reviewed preview>
+Preview: local build only (hosted previews are off under plan v1.2; a hosted preview needs its own future proposal)
 Picture: <link to the main picture in the files tab>
 What it shows: <one plain line>
 Question for Khalid: <only a money, default or permission call; else "none">

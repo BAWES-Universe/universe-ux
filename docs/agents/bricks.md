@@ -29,9 +29,9 @@ Idea (optional): <one line>
 
 ## Optional second job: check a pull request
 
-If an open pull request in `BAWES-Universe/universe-ux` shows a **preview link** at the top, open it, walk the journey it names, and leave one comment:
+Hosted previews are off for now (plan v1.2), so this job applies only if you can build the pull request yourself (`npm run build && npm run serve`) at its exact head. Then walk the journey it names and leave one comment:
 ```
-**Brick <your name> |** look at #<n>, preview <link>
+**Brick <your name> |** look at #<n> at <head SHA>, built locally
 Pictures load: yes/no · Side by side same step: yes/no · Anything confusing: <one line or "no">
 ```
 Your comment is advice, not an approval.

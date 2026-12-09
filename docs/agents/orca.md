@@ -28,7 +28,7 @@ The earliest claim holds. Only one open pull request per shared folder at a time
 - Touches only the files for its line. No new dependencies (the repository has none on purpose). Never commit `dist/` or `generated/`.
 - Runs `npm run validate && npm test && npm run scan && npm run build`, then `npm run serve` and a check at 390 px and 1440 px.
 - CI rules from `docs/ci.md` stay: GitHub-hosted runners, `pull_request` only, read-only token, no secrets.
-- Description starts with `**Orca (<model>) |**`, a Preview link (once previews are on), what changed in one plain line, and `Closes #<issue>`. Then comment `@sentry review`.
+- Description starts with `**Orca (<model>) |**`, `Preview: local build only` (hosted previews are off under plan v1.2), what changed in one plain line, and `Closes #<issue>`. Then comment `@sentry review`.
 - A reviewer from a different model family than yours reviews it. Answer its verdict on the same pull request.
 
 ## Caps and quiet
