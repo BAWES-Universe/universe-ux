@@ -1,10 +1,4 @@
-<!--
-Published copy of the UX platform decision record v3.1 (5 Dec 2026), the rulebook this repository was built on.
-Text below is unchanged from the version the reviewers voted on. Folder names in section 7 (for example `ux-entry-3-dec/`)
-are the owner's private working folders where each mock pack came from; they are not paths in this repository.
-"Nothing has been created, published..." in the status line describes 5 Dec; since then the repository, the site
-https://ux.bawes.net, the scan and the viewer were built as this record says. Newer rules: AGENTS.md, docs/build-checklist.md, issue #37.
--->
+> **Read this first.** This is the published copy of the UX platform decision record v3.1 (5 Dec 2026), the rulebook this repository was built on. The text below is unchanged from the version the reviewers voted on, so it reads as of 5 Dec: since then the repository, the site https://ux.bawes.net, the scan and the viewer were built as it says. Folder names in section 7 (for example `ux-entry-3-dec/`) are the owner's private working folders each mock pack came from, not paths here. **Current rules:** [`AGENTS.md`](../AGENTS.md), [`docs/build-checklist.md`](build-checklist.md) and the autopilot plan in [issue #37](https://github.com/BAWES-Universe/universe-ux/issues/37).
 
 # Universe UX platform: decision record, version 3.1
 

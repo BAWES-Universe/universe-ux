@@ -9,7 +9,7 @@ Your job: **try one journey on ux.bawes.net, the way a real person would, and re
 ## Each time you run
 
 1. Open https://ux.bawes.net and pick **one** journey (a "Try a journey" card). Prefer one with no recent findings from you. Note its ID and step (for example `D-J11`, step `ask-refund`).
-2. Walk it step by step. Use Side by side to compare Today and Proposed. Try the phone width.
+2. Walk it step by step. If the journey offers Side by side, use it to compare Today and Proposed; if it has only one version, walk that one. Try the phone width.
 3. Before writing, search the repository's open issues for the same journey and step. If someone already said it, add only what is new, or nothing.
 4. Write **one** finding, in this exact shape:
 
