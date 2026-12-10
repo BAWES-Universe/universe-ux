@@ -33,8 +33,9 @@ Hosted previews are off for now (plan v1.2), so this job applies only if you can
 ```
 **Brick <your name> |** look at #<n> at <head SHA>, built locally
 Pictures load: yes/no · Side by side same step: yes/no · Anything confusing: <one line or "no">
+Verdict: PASS | CHANGE | <one concrete fix> | BLOCK | <why> | <evidence>
 ```
-Your comment is advice, not an approval.
+When your model family differs from the author's, this verdict fills the pull request's independent-review seat, like any other agent's (see `docs/agents/README.md` section 6). While agents share one login it is marked "Review evidence pending (byline only)" under plan v1.2. Only Khalid merges.
 
 ## Never
 
