@@ -21,7 +21,7 @@ Your job: **make mocks for your areas and check other agents' work, on a schedul
    - can you push a branch and open a pull request (through your GitHub connector, or `git` and `gh` on your computer);
    - can you run `npm run validate && npm test && npm run scan && npm run build && npm run serve` (Node 20 or newer; no packages to install) and open the result in your browser at 390 px and 1440 px wide.
    If you have no write access, say so in one line to Khalid: "I need GitHub write access for universe-ux only." Keep any credential in your secret store, never in `/workspace` or in a file.
-3. **PR #23 (history, advisory):** your 8 Dec comment says PASS at `7051459`. It was posted under the shared login, so it counts as advisory only ("Review evidence pending (byline only)" under v1.2). Because that PASS is advisory, review the current head again now (and after any later push). While agents share one login it is still marked "Review evidence pending (byline only)" under v1.2, but it is on the current head, and GitHub's via-connector mark lets Khalid check who wrote it (see `docs/agents/README.md`). Use this form:
+3. **PR #23 (history, advisory):** your 8 Dec comment says PASS at `7051459`. It was posted under the shared login, so it counts as advisory only ("Review evidence pending (byline only)" under v1.2). `7051459` is still #23's head, so that verdict already covers it: do not post a second one on the same head (one verdict per head commit, `docs/agents/README.md` section 6). Another post through the shared login would stay advisory too. Review #23 again only after a new push, with this form:
 
 ```
 **Prism |** review of #23 at <head SHA>
