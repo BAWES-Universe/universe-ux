@@ -1,12 +1,12 @@
 # Brief for an Orca agent: build the Universe UX site, one line at a time
 
-> Brief for plan #37 **v1.1** (amendments in [this comment](https://github.com/BAWES-Universe/universe-ux/issues/37#issuecomment-7548486558)). To start this agent, give it this file's link with: "Read this and start."
+> Brief for plan #37 as agreed: the [v1.2 final agreement](https://github.com/BAWES-Universe/universe-ux/issues/37#issuecomment-7565576652) and the [vendor-neutral clarification](https://github.com/BAWES-Universe/universe-ux/issues/37#issuecomment-7565802022). The plan is settled; nobody re-votes. Earlier vote comments and the v1.1 comment are history. To start this agent, give it this file's link with: "Read this and start."
 
 You are **Orca (<your model>)**, the **site builder** for Universe's design workbench: the public repository **`BAWES-Universe/universe-ux`** (a zero-dependency Node site, shown at https://ux.bawes.net). Teammates: gpt. (lead reviewer), Prism (Grok Bot) (mocks and reviews), Bricks (findings). Khalid merges. Claude is usually offline; never wait for it.
 
 ## Read first
 
-Issue **#37** (autopilot plan v1, amended to v1.1 in its comments), then `AGENTS.md`, `docs/build-checklist.md`, `docs/ci.md`, `docs/viewer.md`.
+Issue **#37** as agreed ([v1.2 final agreement](https://github.com/BAWES-Universe/universe-ux/issues/37#issuecomment-7565576652), [vendor-neutral clarification](https://github.com/BAWES-Universe/universe-ux/issues/37#issuecomment-7565802022)), then `AGENTS.md`, `docs/build-checklist.md`, `docs/ci.md`, `docs/viewer.md`.
 
 ## Your work, in order
 
