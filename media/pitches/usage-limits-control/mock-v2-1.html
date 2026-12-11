@@ -1,0 +1,190 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;font-family:Inter,"Segoe UI","DejaVu Sans",system-ui,sans-serif;color:#fff}
+body.phone{background:linear-gradient(180deg,#2a6fb0 0,#2a6fb0 120px,#5fae3c 120px)}
+.sheet{position:absolute;left:10px;right:10px;top:64px;bottom:0;border-radius:24px 24px 0 0;background:linear-gradient(180deg,#24232b,#1c1b22);overflow:hidden;display:flex;flex-direction:column;box-shadow:0 -6px 30px rgba(0,0,0,.45)}
+.hdr{display:flex;align-items:center;gap:12px;padding:14px 16px 6px}
+.back{width:34px;height:34px;border-radius:50%;background:#33323b;display:grid;place-items:center;font-size:18px;color:#ddd}
+[dir=rtl] .back{transform:scaleX(-1)}
+.hdr h1{font-size:19px;margin:0;font-weight:700}
+.body{padding:2px 18px 18px;overflow:hidden;flex:1;position:relative}
+.sec{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:#a1a1aa;font-weight:700;margin:14px 0 7px}
+[dir=rtl] .sec{letter-spacing:0;font-size:12px}
+.track{height:8px;border-radius:6px;background:#3a3942;overflow:hidden;display:flex}
+.fill{height:100%;background:linear-gradient(90deg,#7c3aed,#3b82f6)}
+.fill.chat{background:#7c6cf0}.fill.task{background:#f59e0b}
+.big{font-size:15px;font-weight:700;margin-top:7px}
+.sub{font-size:12.5px;color:#a1a1aa;margin-top:2px;line-height:1.35}
+.btn{display:inline-flex;align-items:center;justify-content:center;height:34px;padding:0 14px;border-radius:17px;background:#3a3942;color:#fff;font-weight:600;font-size:13px;white-space:nowrap}
+.btn.primary{background:#6d4aff}
+.btn.sm{height:30px;padding:0 12px;font-size:12.5px}
+.link{color:#a9b8ff;font-weight:600;font-size:12.5px}
+.wait{border-radius:16px;background:#3a2a10;border:1px solid #7a5418;padding:12px 14px;margin-top:4px}
+.wait b{font-size:14.5px;display:block}
+.wait .sub{color:#ecd5a8}
+.wait .ok{color:#9be3b8;font-size:12.5px;margin-top:6px}
+.wait .when{font-weight:700;color:#fff;font-size:13px;margin-top:6px}
+.row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.nest{margin-top:10px;padding:10px 12px;border-radius:12px;background:#2a2932}
+.nest .t{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:600}
+.nest .track{height:6px;margin-top:7px}
+.pill{font-size:11px;padding:2px 8px;border-radius:10px;background:#4a3511;color:#f6c76b;font-weight:700;white-space:nowrap}
+.legend{display:flex;gap:12px;font-size:12px;color:#c4c4cc;margin-top:7px}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-inline-end:5px}
+.adv{margin-top:10px;display:flex;justify-content:space-between;align-items:center;font-size:12.5px;color:#c4c4cc;padding:9px 0;border-top:1px solid #2f2e37;border-bottom:1px solid #2f2e37}
+.kv{display:flex;justify-content:space-between;font-size:12.5px;padding:6px 0;color:#d4d4da;gap:10px}
+.kv span:last-child{color:#a1a1aa;text-align:end}
+.act{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-top:1px solid #2f2e37;gap:8px}
+.act b{font-size:13.5px}
+.dim{position:absolute;inset:0;background:#000a}
+.modal{position:absolute;left:0;right:0;bottom:0;border-radius:22px 22px 0 0;background:#26252d;padding:18px 20px 22px}
+.modal h2{margin:0 0 4px;font-size:18px}
+.opt{display:flex;gap:10px;align-items:flex-start;padding:11px 12px;border-radius:12px;background:#2f2e37;margin-top:8px;font-size:13.5px}
+.opt .r{width:18px;height:18px;border-radius:50%;border:2px solid #8b8b96;flex:none;margin-top:1px}
+.opt.on{outline:2px solid #6d4aff}.opt.on .r{border:5px solid #8b6bff}
+.opt small{display:block;color:#a1a1aa;font-size:12px;margin-top:2px}
+.to{font-size:12.5px;color:#c4c4cc;margin-top:10px;padding:10px 12px;border-radius:12px;background:#1f1e25}
+.msg{max-width:90%;background:#2e2d36;border-radius:16px;padding:11px 13px;font-size:13.5px;line-height:1.4;margin-top:10px}
+.me{margin-inline-start:auto;background:#5b3fd6}
+.card{margin-top:10px;border-radius:16px;background:#2a2932;border:1px solid #3a3942;padding:13px}
+.card b{display:block;font-size:14.5px}
+.badge{margin-inline-start:auto;font-size:11px;font-weight:800;background:#0b0b0fcc;color:#fff;padding:4px 9px;border-radius:9px;z-index:5}
+.badge.s2{background:#3b2a7acc}
+/* orbit */
+body.desk{background:#0b0b0f;color:#e7e7ea}
+.orbit{display:flex;height:100%}
+.nav{width:200px;background:#111116;border-right:1px solid #222229;padding:18px 12px;font-size:13.5px}
+.nav .logo{font-weight:800;font-size:16px;margin:0 8px 18px}
+.nav div.i{padding:8px 10px;border-radius:8px;color:#a1a1aa}
+.nav div.i.on{background:#1f1f27;color:#fff;font-weight:600}
+.main{flex:1;padding:22px 26px;overflow:hidden;position:relative}
+.main h1{margin:0;font-size:22px}
+.lead{color:#a1a1aa;font-size:13px;margin-top:4px}
+.tabs{display:flex;gap:6px;margin:16px 0 12px;align-items:center}
+.tabs span{padding:6px 12px;border-radius:8px;background:#17171d;font-size:12.5px;color:#a1a1aa}
+.tabs span.on{background:#26262f;color:#fff;font-weight:600}
+.tabs .search{margin-inline-start:auto;width:200px;background:#111116;border:1px solid #26262e;color:#6b6b75}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;color:#8b8b96;font-weight:600;font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;padding:8px 10px;border-bottom:1px solid #222229}
+td{padding:11px 10px;border-bottom:1px solid #1c1c22;vertical-align:top}
+tr.sel td{background:#16161d}
+td .sub{color:#8b8b96;font-size:12px}
+.side{width:380px;border-left:1px solid #222229;padding:20px;background:#0f0f14;overflow:hidden}
+.side h3{margin:0;font-size:16px}
+.blk{border:1px solid #26262e;border-radius:12px;padding:12px;margin-top:10px;font-size:13px}
+.blk.hot{border-color:#7a5418;background:#1d160b}
+.blk .h{display:flex;justify-content:space-between;font-weight:700}
+.blk .kv{padding:4px 0;font-size:12.5px}
+.warn{color:#f6c76b}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#f59e0b;margin-inline-end:6px}
+.preview{margin-top:10px;border-radius:12px;background:#151520;border:1px dashed #4b4b6b;padding:11px;font-size:12.5px;color:#cfcfe6}
+.own{margin-top:10px;padding:10px 12px;border-radius:12px;background:#17263a;border:1px solid #2f4f7a;font-size:12.5px;color:#cfe0ff;line-height:1.35}.own b{color:#fff;font-size:13px}
+</style></head>
+<body>
+<div id="app"></div>
+<script>
+const q=new URLSearchParams(location.search); const f=q.get('f'); const ar=q.get('lang')==='ar';
+const T = ar ? {
+ usage:'الاستخدام', waitT:'Email Brick ينتظر ليفحص بريدك', waitS:'استخدمت الأهداف والمهام 18 من 18 خطوة ذكاء لهذه الفترة.', ok:'✓ ما زال لديك 26 ردًا من Universe AI للدردشة.', when:'يمكنه الفحص مجددًا الساعة 5:49 م', ask:'اطلب المزيد', view:'عرض الاستخدام',
+ uai:'Universe AI', left:'26 من 60 ردًا متبقيًا', resets:'تتجدد الساعة 5:49 م · لا استثناء لك، القيمة المعتادة', chat:'الدردشة 16', tasks:'الأهداف والمهام 18', goals:'الأهداف والمهام', goalsPill:'18 من 18 خطوة · مجددًا 5:49 م', goalsSub:'جزء من نفس الـ 60. كل خطوة في الفحص تُحسب ردًا واحدًا.', adv:'متقدم: كيف يُحسب هذا', apps:'التطبيقات', appsL:'1.75$ من 2$ متاح', appsS:'تتجدد 1 يناير · 0.24$ محجوز ولم يُخصم', comp:'أجهزة الكمبيوتر', compL:'4.08$ من 5$ متاح', compS:'تتجدد 1 يناير',
+ advT:'كيف يُحسب هذا', k1:'الردود في كل 5 ساعات', v1:'60 · القيمة المعتادة للجميع', k2:'حصة الأهداف والمهام', v2:'30% من 60 = 18 خطوة · للجميع · أي نسبة من 1 إلى 100', k3:'تشغيلات اليوم', v3:'3 من 24', k4:'Notes Brick', v4:'مفتاحك الخاص · لا يُحسب', note:'الدردشة تتبع استثناء الردود إن وُجد. الأهداف تحسب حصتها من القيمة المعتادة والاستخدام الإضافي فقط، حتى اليوم.', activity:'النشاط', r1:'فحص البريد · Email Brick', r1s:'اليوم 3:10 م · 7 خطوات ذكاء · Universe AI', r2s:'اليوم 11:10 ص · 6 خطوات ذكاء · Universe AI', r3s:'اليوم 7:10 ص · 5 خطوات ذكاء · Universe AI', sum:'المجموع: 18 خطوة للأهداف + 16 ردًا للدردشة = 34 من 60',
+ chatT:'الدردشة مع Email Brick', me:'افحص بريدي كل 4 ساعات وأخبرني بما يحتاجني.', cardS:'استخدمت الأهداف والمهام 18 من 18 خطوة ذكاء لهذه الفترة.', key:'أو استخدم مفتاحك الخاص (يدفع مزوّدك)',
+ askT:'اطلب المزيد', askS:'محدد مسبقًا على ما أوقف Email Brick.', o1:'الأهداف والمهام', o1s:'18 من 18 خطوة · مجددًا 5:49 م', o2:'ردود Universe AI', o2s:'26 من 60 متبقيًا', o3:'التطبيقات', o4:'أجهزة الكمبيوتر', to:'يذهب إلى: فريق Universe (يموّل Universe AI). يراه هو فقط.', send:'إرسال', sent:'تم إرسال الطلب', sentS:'ستظهر الإجابة هنا وفي الدردشة مع Email Brick.',
+ s1:'الخطوة 1', s2:'الخطوة 2', see:'عرض المهمة', own:'استخدم مفتاحي الخاص', ownWho:'يدفع مزوّد الذكاء الاصطناعي الخاص بك. لا يحدّ Universe ولا يوقف أي Brick على مفتاحك.', wantMore:'تريد استخدام المزيد؟', ownLine:'ضع Brick على مفتاح الذكاء الخاص بك. يدفع مزوّدك، ولا يحسبه Universe ولا يحدّه ولا يوقفه. أو اطلب المزيد (الخطوة 2).', orOwn:'أو استخدم مفتاحك الآن: يدفع مزوّدك، بلا حد ولا إيقاف.', later:'«اطلب المزيد» يأتي في الخطوة 2.'
+} : {
+ usage:'Usage', waitT:'Email Brick is waiting to check your inbox', waitS:'Goals and tasks used 18 of 18 AI steps for this window.', ok:'✓ You still have 26 Universe AI replies for chat.', when:'Eligible to check again at 5:49 PM', ask:'Ask for more', view:'View usage',
+ uai:'Universe AI', left:'26 of 60 replies left', resets:'Resets at 5:49 PM · no exception for you, the usual amount', chat:'Chat 16', tasks:'Goals and tasks 18', goals:'Goals and tasks', goalsPill:'18 of 18 steps · back 5:49 PM', goalsSub:'Part of the same 60. Each step of a check counts as one reply.', adv:'Advanced: how this is worked out', apps:'Apps', appsL:'$1.75 of $2 available', appsS:'Renews 1 Jan · $0.24 held, not taken yet', comp:'Computers', compL:'$4.08 of $5 available', compS:'Renews 1 Jan',
+ advT:'How this is worked out', k1:'Replies per 5 hours', v1:'60 · the usual for everyone', k2:'Goals and tasks share', v2:'30% of 60 = 18 steps · everyone · any % from 1 to 100', k3:'Runs today', v3:'3 of 24', k4:'Notes Brick', v4:'your own key · not counted', note:'Chat follows a reply exception if you have one. Goals work out their share from the usual amount and extra usage only, today.', activity:'Activity', r1:'Inbox check · Email Brick', r1s:'Today 3:10 PM · 7 AI steps · Universe AI', r2s:'Today 11:10 AM · 6 AI steps · Universe AI', r3s:'Today 7:10 AM · 5 AI steps · Universe AI', sum:'Total: 18 goal steps + 16 chat replies = 34 of 60',
+ chatT:'Chat with Email Brick', me:'Check my inbox every 4 hours and tell me what needs me.', cardS:'Goals and tasks used 18 of 18 AI steps for this window.', key:'Or use your own AI key (your provider pays)',
+ askT:'Ask for more', askS:'Already set to what stopped Email Brick.', o1:'Goals and tasks', o1s:'18 of 18 steps · back 5:49 PM', o2:'Universe AI replies', o2s:'26 of 60 left', o3:'Apps', o4:'Computers', to:'Goes to: the Universe team (they fund Universe AI). Only they see it.', send:'Send', sent:'Request sent', sentS:'The answer shows here and in your chat with Email Brick.',
+ s1:'STEP 1', s2:'STEP 2', see:'See the task', own:'Use my own AI key', ownWho:'Your own AI provider pays. Universe never limits or holds a Brick on your own key.', wantMore:'Want to use more?', ownLine:'Put a Brick on your own AI key. Your provider pays, and Universe never counts, limits or holds it. Or ask for more (step 2).', orOwn:'Or use your own AI key now: your provider pays, never limited or held.', later:'“Ask for more” comes in step 2.'
+};
+const bar=(parts)=>`<div class="track">${parts.map(([p,c])=>`<div class="fill ${c||''}" style="width:${p}%"></div>`).join('')}</div>`;
+const sheet=(title,inner,badge)=>`<div class="sheet"><div class="hdr"><div class="back">‹</div><h1>${title}</h1>${badge||''}</div><div class="body">${inner}</div></div>`;
+const B=(s)=>`<span class="badge ${s==2?'s2':''}">${s==2?T.s2:T.s1}</span>`;
+const waitCard=(btns)=>`<div class="wait"><b>${T.waitT}</b><div class="sub">${T.waitS}</div><div class="ok">${T.ok}</div><div class="when">${T.when}</div><div class="row">${btns}</div></div>`;
+const frames={
+ usage: sheet(T.usage, `${waitCard(`<span class="btn primary sm">${T.own}</span><span class="btn sm">${T.see}</span>`)}<div class="sub" style="margin-top:6px">${T.ownWho}</div>
+  <div class="sec">${T.uai}</div>${bar([[26.7,'chat'],[30,'task']])}
+  <div class="big">${T.left}</div><div class="sub">${T.resets}</div>
+  <div class="legend"><span><i style="background:#7c6cf0"></i>${T.chat}</span><span><i style="background:#f59e0b"></i>${T.tasks}</span></div>
+  <div class="nest"><div class="t"><span>${T.goals}</span><span class="pill">${T.goalsPill}</span></div>${bar([[100,'task']])}<div class="sub" style="margin-top:6px">${T.goalsSub}</div></div>
+  <div class="own"><b>${T.wantMore}</b><br>${T.ownLine}</div>
+  <div class="adv"><span>${T.adv}</span><span>⌄</span></div>
+  <div class="sec">${T.apps}</div>${bar([[87.5]])}<div class="big">${T.appsL}</div><div class="sub">${T.appsS}</div>
+  <div class="sec">${T.comp}</div>${bar([[81.6]])}<div class="big">${T.compL}</div><div class="sub">${T.compS}</div>`, B(1)),
+ advanced: sheet(T.usage, `<div class="sec">${T.advT}</div>
+  <div class="kv"><span>${T.k1}</span><span>${T.v1}</span></div>
+  <div class="kv"><span>${T.k2}</span><span>${T.v2}</span></div>
+  <div class="kv"><span>${T.k3}</span><span>${T.v3}</span></div>
+  <div class="kv"><span>${T.k4}</span><span>${T.v4}</span></div>
+  <div class="sub" style="margin-top:6px">${T.note}</div>
+  <div class="sec">${T.activity}</div>
+  <div class="act"><div><b>${T.r1}</b><div class="sub">${T.r1s}</div></div><span>⌄</span></div>
+  <div class="act"><div><b>${T.r1}</b><div class="sub">${T.r2s}</div></div><span>⌄</span></div>
+  <div class="act"><div><b>${T.r1}</b><div class="sub">${T.r3s}</div></div><span>⌄</span></div>
+  <div class="act"><div class="sub" style="color:#d4d4da">${T.sum}</div></div>`, B(1)),
+ chat: sheet(T.chatT, `<div class="msg me">${T.me}</div>
+  <div class="card"><b>${T.waitT}</b><div class="sub" style="margin-top:4px">${T.cardS}</div><div class="sub" style="color:#9be3b8;margin-top:6px">${T.ok}</div><div style="font-weight:700;font-size:13px;margin-top:6px">${T.when}</div>
+  <div style="margin-top:9px">${bar([[100,'task']])}</div>
+  <div class="row"><span class="btn primary sm">${T.own}</span><span class="btn sm">${T.view}</span></div>
+  <div class="sub" style="margin-top:8px">${T.ownWho}</div><div class="sub" style="margin-top:6px;color:#b9a8ff">${T.later}</div></div>`, B(1)),
+ chatlong: sheet(ar?'Brick':'Brick', `<div class="card"><b>${ar?'Brick ينتظر: «<bdi dir="ltr">study mode only, every hour: read…</bdi>»':'Brick is waiting: “study mode only, every hour: read…”'}</b><div class="sub" style="margin-top:4px">${T.cardS}</div><div class="sub" style="color:#9be3b8;margin-top:6px">${T.ok}</div><div style="font-weight:700;font-size:13px;margin-top:6px">${ar?'يمكنه العمل مجددًا الساعة 5:49 م':'Eligible to run again at 5:49 PM'}</div>
+  <div style="margin-top:9px">${bar([[100,'task']])}</div>
+  <div class="row"><span class="btn primary sm">${T.own}</span><span class="btn sm">${T.view}</span><span class="btn sm">${T.see}</span></div><div class="sub" style="margin-top:8px">${T.ownWho}</div><div class="sub" style="margin-top:6px;color:#b9a8ff">${T.later}</div></div>
+  <div class="sub" style="margin-top:12px">${ar?'العنوان = أول كلمات المهمة. النص الكامل في «عرض المهمة».':'Title = the first words of the task. The full text is behind “See the task”.'}</div>`, B(1)),
+ ask: sheet(T.usage, `<div class="sec">${T.uai}</div>${bar([[26.7,'chat'],[30,'task']])}<div class="big">${T.left}</div>
+  <div class="dim"></div><div class="modal"><h2>${T.askT}</h2><div class="sub">${T.askS}</div>
+  <div class="opt on"><span class="r"></span><div>${T.o1}<small>${T.o1s}</small></div></div>
+  <div class="opt"><span class="r"></span><div>${T.o2}<small>${T.o2s}</small></div></div>
+  <div class="opt"><span class="r"></span><div>${T.o3}<small>${T.appsL}</small></div></div>
+  <div class="opt"><span class="r"></span><div>${T.o4}<small>${T.compL}</small></div></div>
+  <div class="to">${T.to}</div><div class="own" style="margin-top:8px">${T.orOwn}</div><div class="row"><span class="btn primary" style="flex:1">${T.send}</span></div></div>`, B(2)),
+ sent: sheet(T.usage, `${waitCard(`<span class="btn sm" style="background:#1e3a2a;color:#9be3b8">✓ ${T.sent}</span>`)}<div class="sub" style="margin-top:8px">${T.sentS}</div>
+  <div class="sec">${T.uai}</div>${bar([[26.7,'chat'],[30,'task']])}<div class="big">${T.left}</div><div class="sub">${T.resets}</div>`, B(2)),
+ waiting: `<div class="orbit"><div class="nav"><div class="logo">Orbit</div><div class="i">Overview</div><div class="i">Universes</div><div class="i on">People and limits</div><div class="i">Bricks</div><div class="i">Universe AI</div><div class="i">Costs</div></div>
+ <div class="main"><h1>People and limits</h1><div class="lead">Who is waiting, who asked, and who has an exception. Made-up people.</div>
+  <div class="tabs"><span class="on">Waiting · 2</span><span>Requests · 1</span><span>Exceptions · 2</span><span>Everyone</span><span class="search">Search people</span></div>
+  <table><tr><th>Person</th><th>What waits</th><th>Stopped by</th><th>Eligible again</th></tr>
+  <tr class="sel"><td><b>Maya Rahman</b><div class="sub">3 Bricks · usual limits</div></td><td>Email Brick · 1 scheduled check</td><td>Goals and tasks share (18 of 18 steps)</td><td>5:49 PM</td></tr>
+  <tr><td><b>Omar Nasser</b><div class="sub">2 Bricks · personal reply exception</div></td><td>Chat on 2 Bricks · 1 scheduled check</td><td>Reply window full (120 of 120)</td><td>7:10 PM</td></tr>
+  </table>
+  <div class="sub" style="margin-top:14px;color:#6b6b75">Goal titles and chats stay private: only the Brick and the kind of work are shown.</div>
+ </div>
+ <div class="side"><h3>Maya Rahman</h3><div class="sub" style="color:#8b8b96">What applies to her, where it comes from, and what she used in this window.</div>
+  <div class="blk hot"><div class="h"><span>Goals and tasks</span><span class="warn">18 of 18 steps</span></div>
+   <div class="kv"><span>Rule</span><span>30% of 60 · default for everyone</span></div><div class="kv"><span>Can be set to</span><span>any whole % from 1 to 100</span></div>
+   <div class="kv"><span>Basis today</span><span>usual 60 + extra usage only</span></div>
+   <div class="kv"><span>Used by</span><span>Email Brick 18 (3 runs) · Notes Brick on own key, not counted</span></div></div>
+  <div class="blk"><div class="h"><span>Universe AI replies</span><span>34 of 60 used</span></div>
+   <div class="kv"><span>Rule</span><span>60 per 5 h · default · no exception</span></div>
+   <div class="kv"><span>Used by</span><span>chat 16 (Email 6, Research 10) + goals 18</span></div></div>
+  <div class="blk"><div class="h"><span>Runs today</span><span>3 of 24</span></div></div>
+  <div class="blk"><div class="h"><span>Apps · Computers</span><span>$0.25 · $0.92 used</span></div><div class="kv"><span>Rule</span><span>$2 · $5 a month · default</span></div></div>
+  <div class="row"><span class="btn primary sm">Change for Maya</span><span class="btn sm">Edit default for everyone</span></div>
+  <div class="preview">Step 2. Before Save: current → after, who is affected, when it starts, whether the waiting check becomes eligible, and any other limit still in the way.</div>
+ </div></div>`,
+ requests: `<div class="orbit"><div class="nav"><div class="logo">Orbit</div><div class="i">Overview</div><div class="i">Universes</div><div class="i on">People and limits</div><div class="i">Bricks</div><div class="i">Universe AI</div><div class="i">Costs</div></div>
+ <div class="main"><h1>People and limits</h1><div class="lead">Who is waiting, who asked, and who has an exception. Made-up people.</div>
+  <div class="tabs"><span>Waiting · 2</span><span class="on">Requests · 1</span><span>Exceptions · 2</span><span>Everyone</span><span class="search">Search people</span></div>
+  <table><tr><th>Person</th><th>Asked for</th><th>Sent</th><th>Note</th></tr>
+  <tr class="sel"><td><b>Omar Nasser</b><div class="sub">2 Bricks</div></td><td>Universe AI replies</td><td>Today 2:40 PM</td><td>"running a study group"</td></tr></table>
+  <div class="tabs" style="margin-top:22px"><span class="on">Exceptions · 2</span></div>
+  <table><tr><th>Person or group</th><th>Replies (chat uses this)</th><th>Goals and tasks basis today</th><th>Ends</th></tr>
+  <tr><td><b>Omar Nasser</b><div class="sub">person</div></td><td>120 per 5 h</td><td class="warn">60 × 30% = 18 · does not follow his exception</td><td>31 Dec</td></tr>
+  <tr><td><b>Staff</b><div class="sub">group · 4 people</div></td><td>100 per 5 h</td><td class="warn">60 × 30% = 18 · does not follow the group</td><td>none</td></tr></table>
+ </div>
+ <div class="side"><h3>Omar Nasser</h3><div class="sub" style="color:#8b8b96">His request, and what applies to him.</div>
+  <div class="blk hot"><div class="h"><span>Asked for: Universe AI replies</span><span>2:40 PM</span></div><div class="kv"><span>Now</span><span>120 of 120 used · back 7:10 PM</span></div></div>
+  <div class="blk"><div class="h"><span>Universe AI replies</span><span>120 per 5 h</span></div><div class="kv"><span>Rule</span><span>personal exception · ends 31 Dec</span></div><div class="kv"><span>Used by</span><span>chat 112 + goals 8</span></div></div>
+  <div class="blk"><div class="h"><span>Goals and tasks</span><span>8 of 18 steps</span></div><div class="kv"><span>Basis today</span><span class="warn">default 60, not his 120</span></div></div>
+  <div class="row"><span class="btn primary sm">Give more</span><span class="btn sm">Decline</span><span class="btn sm">Reply</span></div>
+  <div class="preview">Step 2. "Give more" uses the same reply exception chat already uses, with an end date. No second exception system.</div>
+ </div></div>`
+};
+document.body.className = (f==='waiting'||f==='requests')?'desk':'phone';
+if(ar){document.documentElement.dir='rtl';document.documentElement.lang='ar'}
+document.getElementById('app').innerHTML=frames[f];
+</script></body></html>
