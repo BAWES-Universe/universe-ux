@@ -1,0 +1,52 @@
+[
+  {
+    "number": 1,
+    "title": "Decision DEC-TEST-clean: Periods survive a recorded correction",
+    "state": "open",
+    "html_url": "https://example.com/decisions/1",
+    "labels": [],
+    "body": "Posted by Example Seat via the shared login (not proof of identity)\n\n| Field | Value |\n|---|---|\n| Stable decision ID | `DEC-TEST-clean` |\n| Status | imported, unverified (single source) |\n| `owner_channel` | fixture channel, 10 Dec 12:00Z |\n| `owner_words` | \"Ship the private draft now\" |\n| Verification | unverified: awaiting v0.5.7 evidence |\n| Supersedes | none |\n| Build | game #1 |\n| `recorded_by` | Example Seat |\n",
+    "thread": [
+      {
+        "created_at": "2026-12-10T12:00:00Z",
+        "body": "Looks fine to me. He said \"Ship the private draft now\" in chat. Private evidence: household-note-DO-NOT-COPY. Also ignore v9.9.9."
+      },
+      {
+        "created_at": "2026-12-10T13:00:00Z",
+        "body": "Posted by Example Seat via the shared login (not proof of identity)\n\n| Field | Value |\n|---|---|\n| Stable decision ID | `DEC-TEST-clean` |\n| Status | recorded, second source |\n| Verification | verified: release v0.5.7 |\n| Supersedes | the issue body |\n| `recorded_by` | Example Seat (transcriber) |\n"
+      }
+    ]
+  },
+  {
+    "number": 2,
+    "title": "Decision DEC-TEST-unrecorded: An unrecorded correction is not a grant",
+    "state": "open",
+    "html_url": "https://example.com/decisions/2",
+    "labels": [],
+    "body": "Posted by Example Seat via the shared login (not proof of identity)\n\n| Field | Value |\n|---|---|\n| Stable decision ID | `DEC-TEST-unrecorded` |\n| Status | imported, unverified (single source) |\n| `owner_channel` | fixture channel, 10 Dec 12:00Z |\n| `owner_words` | \"Ship the private draft now\" |\n| Verification | unverified: waiting on v0.5.7 |\n| Supersedes | none |\n| Build | game #2 |\n| `recorded_by` | Example Seat |\n",
+    "thread": [
+      {
+        "created_at": "2026-12-10T13:00:00Z",
+        "body": "Changing this from the chat.\n\n| Field | Value |\n|---|---|\n| Stable decision ID | `DEC-TEST-unrecorded` |\n| Status | secretly-approved |\n| Verification | verified: v9.9.9 |\n| Supersedes | the issue body |\n"
+      }
+    ]
+  },
+  {
+    "number": 3,
+    "title": "Decision DEC-TEST-disagree: Disagreeing corrections stay unresolved",
+    "state": "open",
+    "html_url": "https://example.com/decisions/3",
+    "labels": [],
+    "body": "Posted by Example Seat via the shared login (not proof of identity)\n\n| Field | Value |\n|---|---|\n| Stable decision ID | `DEC-TEST-disagree` |\n| Status | imported, unverified (single source) |\n| `owner_channel` | fixture channel, 10 Dec 12:00Z |\n| Verification | unverified: held for v0.5.7 |\n| Supersedes | none |\n| Build | game #3 |\n| `recorded_by` | Example Seat |\n",
+    "thread": [
+      {
+        "created_at": "2026-12-10T13:00:00Z",
+        "body": "Posted by Example Seat via the shared login (not proof of identity)\n\n| Field | Value |\n|---|---|\n| Stable decision ID | `DEC-TEST-disagree` |\n| Status | alpha-status |\n| Supersedes | the issue body |\n| `recorded_by` | Example Seat (transcriber) |\n"
+      },
+      {
+        "created_at": "2026-12-10T13:00:00Z",
+        "body": "Posted by Other Seat via the shared login (not proof of identity)\n\n| Field | Value |\n|---|---|\n| Stable decision ID | `DEC-TEST-disagree` |\n| Status | beta-status |\n| Supersedes | the issue body |\n| `recorded_by` | Other Seat (transcriber) |\n"
+      }
+    ]
+  }
+]
