@@ -1,0 +1,58 @@
+name: Approvals index
+
+# Event-based, never scheduled: the guide forbids clock wording and clock-driven
+# work. The index can only go stale when something changes it, so this runs on
+# exactly those events and at no other time.
+#
+# - a pull request that touches the index, its generator, the check or this file
+# - a decision issue opened, closed, reopened, relabelled or retitled
+#
+# A "decision issue changed" run checks the index on the default branch, which is
+# what a reader sees. If handbook/approvals.md is not on that branch yet, the
+# check says so and passes; it never reports a false drift.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review, edited]
+    paths:
+      - 'handbook/approvals.md'
+      - 'tools/generate-approvals.mjs'
+      - 'tools/check-approvals.mjs'
+      - 'tests/approvals.test.mjs'
+      - 'tests/check-approvals.test.mjs'
+      - '.github/workflows/approvals-drift.yml'
+  issues:
+    types: [opened, reopened, closed, edited, labeled, unlabeled]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: read
+
+concurrency:
+  group: approvals-drift-${{ github.event_name }}-${{ github.event.issue.number || github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  drift:
+    name: approvals.md matches the decision label
+    runs-on: ubuntu-latest
+    # On an issue event, only a decision issue can change the index. `label.name`
+    # catches the case where the label was just removed, which leaves `labels`
+    # already clean.
+    if: >-
+      github.event_name != 'issues' ||
+      contains(github.event.issue.labels.*.name, 'decision') ||
+      github.event.label.name == 'decision'
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Check the index against the decision label
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node tools/check-approvals.mjs
