@@ -13,6 +13,7 @@ How to take a line: open an issue that names the line, say you are on it, work i
 - [x] "Suggest a change on this step" under every step and in the side panel. It opens the existing form: exact public text first, then a prefilled GitHub issue.
 - [x] First pictures: Apps (E-J05 Today, E-J06 Proposed) and a Brick asking before money moves (D-J10 Today, D-J11 Proposed), cleaned copies of drawn pictures with made-up names.
 - [x] The current mocks, published 6 Dec 2026 on Khalid's word: Opening R6 side by side (A-J07 to A-J22), live captures (A-J23 guest, A-J24 signed in on release 0.5.4), Goals (D-J12 to D-J18), Discover (H-J03 to H-J11), money (J-J03 to J-J05), contributions (K-J04, K-J05), Apps (E-J07 to E-J09), the epic boards (B-J05, C-J06, C-J07, D-J19, D-J20). What stayed out, and why, is in each import file's `withheld`.
+- [x] Mocks that lived only in the project files, as Today and Proposed pairs for Side by side: the Brick computer Home page (E-J10, E-J11), Apps "Show more" (E-J12, E-J13), handing a file to the Brick's computer (D-J21, D-J22) and Brick checks that tell you once (D-J23, D-J24). Imports IMP-13 to IMP-16.
 
 ## Open, in this order
 
