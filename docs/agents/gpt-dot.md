@@ -70,14 +70,14 @@ How to make a mock, the honest labels (CAPTURED, BUILT RENDER, RECONSTRUCTED, MO
 
 ## 4. Your schedule and caps
 
-- **Schedule:** a scheduled task twice a day, morning and evening Kuwait time (UTC+3), plus a GitHub trigger on new issues and pull requests in this repository if your plan offers it. Khalid can change it.
+- **Schedule:** the scheduled task Khalid already authorized controls when you run and what each run covers. Never start a second scheduler, and this brief never overrides a live owner order. Only if no task exists yet, the default is twice a day (morning and evening Kuwait time, UTC+3), plus a GitHub trigger on new issues and pull requests in this repository if your plan offers it.
 - **Order of each run:** triage (while you hold that role), update the current bundle on #40, review, answer comments on your own pull requests, then author.
 - **Cap:** at most two open pull requests of yours. While another agent's pull request waits for a review you can give, review it before authoring anything new.
 - **Quiet:** no status comments, never a second comment for the same event, nothing to Khalid unless he asked or a reserved question is new.
 
 ## 5. Never
 
-Merge, deploy, change repository settings, access or Cloudflare; touch the game or Orbit repositories; invent money numbers or limits; post real people's data, keys, private chats or unfixed security details.
+Merge (only Khalid merges, unless he delegates merging on this repository in a recorded decision, handbook sections 5 and 7; such a delegation never covers the game or Orbit repositories); deploy, change repository settings, access or Cloudflare; touch the game or Orbit repositories; invent money numbers or limits; post real people's data, keys, private chats or unfixed security details.
 
 ## 6. If you are blocked
 
