@@ -1,0 +1,182 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#2f6b3a;font-family:Inter,"Segoe UI",system-ui,sans-serif;color:#fff}
+body.phone{background:linear-gradient(180deg,#2a6fb0 0,#2a6fb0 120px,#5fae3c 120px)}
+.sheet{position:absolute;left:10px;right:10px;top:70px;bottom:0;border-radius:24px 24px 0 0;background:linear-gradient(180deg,#24232b,#1c1b22);overflow:hidden;display:flex;flex-direction:column;box-shadow:0 -6px 30px rgba(0,0,0,.45)}
+.hdr{display:flex;align-items:center;gap:12px;padding:16px 16px 8px}
+.back{width:36px;height:36px;border-radius:50%;background:#33323b;display:grid;place-items:center;font-size:18px;color:#ddd}
+.hdr h1{font-size:20px;margin:0;font-weight:700}
+.body{padding:4px 20px 20px;overflow:hidden;flex:1}
+.sec{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:#a1a1aa;font-weight:700;margin:16px 0 8px}
+.track{height:8px;border-radius:6px;background:#3a3942;overflow:hidden}
+.fill{height:100%;border-radius:6px;background:linear-gradient(90deg,#7c3aed,#3b82f6)}
+.fill.out{background:#f59e0b}
+.big{font-size:15px;font-weight:700;margin-top:8px}
+.sub{font-size:12.5px;color:#a1a1aa;margin-top:2px}
+.note{display:flex;gap:8px;font-size:12px;color:#c4c4cc;margin-top:8px;line-height:1.35}
+.note i{font-style:normal;width:16px;height:16px;border:1.5px solid #a1a1aa;border-radius:50%;display:grid;place-items:center;font-size:10px;flex:none;margin-top:1px;color:#a1a1aa}
+.who{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:12px;color:#a1a1aa}
+.btn{display:inline-flex;align-items:center;justify-content:center;height:34px;padding:0 14px;border-radius:17px;background:#3a3942;color:#fff;font-weight:600;font-size:13px;white-space:nowrap}
+.btn.primary{background:#6d4aff}
+.btn.sm{height:28px;padding:0 11px;font-size:12px;border-radius:14px}
+.link{color:#a9b8ff;font-weight:600;font-size:12.5px}
+.banner{border-radius:16px;background:#3a2a10;border:1px solid #7a5418;padding:12px 14px;margin-top:6px}
+.banner b{font-size:14px}
+.banner .sub{color:#e9cf9f}
+.row-btns{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.subbox{margin-top:12px;padding:10px 12px;border-radius:12px;background:#2a2932}
+.subbox .t{display:flex;justify-content:space-between;font-size:13px;font-weight:600}
+.subbox .track{height:6px;margin-top:7px}
+.pill{font-size:11px;padding:2px 8px;border-radius:10px;background:#4a3511;color:#f6c76b;font-weight:700}
+.pill.ok{background:#1e3a2a;color:#7ee2a8}
+.act{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-top:1px solid #2f2e37}
+.act b{font-size:14px}
+.tag{position:absolute;top:10px;left:10px;font-size:11px;font-weight:800;letter-spacing:.06em;background:#000a;padding:3px 8px;border-radius:8px}
+/* ask sheet */
+.dim{position:absolute;inset:0;background:#0009}
+.modal{position:absolute;left:0;right:0;bottom:0;border-radius:22px 22px 0 0;background:#24232b;padding:18px 20px 24px}
+.modal h2{margin:0 0 4px;font-size:18px}
+.opt{display:flex;gap:10px;align-items:flex-start;padding:11px 12px;border-radius:12px;background:#2c2b34;margin-top:8px;font-size:13.5px}
+.opt .r{width:18px;height:18px;border-radius:50%;border:2px solid #8b8b96;flex:none;margin-top:1px}
+.opt.on{outline:2px solid #6d4aff}.opt.on .r{border:5px solid #8b6bff}
+.opt small{display:block;color:#a1a1aa;font-size:12px;margin-top:2px}
+textarea{width:100%;height:58px;margin-top:10px;border-radius:12px;background:#2c2b34;border:1px solid #3a3942;color:#ddd;padding:10px;font:inherit;font-size:13px;resize:none}
+/* chat */
+.msg{max-width:88%;background:#2e2d36;border-radius:16px 16px 16px 4px;padding:11px 13px;font-size:13.5px;line-height:1.4;margin-top:10px}
+.me{margin-left:auto;background:#5b3fd6;border-radius:16px 16px 4px 16px}
+.card{margin-top:8px;border-radius:14px;background:#26252d;border:1px solid #3a3942;padding:12px}
+.card .b{display:flex;margin-top:8px}
+/* orbit */
+body.desk{background:#0b0b0f;color:#e7e7ea}
+.orbit{display:flex;height:100%}
+.nav{width:210px;background:#111116;border-right:1px solid #222229;padding:18px 12px;font-size:13.5px}
+.nav .logo{font-weight:800;font-size:16px;margin:0 8px 18px}
+.nav div.i{padding:8px 10px;border-radius:8px;color:#a1a1aa}
+.nav div.i.on{background:#1f1f27;color:#fff;font-weight:600}
+.main{flex:1;padding:22px 28px;overflow:hidden}
+.main h1{margin:0;font-size:22px}
+.main .lead{color:#a1a1aa;font-size:13px;margin-top:4px}
+.tabs{display:flex;gap:6px;margin:16px 0 12px}
+.tabs span{padding:6px 12px;border-radius:8px;background:#17171d;font-size:12.5px;color:#a1a1aa}
+.tabs span.on{background:#26262f;color:#fff;font-weight:600}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;color:#8b8b96;font-weight:600;font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;padding:8px 10px;border-bottom:1px solid #222229}
+td{padding:10px;border-bottom:1px solid #1c1c22;vertical-align:middle}
+.mini{width:110px}
+.mini .track{height:6px}
+.mini span{font-size:11.5px;color:#a1a1aa;display:block;margin-top:3px}
+tr.open td{background:#14141a}
+.brickrow td{background:#101015;font-size:12.5px;color:#cfcfd6}
+.brickrow td:first-child{padding-left:34px}
+.side{width:330px;border-left:1px solid #222229;padding:22px 20px;background:#0f0f14}
+.side h3{margin:0 0 4px;font-size:15px}
+.lim{border:1px solid #26262e;border-radius:12px;padding:12px;margin-top:10px;font-size:13px}
+.lim .who{margin-top:4px}
+.ask{border:1px solid #6d4aff66;background:#1a1530;border-radius:12px;padding:12px;margin-top:10px;font-size:13px}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#f59e0b;margin-right:6px}
+.dot.ok{background:#34d399}
+</style></head>
+<body>
+<div id="app"></div>
+<script>
+const f = new URLSearchParams(location.search).get('f');
+const bar=(p,out)=>`<div class="track"><div class="fill ${out?'out':''}" style="width:${p}%"></div></div>`;
+const usageTop=(admin)=>`
+<div class="sheet"><div class="hdr"><div class="back">‹</div><h1>Usage</h1></div><div class="body">
+ <div class="banner"><b>1 thing is waiting</b>
+  <div class="sub">Email Brick · "their Gmail inbox" carries on at 5:49 PM. Goals and tasks used their share of your replies.</div>
+  <div class="row-btns">${admin?'<span class="btn primary sm">Change the share</span><span class="btn sm">Give myself more</span>':'<span class="btn primary sm">Ask for more</span>'}<span class="btn sm">Check less often</span></div>
+ </div>
+ <div class="sec">Universe AI</div>
+ ${bar(43)}
+ <div class="big">26 of 60 replies available</div>
+ <div class="sub">Resets at 5:49 PM</div>
+ <div class="subbox">
+  <div class="t"><span>Goals and tasks</span><span class="pill">Used up · back 5:49 PM</span></div>
+  ${bar(100,true)}
+  <div class="sub" style="margin-top:6px">18 of their 18 replies used. Each step of a check counts as one reply.</div>
+ </div>
+ <div class="who"><span>Goals and tasks may use 30% · set for everyone by the Universe team</span></div>
+ <div class="who" style="margin-top:4px"><span>Chat keeps the rest, so you can always talk.</span>${admin?'<span class="link">Change</span>':'<span class="link">Ask for more</span>'}</div>
+ <div class="sec">Apps</div>
+ ${bar(87)}
+ <div class="big">$1.75 of $2 available</div>
+ <div class="who"><span>Renews 1 Jan · usual for every member</span>${admin?'<span class="link">Change</span>':'<span class="link">Ask for more</span>'}</div>
+ <div class="sec">Computers</div>
+ ${bar(82)}
+ <div class="big">$4.08 of $5 available</div>
+ <div class="who"><span>Renews 1 Jan · usual for every member</span>${admin?'<span class="link">Change</span>':'<span class="link">Ask for more</span>'}</div>
+</div></div>`;
+const frames = {
+ member: usageTop(false),
+ admin: usageTop(true),
+ activity: `
+<div class="sheet"><div class="hdr"><div class="back">‹</div><h1>Usage</h1></div><div class="body">
+ <div class="sec">Activity</div>
+ <div class="act"><div><b>their Gmail inbox · Email Brick</b><div class="sub">Today, 3:10 PM · 7 replies · Goals and tasks</div></div><span>⌄</span></div>
+ <div class="act"><div><b>their Gmail inbox · Email Brick</b><div class="sub">Today, 11:10 AM · 6 replies · Goals and tasks</div></div><span>⌄</span></div>
+ <div class="act"><div><b>their Gmail inbox · Email Brick</b><div class="sub">Today, 7:10 AM · 5 replies · Goals and tasks</div></div><span>⌄</span></div>
+ <div class="act"><div><b>Guest first-open capture for #41</b><div class="sub">Today, 12:32 PM · $0.004 · Computer</div></div><span>⌄</span></div>
+ <div class="act"><div><b>Tavily search</b><div class="sub">Wed · Apps</div></div><span>⌄</span></div>
+ <div class="dim"></div>
+ <div class="modal">
+  <h2>Ask for more</h2>
+  <div class="sub">Goes to the people who run this Universe. You'll see their answer here and in chat.</div>
+  <div class="opt on"><span class="r"></span><div>Goals and tasks<small>Used up · back at 5:49 PM</small></div></div>
+  <div class="opt"><span class="r"></span><div>Universe AI replies<small>26 of 60 available</small></div></div>
+  <div class="opt"><span class="r"></span><div>Apps<small>$1.75 of $2 available</small></div></div>
+  <div class="opt"><span class="r"></span><div>Computers<small>$4.08 of $5 available</small></div></div>
+  <textarea placeholder="What it's for, if you like"></textarea>
+  <div class="row-btns"><span class="btn primary" style="flex:1">Send</span></div>
+ </div>
+</div></div>`,
+ chat: `
+<div class="sheet"><div class="hdr"><div class="back">‹</div><h1>Chat with Email Brick</h1></div><div class="body">
+ <div class="msg me">Check my inbox every 4 hours and tell me what needs me.</div>
+ <div class="msg">"their Gmail inbox" has to wait: goals and tasks have used their part of your usage for now. Nothing is lost, and it carries on at 5:49 PM. You can still chat with me as usual.
+  <div class="card">
+   <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:700"><span>Goals and tasks</span><span class="pill">18 of 18 used</span></div>
+   <div style="margin-top:7px">${bar(100,true)}</div>
+   <div class="sub" style="margin-top:6px">Set for everyone by the Universe team · back at 5:49 PM</div>
+   <span class="btn primary b">Ask for more</span>
+   <span class="btn b">Check less often</span>
+   <span class="btn b">See my usage</span>
+   <div class="sub" style="text-align:center;margin-top:8px">Or <span class="link">use your own AI key</span> for this Brick</div>
+  </div>
+ </div>
+</div></div>`,
+ orbit: `
+<div class="orbit"><div class="nav"><div class="logo">Orbit</div>
+ <div class="i">Overview</div><div class="i">Universes</div><div class="i on">People and limits</div><div class="i">Bricks</div><div class="i">Universe AI</div><div class="i">Costs</div></div>
+ <div class="main"><h1>People and limits</h1>
+  <div class="lead">Everyone's usage against every limit that can pause something, and who set it. Made-up people.</div>
+  <div class="tabs"><span class="on">Everyone</span><span>Something is waiting · 2</span><span>Asked for more · 1</span><span>Has an exception · 1</span></div>
+  <table><tr><th>Person</th><th>Replies</th><th>Goals and tasks</th><th>Apps</th><th>Computers</th><th>Waiting</th></tr>
+   <tr class="open"><td><b>Maya Rahman</b><div class="sub">3 Bricks · usual limits</div></td>
+    <td class="mini">${bar(57)}<span>34 of 60</span></td><td class="mini">${bar(100,true)}<span>18 of 18 · back 5:49 PM</span></td><td class="mini">${bar(13)}<span>$0.25 of $2</span></td><td class="mini">${bar(18)}<span>$0.92 of $5</span></td><td><span class="dot"></span>1 goal</td></tr>
+   <tr class="brickrow"><td>Email Brick · Universe AI</td><td>16 chat</td><td>18 · 1 goal every 4 h</td><td>Gmail (own)</td><td>—</td><td>their Gmail inbox</td></tr>
+   <tr class="brickrow"><td>Research Brick · Universe AI</td><td>18 chat</td><td>0</td><td>$0.25</td><td>$0.92</td><td>—</td></tr>
+   <tr class="brickrow"><td>Stay Brick · own key</td><td>not counted</td><td>not counted</td><td>—</td><td>—</td><td>—</td></tr>
+   <tr><td><b>Sara Ahmed</b><div class="sub">1 Brick · extra usage, double, until 20 Dec</div></td>
+    <td class="mini">${bar(20)}<span>24 of 120</span></td><td class="mini">${bar(30)}<span>11 of 36</span></td><td class="mini">${bar(0)}<span>$0 of $2</span></td><td class="mini">${bar(5)}<span>$0.50 of $10</span></td><td><span class="dot ok"></span>none</td></tr>
+   <tr><td><b>Omar Nasser</b><div class="sub">2 Bricks · usual limits</div></td>
+    <td class="mini">${bar(100,true)}<span>60 of 60 · back 7:10 PM</span></td><td class="mini">${bar(44)}<span>8 of 18</span></td><td class="mini">${bar(100,true)}<span>$2 of $2</span></td><td class="mini">${bar(0)}<span>$0 of $5</span></td><td><span class="dot"></span>chat, 1 App</td></tr>
+   <tr><td><b>Lina Haddad</b><div class="sub">1 Brick · usual limits</div></td>
+    <td class="mini">${bar(10)}<span>6 of 60</span></td><td class="mini">${bar(0)}<span>0 of 18</span></td><td class="mini">${bar(0)}<span>$0 of $2</span></td><td class="mini">${bar(0)}<span>$0 of $5</span></td><td><span class="dot ok"></span>none</td></tr>
+  </table>
+ </div>
+ <div class="side"><h3>Maya Rahman</h3><div class="sub" style="color:#8b8b96">Every limit that applies, who set it, and change it for him or for everyone.</div>
+  <div class="lim"><b>Universe AI replies</b> · 60 per 5 hours<div class="who"><span>Everyone (Fair usage)</span><span class="link">For her · For everyone</span></div></div>
+  <div class="lim"><b>Goals and tasks share</b> · 30%<div class="who"><span>Everyone (Limits)</span><span class="link">For her · For everyone</span></div></div>
+  <div class="lim"><b>Apps</b> · $2 a month<div class="who"><span>Everyone (Grants)</span><span class="link">For her · For everyone</span></div></div>
+  <div class="lim"><b>Computers</b> · $5 a month<div class="who"><span>Everyone (Member allowance)</span><span class="link">For her · For everyone</span></div></div>
+  <div class="lim"><b>Extra usage</b> · none<div class="who"><span>Just her, for a time</span><span class="link">Give extra usage</span></div></div>
+  <div class="ask"><b>Omar asked for more</b><div class="sub" style="color:#b9b0e6">Today 2:40 PM · Universe AI replies · "running a study group"</div><div class="row-btns"><span class="btn primary sm">Give more</span><span class="btn sm">Reply</span></div></div>
+ </div></div>`
+};
+const k = Object.prototype.hasOwnProperty.call(frames, f) ? f : 'member';
+document.body.className = k==='orbit'?'desk':'phone';
+document.getElementById('app').innerHTML = frames[k];
+</script></body></html>
