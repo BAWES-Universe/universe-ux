@@ -176,6 +176,7 @@ const frames = {
   <div class="ask"><b>Omar asked for more</b><div class="sub" style="color:#b9b0e6">Today 2:40 PM · Universe AI replies · "running a study group"</div><div class="row-btns"><span class="btn primary sm">Give more</span><span class="btn sm">Reply</span></div></div>
  </div></div>`
 };
-document.body.className = f==='orbit'?'desk':'phone';
-document.getElementById('app').innerHTML = frames[f];
+const k = Object.prototype.hasOwnProperty.call(frames, f) ? f : 'member';
+document.body.className = k==='orbit'?'desk':'phone';
+document.getElementById('app').innerHTML = frames[k];
 </script></body></html>
