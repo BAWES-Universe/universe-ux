@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Brick reports after</title>
+<style>
+:root{--bg:#14131d;--card:#1e1d2a;--card2:#252434;--bd:#2f2e3d;--fg:#f4f3f8;--mu:#a3a2b4;--pur:#7c3aed;--blu:#5b5bf0;--red:#f0786a;--amb:#fbbf24;--grn:#6ee7a0}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,system-ui,sans-serif;background:#7cc443;color:var(--fg);-webkit-font-smoothing:antialiased}
+.stage{display:flex;gap:28px;padding:28px;align-items:flex-start;background:repeating-linear-gradient(45deg,#86cd4c 0 18px,#7cc443 18px 36px)}
+.win{background:var(--bg);border:1px solid #2a2938;border-radius:28px;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.35)}
+.top{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid var(--bd)}
+.pill{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 18px;border:1px solid #3a394a;border-radius:999px;font-weight:700;font-size:18px}
+.sa{height:34px;font-size:14px;font-weight:600;padding:0 14px}
+.body{padding:20px 26px 26px;background:radial-gradient(ellipse at 80% 0%,rgba(124,58,237,.14),transparent 55%)}
+.eyebrow{font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--mu)}
+h1{font-family:'Inter Display',Inter,sans-serif;font-size:30px;margin:4px 0 4px;letter-spacing:-.01em}
+.sub{color:var(--mu);font-size:14px;margin:0 0 14px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.tab{height:36px;padding:0 14px;border:1px solid var(--bd);border-radius:999px;display:inline-flex;align-items:center;font-weight:600;font-size:14px}
+.tab.on{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.sel{height:36px;padding:0 12px;border:1px solid var(--bd);border-radius:10px;display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--mu)}
+.sel b{color:var(--fg);font-weight:600}
+.list{display:grid;gap:8px}
+.row{display:grid;grid-template-columns:1fr auto;gap:10px;padding:12px 14px;border:1px solid var(--bd);border-radius:14px;background:var(--card)}
+.row.hl{border-color:#6d4ad6;box-shadow:0 0 0 1px #6d4ad6 inset}
+.row strong{font-size:15px;font-weight:600;line-height:1.35}
+.meta{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;font-size:12.5px;color:var(--mu);margin-top:5px}
+.chip{display:inline-flex;align-items:center;height:21px;padding:0 8px;border:1px solid var(--bd);border-radius:999px;font-size:11.5px;font-weight:600;color:#dcdbe6;white-space:nowrap}
+.code{font-family:'DejaVu Sans Mono',monospace;font-size:11px;font-weight:500}
+.stop{border-color:transparent;background:rgba(240,120,106,.16);color:#ffb0a6}
+.new{border-color:transparent;background:rgba(124,58,237,.22);color:#cdb2ff}
+.back{border-color:transparent;background:rgba(217,119,6,.18);color:var(--amb)}
+.fixed{border-color:transparent;background:rgba(22,163,74,.18);color:var(--grn)}
+.work{border-color:transparent;background:rgba(91,91,240,.2);color:#b9b9ff}
+.right{display:grid;justify-items:end;gap:4px;align-content:center}
+.spark{display:flex;gap:2px;align-items:flex-end;height:22px}
+.spark i{display:block;width:5px;background:#4b4a5e;border-radius:1px}
+.spark i.h{background:#9b7bff}
+.small{font-size:11.5px;color:var(--mu);white-space:nowrap}
+.sentry{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;color:#b9b9ff;white-space:nowrap}
+.dot{width:7px;height:7px;border-radius:50%;background:#9b7bff;display:inline-block}
+/* detail */
+.title{font-family:'Inter Display',Inter,sans-serif;font-size:25px;font-weight:700;margin:10px 0 4px;line-height:1.15}
+.plain{font-size:14px;color:#cfcedb;margin:0 0 12px;line-height:1.45}
+.stats{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-bottom:10px}
+.stats div{padding:8px 10px;border:1px solid var(--bd);border-radius:12px;background:var(--card)}
+.stats b{display:block;font-family:'Inter Display',Inter;font-size:19px}
+.stats span{font-size:11.5px;color:var(--mu)}
+.block{padding:12px 14px;border:1px solid var(--bd);border-radius:14px;background:var(--card);margin-bottom:8px;font-size:13.5px}
+.bars{display:flex;gap:4px;align-items:flex-end;height:54px;margin-top:8px}
+.bars i{flex:1;background:#3d3c50;border-radius:3px 3px 0 0;min-height:2px}
+.bars i.h{background:linear-gradient(#a78bfa,#7c3aed)}
+.axis{display:flex;justify-content:space-between;font-size:11px;color:var(--mu);margin-top:4px}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}
+td{padding:7px 4px;border-top:1px solid var(--bd);white-space:nowrap}
+td.m{color:var(--mu)}
+a{color:#b9b9ff;text-decoration:none}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin-top:8px;font-size:13px}
+.kv span{color:var(--mu)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{height:46px;padding:0 20px;border-radius:999px;display:inline-flex;align-items:center;font-weight:700;font-size:15.5px;border:1px solid #3a394a}
+.btn.p{background:linear-gradient(90deg,var(--pur),var(--blu));border:0;box-shadow:0 6px 20px rgba(124,58,237,.35)}
+.btn.g{border-color:transparent;color:var(--mu);font-weight:600}
+.hint{font-size:12px;color:var(--mu);margin-top:8px;line-height:1.45}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.label{position:absolute;top:10px;left:10px;background:#111;color:#fff;font:700 12px Inter;padding:4px 8px;border-radius:6px;letter-spacing:.05em}
+.frame{position:relative}
+.cap{font:600 14px Inter;color:#10250a;margin:0 0 8px}
+</style></head>
+<body>
+<div class="stage" id="desk">
+  <!-- COMPUTER: list -->
+  <div class="frame">
+  <p class="cap">AFTER · computer · list (MOCK, made-up data)</p>
+  <div class="win" style="width:860px">
+    <div class="top"><span class="pill">‹&nbsp; Orbit</span><span class="pill sa">⛨ Super admin</span></div>
+    <div class="body">
+      <div class="eyebrow">Admin</div>
+      <h1>Brick reports</h1>
+      <p class="sub">Where Bricks got stuck, worst first. No names, no chat words.</p>
+      <div class="tabs">
+        <span class="tab on">New 6</span><span class="tab">Working on 1</span><span class="tab">Fixed 2</span>
+        <span style="flex:1"></span>
+        <span class="sel">Area <b>All</b> ▾</span><span class="sel">Seen <b>Last 14 days</b> ▾</span>
+      </div>
+      <div class="list">
+        <div class="row hl"><div>
+          <strong>Computer job: gave back an old job instead of starting</strong>
+          <div class="meta"><span class="chip stop">Stopped the work</span><span class="chip new">New this week</span><span class="chip code">use_computer</span><span class="chip code">stale_job</span><span>3 times · 2 Bricks · 2 tried again</span><span>· last today 11 AM · 0.5.6</span></div>
+        </div><div class="right"><div class="spark"><i style="height:2px"></i><i style="height:2px"></i><i style="height:2px"></i><i style="height:2px"></i><i style="height:2px"></i><i style="height:2px"></i><i style="height:2px"></i><i style="height:2px"></i><i style="height:2px"></i><i class="h" style="height:11px"></i><i style="height:2px"></i><i class="h" style="height:22px"></i></div><span class="sentry"><span class="dot"></span>3 in Sentry ↗</span></div></div>
+
+        <div class="row"><div>
+          <strong>Keys for Apps: Orbit refused the key setup</strong>
+          <div class="meta"><span class="chip stop">Stopped the work</span><span class="chip code">ask_for_key</span><span class="chip code">http_400</span><span>4 times · 2 Bricks · 3 tried again</span><span>· last 29 Nov · 0.5.3</span></div>
+        </div><div class="right"><div class="spark"><i class="h" style="height:16px"></i><i class="h" style="height:22px"></i><i style="height:2px"></i><i style="height:2px"></i><i style="height:2px"></i><i style="height:2px"></i><i style="height:2px"></i><i style="height:2px"></i><i style="height:2px"></i><i style="height:2px"></i><i style="height:2px"></i><i style="height:2px"></i></div><span class="small">Quiet 12 days</span></div></div>
+
+        <div class="row"><div>
+          <strong>Gmail App: signed out</strong>
+          <div class="meta"><span class="chip code">app:gmail</span><span class="chip code">signed_out</span><span>2 times · 1 Brick · 1 person</span><span>· last 8 Dec · 0.5.5</span></div>
+        </div><div class="right"><div class="spark"><i style="height:2px"></i><i style="height:2px"></i><i style="height:2px"></i><i style="height:2px"></i><i style="height:2px"></i><i style="height:2px"></i><i class="h" style="height:11px"></i><i style="height:2px"></i><i class="h" style="height:11px"></i><i style="height:2px"></i><i style="height:2px"></i><i style="height:2px"></i></div><span class="sentry"><span class="dot"></span>2 in Sentry ↗</span></div></div>
+
+        <div class="row"><div>
+          <strong>Pages: page was cut off before it finished</strong>
+          <div class="meta"><span class="chip code">make_artifact</span><span class="chip code">output_cut</span><span>1 time · 1 Brick</span><span>· last 8 Dec · 0.5.5</span></div>
+        </div><div class="right"><div class="spark"><i style="height:2px"></i><i style="height:2px"></i><i style="height:2px"></i><i style="height:2px"></i><i style="height:2px"></i><i style="height:2px"></i><i style="height:2px"></i><i style="height:2px"></i><i class="h" style="height:11px"></i><i style="height:2px"></i><i style="height:2px"></i><i style="height:2px"></i></div><span class="sentry"><span class="dot"></span>1 in Sentry ↗</span></div></div>
+
+        <div class="row"><div>
+          <strong>Files: can’t read this kind of file yet</strong>
+          <div class="meta"><span class="chip">Can’t do</span><span class="chip code">read_file</span><span class="chip code">unsupported_type</span><span>1 time · 1 Brick</span><span>· last 6 Dec · 0.5.4</span></div>
+        </div><div class="right"><div class="spark"><i style="height:2px"></i><i style="height:2px"></i><i style="height:2px"></i><i style="height:2px"></i><i class="h" style="height:11px"></i><i style="height:2px"></i><i style="height:2px"></i><i style="height:2px"></i><i style="height:2px"></i><i style="height:2px"></i><i style="height:2px"></i><i style="height:2px"></i></div><span class="small">No Sentry event</span></div></div>
+      </div>
+    </div>
+  </div></div>
+
+  <!-- COMPUTER: detail -->
+  <div class="frame">
+  <p class="cap">AFTER · computer · one report (MOCK, made-up data)</p>
+  <div class="win" style="width:860px">
+    <div class="top"><span class="pill">‹&nbsp; Brick reports</span><span class="pill sa">⛨ Super admin</span></div>
+    <div class="body">
+      <div class="meta" style="margin-top:0"><span class="chip">Problem</span><span class="chip">Computer</span><span class="chip code">use_computer</span><span class="chip code">stale_job</span><span class="chip stop">Stopped the work</span><span class="chip new">New</span></div>
+      <div class="title">Computer job: gave back an old job instead of starting</div>
+      <p class="plain">The Brick asked its computer to start a new job. The computer answered with a job that had already finished, so the new job never ran. The Brick stopped and told the person.</p>
+      <div class="stats">
+        <div><b>3</b><span>times</span></div>
+        <div><b>2</b><span>Bricks</span></div>
+        <div><b>0</b><span>people</span></div>
+        <div><b>2 of 3</b><span>tried again</span></div>
+        <div><b>9 Dec</b><span>first</span></div>
+        <div><b>11 AM</b><span>last, today</span></div>
+      </div>
+      <div class="two">
+        <div class="block"><div class="eyebrow">Last 14 days</div>
+          <div class="bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="h" style="height:50%"></i><i></i><i class="h" style="height:100%"></i></div>
+          <div class="axis"><span>28 Nov</span><span>today</span></div>
+          <div class="hint">Started 9 Dec, the day 0.5.6 went live.</div>
+        </div>
+        <div class="block"><div class="eyebrow">Where to look</div>
+          <div class="kv">
+            <span>Sentry</span><a>3 events in universe-bot ↗</a>
+            <span>Logs</span><a>Bot logs ±5 min, in Sentry ↗</a>
+            <span>Version</span><b>0.5.6 (3 of 3)</b>
+            <span>Own AI key</span><b>1 of 3</b>
+            <span>GitHub</span><span>No issue yet</span>
+          </div>
+        </div>
+      </div>
+      <div class="block"><div class="eyebrow">Each time (to the hour, no Brick, no person)</div>
+        <table>
+          <tr><td>Today 11 AM</td><td class="m">0.5.6</td><td class="m">tried again</td><td><span class="chip code">stale_job</span></td><td style="text-align:right"><a>Sentry 7f3a… ↗</a></td></tr>
+          <tr><td>Today 11 AM</td><td class="m">0.5.6</td><td class="m">first try</td><td><span class="chip code">stale_job</span></td><td style="text-align:right"><a>Sentry 51c0… ↗</a></td></tr>
+          <tr><td>9 Dec 3 PM</td><td class="m">0.5.6</td><td class="m">tried again</td><td><span class="chip code">stale_job</span></td><td style="text-align:right"><a>Sentry 0be9… ↗</a></td></tr>
+        </table>
+      </div>
+      <div class="block">
+        <div class="btns"><span class="btn p">Open an issue</span><span class="btn">Mark fixed…</span><span class="btn g">Copy for an agent</span><span class="btn g">Not a problem</span></div>
+        <div class="hint"><b style="color:#dcdbe6">Open an issue</b> fills a game issue with the title, codes, counts, versions and Sentry links (no names, no chat words), links it here and moves this to Working on. <b style="color:#dcdbe6">Mark fixed</b> asks for the release that fixes it; when that release is live, each reporting Brick tells its owner once. If it happens again after that, it comes back to New marked “Came back”.</div>
+      </div>
+    </div>
+  </div></div>
+</div>
+
+<div class="stage" id="phone" style="gap:24px">
+  <div class="frame"><p class="cap">AFTER · phone · list</p>
+  <div class="win" style="width:390px;border-radius:24px">
+    <div class="top" style="padding:10px 12px"><span class="pill" style="height:38px;font-size:16px">‹&nbsp; Orbit</span><span class="pill sa" style="height:30px;font-size:12.5px">⛨ Super admin</span></div>
+    <div class="body" style="padding:14px 14px 18px">
+      <div class="eyebrow">Admin</div>
+      <h1 style="font-size:25px">Brick reports</h1>
+      <p class="sub" style="font-size:13px">Where Bricks got stuck, worst first. No names, no chat words.</p>
+      <div class="tabs"><span class="tab on">New 6</span><span class="tab">Working on 1</span><span class="tab">Fixed 2</span></div>
+      <div class="list">
+        <div class="row hl" style="grid-template-columns:1fr"><div>
+          <strong>Computer job: gave back an old job instead of starting</strong>
+          <div class="meta"><span class="chip stop">Stopped the work</span><span class="chip new">New this week</span><span class="chip code">stale_job</span></div>
+          <div class="meta"><span>3 times · 2 Bricks · last today 11 AM</span><span class="sentry"><span class="dot"></span>3 in Sentry</span></div>
+        </div></div>
+        <div class="row" style="grid-template-columns:1fr"><div>
+          <strong>Keys for Apps: Orbit refused the key setup</strong>
+          <div class="meta"><span class="chip stop">Stopped the work</span><span class="chip code">http_400</span></div>
+          <div class="meta"><span>4 times · 2 Bricks · quiet 12 days</span></div>
+        </div></div>
+        <div class="row" style="grid-template-columns:1fr"><div>
+          <strong>Gmail App: signed out</strong>
+          <div class="meta"><span class="chip code">signed_out</span></div>
+          <div class="meta"><span>2 times · 1 Brick · last 8 Dec</span><span class="sentry"><span class="dot"></span>2 in Sentry</span></div>
+        </div></div>
+        <div class="row" style="grid-template-columns:1fr"><div>
+          <strong>Pages: page was cut off before it finished</strong>
+          <div class="meta"><span class="chip code">output_cut</span></div>
+          <div class="meta"><span>1 time · 1 Brick · last 8 Dec</span></div>
+        </div></div>
+      </div>
+    </div>
+  </div></div>
+
+  <div class="frame"><p class="cap">AFTER · phone · one report</p>
+  <div class="win" style="width:390px;border-radius:24px">
+    <div class="top" style="padding:10px 12px"><span class="pill" style="height:38px;font-size:16px">‹&nbsp; Brick reports</span><span class="pill sa" style="height:30px;font-size:12.5px">⛨ Super admin</span></div>
+    <div class="body" style="padding:14px 14px 18px">
+      <div class="meta" style="margin-top:0"><span class="chip">Computer</span><span class="chip code">use_computer</span><span class="chip code">stale_job</span><span class="chip stop">Stopped the work</span></div>
+      <div class="title" style="font-size:21px">Computer job: gave back an old job instead of starting</div>
+      <p class="plain" style="font-size:13px">The computer answered with a job that had already finished, so the new job never ran.</p>
+      <div class="stats" style="grid-template-columns:repeat(3,1fr)">
+        <div><b>3</b><span>times</span></div><div><b>2</b><span>Bricks</span></div><div><b>2 of 3</b><span>tried again</span></div>
+      </div>
+      <div class="block"><div class="eyebrow">Last 14 days · since 0.5.6</div>
+        <div class="bars" style="height:40px"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="h" style="height:50%"></i><i></i><i class="h" style="height:100%"></i></div>
+      </div>
+      <div class="block"><div class="eyebrow">Where to look</div>
+        <div class="kv"><span>Sentry</span><a>3 events ↗</a><span>Last</span><b>Today 11 AM · 0.5.6</b><span>GitHub</span><span>No issue yet</span></div>
+      </div>
+      <div class="btns" style="margin-top:10px"><span class="btn p" style="flex:1;justify-content:center">Open an issue</span><span class="btn">Mark fixed…</span></div>
+      <div class="btns" style="margin-top:4px"><span class="btn g" style="height:38px;font-size:14px">Copy for an agent</span><span class="btn g" style="height:38px;font-size:14px">Not a problem</span></div>
+    </div>
+  </div></div>
+
+  <div class="frame"><p class="cap">AFTER · phone · Working on</p>
+  <div class="win" style="width:390px;border-radius:24px">
+    <div class="top" style="padding:10px 12px"><span class="pill" style="height:38px;font-size:16px">‹&nbsp; Brick reports</span><span class="pill sa" style="height:30px;font-size:12.5px">⛨ Super admin</span></div>
+    <div class="body" style="padding:14px 14px 18px">
+      <div class="meta" style="margin-top:0"><span class="chip">Computer</span><span class="chip code">stale_job</span><span class="chip work">Working on</span></div>
+      <div class="title" style="font-size:21px">Computer job: gave back an old job instead of starting</div>
+      <div class="block"><div class="eyebrow">Issue</div>
+        <div style="margin-top:6px;font-size:14px"><a>workadventure-universe #NNNN (example) ↗</a></div>
+        <div class="hint" style="margin-top:4px">Opened today 12:05 PM · open · no pull request yet</div>
+      </div>
+      <div class="block"><div class="eyebrow">Since the issue</div>
+        <div class="hint" style="margin-top:4px;font-size:13px;color:#dcdbe6">1 more time · today 12:40 PM · 0.5.6</div>
+      </div>
+      <div class="block"><div class="eyebrow">Mark fixed</div>
+        <div class="kv"><span>Fixed in</span><b>0.5.7 ▾</b></div>
+        <div class="hint">When 0.5.7 is live, each reporting Brick tells its owner once.</div>
+      </div>
+      <div class="btns" style="margin-top:10px"><span class="btn p" style="flex:1;justify-content:center">Mark fixed in 0.5.7</span></div>
+    </div>
+  </div></div>
+</div>
+</body></html>
