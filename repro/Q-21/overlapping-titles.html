@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Q-21 · overlapping titles — made-up reproduction</title>
+<style>
+:root{--bg:#0f1115;--card:#171a21;--line:#252b37;--ink:#e9edf4;--dim:#99a2b3;--red:#ff7a7a;--green:#3ddc97;--blue:#5b86ff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);padding:16px;font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+h1{font-size:18px;margin:0 0 3px}
+p.sub{color:var(--dim);font-size:13px;margin:0 0 14px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+button{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px 12px;font:inherit;font-size:14px;cursor:pointer}
+button[aria-pressed="true"]{border-color:var(--blue);background:#1a2133}
+.paneWrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:#0a0c11;padding:10px;-webkit-overflow-scrolling:touch}
+#pane{background:var(--card);border-radius:8px;margin:0 auto;font-size:14px}
+.lbl{color:var(--dim);font-size:12px;padding:8px 10px 6px;border-bottom:1px solid var(--line)}
+.entry{position:relative;height:34px;padding:7px 10px 5px 26px;border-bottom:1px solid var(--line);overflow:visible}
+.entry:last-child{border-bottom:0}
+.entry::before{content:"";position:absolute;left:10px;top:12px;width:7px;height:7px;border-radius:50%;background:#39414f}
+.title{display:block;overflow:visible}
+body[data-fix="grow"] .entry{height:auto;min-height:34px;padding-bottom:7px}
+body[data-fix="grow"] .title{overflow-wrap:anywhere}
+body[data-fix="ellipsis"] .title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body[data-fix="none"] .title{overflow-wrap:anywhere}
+.res{margin:14px 0 0;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.res table{width:100%;border-collapse:collapse;font-size:14px}
+.res th,.res td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line)}
+.res th{color:var(--dim);font-weight:500;font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+.res tr:last-child td{border-bottom:0}
+.bad{color:var(--red)}
+.good{color:var(--green)}
+.verdict{padding:11px 10px;font-size:14px;background:#12161d;border-bottom:1px solid var(--line)}
+.note{color:var(--dim);font-size:12.5px;margin:12px 0 0;line-height:1.5}
+</style>
+</head>
+<body data-fix="none">
+<h1>Q-21 · F2a — titles overlapping the entry below</h1>
+<p class="sub">Made-up reproduction. Made-up report titles only; no private report text. Layout as the record describes it: one entry per result, each entry a single fixed line.</p>
+
+<div class="bar">
+  <button id="w390" aria-pressed="true">Phone · 390px</button>
+  <button id="w768">Tablet · 768px</button>
+  <button id="w1280">Desktop · 1280px</button>
+</div>
+<div class="bar">
+  <button id="fNone" aria-pressed="true">As recorded</button>
+  <button id="fGrow">Fix A · row grows</button>
+  <button id="fEll">Fix B · one line + ellipsis</button>
+</div>
+
+<div class="paneWrap"><div id="pane"><div class="lbl">Everything Brick did</div><div id="list"></div></div></div>
+
+<div class="res">
+  <div class="verdict" id="verdict">Measuring…</div>
+  <table>
+    <thead><tr><th>Width</th><th>Entries</th><th>Collide</th><th>Worst overlap</th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+</div>
+
+<p class="note">How to read it: a collision is a title whose drawn box ends below the top of the entry under it — the next entry is painted over the title's own wrapped lines. Measure runs in this page at 390, 768 and 1280 px for the current setting. Fix A lets the entry grow to fit the title; Fix B keeps one line and cuts the title with an ellipsis. Both should show 0 collisions. Copy this file, open it in any browser, and you get the same numbers.</p>
+
+<script>
+const DATA = [
+  "Brick read the cafe menu and renamed three items",
+  "Brick finished the weekly stock report for the cafe, checked every line against last week and attached the sheet to the chat",
+  "Brick posted the answer to the supplier",
+  "Brick went through all nine settings pages of the handbook, compared each one with the live board, wrote a note on every difference it found and asked whether the ninth page should be deleted or kept",
+  "Brick searched the inbox",
+  "Brick drafted a reply to the landlord about the broken shutter and left it open for the owner's yes, with the two photos attached and a short summary of what the previous two messages had already promised",
+  "Brick made the invoice"
+];
+const list = document.getElementById('list');
+const pane = document.getElementById('pane');
+const verdict = document.getElementById('verdict');
+const rowsOut = document.getElementById('rows');
+
+list.innerHTML = DATA.map(t => '<div class="entry"><span class="title">' + t.replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])) + '</span></div>').join('');
+
+let shown = 390;
+
+function measureAt(w) {
+  pane.style.width = w + 'px';
+  void pane.offsetHeight;
+  const ents = Array.from(list.children);
+  let collide = 0, worst = 0;
+  for (let i = 0; i < ents.length; i++) {
+    const t = ents[i].firstElementChild.getBoundingClientRect();
+    const next = ents[i + 1] ? ents[i + 1].getBoundingClientRect() : null;
+    if (!next) continue;
+    const over = t.bottom - next.top;
+    if (over > 0.5) { collide++; if (over > worst) worst = over; }
+  }
+  return { w: w, n: ents.length, collide: collide, worst: Math.round(worst * 10) / 10 };
+}
+
+function run() {
+  const results = [390, 768, 1280].map(measureAt);
+  pane.style.width = shown + 'px';
+  rowsOut.innerHTML = results.map(r =>
+    '<tr><td>' + r.w + ' px</td><td>' + r.n + '</td><td class="' + (r.collide ? 'bad' : 'good') + '">' + r.collide + ' of ' + (r.n - 1) + '</td><td class="' + (r.collide ? 'bad' : 'good') + '">' + (r.collide ? r.worst + ' px' : '0 px') + '</td></tr>'
+  ).join('');
+  const bad = results.filter(r => r.collide > 0);
+  verdict.innerHTML = bad.length
+    ? '<span class="bad">Reproduced.</span> A title is drawn over the entry below it at ' + bad.map(r => r.w + 'px').join(', ') + '. The page is laid out for a one-line result; a report title longer than that line wraps out of its own box.'
+    : '<span class="good">No collision.</span> Every title stays inside its own entry at all three widths.';
+}
+
+function pickWidth(w, el) {
+  shown = w;
+  ['w390','w768','w1280'].forEach(id => document.getElementById(id).setAttribute('aria-pressed', 'false'));
+  el.setAttribute('aria-pressed', 'true');
+  run();
+}
+function pickFix(mode, el) {
+  document.body.setAttribute('data-fix', mode);
+  ['fNone','fGrow','fEll'].forEach(id => document.getElementById(id).setAttribute('aria-pressed', 'false'));
+  el.setAttribute('aria-pressed', 'true');
+  requestAnimationFrame(run);
+}
+document.getElementById('w390').onclick = e => pickWidth(390, e.currentTarget);
+document.getElementById('w768').onclick = e => pickWidth(768, e.currentTarget);
+document.getElementById('w1280').onclick = e => pickWidth(1280, e.currentTarget);
+document.getElementById('fNone').onclick = e => pickFix('none', e.currentTarget);
+document.getElementById('fGrow').onclick = e => pickFix('grow', e.currentTarget);
+document.getElementById('fEll').onclick = e => pickFix('ellipsis', e.currentTarget);
+
+requestAnimationFrame(run);
+window.addEventListener('resize', () => requestAnimationFrame(run));
+</script>
+</body>
+</html>
