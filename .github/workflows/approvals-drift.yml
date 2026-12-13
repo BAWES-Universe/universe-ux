@@ -4,12 +4,14 @@ name: Approvals index
 # work. The index can only go stale when something changes it, so this runs on
 # exactly those events and at no other time.
 #
-# - a pull request that touches the index, its generator, the check or this file
+# - a pull request that touches the index, its generator, the check, the tests,
+#   the npm scripts that run them, or this file
 # - a decision issue opened, closed, reopened, relabelled or retitled
 #
-# A "decision issue changed" run checks the index on the default branch, which is
-# what a reader sees. If handbook/approvals.md is not on that branch yet, the
-# check says so and passes; it never reports a false drift.
+# A "decision issue changed" run checks the index on the branch it is told to
+# check, which is what a reader sees. If the index is not in that tree at all the
+# check fails and says it is missing: a check that cannot find the index has not
+# passed, and a green tick must never mean "not looked at".
 on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review, edited]
@@ -19,6 +21,7 @@ on:
       - 'tools/check-approvals.mjs'
       - 'tests/approvals.test.mjs'
       - 'tests/check-approvals.test.mjs'
+      - 'package.json'
       - '.github/workflows/approvals-drift.yml'
   issues:
     types: [opened, reopened, closed, edited, labeled, unlabeled]

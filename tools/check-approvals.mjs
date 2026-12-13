@@ -5,8 +5,9 @@
 // index, and whenever a decision issue is opened, closed, reopened, relabelled
 // or retitled. The guide forbids clock wording and clock-driven work.
 //
-// Exit 0 = the file is current. Exit 1 = it has drifted. Exit 2 = it could not
-// be checked at all (GitHub unreadable), which is never the same as current.
+// Exit 0 = the file is current. Exit 1 = it has drifted, or the index is missing.
+// Exit 2 = it could not be checked at all (GitHub or the file unreadable), which
+// is never the same as current.
 //
 // Usage: node tools/check-approvals.mjs
 //        APPROVALS_FILE=handbook/approvals.md node tools/check-approvals.mjs
@@ -19,12 +20,16 @@ import { indexDecisions, loadIssues } from './generate-approvals.mjs';
 const REPO = process.env.APPROVALS_REPO || 'BAWES-Universe/universe-ux';
 const FILE = process.env.APPROVALS_FILE || 'handbook/approvals.md';
 
-// The regeneration stamp is the only line that may differ between two honest
-// files with the same decision set. Everything else is content.
+// Only the moment in the stamp may differ between two honest files with the same
+// decision set. The rest of the stamp line is content: if the repo it names
+// changes, that is drift worth seeing. Replacing the moment in place, rather
+// than dropping the line, keeps every later line on the number a reader sees.
+const STAMP = /^(Generated at )(\S+)( by `tools\/generate-approvals\.mjs`.*)$/;
+
 export function stripGeneratedAt(markdown) {
   return String(markdown || '')
     .split('\n')
-    .filter((line) => !/^Generated at \S+ by `tools\/generate-approvals\.mjs`/.test(line))
+    .map((line) => line.replace(STAMP, '$1<when>$3'))
     .join('\n');
 }
 
@@ -61,15 +66,28 @@ function report(lines) {
   for (const line of lines) console.log(line);
 }
 
+// The issues to compare against: live from GitHub, or a saved answer for a test
+// or a re-run that must not touch the network.
+async function issuesForCheck() {
+  const at = process.argv.indexOf('--from');
+  if (at === -1) return loadIssues(REPO);
+  const path = process.argv[at + 1];
+  if (!path) throw new Error('--from needs a file of issues');
+  const raw = JSON.parse(await readFile(path, 'utf8'));
+  const list = Array.isArray(raw) ? raw : raw.issues;
+  if (!Array.isArray(list)) throw new Error('--from file has no list of issues');
+  return list;
+}
+
 async function run() {
   let issues;
   try {
-    issues = await loadIssues(REPO);
+    issues = await issuesForCheck();
   } catch (error) {
     report([
       '## approvals index: not checked',
       '',
-      `GitHub could not be read, so nothing was compared. This is not a pass.`,
+      'The decision label could not be read, so nothing was compared. This is not a pass.',
       '',
       `\`${error.message}\``,
     ]);
@@ -83,18 +101,15 @@ async function run() {
   let committed;
   try {
     committed = await readFile(FILE, 'utf8');
-  } catch {
-    report([
-      '## approvals index: nothing to compare',
-      '',
-      `\`${FILE}\` is not on this branch yet, so there is no index to check. The live label set has ${issues.length} decisions.`,
-    ]);
-    await summary([
-      '## approvals index: nothing to compare',
-      '',
-      `\`${FILE}\` is not on this branch yet. Live label set: ${issues.length} decisions.`,
-      '',
-    ]);
+  } catch (error) {
+    const missing = error && error.code === 'ENOENT';
+    const head = missing ? '## approvals index: missing' : '## approvals index: not checked';
+    const why = missing
+      ? `\`${FILE}\` is not in the tree being checked. The index is part of the repo, so a check that cannot find it has failed, not passed.`
+      : `\`${FILE}\` could not be read, so nothing was compared. This is not a pass.`;
+    report([head, '', why, '', `\`${error.code || error.message}\``]);
+    await summary([head, '', why, '']);
+    process.exitCode = missing ? 1 : 2;
     return;
   }
 
