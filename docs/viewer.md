@@ -23,6 +23,7 @@ Universe's own look, as in Orbit's light theme and on bawes.net: a light ground,
 - **Try a journey**: step by step, with width, language, role and state controls where the pictures differ. **Today / Proposed / Candidate** switch lands on the same step, a step that moved, or says plainly that the step has no equal. Pictures carry their evidence label: CAPTURED, BUILT RENDER, RECONSTRUCTED or MOCK. Arrow keys move between steps.
 - **Search** in ordinary words: every word must appear, a word may be the start of a longer one, accents are ignored.
 - **See what changed** and the open queue, links to the one generated markdown export and the machine index.
+- **Text size**: Normal, Large or Larger (A, A+, A++) in the top bar, remembered on the device (`localStorage` key `ux-text-size`). Every text size in `site/style.css` is multiplied by `--ts`; pictures, phone frames and the drawn Q-20 panels keep their size. If the browser refuses storage, the size holds for that visit only.
 - **Propose a change**: shows the exact public text first, warns about keys or real email addresses, then opens a prefilled GitHub issue. Nothing is sent from the page.
 
 ## Compare the options (Q-20)
@@ -60,6 +61,6 @@ The viewer reports its own runtime errors and traces to Sentry through the **Loa
 
 ## Known gaps
 
-- No text-size control yet, and no per-area export (only the one whole export).
+- No per-area export yet (only the one whole export).
 - The related GitHub issues list is not built.
 - The viewer was driven with a headless browser by hand; there is no browser test in CI yet. `tests/viewer-lib.test.mjs` covers the logic and `tests/build-site.test.mjs` the build.

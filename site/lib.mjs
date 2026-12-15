@@ -9,6 +9,16 @@ export const REPO = 'BAWES-Universe/universe-ux';
 export const DIMENSIONS = ['device', 'lang', 'role', 'state', 'network'];
 export const DIMENSION_LABELS = { device: 'Width', lang: 'Language', role: 'Role', state: 'State', network: 'Network' };
 
+// Text size (build checklist line 9). `id` is what is remembered on the device and set on <html data-text-size>; style.css
+// turns it into the --ts multiplier. Anything else read back from storage falls back to normal.
+export const TEXT_SIZES = [
+  { id: 'normal', label: 'A', name: 'Normal text' },
+  { id: 'large', label: 'A+', name: 'Large text' },
+  { id: 'larger', label: 'A++', name: 'Larger text' },
+];
+export const TEXT_SIZE_KEY = 'ux-text-size';
+export function textSizeOf(stored) { return TEXT_SIZES.some((t) => t.id === stored) ? stored : 'normal'; }
+
 // ---- routes: #/ , #/area/D , #/r/<id> , #/j/<id>/step?device=phone , #/search?q=x , #/changes , #/propose?... ----
 
 export function parseHash(hash) {
