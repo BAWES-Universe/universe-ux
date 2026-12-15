@@ -99,6 +99,7 @@ code{background:var(--panel);padding:0 4px;border-radius:4px}
 .jv .bar2{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:10px 16px;border-bottom:1px solid var(--line)}
 .jv .bar2 h1{font-size:calc(16px*var(--ts));margin:0}
 .ctl{display:flex;flex-wrap:wrap;gap:8px 16px;padding:8px 16px;border-bottom:1px solid var(--line);background:#fff;align-items:center}
+.ctl>input,.ctl>select{max-width:100%;min-width:0}
 .ctl .grp{display:flex;align-items:center;gap:6px}
 .ctl .grp>span{font-size:calc(11px*var(--ts));letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
 .jv .main3{display:grid;grid-template-columns:230px 340px minmax(0,1fr);min-height:0}
@@ -240,7 +241,7 @@ footer.foot{border-top:1px solid var(--line);padding:12px 16px;font-size:calc(12
 .quick a.main{background:var(--grad);color:#fff;border-color:transparent}
 .quick a.main span{color:rgba(255,255,255,.85)}
 .plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:10px}
-.plist a{display:flex;justify-content:space-between;gap:10px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:11px 14px;color:var(--ink);text-decoration:none}
+.plist a{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:11px 14px;color:var(--ink);text-decoration:none}
 .plist a:hover{border-color:#8629fc}
 .plist a span{font-size:calc(13px*var(--ts));color:var(--mut);white-space:nowrap}
 details.more{margin-top:22px;background:var(--panel)}
