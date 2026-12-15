@@ -60,6 +60,11 @@
       "rule": "secret-assignment",
       "fingerprint": "d620c1b43b9f",
       "reason": "tests/scan-text.test.mjs (PR #4, earlier commits only): a made-up random-looking test value next to the name Key, now built from parts. It is not a credential."
+    },
+    {
+      "rule": "insecure-link",
+      "fingerprint": "0fa63b28c29a",
+      "reason": "handbook/engineering/local-setup.md (PR #98, in its history): an example local test address in the first commit, removed in the next commit. Nothing is fetched."
     }
   ]
 }
