@@ -107,3 +107,8 @@ test('text size: only a known size is used from storage, anything else is normal
   for (const t of TEXT_SIZES) assert.equal(textSizeOf(t.id), t.id);
   for (const bad of [null, undefined, '', 'LARGE', 'huge', '1.3', 'large ', '__proto__']) assert.equal(textSizeOf(bad), 'normal');
 });
+test('text size: each size has its own spoken name, since A, A+ and A++ say nothing to a screen reader', () => {
+  const names = TEXT_SIZES.map((t) => t.name);
+  assert.equal(new Set(names).size, names.length);
+  for (const n of names) assert.match(n, /text$/);
+});

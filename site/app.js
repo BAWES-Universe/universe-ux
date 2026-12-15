@@ -114,7 +114,7 @@ function textSizeControl() {
   const seg = h('div', { class: 'seg', role: 'group', 'aria-label': 'Text size' });
   for (const t of TEXT_SIZES) {
     seg.append(h('button', {
-      type: 'button', class: `ts-${t.id}`, title: t.name, 'aria-pressed': String(t.id === TEXT_SIZE),
+      type: 'button', class: `ts-${t.id}`, title: t.name, 'aria-label': t.name, 'aria-pressed': String(t.id === TEXT_SIZE),
       onclick: () => {
         try { localStorage.setItem(TEXT_SIZE_KEY, t.id); } catch { /* not remembered; still applies to this visit */ }
         TEXT_SIZE = t.id;

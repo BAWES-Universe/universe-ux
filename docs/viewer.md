@@ -23,7 +23,7 @@ Universe's own look, as in Orbit's light theme and on bawes.net: a light ground,
 - **Try a journey**: step by step, with width, language, role and state controls where the pictures differ. **Today / Proposed / Candidate** switch lands on the same step, a step that moved, or says plainly that the step has no equal. Pictures carry their evidence label: CAPTURED, BUILT RENDER, RECONSTRUCTED or MOCK. Arrow keys move between steps.
 - **Search** in ordinary words: every word must appear, a word may be the start of a longer one, accents are ignored.
 - **See what changed** and the open queue, links to the one generated markdown export and the machine index.
-- **Text size**: Normal, Large or Larger (A, A+, A++) in the top bar, remembered on the device (`localStorage` key `ux-text-size`). Every text size in `site/style.css` is multiplied by `--ts`; pictures, phone frames and the drawn Q-20 panels keep their size. If the browser refuses storage, the size holds for that visit only.
+- **Text size**: Normal, Large or Larger (A, A+, A++) in the top bar (each button has a spoken name and `aria-pressed`), remembered on the device (`localStorage` key `ux-text-size`). Every text size in `site/style.css` is multiplied by `--ts`; pictures, phone frames and the drawn Q-20 panels keep their size. If the browser refuses storage, the size holds for that visit only.
 - **Propose a change**: shows the exact public text first, warns about keys or real email addresses, then opens a prefilled GitHub issue. Nothing is sent from the page.
 
 ## Compare the options (Q-20)
