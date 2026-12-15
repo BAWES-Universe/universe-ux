@@ -38,7 +38,7 @@
 | F-03 | A key rename was missing from Orbit AI keys (Orbit #633). | Orbit #633 is a **closed issue**. The 28 Oct note says its work became Orbit PR #681. |
 | F-04 | Profile links should open in the game's Open here window (Orbit #550, game #1270 and #1273). | Orbit #550 is a closed issue (completed). The 14 Nov note says the earlier memory line "approved, not built" was stale. |
 | F-05 | Real computers on the provider (Orbit #946, game #2043) had no builder on 14 Nov. | Both PRs are **merged**. Release and verification are not read here. |
-| F-06 | "Pause now" for Instant Apps, Apps and computers (Orbit #1034). | Orbit #1034 is a **closed, unmerged** PR. The 19 Nov note says it was folded into Orbit #1031. Not re-checked. |
+| F-06 | "Pause now" for Instant Apps, Apps and computers (Orbit #984). | Orbit #984 is a **closed, unmerged** PR. The 19 Nov note says it was folded into Orbit #981. Not re-checked. |
 
 ## C. Pre-release audit of 0.5.0 (16 Nov): non-security findings only
 
