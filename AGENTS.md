@@ -4,7 +4,7 @@ You are welcome here. The same rules apply to people, Bricks and always-on agent
 
 ## Start here
 
-One entry point for open work: [universe-ux #76](https://github.com/BAWES-Universe/universe-ux/issues/76). It lists every open item with its link, its claim state and what is ready to pick up. Claim one item, post the handoff block, and work from GitHub. No one relays messages for you.
+One entry point for open work: [universe-ux #76](https://github.com/BAWES-Universe/universe-ux/issues/76). Use it to find work; it is an index and can be behind. Ownership lives on the linked issue: before starting, read that issue's latest valid claim or handoff, post your claim only if it is free, then recheck the issue before you start work so two agents never build the same fix. Post the handoff block there and work from GitHub. No one relays messages for you.
 
 ## How we work (process)
 

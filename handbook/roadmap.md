@@ -59,7 +59,7 @@ Where the only evidence is commit ancestry, a row says **"on production branch; 
 | File-handoff differences from the mock (three separate choices, with the screens) | his choice | guide section 11 step 5 |
 | Old review-only stacks from November | his one-line answer | they close only on his word (guide section 3 step 2b) |
 | Publication note | his choice | guide section 5 |
-| Reviewer question (A/B/C) | **recorded 15 Dec as [decision #75](https://github.com/BAWES-Universe/universe-ux/issues/75); independent check open** | Khalid answered "Yes, any qualified AI" on 11 Dec 12:59Z. It was recorded late, which kept the guide naming Opus while Claude was out. Guide sections 1.3, 6 and 9 updated in the same PR |
+| Reviewer question (A/B/C) | **recorded 15 Dec as [decision #75](https://github.com/BAWES-Universe/universe-ux/issues/75), owner-channel record [added](https://github.com/BAWES-Universe/universe-ux/issues/75#issuecomment-7742004084); independent check open (universe-ux scope pending)** | Khalid answered "Yes, any qualified AI" on 11 Dec 12:59Z. It was recorded late, which kept the guide naming Opus while Claude was out. Guide sections 1.3, 6 and 9 updated in the same PR |
 
 ux #40 step 4 (the Sentry answer) is **done, not asked**: his 9 Dec order retired Sentry PR review (cleared at step 1). Runtime Sentry monitoring stays.
 
@@ -82,7 +82,7 @@ ux #40 step 4 (the Sentry answer) is **done, not asked**: his 9 Dec order retire
 | Publishing put right (Publish button and version history lost 27 Nov) | idea | both earlier reviewers wanted it before Discover |
 | Discover (finding and copying what people made, Brick templates) | idea | needs publishing first and a mock redraw |
 | Money stage 2 | idea | only after stage 1 (read-only) is live and looked at; needs consensus and his yes. Stage 1, [Orbit #1075](https://github.com/BAWES-Universe/workadventure-universe-admin/pull/1075), **confirmed on `workadventure-universe-admin`'s production branch `main` at 13:08Z** by the compare API — so the location is settled; whether it needed his word before shipping stays a decision question, and this roadmap does not answer it |
-| Feature switches ("new work ships behind a switch") | idea | guide section 1.5: no switch system exists yet |
+| Feature switches ("new work ships behind a switch") | **not planned** | Khalid, 10 Dec: no switches (guide section 1.5). Unwanted work is removed or changed by a PR |
 
 ## Parked by him (do not re-pitch)
 
