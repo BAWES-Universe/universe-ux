@@ -5,6 +5,8 @@
 
 **Why a digest and not one issue per row.** These calls are two to three months old, most are already built or superseded, and filing about forty retroactive `decision` issues would flood the queue. Any row a claimant wants to rely on can be promoted to a real `decision` issue by asking the owner once. The current standing directions are in [`handbook/owner-directions.md`](../owner-directions.md) (D-01 to D-49), which this digest does not repeat.
 
+**The "State per note" and "Build" cells repeat what a note said at the time. They are not receipts. Do not copy one out as current proof of a build, release or deployment.**
+
 **Columns.** *Authority* = who said it (always the owner here). *Decision issue* = a `decision` issue in this repo (none exists for these rows). *Corroboration* = a second source found in this export (none, for every row; each is `single source`). *State* = what the note says happened, not what GitHub shows today.
 
 ## A. Answers to the 12 open questions (26 Oct 2026, note "pending decisions index")
@@ -20,11 +22,11 @@ The owner answered a list of waiting questions one by one on 26 Oct, early morni
 | A5 | Cost fix: approved, building into develop with caching stage 4. His addition: build a realistic pricing setup that covers all cases, including off-peak hours for one low-cost provider. An outside PR (#1191) was closed with thanks. | Game #1173 | none | single source | Build thread started by the coordinator |
 | A6 | Prompt caching stage 5 (cache markers for one model family): approved. | Game #975 | none | single source | Goes in PR #1170 |
 | A7 | Bots keep full memory; only the master admin token loses read access to hidden bots. **Hard condition: no regressions.** Tests plus a read-only check with the bot service token on dev and prod before release. | Orbit #444 | none | single source | Approved with that condition |
-| A8 | Hide bot data from the admin token: approved (same discussion as A7). | Orbit #493 | none | single source | One build thread for #444 and #493. A later note says both were closed as shipped by a release PR (#1464) |
+| A8 | Hide bot data from the admin token: approved (same discussion as A7). | Orbit #493 | none | single source | One build thread for #444 and #493. Both are closed Orbit issues. A later note says they shipped through release PR #1464, but #1464 is a **game**-repo release PR (merged 27 Oct), so the link to these Orbit issues is unconfirmed and deployment is unverified |
 | A9 | Plain-words rewording of the bot data-gap issues and doc headings: approved and done. | 15 issues and PRs; docs PR #1416 | none | single source | Done 26 Oct |
 | A10 | Close duplicates: Orbit #604, game #629, #639, Orbit #247. | Closed on the owner's word | none | single source | Done 26 Oct |
 | A11 | Keep game #1315 and ship it (an error that fired about 195 times in a week). General rule he added: found issues get fixed, not parked. | Game #1315 | none | single source | Build thread started |
-| A12 | Pins, media and artifacts in chat details: mock approved 26 Oct. | Game #1424 | none | single source | Built in later PRs (#1432 and the chat details stack); release state not read here |
+| A12 | Pins, media and artifacts in chat details: mock approved 26 Oct. | Game #1424 | none | single source | The note records later PRs (#1432 and the chat details stack); whether they merged or were released was not read here |
 
 He also wanted one question or mock at a time, each mock with a Problem, Question and Recommended block at the top.
 
@@ -34,12 +36,12 @@ He also wanted one question or mock at a time, each mock with a Problem, Questio
 |---|---|---|---|---|---|
 | B1 | 10 Oct | Remove the friend "house rules" (Ring became Invite). Remove the video length badge because it adds a third-party dependency. | none | single source | Stated as removed in the 10 Oct decisions page |
 | B2 | 14 Nov | Visiting Bricks stay **on** for existing universes too (the host switch stays). The call default stays as built. | none | single source | Owner threads named; migration default recorded |
-| B3 | 14 Nov | Phone checks: the owner tests on production later, with no paid device cloud. No 0.5.0 release without desktop watch and take-over working. "We cannot cap third parties" is no excuse: Universe caps all of its own spend. | none | single source | Release 0.5.0 later went out (see the history index) |
+| B3 | 14 Nov | Phone checks: the owner tests on production later, with no paid device cloud. No 0.5.0 release without desktop watch and take-over working. "We cannot cap third parties" is no excuse: Universe caps all of its own spend. | none | single source | The note records no result for the phone checks. A 0.5.0 release was published on GitHub on 24 Nov in both repos (a tag, not a deployment receipt, and not proof the condition was met) |
 | B4 | 27 Oct | One repo's deploy must **not** pause the other repo's progress. Gate only his production merge (Orbit before game), never develop merges or release preparation. | none | single source | Working rule at the time; the current process is the guide |
 | B5 | 28 Oct | No hotfix for the bot page freeze. The fix ships in the next game release. | none | single source | Done as stated |
 | B6 | 28 Oct | A small setting for "files in one artifact" was approved. The value is the owner's to set. | none | single source | Orbit issue #696, mock first |
 | B7 | 28 Oct | Close #1208 (a pin dropdown). The pin dropdown is removed by #1503. | none | single source | Closed as not planned |
-| B8 | 29 Oct | Audio picks B and steps C were chosen. For voice-note behaviour he picked the recommended option B. | none | single source | Built in #1583 and #1596 and merged by him 29 Oct, per the note |
+| B8 | 29 Oct | Audio picks B and steps C were chosen. For voice-note behaviour he picked the recommended option B. | none | single source | The note says it was built in #1583 and #1596 and merged by him on 29 Oct. Not re-checked, and no deployment receipt |
 | B9 | 29 Oct | **Rule:** any line or element a builder adds on its own goes to him as its own one-line question. A blanket "approved" on a mock does not cover extras. | none | single source | Related to D-13 (a tweak changes only what was asked) in `handbook/owner-directions.md` |
 | B10 | 5 Oct | Early-October rule: nothing built waits for a ship slot, and an open issue or security hole never blocks a feature deploy. (Superseded where the current guide differs.) | none | single source | History only |
 
