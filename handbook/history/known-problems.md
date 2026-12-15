@@ -25,8 +25,8 @@
 | P-12 | Artifact Publish button ("Published · Version N"), durable "was published" record and publish times were approved 31 Oct with no issue and no model. | 31 Oct | none found | n/a | 19 Nov note. Part of the later Publish work (Orbit #1089, closed, a "Publish round 2" PR) may cover a part. Unconfirmed. |
 | P-13 | A "New Bricks per hour" guard was in the mocks with no issue. | 19 Nov | none found | n/a | Single source. |
 | P-14 | Brick map sprite sheet, hop and extensible Bricks collection was mocked and liked on 6 Nov, never built, and nobody noticed. | 19 Nov | none found | n/a | Another thread was said to be building it on 19 Nov. Not re-checked. |
-| P-15 | Orbit container healthcheck cannot run because the image has no `curl`. "Healthy" is not proof. | 7 Dec | none found | n/a | Follow-up named in the note, not a blocker. See `handbook/engineering/branches-and-release.md` (PR #98). |
-| P-16 | The pool-metering code uses one global lock and a 10-connection database pool, so long row waits can stall metering for everyone. | 26 Nov | none found | n/a | A review lesson, not a known bug: see `handbook/engineering/orbit-review-lessons.md` (PR #98). |
+| P-15 | Orbit container healthcheck cannot run because the image has no `curl`. "Healthy" is not proof. | 7 Dec | none found | n/a | Follow-up named in the note, not a blocker. See `handbook/engineering/branches-and-release.md` (PR #103). |
+| P-16 | The pool-metering code uses one global lock and a 10-connection database pool, so long row waits can stall metering for everyone. | 26 Nov | none found | n/a | A review lesson, not a known bug: see `handbook/engineering/orbit-review-lessons.md` (PR #103). |
 | P-17 | One recorded CodeRabbit "learning" says not to require a production drain for older holds. The agent reversed and fixed that code and never retracted the learning. | 26 Nov | Orbit #961 | not read | Recommended: ask CodeRabbit to drop it. Not agreed. |
 
 ## B. Rows that look fixed now (kept so nobody re-files them)
@@ -38,7 +38,7 @@
 | F-03 | A key rename was missing from Orbit AI keys (Orbit #633). | Orbit #633 is a **closed issue**. The 28 Oct note says its work became Orbit PR #681. |
 | F-04 | Profile links should open in the game's Open here window (Orbit #550, game #1270 and #1273). | Orbit #550 is a closed issue (completed). The 14 Nov note says the earlier memory line "approved, not built" was stale. |
 | F-05 | Real computers on the provider (Orbit #946, game #2043) had no builder on 14 Nov. | Both PRs are **merged**. Release and verification are not read here. |
-| F-06 | "Pause now" for Instant Apps, Apps and computers (Orbit #984). | Orbit #984 is a **closed, unmerged** PR. The 19 Nov note says it was folded into Orbit #981. Not re-checked. |
+| F-06 | "Pause now" for Instant Apps, Apps and computers (Orbit #1034). | Orbit #1034 is a **closed, unmerged** PR. The 19 Nov note says it was folded into Orbit #1031. Not re-checked. |
 
 ## C. Pre-release audit of 0.5.0 (16 Nov): non-security findings only
 
