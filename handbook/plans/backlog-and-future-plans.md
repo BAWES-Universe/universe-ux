@@ -195,7 +195,7 @@ Rows that say "draw" or "redraw" must not start a fresh design. First read the r
 | PK-20 Goal checks pause | import IMP-04; proposal [#71](https://github.com/BAWES-Universe/universe-ux/issues/71) | real-email mock: awaiting redraw |
 | PK-14 Mention limit notice | decision [#49](https://github.com/BAWES-Universe/universe-ux/issues/49) (bot mentions) | notice mock not found: awaiting import |
 | PK-09 "Use my AI key" opens key setup | none found | mock awaiting import |
-| PK-05 Muse comparison ideas | none found in the repo | pictures and notes awaiting import |
+| PK-05 Muse comparison ideas | intake issues [#86](https://github.com/BAWES-Universe/universe-ux/issues/86) to [#94](https://github.com/BAWES-Universe/universe-ux/issues/94) (first chat, look change, share card, computer at rest, owner browsing, site address, activity outside chat, "how much left", what runs at once); [#85](https://github.com/BAWES-Universe/universe-ux/issues/85) covers the disappearing hello alongside #86. Use these, do not open duplicates | older mock pictures and notes awaiting import |
 
 ## 8. Epics outline (version 2 of 4 Dec; proposed, never filed, never confirmed row by row)
 
