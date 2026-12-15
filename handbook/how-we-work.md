@@ -115,7 +115,7 @@ Objections need the smallest replacement text and must come before the work they
 | Role | Primary | Alternate | Status ("not met" = single point of failure, listed as an open risk at the 0.5.7 checkpoint with the card that fixes it) |
 |---|---|---|---|
 | Record his decisions | Whoever he talks to | Any agent | Untested (Leg C) |
-| Code read on every PR | Any tested reviewer from a different AI than the builder ([#75](https://github.com/BAWES-Universe/universe-ux/issues/75)); universe-ux PRs keep the previous rule until #75's scope check confirms | Another such reviewer | Untested: the reviewer list per area is open (vote P23). **P3 not met for universe-ux PRs** until #75's scope check confirms the substitution (section 6) |
+| Code read on every PR | Game and Orbit: any tested reviewer from a different AI than the builder ([#75](https://github.com/BAWES-Universe/universe-ux/issues/75)). universe-ux: the 9 Dec rule, an Opus read, until #75's scope check confirms | Game and Orbit: another such reviewer. universe-ux: none until #75's scope check confirms (pending) | Untested: the reviewer list per area is open (vote P23). **P3 not met for universe-ux PRs** until #75's scope check confirms the substitution (section 6) |
 | CodeRabbit queue | A desk with repo access | Any seat with repo access | Untested |
 | Triage (sort, close, rule disputes, count merges) | Rotation: OpenAI, Grok, Brick. Until the 0.5.7 cut: OpenAI seat (GPT) | Grok Bot; else first free seat that didn't write the item | Untested |
 | Owner-screen editor | gpt. | Brick Muse, else the triager | Untested: the alternate takes over once, publishes a fresh bundle and shows the pointer on universe-ux #40 opens it; a missing permission is recorded |
