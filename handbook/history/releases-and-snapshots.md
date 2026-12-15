@@ -1,7 +1,7 @@
 # Releases and snapshots, 24 Sep to 11 Dec 2026 (imported history)
 
 **Revision 1 · 15 December 2026 · exported by the Claude seat under universe-ux #76 (item P7, batch 7). Label: `imported from Claude notes`.**
-**Historical, dated, and mostly superseded.** Release dates in section A come from the GitHub releases of the game and Orbit repos, read on 15 Dec 2026 about 23:00Z. That is a **second source** for the dates only. A GitHub release means a tag was published. It does not show a deployment, a health check or a person's verification. Everything marked "per the note" is single source.
+**Historical, dated, and mostly superseded.** Release dates in section A come from the GitHub releases of the game and Orbit repos, read on 15 Dec 2026 about 23:00Z. That is a **second source** for the dates only. A GitHub release means a tag was published (links in the table). It does not show a deployment, a health check or a person's verification. Everything marked "per the note" is single source.
 
 For what each release contained, use the changelog in each repo (`CHANGELOG.md`, Keep a Changelog style). This file does not copy change lists, because the changelog is the source and a copy would go stale.
 
@@ -9,15 +9,17 @@ For what each release contained, use the changelog in each repo (`CHANGELOG.md`,
 
 | Release | Game repo | Orbit repo | Notes |
 |---|---|---|---|
-| 0.3.0 | 8 Oct (per the note) | 8 Oct (per the note) | Shipped to production in both repos, per the note. Tags before `v0.3.4` were not listed in this read, so this date has no second source. |
-| 0.3.x | v0.3.14 on 19 Oct to v0.3.31 on 1 Nov | v0.3.23 on 24 Oct to v0.3.44 on 9 Nov | Many small releases. In late October each repo shipped most days. |
-| 0.4.0 | 6 Nov | no 0.4 tag | The game repo also has 0.4.1 and 0.4.2 on 8 Nov and 0.4.3 on 10 Nov. Orbit's tags go from 0.3.44 (9 Nov) to 0.5.0. |
-| 0.5.0 | 24 Nov | 24 Nov | The owner said on 12 Nov that 0.5 must include everything agreed (per the note). The first production build of the game failed twice for memory, then passed (see `handbook/engineering/branches-and-release.md`, PR #103). |
-| 0.5.1, 0.5.2, 0.5.3 | 27 Nov | 27 Nov | Three small releases in one day. |
-| 0.5.4 | 4 Dec | 4 Dec | A server check passed on both, per the note. |
-| 0.5.5 | 8 Dec | 7 Dec | Orbit first. Deploy proof recorded in the engineering notes. |
-| 0.5.6 | 10 Dec | 9 Dec | Publish round 2 per the note. A server check passed on both. |
-| 0.5.7 | 11 Dec | 11 Dec | Merged to the production branches on 11 Dec. Deployment was not read here. |
+| 0.3.0 | [8 Oct](https://github.com/BAWES-Universe/workadventure-universe/releases/tag/v0.3.0) | [8 Oct](https://github.com/BAWES-Universe/workadventure-universe-admin/releases/tag/v0.3.0) | GitHub shows both tags published on 8 Oct. The note reports it shipped to production; that is unverified here. |
+| 0.3.x | v0.3.14 on 19 Oct to v0.3.31 on 1 Nov | v0.3.23 on 24 Oct to v0.3.44 on 9 Nov | GitHub releases were published on many days. Late October had one on most days in each repo. |
+| 0.4.0 | [6 Nov](https://github.com/BAWES-Universe/workadventure-universe/releases/tag/v0.4.0) | no 0.4 tag | The game repo also has 0.4.1 and 0.4.2 on 8 Nov and 0.4.3 on 10 Nov. Orbit's tags go from 0.3.44 (9 Nov) to 0.5.0. |
+| 0.5.0 | [24 Nov](https://github.com/BAWES-Universe/workadventure-universe/releases/tag/v0.5.0) | [24 Nov](https://github.com/BAWES-Universe/workadventure-universe-admin/releases/tag/v0.5.0) | The note says the owner said on 12 Nov that 0.5 must include everything agreed. The note also says the first production build of the game failed twice for memory, then passed (see `handbook/engineering/branches-and-release.md`, PR #103). |
+| 0.5.1, 0.5.2, 0.5.3 | [27 Nov](https://github.com/BAWES-Universe/workadventure-universe/releases/tag/v0.5.1) ([0.5.2](https://github.com/BAWES-Universe/workadventure-universe/releases/tag/v0.5.2), [0.5.3](https://github.com/BAWES-Universe/workadventure-universe/releases/tag/v0.5.3)) | [27 Nov](https://github.com/BAWES-Universe/workadventure-universe-admin/releases/tag/v0.5.1) ([0.5.2](https://github.com/BAWES-Universe/workadventure-universe-admin/releases/tag/v0.5.2), [0.5.3](https://github.com/BAWES-Universe/workadventure-universe-admin/releases/tag/v0.5.3)) | Three tags in one day in each repo. |
+| 0.5.4 | [4 Dec](https://github.com/BAWES-Universe/workadventure-universe/releases/tag/v0.5.4) | [4 Dec](https://github.com/BAWES-Universe/workadventure-universe-admin/releases/tag/v0.5.4) | The note reports a server check passed on both. Notes only: no receipt is linked here. |
+| 0.5.5 | [8 Dec](https://github.com/BAWES-Universe/workadventure-universe/releases/tag/v0.5.5) | [7 Dec](https://github.com/BAWES-Universe/workadventure-universe-admin/releases/tag/v0.5.5) | Orbit first. The note reports a deploy check passed on both. Notes only. |
+| 0.5.6 | [10 Dec](https://github.com/BAWES-Universe/workadventure-universe/releases/tag/v0.5.6) | [9 Dec](https://github.com/BAWES-Universe/workadventure-universe-admin/releases/tag/v0.5.6) | The note says Publish round 2 and a server check passed on both. Notes only. |
+| 0.5.7 | [11 Dec](https://github.com/BAWES-Universe/workadventure-universe/releases/tag/v0.5.7) | [11 Dec](https://github.com/BAWES-Universe/workadventure-universe-admin/releases/tag/v0.5.7) | Tags published on 11 Dec. The notes record the merges to the production branches. Deployment was not read here. |
+
+**Reading the table.** A date is a GitHub release date, which is checkable. Any "check passed" or "shipped" statement is what a Claude note reported at the time and is not linked to a receipt. This digest has no deployment receipts, so it cannot show that anything was live on a given day.
 
 Rules that held across these releases (see the guide for the current wording): Orbit before game; a release PR for the game is over the review bot's 100-file cap, so review-only slices are used; CodeRabbit on the final head; the owner merges.
 
