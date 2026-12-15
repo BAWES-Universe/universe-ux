@@ -59,7 +59,7 @@ Where the only evidence is commit ancestry, a row says **"on production branch; 
 | File-handoff differences from the mock (three separate choices, with the screens) | his choice | guide section 11 step 5 |
 | Old review-only stacks from November | his one-line answer | they close only on his word (guide section 3 step 2b) |
 | Publication note | his choice | guide section 5 |
-| Reviewer question (A/B/C) | **recorded 15 Dec as [decision #75](https://github.com/BAWES-Universe/universe-ux/issues/75), owner-channel record [added](https://github.com/BAWES-Universe/universe-ux/issues/75#issuecomment-7742004084); independent check open (universe-ux scope pending)** | Khalid answered "Yes, any qualified AI" on 11 Dec 12:59Z. It was recorded late, which kept the guide naming Opus while Claude was out. Guide sections 1.3, 6 and 9 updated in the same PR |
+| Reviewer question (A/B/C) | **recorded 15 Dec as [decision #75](https://github.com/BAWES-Universe/universe-ux/issues/75), owner-channel record [added](https://github.com/BAWES-Universe/universe-ux/issues/75#issuecomment-7742004084); independent check open (it may confirm the universe-ux reading in guide section 6)** | Khalid answered "Yes, any qualified AI" on 11 Dec 12:59Z. It was recorded late, which kept the guide naming Opus while Claude was out. Guide sections 1.3, 6 and 9 updated in the same PR |
 
 ux #40 step 4 (the Sentry answer) is **done, not asked**: his 9 Dec order retired Sentry PR review (cleared at step 1). Runtime Sentry monitoring stays.
 
