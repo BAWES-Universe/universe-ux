@@ -1,8 +1,8 @@
 # Approvals index (generated)
 
-Generated at 2026-12-11T13:14Z by `tools/generate-approvals.mjs` from the issues labelled `decision` in BAWES-Universe/universe-ux. **Do not edit by hand**: run `npm run approvals`. This file is a navigation index only (decision ID, title, issue link). Status, verification, and corrections stay on the decision issue, which is the record (guide section 2 and section 5).
+Generated at 2026-12-15T16:21:42Z by `tools/generate-approvals.mjs` from the issues labelled `decision` in BAWES-Universe/universe-ux. **Do not edit by hand**: run `npm run approvals`. This file is a navigation index only (decision ID, title, issue link). Status, verification, and corrections stay on the decision issue, which is the record (guide section 2 and section 5).
 
-Decisions: 12.
+Decisions: 13.
 
 | Decision ID | What | Issue |
 |---|---|---|
@@ -17,4 +17,5 @@ Decisions: 12.
 | `DEC-2026-12-10-failed-delete-look` | Failed delete look | [#46](https://github.com/BAWES-Universe/universe-ux/issues/46) |
 | `DEC-2026-12-10-github-permission-card` | GitHub "App won't let it in" card + workflow ask | [#51](https://github.com/BAWES-Universe/universe-ux/issues/51) |
 | `DEC-2026-12-10-multi-file-block` | Multi-file tiled block | [#45](https://github.com/BAWES-Universe/universe-ux/issues/45) |
+| `DEC-2026-12-11-code-read-any-qualified-ai` | any qualified AI may do the code read | [#75](https://github.com/BAWES-Universe/universe-ux/issues/75) |
 | `DEC-apps-list-infinite-scroll` | Apps list keeps infinite scroll, items moved above the list | [#56](https://github.com/BAWES-Universe/universe-ux/issues/56) |

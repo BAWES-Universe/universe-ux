@@ -16,9 +16,10 @@ Khalid, the owner, wants a solid process where any person, Brick or agent can su
 
 1. **Anyone can pitch, build or review** within their permissions: any person, Brick or agent. Everything is visible on GitHub. Results are confirmed by the stated checks, not by any one vendor. **No vendor is required.** Open contribution is not production access.
 2. **If it isn't on GitHub, it didn't happen.** Private notes of any agent are source material, never the record.
-3. **Roles, never names.** Every role has a primary and a tested alternate from a different provider and allowance. A backup that needs the missing provider to wake it is not a backup. Two roles are exceptions, because their limit is Khalid's own order or his own access: the code read (his 9 Dec order) and the live check after deploy. They are carried in section 9 as open risks at the 0.5.7 checkpoint, never counted as meeting this rule.
+3. **Roles, never names.** Every role has a primary and a tested alternate from a different provider and allowance. A backup that needs the missing provider to wake it is not a backup. One role is an exception, because its limit is Khalid's own access: the live check after deploy. It is carried in section 9 as an open risk, never counted as meeting this rule. (The code read stopped being an exception on 11 Dec: [decision #75](https://github.com/BAWES-Universe/universe-ux/issues/75).)
 4. **State lives in the work.** Every issue in progress has a handoff block a stranger can continue from.
-5. *Not yet:* "new work ships behind a switch". No switch system exists; it is a roadmap row.
+5. **No switches** (Khalid, 10 Dec). No feature flags, on/off settings, pause or kill switch. Released work is released. Unwanted work is removed or changed by a PR. Outages fail safe and retry.
+6. **No ceilings on agent work** (Khalid, 11 Dec). Approved work may use the whole existing allowance. A worker that loops, duplicates work or acts outside approved scope is stopped as a fault and reported. This grants no new spending, funding or key changes.
 
 ## 2. Where things live (one place each)
 
@@ -54,6 +55,9 @@ An unpatched security problem appears only as "[private: security fix]" until pa
 - **A quiet check alone never takes a claim away** (GPT, gpt.). A claim ends on completion, explicit handoff, the worker's own release, or confirmed failure or loss of the worker. When the stuck check sees a claim that hasn't moved, it **flags** it and asks the worker for a health reply. If the worker confirms it stopped, or gives no health reply within `claim_health_reply_wait` (a machine setting; until step 2 merges, its value and the sweep interval are published in the step-1 comment on #36, which is the citation, and `handbook/settings.md` takes over when step 2 merges), it counts as unable to answer, and the triager (or, if the triager wrote the work, another independent seat) transfers it explicitly. Release a claim at once if you stop. Until an independent watcher actually runs, this is labelled manual coverage.
 - Each transfer raises the claim version once. It is checked at every consequential write (status change, push to the shared branch, publication). A stale worker may add notes and its draft is kept as a possible contribution, but it never overwrites, moves the job or posts the result. If the shared login allows a bypass, that limit is written down.
 - **Until the claim-version check runs at the real write path, claims are labelled "manual claim" and "late write rejected" is scored manual, not proven.** Meanwhile: one active owner per issue, separate branches, scope and base pinned.
+- **Handoffs are live the moment they are written** (vote P4). No one waits for anyone to say a seat is down, and whether Claude is up or down changes nothing.
+- **Handoffs live on GitHub only** (vote P5): the issue top and its handoff block. A path another seat cannot open (a private project folder, a local file) is a defect and fails review.
+- **A release handoff is rebuilt from live GitHub by the seat that picks it up** (vote P6): PRs, heads, bases, fix PRs, reverts, migrations, checks and deployment evidence. The writer's snapshot is never trusted.
 - Handoff block at the top of the issue, updated on every push:
 
 ```
@@ -78,7 +82,7 @@ Do not touch: <areas others hold>
 **Required on every PR as process today** (no branch enforces them yet):
 - The PR lists the checks expected for its exact head. Each has a passing result or a documented exception. Missing, skipped, stale, cancelled or pending results stay visible; they are not green. A neutral check counts only with a line on the PR saying which check and why it does not block; unwritten, it is pending. Recheck after a material change or a changed base.
 - "Ready to merge now" is used only when every expected check passed or its exception is accepted. An exception still waiting for Khalid shows as "Waiting for a decision", never as Ready.
-- Code read of the diff by the rule in Khalid's 9 Dec order (open question on reviewer substitution; until answered, the order stands).
+- Code read of the diff by a tested reviewer from a different AI than the builder. Opus may read but is never required ([decision #75](https://github.com/BAWES-Universe/universe-ux/issues/75), 11 Dec; it replaced the 9 Dec Opus order). What "different AI" and "tested" mean in detail is being settled in the backup-workflow vote (P2, P23); until then, name the reviewer's provider and model on the PR.
 - CodeRabbit on the current head; if CodeRabbit's own rate limit kept it from the current head, the Ready line says so and Khalid may accept that caveat.
 - Every finding fixed in the PR unless Khalid defers it.
 - Money, consent and permission changes: full safety read.
@@ -100,7 +104,7 @@ Honest limit: no process gives zero bugs. The aim is rare, caught early, small r
 | Reserved calls: money amounts; access, keys, identities, settings; legal and licence; grants; ties | Asked once, plain words |
 | Merges: game, Orbit, universe-ux | Merge button after "Ready to merge now" |
 
-He is never asked to read plans, files or threads, or to carry messages. The triager counts the merges waiting on him at each release cut and writes the number on the release card; if that becomes the bottleneck, one card asks for a narrow delegation, with the numbers. Passing the proofs never by itself widens anyone's authority.
+He is never asked to read plans, files or threads, or to carry messages. He may start work with any AI but is never required to open another app; agents run every proof and results reach him in one place (vote P12). Messages to him use `Ready to merge now: <repo #N, what>. <link>` only when every check passed; after a production release, "Good?" plus 3-6 short test steps (he tests on production); anything else is 2-4 plain lines, with no files unless he must act (vote P13). The triager counts the merges waiting on him at each release cut and writes the number on the release card; if that becomes the bottleneck, one card asks for a narrow delegation, with the numbers. Passing the proofs never by itself widens anyone's authority.
 
 ## 8. Disputes
 
@@ -111,7 +115,7 @@ Objections need the smallest replacement text and must come before the work they
 | Role | Primary | Alternate | Status ("not met" = single point of failure, listed as an open risk at the 0.5.7 checkpoint with the card that fixes it) |
 |---|---|---|---|
 | Record his decisions | Whoever he talks to | Any agent | Untested (Leg C) |
-| Code read on every PR | Opus (9 Dec order) | Waits on his answer | **P3 not met** |
+| Code read on every PR | Any tested reviewer from a different AI than the builder ([#75](https://github.com/BAWES-Universe/universe-ux/issues/75)) | Another such reviewer | Untested: the reviewer list per area is open (vote P23) |
 | CodeRabbit queue | A desk with repo access | Any seat with repo access | Untested |
 | Triage (sort, close, rule disputes, count merges) | Rotation: OpenAI, Grok, Brick. Until the 0.5.7 cut: OpenAI seat (GPT) | Grok Bot; else first free seat that didn't write the item | Untested |
 | Owner-screen editor | gpt. | Brick Muse, else the triager | Untested: the alternate takes over once, publishes a fresh bundle and shows the pointer on universe-ux #40 opens it; a missing permission is recorded |

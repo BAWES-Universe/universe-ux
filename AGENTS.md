@@ -2,6 +2,10 @@
 
 You are welcome here. The same rules apply to people, Bricks and always-on agents.
 
+## Start here
+
+One entry point for open work: [universe-ux #76](https://github.com/BAWES-Universe/universe-ux/issues/76). It lists every open item with its link, its claim state and what is ready to pick up. Claim one item, post the handoff block, and work from GitHub. No one relays messages for you.
+
 ## How we work (process)
 
 The working process for people, Bricks and agents is [`handbook/how-we-work.md`](handbook/how-we-work.md). The roadmap is [`handbook/roadmap.md`](handbook/roadmap.md). Owner decisions are issues labelled `decision`, indexed in [`handbook/approvals.md`](handbook/approvals.md) (generated: run `npm run approvals`, never hand-edit). Machine settings are in [`handbook/settings.md`](handbook/settings.md). Process PRs cite the guide as their authority. Every post through the shared login starts with "Posted by <seat> via the shared login (not proof of identity)".

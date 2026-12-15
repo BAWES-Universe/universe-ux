@@ -59,7 +59,7 @@ Where the only evidence is commit ancestry, a row says **"on production branch; 
 | File-handoff differences from the mock (three separate choices, with the screens) | his choice | guide section 11 step 5 |
 | Old review-only stacks from November | his one-line answer | they close only on his word (guide section 3 step 2b) |
 | Publication note | his choice | guide section 5 |
-| Reviewer question (A/B/C) | **claimed answered 11 Dec 13:00Z — unverified in this read** | the claim is that any qualified AI may do the code read. This snapshot links no canonical evidence for that 13:00Z decision and does not state its scope, so the row stays unverified and closes nothing. What it would mean for the Opus rule still printed in ux #58 is not settled here: #67 is a reconciliation, not a policy amendment |
+| Reviewer question (A/B/C) | **recorded 15 Dec as [decision #75](https://github.com/BAWES-Universe/universe-ux/issues/75); independent check open** | Khalid answered "Yes, any qualified AI" on 11 Dec 12:59Z. It was recorded late, which kept the guide naming Opus while Claude was out. Guide sections 1.3, 6 and 9 updated in the same PR |
 
 ux #40 step 4 (the Sentry answer) is **done, not asked**: his 9 Dec order retired Sentry PR review (cleared at step 1). Runtime Sentry monitoring stays.
 
