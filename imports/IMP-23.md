@@ -9,7 +9,7 @@ built: "A GitHub release shows a published tag only. Deployment, health and veri
 disposition: "Exported 15 Dec 2026 as handbook/history/releases-and-snapshots.md and handbook/history/index.md, label `imported from Claude notes` (universe-ux #76, item P7, batch 7). About 39 superseded snapshots are not exported individually; the file says so."
 records: "handbook/history/releases-and-snapshots.md, handbook/history/index.md"
 scanned: "2026-12-15"
-carried_open: "The 39 unexported snapshots. Per-release change lists (the repos' changelogs hold them). The 0.3.0 date and per-release deploy checks are single source."
+carried_open: "The 39 unexported snapshots. Per-release change lists (the repos' changelogs hold them). Per-release deploy checks are note-only: no deployment receipts are linked."
 withheld:
   - "Security rounds and notes (private until fixed). Access and infrastructure details."
   - "Chat text, mood, tester names, account details, money figures; Claude-side links and session ids."
