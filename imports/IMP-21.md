@@ -11,7 +11,7 @@ records: "handbook/history/known-problems.md"
 scanned: "2026-12-15"
 carried_open: "Rows with no issue ('none found') need a claimant to open or reuse one. Several rows say 'unknown' for the state of a fix."
 withheld:
-  - "All security notes. Findings 5 to 11 of the 16 Nov 0.5.0 audit: details of an unpatched security problem stay private."
+  - "All security notes. All 11 findings of the 16 Nov 0.5.0 audit: access-related detail is not cleared for this repository."
   - "Chat text, mood notes, tester names, account details, money figures."
   - "Claude-side links, session ids, folder paths."
 ---
