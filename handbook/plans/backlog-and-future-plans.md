@@ -42,7 +42,7 @@ Source: the 10 Dec listed list `parked-items.md` (rows PK-01 to PK-105, written 
 | PK-31, PK-32, PK-43 | game #1089, #750 and #2007 exist and are open |
 | PK-52 | Orbit #1075 merged (stage 1) |
 | PK-60 | the universe-ux repo is AGPL v3; the game and Orbit licence files were not read in this export |
-| PK-100 to PK-104 | `handbook/roadmap.md` "Parked by him" lists new app, Brick teamwork, GPU/desktop and hosting computers, creative software, companion device, partnerships |
+| PK-100 to PK-103 (PK-104, the roles redesign, is not on the roadmap: single source) | `handbook/roadmap.md` "Parked by him" lists new app, Brick teamwork, GPU/desktop and hosting computers, creative software, companion device, partnerships |
 
 ---
 
@@ -95,7 +95,7 @@ These are already on, or belong on, the next bundled Decide card (import source 
 
 | ID | Item | Plan lives | Agreed so far | First piece (no answer needed) | Model | His question |
 |---|---|---|---|---|---|---|
-| PK-40 | **Brick teamwork as peers** (Bricks ask each other on work cards, no leader) | claude-folder:brick-teamwork-8-dec/brick-teamwork-agreed-v2-3.md + summary | AGREED v2.3 by GPT, gpt., auditor; **his word 8 Dec: backlog, revisit after release, consensus first, simple**. 0.5.6 has shipped since | One Today-vs-Proposed comparison on ux.bawes.net (no build); then Part A no-spend test on 2 test Bricks | Design | Money/consent: Part B real replies yes; other-owner volume (B6); teamwork spending ceiling (no amount from us) |
+| PK-40 | **Brick teamwork as peers** (Bricks ask each other on work cards, no leader) | claude-folder:brick-teamwork-8-dec/brick-teamwork-agreed-v2-3.md + summary | AGREED v2.3 by GPT, gpt., auditor; **his word 8 Dec: backlog, revisit after release, consensus first, simple**. 0.5.6 is merged to the production branches since (deployment and live checks not read here, so "shipped" is unverified); this row stays held until the 0.5.7 live milestone is verified | One Today-vs-Proposed comparison on ux.bawes.net (no build); then Part A no-spend test on 2 test Bricks | Design | Money/consent: Part B real replies yes; other-owner volume (B6); teamwork spending ceiling (no amount from us) |
 | PK-41 | **A Brick hands over when it is deleted** (history, lessons, summary, goodbyes, revive) | claude-folder:handover-28-nov/universe-handover.md §7.6; claude-folder:brick-to-brick-1-dec/design.md §3 | His requirement 28 Nov; not designed further | Design + mock (consent/privacy read) | Design/review | none until the mock |
 | PK-42 | **Logs and errors agents can read** (Sentry tags area/step/code, Orbit console capture, voice worker Sentry) | claude-folder:observability-4-dec/plan.md (v4/v5) | Agreed with reviewers 4 Dec. **His word 4 Dec 10:20 PM: no builds, he reviews the mocks first** | Put the compare page on ux.bawes.net so he can review | Design | "Start the invisible logging part now?" (it holds by his word until he answers) |
 | PK-43 | **Quests V1: Welcome tour** (3 stop kinds; V2 hosts make quests by saying it; V3 badges) | claude-folder:quests-brainstorm/, a Claude-side mock, game #2007, old epic #508 | Moved after 0.5.0 **by Claude's call** (16 Nov), not his word; live site already describes Quests as live | Refresh #2007 to the V1/V2/V3 split and check mock Part 19 against today's screens | Design | none |
@@ -156,7 +156,7 @@ These are already on, or belong on, the next bundled Decide card (import source 
 | Flag | What happened | Now |
 |---|---|---|
 | F-1 | **Quests** moved "after 0.5.0" by Claude's own call (16 Nov), then listed as "after 0.5.x"; never brought back | PK-43 listed |
-| F-2 | **Stage help #1089, privacy policy, linked billing + licence, website pass, Discover, Quests** listed by the coordinator as "after 0.5.x" with no date and no owner; 0.5.x has shipped six times since | Each is a row here (PK-31, PK-62, PK-61, PK-60, PK-57, PK-02, PK-43) |
+| F-2 | **Stage help #1089, privacy policy, linked billing + licence, website pass, Discover, Quests** listed by the coordinator as "after 0.5.x" with no date and no owner; 0.5.x releases (0.5.3 to 0.5.7 seen) have merged to the production branches since (merged is not shipped; live checks were not read here) | Each is a row here (PK-31, PK-62, PK-61, PK-60, PK-57, PK-02, PK-43) |
 | F-3 | **Discover decision-model review** dropped from the 2 Dec mock and plans (his 31 Oct ask) | Found 8 Dec and restored (PK-02) |
 | F-4 | **Short, plain Brick answers** built locally on 2 Dec and lost with the container | PK-29 |
 | F-5 | **Orbit IA, friends' home, custom uploads redesign** paused until v0.3.0 and never re-surfaced | PK-55 |
@@ -170,7 +170,7 @@ These are already on, or belong on, the next bundled Decide card (import source 
 
 | ID | Item | Plain question | Why it is his |
 |---|---|---|---|
-| PK-60 | Licence | "Add the AGPL v3 licence file to the game, Orbit and universe-ux repos now?" (first piece anyone can do: check the upstream WorkAdventure licence terms and list what must stay) | Legal and licence |
+| PK-60 | Licence | "Add the AGPL v3 licence file to the game and Orbit repos now?" The universe-ux repo already has one (`LICENSE`); the game and Orbit licence files were not checked in this export. (First piece anyone can do: read those two files and check the upstream WorkAdventure licence terms, and list what must stay) | Legal and licence |
 | PK-61 | Linked billing for AI providers (Anthropic linked billing beta) | "Turn on linked billing for Universe's Anthropic account?" | Money and access |
 | PK-62 | Privacy policy | "Publish a privacy policy written from what the product really stores?" (first piece anyone can do: a fact list from the bot data review, memory note bot-data-protection-review) | Legal |
 | PK-63 | PostHog "Discard client IP" | "Turn on Discard client IP in PostHog?" | Settings |

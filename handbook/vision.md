@@ -45,7 +45,7 @@ Marketing and demos come from real Bricks doing real work.
 | Discover and team Library | Under way: [Orbit #1097](https://github.com/BAWES-Universe/workadventure-universe-admin/pull/1097) and [Orbit #1099](https://github.com/BAWES-Universe/workadventure-universe-admin/pull/1099) are open |
 | Brick reliability | Many fixes in flight; the ready rows are on #76 (files, two answers, alerts, approvals, Stop dialog, tool order) |
 | Limits | The owner sets every limit; the inventory of hard-coded caps is [Orbit #1117](https://github.com/BAWES-Universe/workadventure-universe-admin/issues/1117) |
-| Licence | The universe-ux repo is AGPL v3. The game and Orbit licence files are unchanged, and the change is reserved for the owner (PK-60) |
+| Licence | The universe-ux repo is AGPL v3. The game and Orbit licence files were **not checked** in this export; any change is reserved for the owner (PK-60) |
 
 ## What would change this page
 

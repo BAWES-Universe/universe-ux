@@ -5,7 +5,7 @@ pack: "Claude project folder: parked-items-10-dec (parked-items.md, inventory.md
 revision: "List of 10 Dec 2026, rechecked against GitHub on 15 Dec 2026 about 19:30Z"
 maturity: "Rows are `idea`, `pitched`, `mocked` or `recorded as approved` (single source). Nothing is built because it is listed."
 authority: "The owner for every row. Approval lives on `decision` issues."
-built: "Not built, except where a row names a merged PR."
+built: "Not built, except the scope a named merged PR covers. A merge does not establish release or verification; those are recorded separately, and unconfirmed scope (for example PK-10 steps 3-4) stays unconfirmed."
 disposition: "Exported 15 Dec 2026 as handbook/plans/backlog-and-future-plans.md and handbook/vision.md (universe-ux #76, item P7, batch 2), label `imported from Claude notes`."
 records: "handbook/plans/backlog-and-future-plans.md PK-01 to PK-105 and F-1 to F-10; handbook/vision.md"
 scanned: "2026-12-15"
@@ -26,7 +26,8 @@ Four separate facts, as the decision record requires:
 
 - **Maturity:** `idea`, `pitched`, `mocked` or `recorded as approved` (single source). Nothing is built because it is listed.
 - **Authority:** The owner for every row.
-- **Built, released, verified:** Not built, except where a row names a merged PR.
+- **Built:** Not built, except the scope that a named merged PR covers. Unconfirmed scope (for example PK-10 steps 3-4) stays unconfirmed.
+- **Released and verified:** Not established by a merge. Each is recorded separately, and none was read in this export.
 - **Carried open:** Rows marked state unverified need a GitHub check; the epics outline was never filed.
 
 **Disposition:** Exported 15 Dec 2026 as `handbook/plans/backlog-and-future-plans.md` and `handbook/vision.md` (universe-ux #76, item P7, batch 2), label `imported from Claude notes`.
