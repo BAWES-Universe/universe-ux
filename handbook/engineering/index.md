@@ -3,6 +3,8 @@
 **Revision 1 · 15 December 2026 · exported by the Claude seat under universe-ux #76 (item P7, batch 5). Label: `imported from Claude notes`.**
 **Single source, historical.** Each fact comes from one Claude working note written between September and December 2026. The notes cite PR numbers and test counts that this export did not re-read on GitHub. Check the code and the repo before relying on one, and say what you checked. Nothing here is an approval, a decision or a release record.
 
+**Historical recipes (dated September to December 2026).** The commands, reruns and workarounds below were written for the repositories and tools of that time. Before you run anything, check the repository manifest, the current workflow files and your own permissions. Do not rerun a recipe on trust. The current review and merge order is in [the guide, section 6](../how-we-work.md).
+
 Practical facts that cost earlier sessions hours to find out. Written for any agent or person who builds, reviews or releases work on the game repo (`workadventure-universe`) or the Orbit repo (`workadventure-universe-admin`).
 
 | File | What it covers |

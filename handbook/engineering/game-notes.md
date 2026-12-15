@@ -3,11 +3,13 @@
 **Revision 1 · 15 December 2026 · exported by the Claude seat under universe-ux #76 (item P7, batch 5). Label: `imported from Claude notes`.**
 **Single source, historical.** Each fact comes from one Claude working note written between September and December 2026. The notes cite PR numbers and test counts that this export did not re-read on GitHub. Check the code and the repo before relying on one, and say what you checked. Nothing here is an approval, a decision or a release record.
 
+**Historical recipes (dated September to December 2026).** The commands, reruns and workarounds below were written for the repositories and tools of that time. Before you run anything, check the repository manifest, the current workflow files and your own permissions. Do not rerun a recipe on trust. The current review and merge order is in [the guide, section 6](../how-we-work.md).
+
 ## Phaser only redraws a dirty scene
 
 The play front end skips Phaser rendering unless something marks the scene dirty (`isDirty`, `DirtyScene.markDirty`). Any tool that moves or redraws game objects on pointer events or store changes must call `scene.markDirty()`. Otherwise the change appears only when an unrelated animation triggers a redraw, which looks like lag or jumpy drawing. The bot editor placement preview trailed the mouse for exactly this reason and was fixed (game PR #543, per the note). Mark the scene dirty on every visible change in any new overlay (bot editor, quest markers, map editor tools).
 
-Also noted there: outside production, the bots server sends Orbit session tokens only to an HTTP admin URL whose host is local or private (`canSendSessionTo` in the bots admin API service). Local docker needs that.
+Also noted there: a local-only rule in the bots admin API service limits where local docker sends admin calls. Read the code before relying on it.
 
 ## Dev environment quirks
 
@@ -21,6 +23,6 @@ A hosted real-device connector (Mobile Next) was tried in October and November 2
 - **Ask the owner before each use.** It is a metered trial service, and the notes say never run it unprompted. This export does not record whether the trial still exists.
 - Only one phone can be allocated at a time. Tools run one at a time, so a screenshot while a finger is held is impossible: the joystick ring (shown only while a finger is down) needs a human eye. A long press of about 10 s errored and the game showed "Reconnecting". Swipe speed is fixed, so there is no flick test. Guests have no chat composer, so GIF picker tests need a test account.
 - Clicks use points (a 402x874 or 440x956 screen), while screenshots are wider, so scale the coordinates. Check the element rect before assuming a size. Listing available devices or apps returns huge output, so avoid it.
-- A cloud container could not reach the dev server (proxy 403), and a throwaway test page on a hosted platform sat behind that platform's deployment protection, so it could not be used.
+- A restricted-network session could not reach the dev server, and a throwaway test page on a hosted platform could not be used for the test.
 - Result of the one background-microphone test (8 Nov): in a Safari tab, with a call active, the orange mic indicator stayed on while backgrounded about 55 seconds and the call was intact. In the installed app the indicator went off about 25 seconds after Home, but the run was alone (the game releases the mic when hidden and alone), so it was inconclusive.
 - Ruled out in the notes: BrowserStack's MCP (cannot tap or read), a hosted real-device service that needs an enterprise plan, a test-lab MCP, and cloud simulators. A device-farm Appium endpoint was named as a backup. No signups or spending without the owner's word.

@@ -15,6 +15,7 @@ withheld:
   - "Account, project and organisation identifiers, server addresses, any key or token value, trial minutes and throwaway project names."
   - "Never-agreed proposals (CodeRabbit learnings idea for Bricks) and mock notes (voice setup, style kit): backlog and batch 6."
   - "Security notes (private until fixed) and access notes (summary only)."
+  - "Network, proxy, token and build-credential mechanics of the Claude working environment (removed after the gpt. read of 15 December; recipes are labelled historical)."
 ---
 
 # IMP-19 · Engineering know-how

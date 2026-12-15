@@ -3,13 +3,15 @@
 **Revision 1 · 15 December 2026 · exported by the Claude seat under universe-ux #76 (item P7, batch 5). Label: `imported from Claude notes`.**
 **Single source, historical.** Each fact comes from one Claude working note written between September and December 2026. The notes cite PR numbers and test counts that this export did not re-read on GitHub. Check the code and the repo before relying on one, and say what you checked. Nothing here is an approval, a decision or a release record.
 
+**Historical recipes (dated September to December 2026).** The commands, reruns and workarounds below were written for the repositories and tools of that time. Before you run anything, check the repository manifest, the current workflow files and your own permissions. Do not rerun a recipe on trust. The current review and merge order is in [the guide, section 6](../how-we-work.md).
+
 Replace every `<placeholder>` yourself. Use throwaway local databases and local test credentials only.
 
 ## Game repo (`workadventure-universe`)
 
 - Work branches off `universe-develop`, which people call "develop". The default branch is `universe` (see [branches-and-release.md](branches-and-release.md)).
 - Install: `npm ci --ignore-scripts` at the repo root, and again in `messages/`.
-- **Protobuf output.** The `grpc-tools` binary download is blocked in cloud containers (403). Workaround that earlier sessions verified:
+- **Protobuf output.** The `grpc-tools` binary download can be blocked in restricted networks. A workaround that earlier sessions used (verify before use):
   1. `cd messages && npm ci --ignore-scripts`
   2. `python3 -m pip install grpcio-tools`
   3. `python3 -m grpc_tools.protoc --plugin=protoc-gen-ts_proto=./node_modules/.bin/protoc-gen-ts_proto --ts_proto_out=../libs/messages/src/ts-proto-generated --ts_proto_opt=outputServices=grpc-js --ts_proto_opt=oneof=unions --ts_proto_opt=esModuleInterop=true -I ./protos protos/*.proto`
@@ -53,7 +55,7 @@ The full stack can run in a container: maps (http-server), back (tsx), pusher (t
 - Vite dev serves assets under 4 KB as separate files, while the production build inlines them. Import modules before going offline in a test. The gateway must send real MIME types for sub-paths.
 - iPhone emulation: override `navigator.platform` to "iPhone" to switch on the iOS-only viewport guard.
 - To see a real chat bubble without Matrix, build `MatrixChatMessage` objects from fake events in the page. Import the modules by the exact URLs the app loaded (after a hot update vite adds `?t=`, and a plain import gives a second, empty manager). To compare old and new code use `git checkout origin/universe-develop -- <files>`, because stash does nothing on committed work.
-- The real dev server is unreachable from cloud containers (proxy 403), so a cloud session cannot test against it.
+- A restricted-network session may not be able to reach a shared dev server, so check that before planning a test against it.
 - Setup from scratch took about 15 minutes. The scripts are in the Claude project folder, not yet public.
 
 ## The Brick take-over screen

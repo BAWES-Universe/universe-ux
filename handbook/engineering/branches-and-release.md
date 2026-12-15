@@ -3,14 +3,16 @@
 **Revision 1 · 15 December 2026 · exported by the Claude seat under universe-ux #76 (item P7, batch 5). Label: `imported from Claude notes`.**
 **Single source, historical.** Each fact comes from one Claude working note written between September and December 2026. The notes cite PR numbers and test counts that this export did not re-read on GitHub. Check the code and the repo before relying on one, and say what you checked. Nothing here is an approval, a decision or a release record.
 
-**Where these rules sit.** The guide (`handbook/how-we-work.md`) and the roadmap are current. Where this file disagrees with them, they win. In particular, the October dev-train rules below were written for a different phase and are history, not a process to restart.
+**Historical recipes (dated September to December 2026).** The commands, reruns and workarounds below were written for the repositories and tools of that time. Before you run anything, check the repository manifest, the current workflow files and your own permissions. Do not rerun a recipe on trust. The current review and merge order is in [the guide, section 6](../how-we-work.md).
+
+**Where these rules sit.** The guide ([`handbook/how-we-work.md`](../how-we-work.md), section 6 for the review order) and the roadmap are current. Where this file disagrees with them, they win. In particular, the October dev-train rules below were written for a different phase and are history, not a process to restart.
 
 ## Which branch work lands on
 
 - **Game repo.** There is no `develop` branch. "Into develop" means `universe-develop`. The default branch is `universe`, and production deploys from it. Base fix branches and PRs on `origin/universe-develop`.
 - **Orbit repo.** `develop` is the integration branch and `main` is the release branch. Feature PRs target `develop`.
 - Both integration branches are protected. Use small PRs, not direct pushes.
-- Thread sessions in the project could not create repositories or change repository settings (403: sessions are bound to their configured repositories). The owner or an organisation owner creates an empty repository and then a session attaches it.
+- Creating repositories and changing repository settings belongs to the owner or an organisation owner, not to a working session.
 
 ## README and changelog
 
@@ -28,7 +30,7 @@ READMEs in both repos stay short and carry no version number. Release history li
 
 Recorded 24 Nov 2026 (game PR #2123, per the note): the prod client build with legacy browsers and source maps on needs about 25 GB of memory, and the free runner has 16 GB. Release 0.5.0 failed twice with "JavaScript heap out of memory" until the workflow added a large swap file, a larger Node heap and **hidden** source maps for pushes to the production branch only. Measured on the free runner: no maps and no swap passes (about 12 GB); hidden maps need swap (about 10 GB used); splitting big vendor libraries into chunks built in about 15 minutes but changes packaging and was only smoke-tested.
 
-- Source maps are uploaded to the error tracker from the Docker build with a build secret, then deleted from the image. An upload failure fails the build. **Do not switch maps off to save memory**: production traces become unreadable.
+- Source maps are uploaded to the error tracker from the Docker build, then deleted from the image. An upload failure fails the build. **Do not switch maps off to save memory**: production traces become unreadable.
 - If the build runs out of memory again, check the swap step and heap argument in the build job first. If the client keeps growing, revisit vendor chunk splitting with a proper browser test.
 - The owner's constraints: no regressions, a free solution (no paid larger runners), best-practice source maps.
 
