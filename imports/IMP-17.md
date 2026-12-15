@@ -3,7 +3,7 @@ id: "IMP-17"
 title: "Owner directions and wording (standing rules)"
 pack: "Claude project notes: 71 notes of kind owner directions and working rules (digest written 10 Dec 2026 as section C of the Claude inventory)"
 revision: "Digest of 10 Dec 2026, updated with directions given 11 to 15 Dec 2026"
-maturity: "Recorded. Each row in the file says whether it has a second source or is single source."
+maturity: "Recorded. Each row separates the owner direction, any decision issue, other corroboration and its state (single source, corroborated, partly corroborated, open PR only, or has decision issue)."
 authority: "The owner. Nothing here is a decision record: decisions live on `decision` issues."
 built: "Not applicable. These are rules for how work is done, not a feature."
 disposition: "Exported 15 Dec 2026 as handbook/owner-directions.md (universe-ux #76, item P7, batch 1), label `imported from Claude notes`."
@@ -13,7 +13,7 @@ carried_open: "Single-source rows need an independent seat to confirm them. Batc
 withheld:
   - "Real money figures and account state: the owner types numbers from the system."
   - "Access items (a key to rotate, a leftover project to delete, addresses, ids, queries): private by the access rule."
-  - "Names of testers and other real people, and private chat text."
+  - "Names of testers and other real people, and private chat text. The owner's private remarks are paraphrased, not quoted."
   - "Notes about the owner's mood on a given day. Only the rule that came from it is kept."
 ---
 
