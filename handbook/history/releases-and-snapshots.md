@@ -12,7 +12,7 @@ For what each release contained, use the changelog in each repo (`CHANGELOG.md`,
 | 0.3.0 | 8 Oct (per the note) | 8 Oct (per the note) | Shipped to production in both repos, per the note. Tags before `v0.3.4` were not listed in this read, so this date has no second source. |
 | 0.3.x | v0.3.14 on 19 Oct to v0.3.31 on 1 Nov | v0.3.23 on 24 Oct to v0.3.44 on 9 Nov | Many small releases. In late October each repo shipped most days. |
 | 0.4.0 | 6 Nov | no 0.4 tag | The game repo also has 0.4.1 and 0.4.2 on 8 Nov and 0.4.3 on 10 Nov. Orbit's tags go from 0.3.44 (9 Nov) to 0.5.0. |
-| 0.5.0 | 24 Nov | 24 Nov | The owner said on 12 Nov that 0.5 must include everything agreed (per the note). The first production build of the game failed twice for memory, then passed (see `handbook/engineering/branches-and-release.md`, PR #98). |
+| 0.5.0 | 24 Nov | 24 Nov | The owner said on 12 Nov that 0.5 must include everything agreed (per the note). The first production build of the game failed twice for memory, then passed (see `handbook/engineering/branches-and-release.md`, PR #103). |
 | 0.5.1, 0.5.2, 0.5.3 | 27 Nov | 27 Nov | Three small releases in one day. |
 | 0.5.4 | 4 Dec | 4 Dec | A server check passed on both, per the note. |
 | 0.5.5 | 8 Dec | 7 Dec | Orbit first. Deploy proof recorded in the engineering notes. |

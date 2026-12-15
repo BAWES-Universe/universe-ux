@@ -13,4 +13,4 @@ Other history files are in open pull requests and will be listed here when they 
 - `known-problems.md`: problems carried in notes, with the GitHub state on 15 Dec (PR #100).
 - `mocks-and-pictures-index.md`: mocks still outside this repository (PR #101).
 
-Engineering know-how is in `handbook/engineering/` (PR #98). Standing directions, vision and the backlog are in `handbook/owner-directions.md`, `handbook/vision.md` and `handbook/plans/backlog-and-future-plans.md`.
+Engineering know-how is in `handbook/engineering/` (PR #103). Standing directions, vision and the backlog are in `handbook/owner-directions.md`, `handbook/vision.md` and `handbook/plans/backlog-and-future-plans.md`.
