@@ -2,7 +2,7 @@
 id: "IMP-18"
 title: "Backlog, parked items, future plans and vision"
 pack: "Claude project folder: parked-items-10-dec (parked-items.md, inventory.md), brick-vision-6-dec, plan-epics-4-dec, roadmap-7-dec; Claude project notes 85 notes of kind open, parked or future"
-revision: "Claimable list of 10 Dec 2026, rechecked against GitHub on 15 Dec 2026 about 19:30Z"
+revision: "List of 10 Dec 2026, rechecked against GitHub on 15 Dec 2026 about 19:30Z"
 maturity: "Rows are `idea`, `pitched`, `mocked` or `recorded as approved` (single source). Nothing is built because it is listed."
 authority: "The owner for every row. Approval lives on `decision` issues."
 built: "Not built, except where a row names a merged PR."
@@ -20,7 +20,7 @@ withheld:
 # IMP-18 · Backlog, parked items, future plans and vision
 
 **Pack (private project folder):** `parked-items-10-dec`, `brick-vision-6-dec`, `plan-epics-4-dec`, `roadmap-7-dec`.
-**Revision:** claimable list of 10 Dec 2026, rechecked against GitHub on 15 Dec 2026.
+**Revision:** list of 10 Dec 2026, rechecked against GitHub on 15 Dec 2026.
 
 Four separate facts, as the decision record requires:
 

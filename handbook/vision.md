@@ -2,6 +2,7 @@
 
 **Revision 1 · 15 December 2026 · exported by the Claude seat under universe-ux #76 (item P7, batch 2). Label: `imported from Claude notes`.**
 Origin: the "Brick vision" file Claude wrote on 6 Dec 2026 from the owner's own planning notes (March to December 2026), plus the owner directions in `handbook/owner-directions.md` and the state of GitHub on 15 Dec.
+**This is a historical import, not a claim list.** References to `D-nn` point at `handbook/owner-directions.md` in [PR #96](https://github.com/BAWES-Universe/universe-ux/pull/96) and resolve only after it merges.
 **A vision is not a plan and not an approval.** Nothing below is built or released because it is written here. Each item is `idea` or `pitched` until a `decision` issue says otherwise. The backlog rows live in `handbook/plans/backlog-and-future-plans.md`, and the live roadmap is `handbook/roadmap.md`.
 
 ## One line

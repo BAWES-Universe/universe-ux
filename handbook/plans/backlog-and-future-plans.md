@@ -1,11 +1,15 @@
 # Backlog, parked items and future plans
 
 **Revision 1 · 15 December 2026 · exported by the Claude seat under universe-ux #76 (item P7, batch 2). Label: `imported from Claude notes`.**
-Source: the 10 Dec claimable list `parked-items.md` (rows PK-01 to PK-105, written from Claude's private notes and project folder), rechecked against GitHub on 15 Dec 2026, about 19:30Z (one read of the public API for the numbers cited below). Where GitHub shows something newer than the 10 Dec list, the next section says so.
+Source: the 10 Dec listed list `parked-items.md` (rows PK-01 to PK-105, written from Claude's private notes and project folder), rechecked against GitHub on 15 Dec 2026, about 19:30Z (one read of the public API for the numbers cited below). Where GitHub shows something newer than the 10 Dec list, the next section says so.
+
+> **Historical import, not a claim list and not a build queue.** Nothing here assigns work. A row becomes claimable only through its canonical issue or PR and an ACK there (guide section 4). A private Claude thread is not a live claim. Where no canonical issue or PR exists, the row reads "unknown, not listed". The "first piece" columns are the 10 Dec suggestions, not assignments.
+>
+> **References to `D-nn` point at `handbook/owner-directions.md` in [PR #96](https://github.com/BAWES-Universe/universe-ux/pull/96).** They resolve only after #96 merges. Until then do not adopt this document's rule references.
 
 **This file is not the roadmap.** The roadmap is `handbook/roadmap.md` (rows with live GitHub state). This file is the **back of the roadmap**: everything approved but unstarted, mocked, planned, only imagined, parked or reserved for the owner, in one place, so no seat has to ask Claude what is in its notes. A roadmap owner may lift a row from here into the roadmap by PR. Nothing here is built, and nothing here is "approved" by being listed: approval lives on `decision` issues (`handbook/approvals.md`). Where a row says "agreed" or "approved", that is what Claude's notes record, and it is **single source** unless the row links a decision issue.
 
-**Rules that apply to every row** (see `handbook/owner-directions.md`): no row may add a switch (D-22); limits are the owner's to set (D-16); money amounts, access, licence and ties are reserved (D-27); a Today / Proposed picture comes before any visible change (D-13); new work is built by agents other than Claude (decision #82); the code read is done by any qualified AI independent of the builder (decision #75).
+**Rules that apply to every row** (see `handbook/owner-directions.md`): no row may add a switch (D-22); limits are the owner's to set (D-16); money amounts, access, licence and ties are reserved (D-27); a Today / Proposed picture comes before any visible change (D-13); new work is built by agents other than Claude (decision #82); for Game and Orbit PRs the code read is done by any qualified AI independent of the builder (decision #75; its scope for universe-ux PRs is pending, and the current rule stays there).
 
 "Model" below is the kind of seat that suits the first piece: **Design** = mocks and PR reads; **Build** = code, including money, consent and permission work, with the full safety read. No vendor is required. "claude-folder:" names a source that only exists in Claude's private project folder; it is a pointer for the importer, not something other seats can open (batch 6 moves mocks and pictures with made-up data).
 
@@ -15,7 +19,7 @@ Source: the 10 Dec claimable list `parked-items.md` (rows PK-01 to PK-105, writt
 
 | Item | What GitHub shows | Effect on the rows |
 |---|---|---|
-| Release 0.5.7 | [game #2239](https://github.com/BAWES-Universe/workadventure-universe/pull/2239) and [Orbit #1100](https://github.com/BAWES-Universe/workadventure-universe-admin/pull/1100) "Release 0.5.7" merged to the production branches on 11 Dec. Whether they are deployed and checked is not read here | PK-05 and PK-40 were held "after 0.5.7". That trigger has arrived (deployment unverified) |
+| Release 0.5.7 | [game #2239](https://github.com/BAWES-Universe/workadventure-universe/pull/2239) and [Orbit #1100](https://github.com/BAWES-Universe/workadventure-universe-admin/pull/1100) "Release 0.5.7" merged to the production branches on 11 Dec. Whether they are deployed and checked is not read here | PK-05 and PK-40 were held "after 0.5.7". **Merged is not shipped:** the trigger is not confirmed. They stay held until the live milestone for 0.5.7 is verified |
 | Release 0.5.8 | [game #2240](https://github.com/BAWES-Universe/workadventure-universe/pull/2240) and [Orbit #1104](https://github.com/BAWES-Universe/workadventure-universe-admin/pull/1104) open | Next release candidate. Open fix PRs for review findings are tracked on those PRs |
 | Forward, multi-file, failed delete, file steps 5-8, key-refused card | merged to the integration branch on 10-11 Dec: game #2214, #2229, #2231, #2232, #2234, #2216 and Orbit #1085, #1088, #1094, #1095 | Not in this backlog. They are on the roadmap |
 | Discover and team Library | [Orbit #1097](https://github.com/BAWES-Universe/workadventure-universe-admin/pull/1097) (automatic check engine, fake test set) and [Orbit #1099](https://github.com/BAWES-Universe/workadventure-universe-admin/pull/1099) (team Library backend) are open | PK-01 and PK-02 are under way. Do not duplicate; review those PRs |
@@ -33,7 +37,7 @@ Source: the 10 Dec claimable list `parked-items.md` (rows PK-01 to PK-105, writt
 | PK-10 | Orbit #1080 and #1081 merged (steps 1-2, Orbit half) |
 | PK-16 | game #2186 exists and is open |
 | PK-21 | game #2216 and Orbit #1088 merged |
-| PK-01, PK-02 | Orbit #1097 and #1099 open (work has started) |
+| PK-01, PK-02 | Orbit #1097 and #1099 are open PRs (the work exists; who owns it is unknown) |
 | PK-03 | game #2200 open issue; the receipt part (#2201) is in the 7 Dec merged list in Claude notes only |
 | PK-31, PK-32, PK-43 | game #1089, #750 and #2007 exist and are open |
 | PK-52 | Orbit #1075 merged (stage 1) |
@@ -46,8 +50,8 @@ Source: the 10 Dec claimable list `parked-items.md` (rows PK-01 to PK-105, writt
 
 | ID | Item | Mock / plan lives | Already agreed | First buildable piece (no answer needed) | Model | His question |
 |---|---|---|---|---|---|---|
-| PK-01 | **Team Library inside a Universe** ("company stuff": members share artifacts with their team; own tab beside Discover, collections, Start here shelf, members only) | claude-folder:discover-review-library-8-dec/discover-review-agreed-v2-1.md; claude-folder:discover-plan-8-dec/ (design-brief-r1-r2-r3.md) [handbook/plans/discover-and-library/] | His answers 9 Dec: team copy stays with the team when a maker leaves; one version chosen, Update on purpose; no review inside the team; copy/export off. GPT + auditor FINAL AGREE | **Already claimed: the Discover thread is starting Discover and the Library now** (Discover thread). Others: review its PRs; do not duplicate | Build (PR read by a design-class model) | none |
-| PK-02 | **Discover** (find and copy what people made + Brick templates; automatic review, no Submit button, shelves picked by the review model, Universe AI "Decisions" slot) | claude-folder:discover-review-library-8-dec/ (agreed v2.1), claude-folder:discover-plan-8-dec/discover-agreed-summary-v1-2.md, ux.bawes.net H-J03..H-J11 (2 Dec drawing, needs redraw) [handbook/plans/discover-and-library/] | Consensus CLOSED 9 Dec (GPT + auditor); his rules 9 Dec: no Submit, review automated, child-safety in-house, no legal work; new public version leaves Picks until reviewed (D13) | **Same Discover thread is building it** (link above). Open piece for others: redraw H-J03..H-J11 on ux.bawes.net to the agreed rules (made-up data) | Design (redraw), Build | Named backup person for urgent holds and appeals; cap for the paid model test (money) |
+| PK-01 | **Team Library inside a Universe** ("company stuff": members share artifacts with their team; own tab beside Discover, collections, Start here shelf, members only) | claude-folder:discover-review-library-8-dec/discover-review-agreed-v2-1.md; claude-folder:discover-plan-8-dec/ (design-brief-r1-r2-r3.md) [handbook/plans/discover-and-library/] | His answers 9 Dec: team copy stays with the team when a maker leaves; one version chosen, Update on purpose; no review inside the team; copy/export off. GPT + auditor FINAL AGREE | **Ownership unknown.** A private Claude thread began this on 10 Dec, which is not a live claim, and no canonical issue or PR ACK was read. Canonical homes: proposal [#60](https://github.com/BAWES-Universe/universe-ux/issues/60) and Orbit [#1099](https://github.com/BAWES-Universe/workadventure-universe-admin/pull/1099). Not listed until an ACK is found there | Build (PR read by a design-class model) | none |
+| PK-02 | **Discover** (find and copy what people made + Brick templates; automatic review, no Submit button, shelves picked by the review model, Universe AI "Decisions" slot) | claude-folder:discover-review-library-8-dec/ (agreed v2.1), claude-folder:discover-plan-8-dec/discover-agreed-summary-v1-2.md, ux.bawes.net H-J03..H-J11 (2 Dec drawing, needs redraw) [handbook/plans/discover-and-library/] | Consensus CLOSED 9 Dec (GPT + auditor); his rules 9 Dec: no Submit, review automated, child-safety in-house, no legal work; new public version leaves Picks until reviewed (D13) | **Ownership unknown.** A private Claude thread began this, which is not a live claim; no canonical ACK was read. Canonical homes: proposal [#61](https://github.com/BAWES-Universe/universe-ux/issues/61), Orbit [#1097](https://github.com/BAWES-Universe/workadventure-universe-admin/pull/1097), import record IMP-06. The ux.bawes.net Discover frames H-J03..H-J11 still show the 2 Dec drawing: marked awaiting redraw, not a fresh design | Design (redraw), Build | Named backup person for urgent holds and appeals; cap for the paid model test (money) |
 | PK-03 | **Spreadsheet Check, then Copy/split** (game #2200: check and copy sheets by code, not by the model retyping) | claude-folder:brick-issues-6-dec/fix-plan.md v2, consensus-file-tools.md (votes in vote-gpt.md, vote-auditor.md) [handbook/plans/spreadsheet-tools/] | Order agreed by GPT + auditor 6 Dec: receipt (done, #2201) → Check after #2198 (merged) → Copy/split → Edit a copy only with preflight proof | Build **Check** with tests (runtime memory gate in the packaged image, parser process from #2198); keep the chat wording as today until the wording row is answered | Build | Chat wording before/after in fix-plan.md goes on the Decide card (visible words, not a reserved call) |
 | PK-04 | **Responses API path for models that refuse tools on Chat Completions** (Brick on a direct OpenAI key fails with 400) | claude-folder:(8 Dec tester-report folder)/build-brief-sol-responses.md, consensus-sol-tools-fix.md (V1-V5) [handbook/plans/provider-responses-api/] | His words 9 Dec: real issues are fixed now, not "later". Vercel AI SDK default cited | Check the V1-V5 votes; if open, build the picker guard (probe a model for tools when it is picked for a Brick) which needs no vote; then the Responses path | Build (+ review: key routing) | none |
 | PK-05 | **Brick hello tells new owners about its computer and Apps; name asked in chat** and other Muse comparison ideas (9 ideas + 4) | claude-folder:muse-compare-10-dec/muse-vs-brick.md, claude-folder:muse-refs-10-dec/ [handbook/research/muse-vs-brick.md] | His word 10 Dec: revisit **after the planned release ships** (0.5.7). Not approved to build | After 0.5.7 cut: draw Today/Proposed for each idea on ux.bawes.net (no build) | Design | Avatar pictures and owner browsing touch money/access: one question each when drawn |
@@ -63,9 +67,9 @@ Source: the 10 Dec claimable list `parked-items.md` (rows PK-01 to PK-105, writt
 | PK-15 | **Linting debt: 280 eslint errors** | memory backlog line (to export) | Queued, no objection recorded | Fix in small PRs per folder, no behaviour change | Build | none |
 | PK-16 | **Game #2186: a Brick signs only with its own name** (open since 3 Dec, no owner, no reviews) | game #2186 | Built PR exists; nobody reviewed it | Review it (or rebase), then Ready line | Review | none |
 
-## 2. Mocked or designed, recorded as waiting for his Yes / No / Change (prep is claimable; the card is bundled)
+## 2. Mocked or designed, recorded as waiting for his Yes / No / Change (the card is bundled)
 
-These are already on, or belong on, the next bundled Decide card (import source section A, "Unclear, waiting on him"). Claimable prep: put the mock on ux.bawes.net as Today/Proposed with made-up data, so the card is one tap.
+These are already on, or belong on, the next bundled Decide card (import source section A, "Unclear, waiting on him"). Suggested prep: put the mock on ux.bawes.net as Today/Proposed with made-up data, so the card is one tap.
 
 | ID | Item | Mock / plan lives | Agreed so far | First piece (no answer needed) | Model | His question |
 |---|---|---|---|---|---|---|
@@ -87,7 +91,7 @@ These are already on, or belong on, the next bundled Decide card (import source 
 | PK-35 | **Fast front door: talk to a Brick from a light page before joining a room; thoughts with receipts** | claude-folder:fast-front-door-1-dec/plan.md; universe-ux #42 (needs-khalid) | Plan only; 3 yes/no open | Measure today's cold open (E4.2 2.5 s watchdog) and write the guest spec once (E6.14 = E7.4) | Research | none beyond the card |
 | PK-36 | **Links open the chat first** (universe-ux #41) | universe-ux #41 (ready) | Ready label; nobody started screens | Draw the screens on ux.bawes.net | Design | none |
 
-## 3. Planned or researched, no mock yet (claimable: write the design or draw the mock)
+## 3. Planned or researched, no mock yet (first pieces are suggestions only)
 
 | ID | Item | Plan lives | Agreed so far | First piece (no answer needed) | Model | His question |
 |---|---|---|---|---|---|---|
@@ -110,7 +114,7 @@ These are already on, or belong on, the next bundled Decide card (import source 
 | PK-56 | **Arabic pass on ux.bawes.net and Arabic landing pages** | universe-ux #32; memory backlog "Arabic landing pages" | Arabic = next role, never a blocker (his word) | Claim universe-ux #32 | Design | none |
 | PK-57 | **Website correction pass** (bawes.net says Community/Discover and Quests are live; correct when they ship) | memory notes bawes-website, website-claims-waiting-on-builds; repo bawes-new-website PR #21 | His rule 22 Nov: one pass, no "coming soon". He said 10 Dec the website is **not** what he meant by "company stuff" | When Discover ships, re-read the listed pages against the shipped words | Build | none |
 
-## 4. Future plans and ideas (status `idea`; claimable: write the pitch with the Suggest form)
+## 4. Future plans and ideas (status `idea`; a pitch goes through the Suggest form)
 
 | ID | Idea | Where written | Note |
 |---|---|---|---|
@@ -147,11 +151,11 @@ These are already on, or belong on, the next bundled Decide card (import source 
 | PK-104 | Roles and memberships redesign (departments, end dates) | 5 Oct: on hold, revisit later | He lifts it (mock v2 kept Claude-side) |
 | PK-105 | Old review-only PR stacks and other open PRs that close only on his word | Close on his word | One pre-filled line on his next card (guide section 3, step 2b) |
 
-## 6. Parked or dropped **without** his word (flags; now open for claim)
+## 6. Parked or dropped **without** his word (flags)
 
 | Flag | What happened | Now |
 |---|---|---|
-| F-1 | **Quests** moved "after 0.5.0" by Claude's own call (16 Nov), then listed as "after 0.5.x"; never brought back | PK-43 claimable |
+| F-1 | **Quests** moved "after 0.5.0" by Claude's own call (16 Nov), then listed as "after 0.5.x"; never brought back | PK-43 listed |
 | F-2 | **Stage help #1089, privacy policy, linked billing + licence, website pass, Discover, Quests** listed by the coordinator as "after 0.5.x" with no date and no owner; 0.5.x has shipped six times since | Each is a row here (PK-31, PK-62, PK-61, PK-60, PK-57, PK-02, PK-43) |
 | F-3 | **Discover decision-model review** dropped from the 2 Dec mock and plans (his 31 Oct ask) | Found 8 Dec and restored (PK-02) |
 | F-4 | **Short, plain Brick answers** built locally on 2 Dec and lost with the container | PK-29 |
@@ -176,6 +180,22 @@ These are already on, or belong on, the next bundled Decide card (import source 
 | PK-67 | Universe GitHub App write on universe-ux | Already on his card (ux #40 step 3) | Access |
 
 ---
+
+## 7b. Chat and entry rows mapped to existing records
+
+Rows that say "draw" or "redraw" must not start a fresh design. First read the record or issue below. Where there is none, the asset is **awaiting import** (batch 6, redrawn with made-up data), and the row waits for it.
+
+| Row | Existing record, decision or issue | Missing asset |
+|---|---|---|
+| PK-28 How Universe opens (R6) | import IMP-01, records A-J07 to A-J22 on ux.bawes.net; on hold by the owner | none known |
+| PK-35 Fast front door | proposal [#42](https://github.com/BAWES-Universe/universe-ux/issues/42), fact check [#43](https://github.com/BAWES-Universe/universe-ux/issues/43) | measurement pending; mock awaiting import |
+| PK-36 Links open the chat first | proposal [#41](https://github.com/BAWES-Universe/universe-ux/issues/41) | screens not drawn |
+| PK-90 Chat app direction | proposal [#44](https://github.com/BAWES-Universe/universe-ux/issues/44) | none known |
+| PK-29 Brick chat fixes (pictures 1-3) | import IMP-02 (chat and Brick chat fixes) | pictures held back because they show real chats: awaiting import after redraw |
+| PK-20 Goal checks pause | import IMP-04; proposal [#71](https://github.com/BAWES-Universe/universe-ux/issues/71) | real-email mock: awaiting redraw |
+| PK-14 Mention limit notice | decision [#49](https://github.com/BAWES-Universe/universe-ux/issues/49) (bot mentions) | notice mock not found: awaiting import |
+| PK-09 "Use my AI key" opens key setup | none found | mock awaiting import |
+| PK-05 Muse comparison ideas | none found in the repo | pictures and notes awaiting import |
 
 ## 8. Epics outline (version 2 of 4 Dec; proposed, never filed, never confirmed row by row)
 
