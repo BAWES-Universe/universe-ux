@@ -5,12 +5,12 @@ All files here are historical digests written from Claude working notes. They ar
 
 | File | What it covers |
 |---|---|
+| [known-problems.md](known-problems.md) | Problems carried in notes, with the GitHub state read on 15 Dec (a snapshot, not live) |
 | [releases-and-snapshots.md](releases-and-snapshots.md) | Release dates (GitHub), the audit snapshots and where each is digested |
 
 Other history files are in open pull requests and will be listed here when they merge:
 
 - `decisions-with-owner-words.md`: calls the owner gave in his own words, Oct and Nov (PR #99).
-- `known-problems.md`: problems carried in notes, with the GitHub state on 15 Dec (PR #100).
 - `mocks-and-pictures-index.md`: mocks still outside this repository (PR #101).
 
-Engineering know-how is in `handbook/engineering/` (PR #103). Standing directions, vision and the backlog are in `handbook/owner-directions.md`, `handbook/vision.md` and `handbook/plans/backlog-and-future-plans.md`.
+Engineering know-how is in [handbook/engineering/](../engineering/index.md). Standing directions, vision and the backlog are in `handbook/owner-directions.md`, `handbook/vision.md` and `handbook/plans/backlog-and-future-plans.md`.
