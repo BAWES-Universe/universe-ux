@@ -89,6 +89,9 @@ body{position:relative;overflow:hidden;background:#f6f5f2;color:#1d1b22}
 .limit b{color:#fff;display:block;margin-bottom:2px}
 .ok{background:#11271c;border:1px solid #1f6b43;border-radius:14px;padding:12px 14px;font-size:13.5px;line-height:1.45;color:#c9f0da}
 .ok b{color:#fff;display:block;margin-bottom:2px}
+.kv2{display:flex;gap:10px;font-size:13px;margin-top:8px;color:#a1a1aa}.kv2 b{color:#fff;font-weight:600}
+.tick{display:flex;align-items:center;gap:8px;font-size:13.5px;margin-top:8px;color:#e4e4e7}.tick i{width:18px;height:18px;border-radius:5px;border:1.5px solid #6d4aff;background:#6d4aff;position:relative}.tick i:after{content:"";position:absolute;left:5px;top:1px;width:5px;height:10px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.bad{background:#2a1114;border:1px solid #7f1d1d;border-radius:14px;padding:12px 14px;font-size:13.5px;line-height:1.45;color:#fecaca}.bad b{color:#fff;display:block;margin-bottom:2px}
 /* phone sheet sizes */
 .phone .launch{right:16px;bottom:calc(16px + env(safe-area-inset-bottom));width:56px;height:56px;padding:0;justify-content:center}
 .phone .launch .lt{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
@@ -166,7 +169,7 @@ const CONSENT = (full) => `
     <ul class="list">
       <li><span>›</span>You're talking to an AI Brick, not a person. You can ask for a person at any time.</li>
       <li><span>›</span>Lumen Tutors and Universe receive what you write here.</li>
-      <li><span>›</span>No account needed. You can delete this chat at any time.</li>
+      <li><span>›</span>No account needed. You can delete this chat from this bubble at any time.</li>
     </ul>
     <div class="row"><span class="btn pr w">Start chatting</span></div>
   </div>
@@ -192,15 +195,49 @@ const PERSON = (full) => `
 <div class="panel${full ? ' full' : ''}">${TOP({ full })}
 <div class="pb">
   <div class="msg me">Talk to a person</div>
-  <div class="cardx"><h3>Send this to the Lumen Tutors team</h3>
-    <p>Lumen will send your question and this chat to the team. They answer here, and by email if you leave one.</p>
-    <div class="field f">Chemistry tutor, year 11, Tuesday evenings. Report attached.</div>
-    <div class="field">Your email (optional)</div>
+  <div class="cardx"><h3>Check what goes to the team</h3>
+    <div class="kv2"><span>To</span><b>Lumen Tutors team</b></div>
+    <div class="kv2"><span>Your question</span></div>
+    <div class="field f" style="margin-top:4px">Chemistry tutor, year 11, Tuesday evenings.</div>
+    <div class="tick on"><i></i>This chat (5 messages)</div>
+    <div class="tick on"><i></i>school-report.pdf</div>
+    <p style="margin-top:10px">Nothing goes until you tap Send. The team's reply will show here.</p>
     <div class="row"><span class="btn pr">Send to the team</span><span class="btn">Not now</span></div>
   </div>
-  <div class="ok"><b>Sent to Lumen Tutors</b>The team usually answers within 1 to 2 working days (from Lumen Tutors' help page). Their reply shows here.</div>
 </div>${COMP(true)}
 <div class="fine">AI can make mistakes. <u>Delete this chat</u></div>
+</div>`;
+
+const SENT = (full) => `
+<div class="panel${full ? ' full' : ''}">${TOP({ full })}
+<div class="pb">
+  <div class="msg me">Talk to a person</div>
+  <div class="sys">Sent to Lumen Tutors team: your question, this chat, school-report.pdf</div>
+  <div class="ok"><b>Received by Lumen Tutors</b>The team has your question. Their reply will show here, in this chat.</div>
+</div>${COMP(true)}
+<div class="fine">AI can make mistakes. <u>Delete this chat</u></div>
+</div>`;
+
+const FAILED = (full) => `
+<div class="panel${full ? ' full' : ''}">${TOP({ full })}
+<div class="pb">
+  <div class="msg me">Talk to a person</div>
+  <div class="bad"><b>Couldn't send to the team</b>Your question, this chat and school-report.pdf did not reach Lumen Tutors. Nothing was sent.</div>
+  <div class="row" style="display:flex;gap:8px"><span class="btn pr">Try again</span><span class="btn">Not now</span></div>
+</div>${COMP(true)}
+<div class="fine">AI can make mistakes. <u>Delete this chat</u></div>
+</div>`;
+
+const DELETE = (full) => `
+<div class="panel${full ? ' full' : ''}">${TOP({ full })}
+<div class="pb" style="justify-content:flex-end">
+  <div class="cardx"><h3>Delete this chat?</h3>
+    <p>This removes the chat from this bubble and this device.</p>
+    <p style="margin-top:8px">You sent a copy to the Lumen Tutors team today. Deleting here does not remove the team's copy. <u style="color:#a9b8ff;text-decoration:none">Lumen Tutors' privacy notice</u> says how they keep it.</p>
+    <div class="row"><span class="btn" style="background:#7f1d1d">Delete from this bubble</span><span class="btn">Keep</span></div>
+  </div>
+</div>
+<div class="fine">AI can make mistakes.</div>
 </div>`;
 
 const LIMIT = (full) => `
@@ -285,12 +322,18 @@ const screens = {
   'd-consent': P + SITE + CONSENT(false) + `<div class="launch"><span class="av"></span>Ask Lumen</div>`,
   'd-chat': P + SITE + CHAT(false) + `<div class="launch"><span class="av"></span>Ask Lumen</div>`,
   'd-person': P + SITE + PERSON(false) + `<div class="launch"><span class="av"></span>Ask Lumen</div>`,
+  'd-sent': P + SITE + SENT(false) + `<div class="launch"><span class="av"></span>Ask Lumen</div>`,
+  'd-failed': P + SITE + FAILED(false) + `<div class="launch"><span class="av"></span>Ask Lumen</div>`,
+  'd-delete': P + SITE + DELETE(false) + `<div class="launch"><span class="av"></span>Ask Lumen</div>`,
   'd-limit': P + SITE + LIMIT(false) + `<div class="launch"><span class="av"></span>Ask Lumen</div>`,
   'p-today': T + SITE + TODAY_NOTE,
   'p-closed': P + SITE + LAUNCH,
   'p-consent': P + CONSENT(true),
   'p-chat': P + CHAT(true),
   'p-person': P + PERSON(true),
+  'p-sent': P + SENT(true),
+  'p-failed': P + FAILED(true),
+  'p-delete': P + DELETE(true),
   'p-limit': P + LIMIT(true),
   'p-chat-ar': P + CHAT_AR,
   'o-setup': P + SETUP,
