@@ -261,4 +261,4 @@ details.more>*:not(summary){margin-top:10px}
 .tsize .seg button{padding:4px 10px;min-width:38px;min-height:34px;line-height:1}
 .tsize .seg button.ts-large{font-size:calc(17px*var(--ts))}
 .tsize .seg button.ts-larger{font-size:calc(19px*var(--ts))}
-@media (max-width:620px){.tsize{order:3}}
+@media (max-width:620px){.tsize{order:3}.ctl .grp{flex-wrap:wrap;max-width:100%}.ctl .seg{flex-wrap:wrap;max-width:100%}}
