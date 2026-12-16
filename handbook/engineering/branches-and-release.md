@@ -3,9 +3,9 @@
 **Revision 1 · 15 December 2026 · exported by the Claude seat under universe-ux #76 (item P7, batch 5). Label: `imported from Claude notes`.**
 **Single source, historical.** Each fact comes from one Claude working note written between September and December 2026. The notes cite PR numbers and test counts that this export did not re-read on GitHub. Check the code and the repo before relying on one, and say what you checked. Nothing here is an approval, a decision or a release record.
 
-**Historical recipes (dated September to December 2026).** The commands, reruns and workarounds below were written for the repositories and tools of that time. Before you run anything, check the repository manifest, the current workflow files and your own permissions. Do not rerun a recipe on trust. The current review and merge order is in [the guide, section 6](../how-we-work.md).
+**Historical recipes (dated September to December 2026).** The commands, reruns and workarounds below were written for the repositories and tools of that time. Before you run anything, check the repository manifest, the current workflow files and your own permissions. Do not rerun a recipe on trust. The current review checks are in [the guide, section 6](../how-we-work.md#6-checks). The release order (Orbit first, then the game) is in [the guide, section 3, step 7](../how-we-work.md#3-the-pipeline).
 
-**Where these rules sit.** The guide ([`handbook/how-we-work.md`](../how-we-work.md), section 6 for the review order) and the roadmap are current. Where this file disagrees with them, they win. In particular, the October dev-train rules below were written for a different phase and are history, not a process to restart.
+**Where these rules sit.** The guide ([`handbook/how-we-work.md`](../how-we-work.md): section 6 for the review checks, section 3 step 7 for the release order) and the roadmap are current. Where this file disagrees with them, they win. In particular, the October dev-train rules below were written for a different phase and are history, not a process to restart.
 
 ## Which branch work lands on
 
@@ -36,9 +36,9 @@ Recorded 24 Nov 2026 (game PR #2123, per the note): the prod client build with l
 
 ## Orbit deploy proof
 
-- The container healthcheck cannot run (the image has no `curl`; it logs "curl: not found" with exit code 0), so "healthy" is **not proof**. Real proof is an HTTP 200 on the admin page plus the rows in `_prisma_migrations`.
+- The container healthcheck cannot run (the image has no `curl`; it logs "curl: not found" with exit code 0), so "healthy" is **not proof**. The notes treated an HTTP 200 on the admin page plus the rows in `_prisma_migrations` as proof. That is not enough on its own: compare the migrations the release is expected to carry against the `_prisma_migrations` rows, and check that none is recorded as failed or unfinished.
 - Migrations apply from the container's startup hook within about 2 seconds of boot. The deploy tool's later `prisma migrate deploy` then says "No pending migrations", which is correct, not a miss.
-- The deploy tool records `HEAD` for the image app (pinned `:latest`). Verify the version through the image label `org.opencontainers.image.revision`, which equals the release merge commit.
+- The deploy tool records `HEAD` for the image app (pinned `:latest`). The notes verified the image through the label `org.opencontainers.image.revision`, which equals the release merge commit. That identifies the image only; it does not show that migrations completed.
 - Follow-up recorded, not a blocker: install curl or use node or wget so the healthcheck is real.
 - When a release adds Orbit migrations, regenerate `prisma/migration-manifest.json` at the cut.
 

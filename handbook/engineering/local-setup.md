@@ -3,7 +3,7 @@
 **Revision 1 · 15 December 2026 · exported by the Claude seat under universe-ux #76 (item P7, batch 5). Label: `imported from Claude notes`.**
 **Single source, historical.** Each fact comes from one Claude working note written between September and December 2026. The notes cite PR numbers and test counts that this export did not re-read on GitHub. Check the code and the repo before relying on one, and say what you checked. Nothing here is an approval, a decision or a release record.
 
-**Historical recipes (dated September to December 2026).** The commands, reruns and workarounds below were written for the repositories and tools of that time. Before you run anything, check the repository manifest, the current workflow files and your own permissions. Do not rerun a recipe on trust. The current review and merge order is in [the guide, section 6](../how-we-work.md).
+**Historical recipes (dated September to December 2026).** The commands, reruns and workarounds below were written for the repositories and tools of that time. Before you run anything, check the repository manifest, the current workflow files and your own permissions. Do not rerun a recipe on trust. The current review checks are in [the guide, section 6](../how-we-work.md#6-checks). The release order (Orbit first, then the game) is in [the guide, section 3, step 7](../how-we-work.md#3-the-pipeline).
 
 Replace every `<placeholder>` yourself. Use throwaway local databases and local test credentials only.
 
@@ -54,7 +54,7 @@ The full stack can run in a container: maps (http-server), back (tsx), pusher (t
 - Editor rooms need a three-segment path (`/~/<universe>/<world>/starter.wam`), or entity collections throw. Map-storage uses fixed ports, so move the pusher.
 - Vite dev serves assets under 4 KB as separate files, while the production build inlines them. Import modules before going offline in a test. The gateway must send real MIME types for sub-paths.
 - iPhone emulation: override `navigator.platform` to "iPhone" to switch on the iOS-only viewport guard.
-- To see a real chat bubble without Matrix, build `MatrixChatMessage` objects from fake events in the page. Import the modules by the exact URLs the app loaded (after a hot update vite adds `?t=`, and a plain import gives a second, empty manager). To compare old and new code use `git checkout origin/universe-develop -- <files>`, because stash does nothing on committed work.
+- To see a real chat bubble without Matrix, build `MatrixChatMessage` objects from fake events in the page. Import the modules by the exact URLs the app loaded (after a hot update vite adds `?t=`, and a plain import gives a second, empty manager). To compare old and new code, add a separate worktree (`git worktree add <path> origin/universe-develop`). Do not run `git checkout origin/universe-develop -- <files>` on files with uncommitted edits, because it overwrites them. Stash does nothing on committed work.
 - A restricted-network session may not be able to reach a shared dev server, so check that before planning a test against it.
 - Setup from scratch took about 15 minutes. The scripts are in the Claude project folder, not yet public.
 

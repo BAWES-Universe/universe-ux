@@ -3,7 +3,7 @@
 **Revision 1 · 15 December 2026 · exported by the Claude seat under universe-ux #76 (item P7, batch 5). Label: `imported from Claude notes`.**
 **Single source, historical.** Each fact comes from one Claude working note written between September and December 2026. The notes cite PR numbers and test counts that this export did not re-read on GitHub. Check the code and the repo before relying on one, and say what you checked. Nothing here is an approval, a decision or a release record.
 
-**Historical recipes (dated September to December 2026).** The commands, reruns and workarounds below were written for the repositories and tools of that time. Before you run anything, check the repository manifest, the current workflow files and your own permissions. Do not rerun a recipe on trust. The current review and merge order is in [the guide, section 6](../how-we-work.md).
+**Historical recipes (dated September to December 2026).** The commands, reruns and workarounds below were written for the repositories and tools of that time. Before you run anything, check the repository manifest, the current workflow files and your own permissions. Do not rerun a recipe on trust. The current review checks are in [the guide, section 6](../how-we-work.md#6-checks). The release order (Orbit first, then the game) is in [the guide, section 3, step 7](../how-we-work.md#3-the-pipeline).
 
 ## Reading a red CI run
 
@@ -38,7 +38,7 @@ When `@oidc` tests fail late in a shard with sign-out symptoms, check that the P
 
 - **Free plan limits.** One review per hour per repo, and a 100-file cap per PR (its own comment said "113 files, 13 over the limit"). The notes record that auto review is switched off on the release and integration base branches, and an owner or desk triggers reviews.
 - **Chat budget.** The open-source plan allows 25 chat messages per hour per GitHub user, separate from the review limit. Every Claude thread posts as the same shared login, so all threads in both repos share one budget. On 18 Nov, 69 replies were sent in 8 minutes: exactly 25 went through and the rest were dropped, not queued. Re-send after the wait it names. Every "Fixed in ..." reply to a thread counts as one message.
-- **Do not use `@coderabbitai resolve`** to close threads. It resolves them without verifying the fixes. The guide's rule ([section 6](../how-we-work.md)) is that CodeRabbit confirms its own threads.
+- **Do not use `@coderabbitai resolve`** to close threads. It resolves them without verifying the fixes. This is historical advice from this page, not a rule of the current guide ([section 6](../how-we-work.md#6-checks) sets the current checks).
 - **Do not push a review branch mid-review.** A push 2 minutes after a review was triggered cancelled it ("Head commit changed") and used up that hour's slot. Ask whoever owns the review queue whether a review is running before pushing.
 - **Reading findings.** Notification bodies are truncated, so pull review comments through the REST API (GraphQL is blocked here) and parse them. CodeRabbit pauses after reviews, edits old threads (noise), and may reopen threads on replies.
 - **Reply queue.** An earlier desk sent CodeRabbit replies from a queue file at most 20 per hour. Its sender crashed when a hand-written log line lacked a `status` field and no replies went out for about an hour. Rule: every line added to such a log needs both a status and a timestamp, and check the sender is alive after touching the queue.
