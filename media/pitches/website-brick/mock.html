@@ -34,7 +34,7 @@ body{position:relative;overflow:hidden;background:#f6f5f2;color:#1d1b22}
 .phone .ph{height:150px;margin-top:22px}
 .phone .cards{grid-template-columns:1fr;padding:0 18px;gap:12px}
 .phone .cards div{height:auto}
-.phone .foot{padding:12px 18px;font-size:13px;flex-wrap:wrap;gap:10px}
+.phone .foot{padding:12px 88px 12px 18px;font-size:13px;flex-wrap:wrap;gap:10px;min-height:80px}
 /* labels on every frame */
 .badge{position:absolute;top:0;left:0;right:0;height:28px;z-index:50;font:800 11px/28px InterL,Inter,sans-serif;letter-spacing:.06em;color:#fff;background:#0b0b0f;text-align:center}
 .frame{position:absolute;inset:28px 0 0 0;overflow:hidden}
@@ -100,44 +100,44 @@ body{position:relative;overflow:hidden;background:#f6f5f2;color:#1d1b22}
 [dir=rtl] .msg.me{margin-left:0;margin-right:auto;border-radius:16px 16px 16px 4px}
 [dir=rtl] .tag{margin-left:0;margin-right:6px}
 [dir=rtl] .list li span{transform:scaleX(-1)}
-/* Orbit owner pages */
-.orbit{position:absolute;inset:0;background:#0b0b0f;color:#e7e7ea;display:flex}
-.nav{width:220px;background:#111116;border-right:1px solid #222229;padding:20px 12px;font-size:14px}
-.nav .logo{font-family:SpaceL,Inter,sans-serif;font-weight:700;font-size:18px;margin:0 8px 22px;background:linear-gradient(90deg,#a78bfa,#60a5fa);-webkit-background-clip:text;color:transparent}
-.nav div.i{padding:9px 10px;border-radius:8px;color:#a1a1aa}
-.nav div.i.on{background:#1f1f27;color:#fff;font-weight:600}
-.main{flex:1;padding:26px 32px;overflow:hidden}
-.crumb{font-size:12.5px;color:#8b8b96}
-.main h1{margin:4px 0 2px;font-size:24px;font-family:SpaceL,Inter,sans-serif}
-.lead{color:#a1a1aa;font-size:13.5px}
-.tabs{display:flex;gap:6px;margin:16px 0 18px}
-.tabs span{padding:7px 13px;border-radius:8px;background:#17171d;font-size:13px;color:#a1a1aa}
-.tabs span.on{background:#26262f;color:#fff;font-weight:600}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-.blk{border:1px solid #26262e;border-radius:14px;padding:16px;background:#101015}
-.blk h2{margin:0 0 4px;font-size:15px}
-.blk .lead{font-size:12.5px}
-.kv{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:13.5px;padding:9px 0;border-top:1px solid #1d1d24}
-.kv:first-of-type{border-top:0}
+/* owner side: the game's Chats panel, where an owner manages a Brick today */
+.game{position:absolute;inset:0;background:radial-gradient(ellipse at 30% 40%,#24323a,#121a1f 60%,#0b0f12);color:#e7e7ea}
+.game:before{content:"";position:absolute;inset:0;background-image:linear-gradient(#ffffff08 1px,transparent 1px),linear-gradient(90deg,#ffffff08 1px,transparent 1px);background-size:32px 32px}
+.gp{position:absolute;top:20px;bottom:20px;width:400px;background:#15141bf5;border:1px solid #2c2b35;border-radius:18px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 60px #0007}
+.gph{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid #2a2932;font-size:15px;font-weight:700}
+.gph .bk{color:#a9b8ff;font-weight:600;font-size:13.5px}
+.gpb{flex:1;padding:12px 14px;overflow:hidden;display:flex;flex-direction:column;gap:8px}
+.bhd{display:flex;align-items:center;gap:12px;padding:0 2px 4px}
+.bhd .av{width:44px;height:44px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#a78bfa,#6d4aff 55%,#3b82f6);flex:none}
+.bhd b{display:block;font-size:16px}.bhd small{display:block;color:#a1a1aa;font-size:12.5px;margin-top:2px}
+.bhd .t{flex:1;min-width:0}
+.grp{display:flex;align-items:center;gap:10px;padding:3px 10px;border-radius:10px;background:#1d1c24;font-size:13px;line-height:1.25}
+.grp i{width:22px;height:22px;border-radius:7px;background:#2a2932;flex:none}
+.grp .g{flex:1;min-width:0}.grp b{font-weight:600}.grp small{display:block;color:#8b8b96;font-size:11.5px}
+.grp:after{content:"›";color:#6b6b76;font-size:18px}
+.grp.new{background:#231d3d;border:1px solid #6d4aff;box-shadow:0 0 0 3px #6d4aff33}
+.grp.new i{background:linear-gradient(135deg,#7c3aed,#3b82f6)}
+.newt{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.05em;padding:1px 6px;border-radius:6px;background:#2d2547;color:#c4b5fd;margin-left:6px;vertical-align:1px}
+.del{color:#ff8a7a;font-size:13px;font-weight:600;padding:4px 10px}
+.arrow{position:absolute;color:#c4b5fd;font-size:34px;font-weight:700;z-index:5}
+.sec{font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#8b8b96;margin:8px 2px 0}
+.lead{color:#a1a1aa;font-size:12.5px;line-height:1.4}
+.kv{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:13px;padding:7px 2px;border-top:1px solid #23222a}
 .kv span:last-child{color:#a1a1aa;text-align:right}
-.sw{width:38px;height:22px;border-radius:11px;background:#6d4aff;position:relative;flex:none}
-.sw:after{content:"";position:absolute;right:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff}
-.sw.off{background:#3a3942}.sw.off:after{right:auto;left:3px}
-.dom{display:flex;align-items:center;gap:8px;background:#16161d;border:1px solid #26262e;border-radius:10px;padding:8px 10px;font-size:13px;margin-top:8px}
+.dom{display:flex;align-items:center;gap:8px;background:#1d1c24;border:1px solid #2a2932;border-radius:10px;padding:7px 10px;font-size:12.5px}
 .dom .st{margin-left:auto;font-size:11.5px;color:#86efac}
 .dom .st.w{color:#fcd34d}
-.code{font-family:"DejaVu Sans Mono",ui-monospace,monospace;font-size:12px;background:#07070a;border:1px solid #26262e;border-radius:10px;padding:12px;color:#c4b5fd;line-height:1.5;margin-top:10px;white-space:pre}
-.set{color:#fcd34d}
+.code{font-family:"DejaVu Sans Mono",ui-monospace,monospace;font-size:11px;background:#07070a;border:1px solid #26262e;border-radius:10px;padding:10px;color:#c4b5fd;line-height:1.5;white-space:pre}
 .yours{display:inline-block;font-size:11px;font-weight:700;color:#fcd34d;background:#2b2210;border:1px solid #6b4c16;border-radius:6px;padding:1px 6px}
-table{width:100%;border-collapse:collapse;font-size:13px}
-th{text-align:left;color:#8b8b96;font-weight:600;font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;padding:8px 10px;border-bottom:1px solid #222229}
-td{padding:11px 10px;border-bottom:1px solid #1c1c22;vertical-align:top}
-tr.sel td{background:#16161d}
-td .sub{color:#8b8b96;font-size:12px}
+.open{display:inline-block;font-size:11px;font-weight:700;color:#93c5fd;background:#172238;border:1px solid #1e3a6b;border-radius:6px;padding:1px 6px}
+.radio{display:flex;align-items:flex-start;gap:10px;font-size:13px;padding:8px 10px;border:1px solid #2a2932;border-radius:10px;background:#1a1920}
+.radio i{width:18px;height:18px;border-radius:50%;border:1.5px solid #6b6b76;flex:none;margin-top:1px}
+.radio small{display:block;color:#8b8b96;font-size:12px;margin-top:1px}
+.vrow{display:flex;gap:10px;align-items:flex-start;padding:10px;border-radius:12px;background:#1d1c24;font-size:13px}
+.vrow.sel{background:#262036;border:1px solid #4c3a8f}
+.vrow .g{flex:1;min-width:0}.vrow small{display:block;color:#8b8b96;font-size:12px;margin-top:2px}
 .pill{font-size:11px;padding:2px 8px;border-radius:10px;font-weight:700;white-space:nowrap}
 .pill.a{background:#4a3511;color:#f6c76b}.pill.b{background:#1f2a44;color:#93c5fd}.pill.c{background:#1c2b22;color:#86efac}
-.side{width:420px;border-left:1px solid #222229;padding:22px;background:#0f0f14;display:flex;flex-direction:column;gap:10px}
-.side h3{margin:0;font-size:16px}
 </style></head>
 <body>
 <script>
@@ -169,7 +169,7 @@ const CONSENT = (full) => `
     <ul class="list">
       <li><span>›</span>You're talking to an AI Brick, not a person. You can ask for a person at any time.</li>
       <li><span>›</span>Lumen Tutors and Universe receive what you write here.</li>
-      <li><span>›</span>No account needed. You can delete this chat from this bubble at any time.</li>
+      <li><span>›</span>No account needed. Delete removes this chat from the bubble and from Universe. Anything you send to the team stays with them.</li>
     </ul>
     <div class="row"><span class="btn pr w">Start chatting</span></div>
   </div>
@@ -222,8 +222,19 @@ const FAILED = (full) => `
 <div class="panel${full ? ' full' : ''}">${TOP({ full })}
 <div class="pb">
   <div class="msg me">Talk to a person</div>
-  <div class="bad"><b>Couldn't send to the team</b>Your question, this chat and school-report.pdf did not reach Lumen Tutors. Nothing was sent.</div>
+  <div class="bad"><b>Couldn't send to the team</b>Lumen Tutors' side turned it down, so your question, this chat and school-report.pdf did not go. Nothing was sent.</div>
   <div class="row" style="display:flex;gap:8px"><span class="btn pr">Try again</span><span class="btn">Not now</span></div>
+</div>${COMP(true)}
+<div class="fine">AI can make mistakes. <u>Delete this chat</u></div>
+</div>`;
+
+const UNSURE = (full) => `
+<div class="panel${full ? ' full' : ''}">${TOP({ full })}
+<div class="pb">
+  <div class="msg me">Talk to a person</div>
+  <div class="limit"><b>Not sure it reached the team yet</b>The connection dropped after you tapped Send. Checking that same request, so nothing goes twice.</div>
+  <div class="sys">Checking with Lumen Tutors…</div>
+  <div class="row" style="display:flex;gap:8px"><span class="btn">Check again</span><span class="btn">Not now</span></div>
 </div>${COMP(true)}
 <div class="fine">AI can make mistakes. <u>Delete this chat</u></div>
 </div>`;
@@ -232,9 +243,9 @@ const DELETE = (full) => `
 <div class="panel${full ? ' full' : ''}">${TOP({ full })}
 <div class="pb" style="justify-content:flex-end">
   <div class="cardx"><h3>Delete this chat?</h3>
-    <p>This removes the chat from this bubble and this device.</p>
-    <p style="margin-top:8px">You sent a copy to the Lumen Tutors team today. Deleting here does not remove the team's copy. <u style="color:#a9b8ff;text-decoration:none">Lumen Tutors' privacy notice</u> says how they keep it.</p>
-    <div class="row"><span class="btn" style="background:#7f1d1d">Delete from this bubble</span><span class="btn">Keep</span></div>
+    <p>This deletes the chat from this bubble and from Universe.</p>
+    <p style="margin-top:8px">You sent a copy to the Lumen Tutors team today, and deleting here does not remove the team's copy. <u style="color:#a9b8ff;text-decoration:none">Lumen Tutors' privacy notice</u> says how they keep it.</p>
+    <div class="row"><span class="btn" style="background:#7f1d1d">Delete this chat</span><span class="btn">Keep</span></div>
   </div>
 </div>
 <div class="fine">AI can make mistakes.</div>
@@ -244,9 +255,9 @@ const LIMIT = (full) => `
 <div class="panel${full ? ' full' : ''}">${TOP({ full })}
 <div class="pb">
   <div class="msg me">And do you have a physics tutor on Thursdays?</div>
-  <div class="limit"><b>Lumen can't answer more right now</b>Lumen Tutors set how much Lumen answers each visitor. You can send your question to the team, or come back later.</div>
-  <div class="row" style="display:flex;gap:8px"><span class="btn pr">Send to the team</span><span class="btn">Come back later</span></div>
-</div><div class="comp"><div class="in">Lumen is paused for you</div></div>
+  <div class="limit"><b>You've reached Lumen's reply limit for now</b>Lumen answers you again at 6:40 PM.</div>
+  <div class="row" style="display:flex;gap:8px"><span class="btn pr">Send to the team</span></div>
+</div><div class="comp"><div class="in">Lumen answers again at 6:40 PM</div></div>
 <div class="fine">AI can make mistakes. <u>Delete this chat</u></div>
 </div>`;
 
@@ -267,50 +278,77 @@ const TODAY_NOTE = phone
   ? `<div class="note" style="left:12px;right:12px;bottom:70px"><b>Today: no way to talk to the company's Brick from this page.</b><ol><li>A visitor can only email the team.</li><li>To reach any Brick they open Universe: name, avatar, camera, map, two notices, then Chats (5 screens, 9 taps).</li><li>There they meet Universe's own Brick for guests, not Lumen's.</li></ol><div class="src">Sources: ux #43 check 3 (Prism, 10 Dec, v0.5.5, desktop); game #1997; code read, see the issue.</div></div>`
   : `<div class="note" style="right:24px;bottom:70px;width:470px"><b>Today: no way to talk to the company's Brick from this page.</b><ol><li>A visitor can only read the help pages or email the team.</li><li>To reach any Brick they open Universe: name, avatar, camera and mic, map load, two notices, then Chats. That is 5 screens and 9 taps, about 15 to 20 s on a fast line.</li><li>There they meet Universe's own Brick for guests (game #1997), not Lumen's. Lumen's own Brick answers only its owner, or people it meets while visiting a place (game #2005).</li></ol><div class="src">Sources: ux #43 check 3 (Prism, 10 Dec, v0.5.5, desktop); game and Orbit code read 16 Dec, see the issue.</div></div>`;
 
-const ORBIT_NAV = (on) => `<div class="nav"><div class="logo">Orbit</div>${['Home','My Bricks','Universes','Apps','Usage','Settings'].map(x => `<div class="i${x === on ? ' on' : ''}">${x}</div>`).join('')}</div>`;
+const GROUPS = [['Mind', 'Universe AI'], ['Vision', 'On'], ['Personality', 'Friendly, short answers'], ['Voice', 'Default voice'], ['Behavior', 'Stays near you'], ['Computer', 'Off'], ['Apps', '2 Apps'], ['Goals and tasks', 'None yet'], ['Memory', '14 notes'], ['Files', '6 files'], ['Permissions', 'Only you'], ['Companion', 'None']];
+const grp = ([t, b], cls = '') => `<div class="grp${cls}"><i></i><div class="g"><b>${t}</b><small>${b}</small></div></div>`;
+const BRICK_PAGE = (extra) => `
+<div class="gph"><span class="bk">‹ Back to Bricks</span><span style="margin-left:auto">Bricks</span></div>
+<div class="gpb" style="gap:5px">
+  <div class="bhd"><div class="av"></div><div class="t"><b>Lumen</b><small>Answers questions for Lumen Tutors</small></div><span class="sw" style="width:38px;height:22px;border-radius:11px;background:#6d4aff;flex:none"></span></div>
+  ${GROUPS.map((g) => grp(g)).join('')}
+  ${extra}
+  ${grp(['Usage', 'This week'])}${grp(['Advanced settings', 'Bot chat telemetry off'])}
+  <div class="del">Delete Lumen</div>
+</div>`;
 
-const SETUP = `<div class="orbit">${ORBIT_NAV('My Bricks')}<div class="main">
-<div class="crumb">My Bricks › Lumen</div><h1>Lumen on your website</h1><div class="lead">Visitors to your sites talk to Lumen from a bubble, with no account. They only reach what you put on this page.</div>
-<div class="tabs"><span>Chat</span><span>Look</span><span>Apps</span><span class="on">Website</span><span>Visitors' chats</span><span>Usage</span></div>
-<div class="grid">
- <div class="blk"><h2>1. Where it shows</h2><div class="lead">The bubble loads only on these sites. Any other site gets nothing.</div>
+const OWN_TODAY = `<div class="game">
+<div class="gp" style="right:24px">${BRICK_PAGE('')}</div>
+<div class="note" style="left:40px;top:40px;width:560px"><b>Today: nothing on Lumen's page puts it on a website or shows visitors' chats.</b><ol><li>The owner manages a Brick in the game: Chats, then Bricks, then the Brick.</li><li>The page shows the look, name and line, then stacked parts, then Delete.</li><li>A per-person reply limit lives under Permissions. Anyone who reaches it sees today's reply limit card.</li></ol><div class="src">Source: game universe-develop a0d61267, BrickPage.svelte and BotDetailView.svelte; Orbit develop da38bae3, lib/reply-limits.ts. Read 16 Dec, not captured. Briefs under each part are made up.</div></div>
+</div>`;
+
+const WEB_ROW = grp(['Website<span class="newt">NEW</span>', 'On 1 of 2 sites'], ' new');
+const CHATS_ROW = grp(["Visitors' chats<span class=\"newt\">NEW</span>", '1 asks for a person'], ' new');
+
+const OWN_WEBSITE = `<div class="game">
+<div class="gp" style="left:40px">${BRICK_PAGE(WEB_ROW + grp(["Visitors' chats<span class=\"newt\">NEW</span>", 'None yet']))}</div>
+<div class="arrow" style="left:452px;top:470px">→</div>
+<div class="gp" style="left:500px;width:480px">
+<div class="gph"><span class="bk">‹ Lumen</span><span style="margin-left:auto">Website</span></div>
+<div class="gpb" style="gap:7px">
+  <div class="lead">Visitors to your sites talk to Lumen from a bubble, with no account. They only reach what you put here.</div>
+  <div class="sec">Sites</div>
   <div class="dom">lumen-tutors.example<span class="st">Bubble found · checked 2 min ago</span></div>
   <div class="dom">help.lumen-tutors.example<span class="st w">Not found yet · Check again</span></div>
-  <div class="dom" style="color:#8b8b96">+ Add a site</div>
-  <h2 style="margin-top:16px">2. Paste this once</h2><div class="lead">Before the closing body tag of every page. It holds no secret.</div>
+  <div class="sec">Paste this once</div>
   <div class="code">&lt;script async src="https://universe.example/brick.js"
   data-brick="pub_7Hq2xR"&gt;&lt;/script&gt;</div>
- </div>
- <div class="blk"><h2>3. What Lumen may use for visitors</h2><div class="lead">Lumen's own memory, chats, files, apps and computer stay yours. Visitors never reach them.</div>
-  <div class="kv"><span>Visitor instructions (separate from yours)</span><span>Edit</span></div>
-  <div class="kv"><span>Your site's public pages</span><span>12 pages · Refresh</span></div>
-  <div class="kv"><span>Notes for visitors</span><span>3 notes</span></div>
-  <div class="kv"><span>Files from visitors</span><span class="sw"></span></div>
-  <div class="kv"><span>Talk to a person: send to</span><span>You, in Visitors' chats</span></div>
-  <div class="kv"><span>Your privacy notice</span><span>lumen-tutors.example/privacy</span></div>
- </div>
- <div class="blk" style="grid-column:1 / span 2"><h2>4. Who pays, and how much</h2><div class="lead">Every number here is yours to set. Until you set them, the bubble shows "Talk to a person" only, and Lumen answers nobody.</div>
-  <div class="grid" style="margin-top:8px">
-   <div><div class="kv"><span>Answers are paid from</span><span>Your Universe AI allowance · change</span></div><div class="kv"><span>Replies for one visitor, and over what time</span><span><span class="yours">You set this</span></span></div></div>
-   <div><div class="kv"><span>Replies for all visitors together, and over what time</span><span><span class="yours">You set this</span></span></div><div class="kv"><span>When it runs out</span><span>Offer "Talk to a person"</span></div></div>
-  </div>
- </div>
-</div></div></div>`;
+  <div class="sec">What Lumen may use for visitors</div>
+  <div class="kv" style="border-top:0"><span>Visitor instructions, apart from yours</span><span>Edit</span></div>
+  <div class="kv"><span>Your site's public pages · notes for visitors</span><span>12 pages · 3 notes</span></div>
+  <div class="kv"><span>Files from visitors</span><span><span class="open">Follows #105 Q5</span></span></div>
+  <div class="kv"><span>Talk to a person</span><span><span class="open">Follows #105 Q3</span></span></div>
+  <div class="sec">Who pays for visitors' answers</div>
+  <div class="radio"><i></i><div>Universe AI<small>Counts against your Universe AI allowance.</small></div></div>
+  <div class="radio"><i></i><div>Your AI key<small>From AI keys. You pay.</small></div></div>
+  <div class="lead">Choose one. Universe's guest pool never pays for a website Brick.</div>
+  <div class="kv" style="border-top:0"><span>Replies per visitor, and the time window</span><span><span class="yours">You set this</span></span></div>
+  <div class="kv"><span>Replies for all visitors together</span><span><span class="yours">You set this</span></span></div>
+</div></div>
+<div class="note" style="left:1004px;top:40px;width:400px"><b>Proposed: two new parts on the Brick page the owner already uses.</b><ol><li>Website sits with the other parts. It opens its own page, like Apps does.</li><li>Who pays is a choice with nothing picked: Universe AI or the owner's own key.</li><li>Limits are blank fields. Open questions are marked, not answered.</li></ol></div>
+</div>`;
 
-const INBOX = `<div class="orbit">${ORBIT_NAV('My Bricks')}<div class="main" style="padding-right:0">
-<div class="crumb">My Bricks › Lumen</div><h1>Visitors' chats</h1><div class="lead">Chats from your sites. Lumen answers first. A visitor who asks for a person lands here.</div>
-<div class="tabs"><span>Chat</span><span>Look</span><span>Apps</span><span>Website</span><span class="on">Visitors' chats</span><span>Usage</span></div>
-<table><tr><th>Visitor</th><th>Site</th><th>Last</th><th>State</th></tr>
-<tr class="sel"><td>Visitor 4F2A<div class="sub">Chemistry tutor, year 11, Tuesdays</div></td><td>lumen-tutors.example</td><td>3 min ago</td><td><span class="pill a">Asked for a person</span></td></tr>
-<tr><td>Visitor 9C01<div class="sub">Do you teach at home in the north?</div></td><td>lumen-tutors.example</td><td>1 h ago</td><td><span class="pill b">Lumen answered</span></td></tr>
-<tr><td>Visitor 2B7E<div class="sub">Refund for a missed lesson</div></td><td>help.lumen-tutors.example</td><td>Yesterday</td><td><span class="pill c">You replied</span></td></tr>
-</table></div>
-<div class="side"><h3>Visitor 4F2A</h3><div class="lead" style="font-size:12.5px">No account · left an email</div>
- <div class="msg me" style="max-width:100%">Do you have a chemistry tutor for year 11, Tuesday evenings?</div>
- <div class="msg" style="max-width:100%">Yes. Two chemistry tutors teach year 11 and have Tuesday evening slots this term…</div>
- <div class="file" style="margin-left:0;max-width:100%"><i></i><div>school-report.pdf<small>PDF · from the visitor</small></div></div>
- <div class="cardx"><h3>Reply as you</h3><p>Your reply shows in the visitor's bubble under your name, not Lumen's.</p><div class="field">Write a reply</div><div class="row"><span class="btn pr">Send</span><span class="btn">Let Lumen carry on</span></div></div>
-</div></div>`;
+const OWN_CHATS = `<div class="game">
+<div class="gp" style="left:24px">${BRICK_PAGE(grp(['Website<span class="newt">NEW</span>', 'On 1 of 2 sites']) + CHATS_ROW)}</div>
+<div class="arrow" style="left:430px;top:500px">→</div>
+<div class="gp" style="left:470px;width:440px">
+<div class="gph"><span class="bk">‹ Lumen</span><span style="margin-left:auto">Visitors' chats</span></div>
+<div class="gpb">
+  <div class="lead">Chats from your sites. Lumen answers first. A visitor who asks for a person shows here.</div>
+  <div class="vrow sel"><div class="g"><b>Visitor 4F2A</b><small>Chemistry tutor, year 11, Tuesdays · lumen-tutors.example · 3 min ago</small></div><span class="pill a">Asked for a person</span></div>
+  <div class="vrow"><div class="g"><b>Visitor 9C01</b><small>Do you teach at home in the north? · 1 h ago</small></div><span class="pill b">Lumen answered</span></div>
+  <div class="vrow"><div class="g"><b>Visitor 2B7E</b><small>Refund for a missed lesson · help.lumen-tutors.example · yesterday</small></div><span class="pill b">Lumen answered</span></div>
+</div></div>
+<div class="arrow" style="left:924px;top:500px">→</div>
+<div class="gp" style="left:964px;width:452px">
+<div class="gph"><span class="bk">‹ Visitors' chats</span><span style="margin-left:auto">Visitor 4F2A</span></div>
+<div class="gpb">
+  <div class="lead">No account · lumen-tutors.example</div>
+  <div class="msg me" style="max-width:100%">Do you have a chemistry tutor for year 11, Tuesday evenings?</div>
+  <div class="msg" style="max-width:100%">Yes. Two chemistry tutors teach year 11 and have Tuesday evening slots this term…</div>
+  <div class="file" style="margin-left:0;max-width:100%"><i></i><div>school-report.pdf<small>PDF · from the visitor</small></div></div>
+  <div class="sys">The visitor sent this to you 3 min ago</div>
+  <div class="cardx" style="margin-top:auto"><h3>Reply as you <span class="open">Proposed · route open, #105 Q3</span></h3><p>A reply would show in the visitor's bubble under your name, not Lumen's. How a reply reaches the visitor is still open.</p><div class="field">Write a reply</div><div class="row"><span class="btn pr">Send</span><span class="btn">Let Lumen carry on</span></div></div>
+</div></div>
+</div>`;
 
 const B = (kind, text) => `<div class="badge${kind === 'p' ? ' p' : ''}">${text}</div>`;
 const T = B('t', 'TODAY · RECONSTRUCTED');
@@ -324,6 +362,7 @@ const screens = {
   'd-person': P + SITE + PERSON(false) + `<div class="launch"><span class="av"></span>Ask Lumen</div>`,
   'd-sent': P + SITE + SENT(false) + `<div class="launch"><span class="av"></span>Ask Lumen</div>`,
   'd-failed': P + SITE + FAILED(false) + `<div class="launch"><span class="av"></span>Ask Lumen</div>`,
+  'd-unsure': P + SITE + UNSURE(false) + `<div class="launch"><span class="av"></span>Ask Lumen</div>`,
   'd-delete': P + SITE + DELETE(false) + `<div class="launch"><span class="av"></span>Ask Lumen</div>`,
   'd-limit': P + SITE + LIMIT(false) + `<div class="launch"><span class="av"></span>Ask Lumen</div>`,
   'p-today': T + SITE + TODAY_NOTE,
@@ -333,11 +372,13 @@ const screens = {
   'p-person': P + PERSON(true),
   'p-sent': P + SENT(true),
   'p-failed': P + FAILED(true),
+  'p-unsure': P + UNSURE(true),
   'p-delete': P + DELETE(true),
   'p-limit': P + LIMIT(true),
   'p-chat-ar': P + CHAT_AR,
-  'o-setup': P + SETUP,
-  'o-inbox': P + INBOX,
+  'o-today': T + OWN_TODAY,
+  'o-setup': P + OWN_WEBSITE,
+  'o-inbox': P + OWN_CHATS,
 };
 const html = screens[s] || screens['d-today'];
 const cut = html.indexOf('</div>') + 6;
