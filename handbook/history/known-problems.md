@@ -25,8 +25,8 @@
 | P-12 | Artifact Publish button ("Published · Version N"), a durable "was published" record and publish times were approved on 31 Oct with no issue and no model, per a 19 Nov note. | 31 Oct | no canonical issue found. Related prior work: [Orbit #1089](https://github.com/BAWES-Universe/workadventure-universe-admin/pull/1089), "Publish round 2" | Orbit #1089 is **merged** (9 Dec) | Partial prior work only. Whether it covers the button, the record and the timestamps is **unconfirmed** until someone matches them against the PR. |
 | P-13 | A "New Bricks per hour" guard was in the mocks with no issue. | 19 Nov | none found | n/a | Single source. |
 | P-14 | Brick map sprite sheet, hop and extensible Bricks collection was mocked and liked on 6 Nov, never built, and nobody noticed. | 19 Nov | none found | n/a | Another thread was said to be building it on 19 Nov. Not re-checked. |
-| P-15 | Orbit container healthcheck cannot run because the image has no `curl`. "Healthy" is not proof. | 7 Dec | none found | n/a | Follow-up named in the note, not a blocker. See `handbook/engineering/branches-and-release.md` (PR #103). |
-| P-16 | The pool-metering code uses one global lock and a 10-connection database pool, so long row waits can stall metering for everyone. | 26 Nov | none found | n/a | A review lesson, not a known bug: see `handbook/engineering/orbit-review-lessons.md` (PR #103). |
+| P-15 | Orbit container healthcheck cannot run because the image has no `curl`. "Healthy" is not proof. | 7 Dec | none found | n/a | Follow-up named in the note, not a blocker. See `handbook/engineering/branches-and-release.md`. That page is added by PR #103 and is pending there until #103 merges, so merge #103 first. |
+| P-16 | The pool-metering code uses one global lock and a 10-connection database pool, so long row waits can stall metering for everyone. | 26 Nov | none found | n/a | A review lesson, not a known bug: see `handbook/engineering/orbit-review-lessons.md`. That page is added by PR #103 and is pending there until #103 merges, so merge #103 first. |
 | P-17 | One recorded CodeRabbit "learning" says not to require a production drain for older holds. The agent reversed and fixed that code and never retracted the learning. | 26 Nov | Orbit #961 | not read | Recommended: ask CodeRabbit to drop it. Not agreed. |
 
 ## B. Rows that look fixed now (kept so nobody re-files them)
@@ -48,7 +48,7 @@ What this export can say safely: the findings were handed to the release owners 
 
 ## D. Process problems the notes name as causes
 
-These are patterns that caused missed work. The guide already carries the rules; the notes are the origin.
+These are patterns that caused missed work. The remedies below are historical. The guide sets no hour or day deadlines (the "No calendar" paragraph at the top of the guide), so do not treat X-03 or X-04 as current rules. For current process rules, see [the guide](../how-we-work.md).
 
 | # | Pattern | Seen | Remedy that was set |
 |---|---|---|---|
