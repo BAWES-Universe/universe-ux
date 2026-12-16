@@ -36,7 +36,7 @@ Recorded 24 Nov 2026 (game PR #2123, per the note): the prod client build with l
 
 ## Orbit deploy proof
 
-- The container healthcheck cannot run (the image has no `curl`; it logs "curl: not found" with exit code 0), so "healthy" is **not proof**. The notes treated an HTTP 200 on the admin page plus the rows in `_prisma_migrations` as proof. That is not enough on its own: compare the migrations the release is expected to carry against the `_prisma_migrations` rows, and check that none is recorded as failed or unfinished.
+- The container healthcheck cannot run (the image has no `curl`; it logs "curl: not found" with exit code 0), so "healthy" is **not proof**. The notes treated an HTTP 200 on the admin page plus the rows in `_prisma_migrations` as proof. That is not enough on its own: compare the migrations the release is expected to carry against the `_prisma_migrations` rows, and require a successful row (with a finish time) for every expected migration. A failed attempt that was later marked rolled back and retried leaves a historical row without a finish time. That row is not itself a failure, so flag only unresolved rows.
 - Migrations apply from the container's startup hook within about 2 seconds of boot. The deploy tool's later `prisma migrate deploy` then says "No pending migrations", which is correct, not a miss.
 - The deploy tool records `HEAD` for the image app (pinned `:latest`). The notes verified the image through the label `org.opencontainers.image.revision`, which equals the release merge commit. That identifies the image only; it does not show that migrations completed.
 - Follow-up recorded, not a blocker: install curl or use node or wget so the healthcheck is real.
