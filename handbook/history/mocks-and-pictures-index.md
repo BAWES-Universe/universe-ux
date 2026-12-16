@@ -16,7 +16,7 @@
 | `claude-folder:discover-mock-2-dec` | 29 | Discover (2 Dec mock) | In this repo: IMP-06 (with discover-2-dec). Not re-checked for completeness. | The notes say the 2 Dec mock breaks later Discover rules and needs a redraw (roadmap-7-dec). |
 | `claude-folder:apps-lend-team-mock` | 50 | Lending Apps to a team | Awaiting import | Not on queue #39. |
 | `claude-folder:artifacts-mock` | 30 | Artifacts (publish, report, community) | Awaiting import | Part of the Publish work; queue #39 item 13 covers round 2. |
-| `claude-folder:chat-details-mock` | 34 | Chat details (pins, media, links, files) | Awaiting import. Frames may hold real chats or names: redraw first. | Mock approved 26 Oct (decisions digest A12). |
+| `claude-folder:chat-details-mock` | 34 | Chat details (pins, media, links, files) | Awaiting import. Frames may hold real chats or names: redraw first. | A single note records a 26 Oct call on this mock (decisions digest A12). No decision issue exists and it is not re-confirmed. |
 | `claude-folder:photo-label-mock` | 12 | Photo, Video and Voice labels in chat | Awaiting import | Single source. |
 | `claude-folder:voice-notes-mock` | 3 | Voice notes in chat | Awaiting import | Single source. |
 | `claude-folder:telemetry-mock` | 49 | What Universe saw (telemetry popup) | Awaiting import | Queue #39 item 16 (contributions and observability). |
@@ -40,7 +40,10 @@
 | `claude-folder:orbit-mocks` | 469 | Orbit admin screens, many rounds (to 25 Oct) | Awaiting a look. Not re-read in this export. | Likely holds real names and emails: redraw before any import. |
 | `claude-folder:film` | 452 | Frame-by-frame captures (to 20 Oct) | Awaiting a look. Not re-read in this export. | Likely holds real people and chats: redraw before any import. |
 | `claude-folder:codex-mocks` | 4 | The style kit for another agent to draw mocks | Awaiting import (it is engineering material, not a picture) | Described in the engineering export only as 'awaiting'; see batch 5. |
-| `claude-folder:brand, logo-svg, universe-logo-880, bawes-favicon` | 12 | Logos and favicon | Awaiting the owner | Brand and licence use is a reserved call (licence and legal). |
+| `claude-folder:brand` | 3 | Brand files | Awaiting the owner | Brand and licence use is a reserved call (licence and legal). |
+| `claude-folder:logo-svg` | 2 | Logo (SVG) | Awaiting the owner | Brand and licence use is a reserved call (licence and legal). |
+| `claude-folder:universe-logo-880` | 6 | Universe logo (880 px set) | Awaiting the owner | Brand and licence use is a reserved call (licence and legal). |
+| `claude-folder:bawes-favicon` | 1 | Favicon | Awaiting the owner | Brand and licence use is a reserved call (licence and legal). |
 
 ## What this index does not say
 

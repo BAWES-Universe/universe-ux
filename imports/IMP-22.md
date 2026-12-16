@@ -1,7 +1,7 @@
 ---
 id: "IMP-22"
 title: "Mocks and pictures: index of what is still outside the repository"
-pack: "Claude project folder inventory, section A 'Mocks and pictures' (31 folders, 10 Dec 2026)"
+pack: "Claude project folder inventory, section A 'Mocks and pictures' (32 folders, 10 Dec 2026)"
 revision: "Inventory of 10 Dec 2026; compared with the import ledger and universe-ux #39 on 15 Dec 2026"
 maturity: "An index only. No mock or picture was imported."
 authority: "The owner for approval and for brand, licence and money. This index decides none of it."
@@ -17,7 +17,7 @@ withheld:
 
 # IMP-22 · Mocks and pictures index
 
-**Pack (private folder):** 31 mock and picture folders.
+**Pack (private folder):** 32 mock and picture folders.
 **Revision:** inventory of 10 Dec 2026, compared on 15 Dec 2026.
 
 Four separate facts, as the decision record requires:
