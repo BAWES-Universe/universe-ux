@@ -1,6 +1,6 @@
 ---
 id: "IMP-20"
-title: "Decisions the owner gave in his own words, 5 Oct to 14 Nov 2026"
+title: "Decisions the owner gave in his own words, 5 Oct to 19 Nov 2026"
 pack: "Claude project notes: pending-decisions-index, decisions-page-10-10, agreed-vs-built-audit, approval-audit-29oct, built-not-shipped-audit, completeness-audit-25oct, mocks-vs-built-audit-19-nov, next-releases-queue, continuous-dev-train"
 revision: "Notes dated 5 Oct to 19 Nov 2026; read and rewritten on 15 Dec 2026"
 maturity: "Recorded calls from single notes. Not re-confirmed on GitHub in this export."
