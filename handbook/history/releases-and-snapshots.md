@@ -34,11 +34,11 @@ The notes keep 50 dated snapshots. Most are superseded. The ones with lasting va
 | 25 Oct | Completeness audit after caching, push and fair usage were missing from the plan | decisions digest C1 (PR #99) |
 | 26 Oct | Pending decisions index and the 12 answers | decisions digest A (PR #99) |
 | 28 Oct | Built-not-shipped audit | decisions digest C2, `known-problems.md` D (PR #99, #100) |
-| 29 Oct | Approval audit of 33 PRs | decisions digest B8, B9 (PR #99) |
+| 29 Oct | Approval audit of 33 PRs | The audit itself is not exported. The owner calls from the same day are in decisions digest B8, B9 (PR #99), but they are separate calls, not the audit's result. |
 | 14 Nov | Agreed-vs-built audit | decisions digest B2, B3, C3; `known-problems.md` (PR #99, #100) |
 | 16 Nov | Independent audit of the 0.5.0 release PRs | The findings are withheld. `known-problems.md` section C only records that the audit happened. |
 | 19 Nov | Mocks-vs-built audit | `known-problems.md` A (PR #100) |
-| 21 Nov | Ledger of everything agreed, by release | decisions digest C3; the ledger idea became a pinned issue plan (not verified) |
+| 21 Nov | Ledger of everything agreed, by release | Not exported as its own digest. The related 14 Nov rule that every yes gets a GitHub home is decisions digest C3 (PR #99). The ledger idea became a pinned issue plan (not verified). |
 | 10 Dec | Process consensus final, open-collaboration rounds | the guide and `handbook/owner-directions.md` (merged) |
 
 **Not exported as individual files** (about 39 more dated snapshots: dev-desk status pages, batch feedback rounds, consensus files for earlier releases, outside-agent audit rounds, billing consensus threads, planning pages). They are superseded, their facts are in the digests above or in GitHub, and rewriting each would add history nobody uses. Their names are in the private inventory, and any one can be exported on request.
