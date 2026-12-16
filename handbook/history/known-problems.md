@@ -48,7 +48,7 @@ What this export can say safely: the findings were handed to the release owners 
 
 ## D. Process problems the notes name as causes
 
-These are patterns that caused missed work. The remedies below are historical, so do not treat X-03 or X-04 as current deadlines or rules. The guide sets no hour or day deadlines for people. Its one timed interval, the wait for a health reply before a claim can be transferred, is a machine setting in [settings](../settings.md). For current process rules, see [the guide](../how-we-work.md).
+These are patterns that caused missed work. The remedies below are historical, so do not treat X-03 or X-04 as current deadlines or rules. The guide sets no hour or day deadlines for people. The wait for a health reply before a claim can be transferred is a machine setting, not a deadline for people (see [settings](../settings.md)). For current process rules, see [the guide](../how-we-work.md).
 
 | # | Pattern | Seen | Remedy that was set |
 |---|---|---|---|
