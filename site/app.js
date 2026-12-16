@@ -2,12 +2,21 @@
 // Every piece of text from a record goes in with textContent. Record text is never parsed as HTML in this file.
 import {
   STATUSES, FLAGS, EVIDENCE_LABELS, MATURITIES, DIMENSIONS, DIMENSION_LABELS, REPO, parseHash, buildHash, buildSearchIndex, search,
-  controlValues, pickFrames, maturityGroup, switchMaturity, statusSegments, parseMarkdown, suggestionDraft, leakWarnings, issueUrl, issueUrlFits, draftAsText,
+  controlValues, pickFrames, TEXT_SIZES, TEXT_SIZE_KEY, textSizeOf, maturityGroup, switchMaturity, statusSegments, parseMarkdown, suggestionDraft, leakWarnings, issueUrl, issueUrlFits, draftAsText,
 } from './lib.mjs';
 import { comparePage } from './compare.js';
 import { COMPARISONS } from './compare-lib.mjs';
 
 const app = document.getElementById('app');
+
+// ---- text size (build checklist line 9): remembered on this device, set before the first page is drawn ----
+// Storage can be refused (private browsing, blocked site data); the size then works for this visit only.
+function readTextSize() { try { return textSizeOf(localStorage.getItem(TEXT_SIZE_KEY)); } catch { return 'normal'; } }
+function applyTextSize(id) {
+  if (id === 'normal') delete document.documentElement.dataset.textSize; else document.documentElement.dataset.textSize = id;
+}
+let TEXT_SIZE = readTextSize();
+applyTextSize(TEXT_SIZE);
 let DATA; let INDEX; let SEARCH; let BY_ID;
 
 // ---- tiny DOM helper ----
@@ -82,6 +91,7 @@ function chrome(active, ...content) {
   const header = h('header', { class: 'top' },
     h('a', { href: '#/', class: 'brand', 'aria-label': 'Universe UX, home' }, h('img', { src: 'logo.svg', alt: 'BAWES Universe', width: 122, height: 38 }), h('b', {}, 'UX')),
     h('nav', { 'aria-label': 'Main' }, nav.map(([k, t, href]) => link(href, t, active === k ? { 'aria-current': 'page' } : {}))),
+    textSizeControl(),
     form);
   const foot = h('footer', { class: 'foot' },
     h('span', {}, `Records revision ${INDEX.fingerprint} · index v${INDEX.index_version}`),
@@ -99,6 +109,22 @@ function chrome(active, ...content) {
   }
 }
 const page = (...c) => h('div', { class: 'page' }, c);
+// Three sizes. Changing it only sets the --ts multiplier in style.css, so the page is not redrawn and nothing typed is lost.
+function textSizeControl() {
+  const seg = h('div', { class: 'seg', role: 'group', 'aria-label': 'Text size' });
+  for (const t of TEXT_SIZES) {
+    seg.append(h('button', {
+      type: 'button', class: `ts-${t.id}`, title: t.name, 'aria-label': t.name, 'aria-pressed': String(t.id === TEXT_SIZE),
+      onclick: () => {
+        try { localStorage.setItem(TEXT_SIZE_KEY, t.id); } catch { /* not remembered; still applies to this visit */ }
+        TEXT_SIZE = t.id;
+        applyTextSize(t.id);
+        for (const b of seg.querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.title === t.name));
+      },
+    }, t.label));
+  }
+  return h('div', { class: 'tsize' }, h('span', { 'aria-hidden': 'true' }, 'Text'), seg);
+}
 
 // ---- pages ----
 // The screens of a journey that has pictures: its first frames, for the gallery card.
