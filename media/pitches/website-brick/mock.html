@@ -1,0 +1,303 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Website Brick mock</title>
+<style>
+@font-face{font-family:InterL;src:url(../../../site/inter.woff2) format("woff2");font-weight:100 900}
+@font-face{font-family:SpaceL;src:url(../../../site/space-grotesk.woff2) format("woff2");font-weight:300 700}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;font-family:InterL,Inter,"Segoe UI","DejaVu Sans",system-ui,sans-serif}
+body{position:relative;overflow:hidden;background:#f6f5f2;color:#1d1b22}
+/* the made-up company site */
+.site{position:absolute;inset:0;background:#f6f5f2}
+.snav{display:flex;align-items:center;gap:28px;padding:22px 64px;border-bottom:1px solid #e6e3dc;background:#fff}
+.slogo{font-family:SpaceL,Inter,sans-serif;font-weight:700;font-size:22px;color:#0f5132;display:flex;align-items:center;gap:10px}
+.slogo i{width:26px;height:26px;border-radius:8px;background:#198754;display:inline-block}
+.snav a{font-size:15px;color:#3b3843;text-decoration:none}
+.snav .cta{margin-left:auto;background:#198754;color:#fff;padding:10px 18px;border-radius:10px;font-weight:600}
+.hero{padding:72px 64px 40px;display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:center}
+.hero h1{font-family:SpaceL,Inter,sans-serif;font-size:52px;line-height:1.05;margin:0 0 18px;color:#14111a}
+.hero p{font-size:18px;line-height:1.5;color:#4a4652;margin:0 0 26px;max-width:540px}
+.hero .b{display:inline-block;background:#198754;color:#fff;padding:14px 22px;border-radius:12px;font-weight:600;font-size:16px}
+.ph{height:320px;border-radius:24px;background:linear-gradient(135deg,#cfe9d9,#e9f3ee 60%,#f3efe2)}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;padding:0 64px}
+.cards div{background:#fff;border:1px solid #e6e3dc;border-radius:16px;padding:20px;font-size:14px;color:#4a4652;height:120px}
+.cards b{display:block;color:#14111a;font-size:16px;margin-bottom:6px}
+.foot{position:absolute;left:0;right:0;bottom:0;padding:18px 64px;background:#fff;border-top:1px solid #e6e3dc;font-size:14px;color:#6b6772;display:flex;gap:24px}
+/* phone site */
+.phone .snav{padding:14px 18px;gap:12px}
+.phone .snav a{display:none}
+.phone .snav .cta{display:inline-block;padding:8px 12px;font-size:13px}
+.phone .slogo{font-size:18px}
+.phone .hero{display:block;padding:28px 18px 16px}
+.phone .hero h1{font-size:32px}
+.phone .hero p{font-size:15px}
+.phone .ph{height:150px;margin-top:22px}
+.phone .cards{grid-template-columns:1fr;padding:0 18px;gap:12px}
+.phone .cards div{height:auto}
+.phone .foot{padding:12px 18px;font-size:13px;flex-wrap:wrap;gap:10px}
+/* labels on every frame */
+.badge{position:absolute;top:0;left:0;right:0;height:28px;z-index:50;font:800 11px/28px InterL,Inter,sans-serif;letter-spacing:.06em;color:#fff;background:#0b0b0f;text-align:center}
+.frame{position:absolute;inset:28px 0 0 0;overflow:hidden}
+.badge.p{background:linear-gradient(90deg,#7c3aed,#3b82f6)}
+.note{position:absolute;z-index:40;background:#0b0b0f;color:#e7e7ea;border-radius:14px;padding:14px 16px;font-size:14px;line-height:1.45;box-shadow:0 10px 30px #0004}
+.note b{color:#fff}
+.note ol{margin:6px 0 0;padding-left:20px}
+.note li{margin:2px 0}
+.note .src{color:#9a9aa6;font-size:12px;margin-top:8px}
+/* the Brick widget, in the Universe look */
+.launch{position:absolute;right:24px;bottom:24px;z-index:30;display:flex;align-items:center;gap:10px;height:56px;padding:0 20px 0 8px;border-radius:28px;background:#14131a;color:#fff;font-weight:700;font-size:15px;box-shadow:0 8px 28px #0005;border:1px solid #2c2b35}
+.launch .av{width:40px;height:40px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#a78bfa,#6d4aff 55%,#3b82f6)}
+.teaser{position:absolute;right:24px;bottom:92px;z-index:30;width:270px;background:#1c1b22;color:#e7e7ea;border-radius:16px 16px 4px 16px;padding:12px 14px;font-size:14px;line-height:1.4;box-shadow:0 8px 28px #0004}
+.teaser .x{float:right;color:#8b8b96;margin-left:8px}
+.panel{position:absolute;right:24px;bottom:96px;z-index:30;width:400px;height:640px;border-radius:22px;background:linear-gradient(180deg,#1f1e26,#17161c);color:#fff;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 60px #0007;border:1px solid #2c2b35}
+.panel.full{inset:0;width:auto;height:auto;border-radius:0;border:0}
+.ph-top{display:flex;align-items:center;gap:12px;padding:16px 16px 12px;border-bottom:1px solid #2a2932}
+.ph-top .av{width:40px;height:40px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#a78bfa,#6d4aff 55%,#3b82f6);flex:none}
+.ph-top .t{flex:1;min-width:0}
+.ph-top b{display:block;font-size:16px}
+.ph-top small{display:block;color:#a1a1aa;font-size:12.5px;margin-top:1px}
+.tag{display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:.05em;padding:2px 6px;border-radius:6px;background:#2d2547;color:#c4b5fd;vertical-align:2px;margin-left:6px}
+.ib{width:34px;height:34px;border-radius:50%;background:#2a2932;display:grid;place-items:center;color:#c4c4cc;font-size:16px;flex:none}
+.pb{flex:1;padding:14px 16px;overflow:hidden;display:flex;flex-direction:column;gap:10px}
+.msg{max-width:86%;background:#2a2932;border-radius:16px 16px 16px 4px;padding:10px 13px;font-size:14px;line-height:1.42}
+.msg.me{margin-left:auto;background:#5b3fd6;border-radius:16px 16px 4px 16px}
+.sys{align-self:center;font-size:12px;color:#8b8b96;text-align:center;max-width:90%}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid #3a3942;border-radius:16px;padding:7px 12px;font-size:13px;color:#e4e4e7}
+.file{display:flex;align-items:center;gap:10px;background:#5b3fd6;border-radius:14px;padding:9px 12px;margin-left:auto;font-size:13px;max-width:80%}
+.file i{width:30px;height:36px;border-radius:6px;background:#ffffff2e;flex:none}
+.file small{display:block;color:#ddd6fe;font-size:11.5px}
+.cardx{background:#24232b;border:1px solid #34333c;border-radius:16px;padding:14px}
+.cardx h3{margin:0 0 6px;font-size:15px}
+.cardx p{margin:0;font-size:13.5px;color:#c4c4cc;line-height:1.45}
+.cardx .row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;height:38px;padding:0 16px;border-radius:19px;background:#33323b;color:#fff;font-weight:600;font-size:13.5px;white-space:nowrap}
+.btn.pr{background:linear-gradient(90deg,#7c3aed,#3b82f6)}
+.btn.w{width:100%}
+.field{background:#16151b;border:1px solid #34333c;border-radius:12px;padding:10px 12px;font-size:13.5px;color:#7d7d88;margin-top:8px}
+.field.f{color:#e7e7ea}
+.comp{display:flex;align-items:center;gap:8px;padding:10px 12px 12px;border-top:1px solid #2a2932}
+.comp .in{flex:1;background:#16151b;border:1px solid #34333c;border-radius:20px;height:42px;padding:0 14px;display:flex;align-items:center;color:#7d7d88;font-size:14px}
+.send{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,#7c3aed,#3b82f6);display:grid;place-items:center;color:#fff;font-size:18px;flex:none}
+.fine{padding:0 16px 12px;font-size:11.5px;color:#8b8b96;text-align:center}
+.fine u{color:#a9b8ff;text-decoration:none}
+.consent{margin-top:auto}
+.list{margin:8px 0 0;padding:0;list-style:none;font-size:13.5px;color:#d4d4da}
+.list li{display:flex;gap:8px;padding:5px 0;line-height:1.4}
+.list li span{color:#a78bfa;flex:none}
+.limit{background:#2b2210;border:1px solid #6b4c16;border-radius:14px;padding:12px 14px;font-size:13.5px;line-height:1.45;color:#f3e3c3}
+.limit b{color:#fff;display:block;margin-bottom:2px}
+.ok{background:#11271c;border:1px solid #1f6b43;border-radius:14px;padding:12px 14px;font-size:13.5px;line-height:1.45;color:#c9f0da}
+.ok b{color:#fff;display:block;margin-bottom:2px}
+/* phone sheet sizes */
+.phone .launch{right:16px;bottom:calc(16px + env(safe-area-inset-bottom));width:56px;height:56px;padding:0;justify-content:center}
+.phone .launch .lt{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.phone .teaser{right:16px;bottom:84px;width:250px}
+[dir=rtl] .msg{border-radius:16px 16px 4px 16px}
+[dir=rtl] .msg.me{margin-left:0;margin-right:auto;border-radius:16px 16px 16px 4px}
+[dir=rtl] .tag{margin-left:0;margin-right:6px}
+[dir=rtl] .list li span{transform:scaleX(-1)}
+/* Orbit owner pages */
+.orbit{position:absolute;inset:0;background:#0b0b0f;color:#e7e7ea;display:flex}
+.nav{width:220px;background:#111116;border-right:1px solid #222229;padding:20px 12px;font-size:14px}
+.nav .logo{font-family:SpaceL,Inter,sans-serif;font-weight:700;font-size:18px;margin:0 8px 22px;background:linear-gradient(90deg,#a78bfa,#60a5fa);-webkit-background-clip:text;color:transparent}
+.nav div.i{padding:9px 10px;border-radius:8px;color:#a1a1aa}
+.nav div.i.on{background:#1f1f27;color:#fff;font-weight:600}
+.main{flex:1;padding:26px 32px;overflow:hidden}
+.crumb{font-size:12.5px;color:#8b8b96}
+.main h1{margin:4px 0 2px;font-size:24px;font-family:SpaceL,Inter,sans-serif}
+.lead{color:#a1a1aa;font-size:13.5px}
+.tabs{display:flex;gap:6px;margin:16px 0 18px}
+.tabs span{padding:7px 13px;border-radius:8px;background:#17171d;font-size:13px;color:#a1a1aa}
+.tabs span.on{background:#26262f;color:#fff;font-weight:600}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.blk{border:1px solid #26262e;border-radius:14px;padding:16px;background:#101015}
+.blk h2{margin:0 0 4px;font-size:15px}
+.blk .lead{font-size:12.5px}
+.kv{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:13.5px;padding:9px 0;border-top:1px solid #1d1d24}
+.kv:first-of-type{border-top:0}
+.kv span:last-child{color:#a1a1aa;text-align:right}
+.sw{width:38px;height:22px;border-radius:11px;background:#6d4aff;position:relative;flex:none}
+.sw:after{content:"";position:absolute;right:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff}
+.sw.off{background:#3a3942}.sw.off:after{right:auto;left:3px}
+.dom{display:flex;align-items:center;gap:8px;background:#16161d;border:1px solid #26262e;border-radius:10px;padding:8px 10px;font-size:13px;margin-top:8px}
+.dom .st{margin-left:auto;font-size:11.5px;color:#86efac}
+.dom .st.w{color:#fcd34d}
+.code{font-family:"DejaVu Sans Mono",ui-monospace,monospace;font-size:12px;background:#07070a;border:1px solid #26262e;border-radius:10px;padding:12px;color:#c4b5fd;line-height:1.5;margin-top:10px;white-space:pre}
+.set{color:#fcd34d}
+.yours{display:inline-block;font-size:11px;font-weight:700;color:#fcd34d;background:#2b2210;border:1px solid #6b4c16;border-radius:6px;padding:1px 6px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;color:#8b8b96;font-weight:600;font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;padding:8px 10px;border-bottom:1px solid #222229}
+td{padding:11px 10px;border-bottom:1px solid #1c1c22;vertical-align:top}
+tr.sel td{background:#16161d}
+td .sub{color:#8b8b96;font-size:12px}
+.pill{font-size:11px;padding:2px 8px;border-radius:10px;font-weight:700;white-space:nowrap}
+.pill.a{background:#4a3511;color:#f6c76b}.pill.b{background:#1f2a44;color:#93c5fd}.pill.c{background:#1c2b22;color:#86efac}
+.side{width:420px;border-left:1px solid #222229;padding:22px;background:#0f0f14;display:flex;flex-direction:column;gap:10px}
+.side h3{margin:0;font-size:16px}
+</style></head>
+<body>
+<script>
+const q = new URLSearchParams(location.search);
+const s = q.get('s') || 'd-today';
+const phone = s.startsWith('p-');
+const ar = s === 'p-chat-ar';
+if (phone) document.body.classList.add('phone');
+
+// The made-up company site. Same page in Today and Proposed.
+const SITE = `
+<div class="site">
+  <div class="snav"><div class="slogo"><i></i>Lumen Tutors</div><a>Courses</a><a>Tutors</a><a>Prices</a><a>Help</a><span class="cta">Book a free lesson</span></div>
+  <div class="hero"><div><h1>One-to-one tutoring that fits your week</h1><p>Maths, science and languages with tutors who teach the way your child learns. Lessons online or at home.</p><span class="b">Find a tutor</span></div><div class="ph"></div></div>
+  <div class="cards"><div><b>Find a tutor</b>Filter by subject, level and time.</div><div><b>How lessons work</b>Online, at home, or both.</div><div><b>Questions</b>Read the help pages, or email the team.</div></div>
+  <div class="foot"><span>Help pages</span><span>Email the team (replies in 1 to 2 working days)</span><span>Privacy</span></div>
+</div>`;
+
+const TOP = (opts = {}) => `
+<div class="ph-top"><div class="av"></div><div class="t"><b>${ar ? 'لومن' : 'Lumen'}<span class="tag">${ar ? 'ذكاء اصطناعي' : 'AI BRICK'}</span></b><small>${ar ? 'تديره Lumen Tutors' : 'Run by Lumen Tutors on Universe'}</small></div>${opts.menu === false ? '' : '<div class="ib">⋯</div>'}<div class="ib">${opts.full ? '✕' : '–'}</div></div>`;
+
+const COMP = (files = true) => `<div class="comp">${files ? '<div class="ib">📎</div>' : ''}<div class="in">${ar ? 'اكتب رسالة' : 'Write a message'}</div><div class="send">➤</div></div>`;
+
+const CONSENT = (full) => `
+<div class="panel${full ? ' full' : ''}">${TOP({ full, menu: false })}
+<div class="pb">
+  <div class="msg">Hi, I'm Lumen, the AI helper for Lumen Tutors. I can answer questions about lessons, tutors and booking.</div>
+  <div class="cardx consent"><h3>Before you start</h3>
+    <ul class="list">
+      <li><span>›</span>You're talking to an AI Brick, not a person. You can ask for a person at any time.</li>
+      <li><span>›</span>Lumen Tutors and Universe receive what you write here.</li>
+      <li><span>›</span>No account needed. You can delete this chat at any time.</li>
+    </ul>
+    <div class="row"><span class="btn pr w">Start chatting</span></div>
+  </div>
+</div>
+<div class="fine">Nothing is saved until you start. <u>Lumen Tutors' privacy notice</u> · <u>How Bricks work</u></div>
+</div>`;
+
+const CHAT = (full) => `
+<div class="panel${full ? ' full' : ''}">${TOP({ full })}
+<div class="pb">
+  <div class="sys">Today · AI Brick · <u style="color:#a9b8ff;text-decoration:none">Talk to a person</u></div>
+  <div class="msg">Hi, I'm Lumen, the AI helper for Lumen Tutors. I can answer questions about lessons, tutors and booking.</div>
+  <div class="msg me">Do you have a chemistry tutor for year 11, Tuesday evenings?</div>
+  <div class="msg">Yes. Two chemistry tutors teach year 11 and have Tuesday evening slots this term. Want the booking page?</div>
+  <div class="file"><i></i><div>school-report.pdf<small>PDF · sent to Lumen Tutors</small></div></div>
+  <div class="msg">I can't judge levels from a report. I can pass it to the team with your question.</div>
+  <div class="chips"><span class="chip">Open the booking page</span><span class="chip">Talk to a person</span></div>
+</div>${COMP(true)}
+<div class="fine">AI can make mistakes. <u>Delete this chat</u></div>
+</div>`;
+
+const PERSON = (full) => `
+<div class="panel${full ? ' full' : ''}">${TOP({ full })}
+<div class="pb">
+  <div class="msg me">Talk to a person</div>
+  <div class="cardx"><h3>Send this to the Lumen Tutors team</h3>
+    <p>Lumen will send your question and this chat to the team. They answer here, and by email if you leave one.</p>
+    <div class="field f">Chemistry tutor, year 11, Tuesday evenings. Report attached.</div>
+    <div class="field">Your email (optional)</div>
+    <div class="row"><span class="btn pr">Send to the team</span><span class="btn">Not now</span></div>
+  </div>
+  <div class="ok"><b>Sent to Lumen Tutors</b>The team usually answers within 1 to 2 working days (from Lumen Tutors' help page). Their reply shows here.</div>
+</div>${COMP(true)}
+<div class="fine">AI can make mistakes. <u>Delete this chat</u></div>
+</div>`;
+
+const LIMIT = (full) => `
+<div class="panel${full ? ' full' : ''}">${TOP({ full })}
+<div class="pb">
+  <div class="msg me">And do you have a physics tutor on Thursdays?</div>
+  <div class="limit"><b>Lumen can't answer more right now</b>Lumen Tutors set how much Lumen answers each visitor. You can send your question to the team, or come back later.</div>
+  <div class="row" style="display:flex;gap:8px"><span class="btn pr">Send to the team</span><span class="btn">Come back later</span></div>
+</div><div class="comp"><div class="in">Lumen is paused for you</div></div>
+<div class="fine">AI can make mistakes. <u>Delete this chat</u></div>
+</div>`;
+
+const CHAT_AR = `
+<div class="panel full" dir="rtl">${TOP({ full: true })}
+<div class="pb">
+  <div class="msg">مرحبًا، أنا لومن، المساعد الذكي لـ Lumen Tutors. أستطيع الإجابة عن الدروس والمدرّسين والحجز.</div>
+  <div class="msg me">هل عندكم مدرّس كيمياء للصف الحادي عشر مساء الثلاثاء؟</div>
+  <div class="msg">نعم، يوجد مدرّسان للكيمياء لديهما مواعيد مساء الثلاثاء هذا الفصل. هل تريد صفحة الحجز أم أرسل سؤالك إلى الفريق؟</div>
+  <div class="chips"><span class="chip">افتح صفحة الحجز</span><span class="chip">تحدّث مع شخص</span></div>
+</div>${COMP(true)}
+<div class="fine">قد يخطئ الذكاء الاصطناعي. <u>احذف هذه المحادثة</u></div>
+</div>`;
+
+const LAUNCH = `<div class="launch"><span class="av"></span><span class="lt">Ask Lumen</span></div>`;
+
+const TODAY_NOTE = phone
+  ? `<div class="note" style="left:12px;right:12px;bottom:70px"><b>Today: no way to talk to the company's Brick from this page.</b><ol><li>A visitor can only email the team.</li><li>To reach any Brick they open Universe: name, avatar, camera, map, two notices, then Chats (5 screens, 9 taps).</li><li>There they meet Universe's own Brick for guests, not Lumen's.</li></ol><div class="src">Sources: ux #43 check 3 (Prism, 10 Dec, v0.5.5, desktop); game #1997; code read, see the issue.</div></div>`
+  : `<div class="note" style="right:24px;bottom:70px;width:470px"><b>Today: no way to talk to the company's Brick from this page.</b><ol><li>A visitor can only read the help pages or email the team.</li><li>To reach any Brick they open Universe: name, avatar, camera and mic, map load, two notices, then Chats. That is 5 screens and 9 taps, about 15 to 20 s on a fast line.</li><li>There they meet Universe's own Brick for guests (game #1997), not Lumen's. Lumen's own Brick answers only its owner, or people it meets while visiting a place (game #2005).</li></ol><div class="src">Sources: ux #43 check 3 (Prism, 10 Dec, v0.5.5, desktop); game and Orbit code read 16 Dec, see the issue.</div></div>`;
+
+const ORBIT_NAV = (on) => `<div class="nav"><div class="logo">Orbit</div>${['Home','My Bricks','Universes','Apps','Usage','Settings'].map(x => `<div class="i${x === on ? ' on' : ''}">${x}</div>`).join('')}</div>`;
+
+const SETUP = `<div class="orbit">${ORBIT_NAV('My Bricks')}<div class="main">
+<div class="crumb">My Bricks › Lumen</div><h1>Lumen on your website</h1><div class="lead">Visitors to your sites talk to Lumen from a bubble, with no account. They only reach what you put on this page.</div>
+<div class="tabs"><span>Chat</span><span>Look</span><span>Apps</span><span class="on">Website</span><span>Visitors' chats</span><span>Usage</span></div>
+<div class="grid">
+ <div class="blk"><h2>1. Where it shows</h2><div class="lead">The bubble loads only on these sites. Any other site gets nothing.</div>
+  <div class="dom">lumen-tutors.example<span class="st">Bubble found · checked 2 min ago</span></div>
+  <div class="dom">help.lumen-tutors.example<span class="st w">Not found yet · Check again</span></div>
+  <div class="dom" style="color:#8b8b96">+ Add a site</div>
+  <h2 style="margin-top:16px">2. Paste this once</h2><div class="lead">Before the closing body tag of every page. It holds no secret.</div>
+  <div class="code">&lt;script async src="https://universe.example/brick.js"
+  data-brick="pub_7Hq2xR"&gt;&lt;/script&gt;</div>
+ </div>
+ <div class="blk"><h2>3. What Lumen may use for visitors</h2><div class="lead">Lumen's own memory, chats, files, apps and computer stay yours. Visitors never reach them.</div>
+  <div class="kv"><span>Visitor instructions (separate from yours)</span><span>Edit</span></div>
+  <div class="kv"><span>Your site's public pages</span><span>12 pages · Refresh</span></div>
+  <div class="kv"><span>Notes for visitors</span><span>3 notes</span></div>
+  <div class="kv"><span>Files from visitors</span><span class="sw"></span></div>
+  <div class="kv"><span>Talk to a person: send to</span><span>You, in Visitors' chats</span></div>
+  <div class="kv"><span>Your privacy notice</span><span>lumen-tutors.example/privacy</span></div>
+ </div>
+ <div class="blk" style="grid-column:1 / span 2"><h2>4. Who pays, and how much</h2><div class="lead">Every number here is yours to set. Until you set them, the bubble shows "Talk to a person" only, and Lumen answers nobody.</div>
+  <div class="grid" style="margin-top:8px">
+   <div><div class="kv"><span>Answers are paid from</span><span>Your Universe AI allowance · change</span></div><div class="kv"><span>Replies for one visitor, and over what time</span><span><span class="yours">You set this</span></span></div></div>
+   <div><div class="kv"><span>Replies for all visitors together, and over what time</span><span><span class="yours">You set this</span></span></div><div class="kv"><span>When it runs out</span><span>Offer "Talk to a person"</span></div></div>
+  </div>
+ </div>
+</div></div></div>`;
+
+const INBOX = `<div class="orbit">${ORBIT_NAV('My Bricks')}<div class="main" style="padding-right:0">
+<div class="crumb">My Bricks › Lumen</div><h1>Visitors' chats</h1><div class="lead">Chats from your sites. Lumen answers first. A visitor who asks for a person lands here.</div>
+<div class="tabs"><span>Chat</span><span>Look</span><span>Apps</span><span>Website</span><span class="on">Visitors' chats</span><span>Usage</span></div>
+<table><tr><th>Visitor</th><th>Site</th><th>Last</th><th>State</th></tr>
+<tr class="sel"><td>Visitor 4F2A<div class="sub">Chemistry tutor, year 11, Tuesdays</div></td><td>lumen-tutors.example</td><td>3 min ago</td><td><span class="pill a">Asked for a person</span></td></tr>
+<tr><td>Visitor 9C01<div class="sub">Do you teach at home in the north?</div></td><td>lumen-tutors.example</td><td>1 h ago</td><td><span class="pill b">Lumen answered</span></td></tr>
+<tr><td>Visitor 2B7E<div class="sub">Refund for a missed lesson</div></td><td>help.lumen-tutors.example</td><td>Yesterday</td><td><span class="pill c">You replied</span></td></tr>
+</table></div>
+<div class="side"><h3>Visitor 4F2A</h3><div class="lead" style="font-size:12.5px">No account · left an email</div>
+ <div class="msg me" style="max-width:100%">Do you have a chemistry tutor for year 11, Tuesday evenings?</div>
+ <div class="msg" style="max-width:100%">Yes. Two chemistry tutors teach year 11 and have Tuesday evening slots this term…</div>
+ <div class="file" style="margin-left:0;max-width:100%"><i></i><div>school-report.pdf<small>PDF · from the visitor</small></div></div>
+ <div class="cardx"><h3>Reply as you</h3><p>Your reply shows in the visitor's bubble under your name, not Lumen's.</p><div class="field">Write a reply</div><div class="row"><span class="btn pr">Send</span><span class="btn">Let Lumen carry on</span></div></div>
+</div></div>`;
+
+const B = (kind, text) => `<div class="badge${kind === 'p' ? ' p' : ''}">${text}</div>`;
+const T = B('t', 'TODAY · RECONSTRUCTED');
+const P = B('p', 'PROPOSED · MOCK');
+
+const screens = {
+  'd-today': T + SITE + TODAY_NOTE,
+  'd-closed': P + SITE + LAUNCH,
+  'd-consent': P + SITE + CONSENT(false) + `<div class="launch"><span class="av"></span>Ask Lumen</div>`,
+  'd-chat': P + SITE + CHAT(false) + `<div class="launch"><span class="av"></span>Ask Lumen</div>`,
+  'd-person': P + SITE + PERSON(false) + `<div class="launch"><span class="av"></span>Ask Lumen</div>`,
+  'd-limit': P + SITE + LIMIT(false) + `<div class="launch"><span class="av"></span>Ask Lumen</div>`,
+  'p-today': T + SITE + TODAY_NOTE,
+  'p-closed': P + SITE + LAUNCH,
+  'p-consent': P + CONSENT(true),
+  'p-chat': P + CHAT(true),
+  'p-person': P + PERSON(true),
+  'p-limit': P + LIMIT(true),
+  'p-chat-ar': P + CHAT_AR,
+  'o-setup': P + SETUP,
+  'o-inbox': P + INBOX,
+};
+const html = screens[s] || screens['d-today'];
+const cut = html.indexOf('</div>') + 6;
+document.body.insertAdjacentHTML('beforeend', html.slice(0, cut) + '<div class="frame">' + html.slice(cut) + '</div>');
+</script>
+</body></html>
