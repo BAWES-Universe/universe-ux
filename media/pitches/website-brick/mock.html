@@ -169,7 +169,7 @@ const CONSENT = (full) => `
     <ul class="list">
       <li><span>›</span>You're talking to an AI Brick, not a person. You can ask for a person at any time.</li>
       <li><span>›</span>Lumen Tutors and Universe receive what you write here.</li>
-      <li><span>›</span>No account needed. Delete removes this chat from the bubble and from Universe. Anything you send to the team stays with them.</li>
+      <li><span>›</span>No account needed. You can delete this chat from the bubble at any time. Anything you send to the team stays with them.</li>
     </ul>
     <div class="row"><span class="btn pr w">Start chatting</span></div>
   </div>
@@ -201,7 +201,7 @@ const PERSON = (full) => `
     <div class="field f" style="margin-top:4px">Chemistry tutor, year 11, Tuesday evenings.</div>
     <div class="tick on"><i></i>This chat (5 messages)</div>
     <div class="tick on"><i></i>school-report.pdf</div>
-    <p style="margin-top:10px">Nothing goes until you tap Send. The team's reply will show here.</p>
+    <p style="margin-top:10px">Nothing goes until you tap Send.</p>
     <div class="row"><span class="btn pr">Send to the team</span><span class="btn">Not now</span></div>
   </div>
 </div>${COMP(true)}
@@ -213,7 +213,7 @@ const SENT = (full) => `
 <div class="pb">
   <div class="msg me">Talk to a person</div>
   <div class="sys">Sent to Lumen Tutors team: your question, this chat, school-report.pdf</div>
-  <div class="ok"><b>Received by Lumen Tutors</b>The team has your question. Their reply will show here, in this chat.</div>
+  <div class="ok"><b>Received by Lumen Tutors</b>The team has your question.</div>
 </div>${COMP(true)}
 <div class="fine">AI can make mistakes. <u>Delete this chat</u></div>
 </div>`;
@@ -243,7 +243,7 @@ const DELETE = (full) => `
 <div class="panel${full ? ' full' : ''}">${TOP({ full })}
 <div class="pb" style="justify-content:flex-end">
   <div class="cardx"><h3>Delete this chat?</h3>
-    <p>This deletes the chat from this bubble and from Universe.</p>
+    <p>This deletes the chat you see in this bubble.</p>
     <p style="margin-top:8px">You sent a copy to the Lumen Tutors team today, and deleting here does not remove the team's copy. <u style="color:#a9b8ff;text-decoration:none">Lumen Tutors' privacy notice</u> says how they keep it.</p>
     <div class="row"><span class="btn" style="background:#7f1d1d">Delete this chat</span><span class="btn">Keep</span></div>
   </div>
@@ -255,9 +255,9 @@ const LIMIT = (full) => `
 <div class="panel${full ? ' full' : ''}">${TOP({ full })}
 <div class="pb">
   <div class="msg me">And do you have a physics tutor on Thursdays?</div>
-  <div class="limit"><b>You've reached Lumen's reply limit for now</b>Lumen answers you again at 6:40 PM.</div>
+  <div class="limit"><b>You've reached Lumen's reply limit for now</b>Try again later, or send your question to the team.</div>
   <div class="row" style="display:flex;gap:8px"><span class="btn pr">Send to the team</span></div>
-</div><div class="comp"><div class="in">Lumen answers again at 6:40 PM</div></div>
+</div><div class="comp"><div class="in">Try again later</div></div>
 <div class="fine">AI can make mistakes. <u>Delete this chat</u></div>
 </div>`;
 
