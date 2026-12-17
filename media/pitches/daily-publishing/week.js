@@ -223,14 +223,15 @@ function intent() {
     primary(...a) + (next ? button(typeof next[0] === 'number' ? 'scene-' + next[0] : next[0], next[1]) : '')
   );
 }
+const draftRow = () =>
+  copied === null
+    ? ''
+    : `<div class="row summary">${face(copied % 4)}<div><b>${title(copied)}</b><br><small>${t(
+        'Private draft · Copied from ',
+        'مسودة خاصة · من أعمال '
+      )}${maker(copied)}</small></div>${button('play-' + copied, t('Try it', 'جرّبها'), 'quiet')}</div>`;
 function personal() {
-  const draft =
-    copied === null
-      ? ''
-      : `<div class="row summary">${face(copied % 4)}<div><b>${title(copied)}</b><br><small>${t(
-          'Private draft · Copied from ',
-          'مسودة خاصة · من أعمال '
-        )}${maker(copied)}</small></div>${button('play-' + copied, t('Try it', 'جرّبها'), 'quiet')}</div>`;
+  const draft = draftRow();
   if (scene === 10)
     return (
       draft +
@@ -390,7 +391,8 @@ function render(animate = false) {
   ${primary('tab-yours', yours())}</section>`
       : tab === 'yours'
       ? scene === 9
-        ? '<div class="card block"><h3>' +
+        ? draftRow() +
+          '<div class="card block"><h3>' +
           t('Your week', 'أسبوعك') +
           '</h3>' +
           calendar() +

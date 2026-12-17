@@ -3,10 +3,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
-import { pathToFileURL } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { join, dirname } from 'node:path';
 
-const root = join(dirname(new URL(import.meta.url).pathname), '..');
+const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const page = pathToFileURL(join(root, 'media/pitches/daily-publishing/index.html')).href;
 let chromium;
 try {
@@ -66,6 +66,19 @@ test('making a private copy leaves focus on the draft, not on the page', { skip:
     await tab.keyboard.press('Enter');
     await tab.focus('[data-do="copydraft-3"]');
     await tab.keyboard.press('Enter');
+    assert.equal(await focused(tab), 'play-3');
+  });
+});
+
+test('a private copy made after the membership ended still appears in Yours, beside the restricted week', { skip: !chromium }, async () => {
+  await open(async (tab) => {
+    await tab.selectOption('#jump', '9');
+    await tab.click('[data-do="tab-discover"]');
+    await tab.click('[data-do="play-3"]');
+    await tab.click('[data-do="copydraft-3"]');
+    assert.equal(await tab.locator('.summary [data-do="play-3"]').count(), 1, 'the draft is listed');
+    assert.equal(await tab.locator('.week').count(), 1, 'the week is still there');
+    assert.equal(await tab.locator('.week [data-do="day-1"] .cover').count(), 0);
     assert.equal(await focused(tab), 'play-3');
   });
 });
