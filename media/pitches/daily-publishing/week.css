@@ -403,6 +403,13 @@ aside select {
 .week .blank:before {
   content: '·';
 }
+.week .earned {
+  color: #d8ccff;
+  background: #8259ec20;
+}
+.week .earned:before {
+  content: '✓';
+}
 .week small {
   font-size: 12px;
 }

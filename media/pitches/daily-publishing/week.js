@@ -182,7 +182,14 @@ function calendar(team = false) {
         ? i === 1 && inTeam()
         : scene !== 10 && ((i === 0 && scene >= 1) || (i === 1 && improved()));
       const cls = i === day() ? 'today' : '';
-      const inside = `<small>${d}</small>` + (has ? cover(0, true, i === 1) : '<span class="blank"></span>');
+      // After the membership ends Tuesday stays earned, but its work is no longer accessible: a neutral mark, never its cover.
+      const ended = !team && scene === 9 && i === 1;
+      const mark = ended
+        ? `<span class="blank earned" role="img" aria-label="${t('Day earned', 'يوم مكتمل')}"></span>`
+        : has
+        ? cover(0, true, i === 1)
+        : '<span class="blank"></span>';
+      const inside = `<small>${d}</small>` + mark;
       return has
         ? button((team ? 'teamday-' : 'day-') + i, inside, cls)
         : `<div class="${cls}">${inside}</div>`;
@@ -349,6 +356,8 @@ function gallery(team) {
  </div>`;
 }
 function render(animate = false) {
+  // The controls are rebuilt below: remember which one had focus so its replacement can take it
+  const focused = document.activeElement?.closest?.('[data-do]')?.dataset.do;
   document.documentElement.lang = t('en', 'ar');
   document.documentElement.dir = t('ltr', 'rtl');
   document.body.classList.toggle('reduce', reduced);
@@ -411,6 +420,9 @@ function render(animate = false) {
     );
   }
   host.scrollTop = 0;
+  if (focused && (!document.activeElement || document.activeElement === document.body)) {
+    $(`[data-do="${CSS.escape(focused)}"]`)?.focus({ preventScroll: true });
+  }
 }
 function go(n) {
   scene = n;
@@ -500,6 +512,10 @@ function action(s) {
     copied = Number(id);
     tab = 'yours';
     render();
+    // The copy button is gone from the new screen: focus the private draft's own action
+    if (!document.activeElement || document.activeElement === document.body) {
+      $(`[data-do="play-${copied}"]`)?.focus({ preventScroll: true });
+    }
     announce(t('Private draft · Original maker credited', 'مسودة خاصة · محفوظة باسم الصانع الأصلي'));
     return;
   }
