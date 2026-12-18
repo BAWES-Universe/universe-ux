@@ -99,12 +99,12 @@ export async function readGithubState(board, opts = {}) {
         }
         const tags = names.filter((n) => SEMVER.test(n))
           .sort((a, b) => { const x = SEMVER.exec(a).slice(1).map(Number), y = SEMVER.exec(b).slice(1).map(Number); return x[0] - y[0] || x[1] - y[1] || x[2] - y[2]; });
-        const recent = []; const tagDate = new Map();
+        const recent = [];
         for (const tag of tags.reverse()) {
           if (recent.length > maxTags) break;
           // The production branch holds the tag when it is ahead of it or the same commit.
           const cmp = await get(`/repos/${r.full}/compare/${encodeURIComponent(tag)}...${encodeURIComponent(r.production)}?per_page=1`);
-          if (cmp.status === 'ahead' || cmp.status === 'identical') { recent.unshift(tag); tagDate.set(tag, cmp.base_commit?.commit?.committer?.date ?? null); }
+          if (cmp.status === 'ahead' || cmp.status === 'identical') recent.unshift(tag);
           else out.repos[repo].tags_not_on_production.push(tag);
         }
         for (let i = 1; i < recent.length; i++) {
@@ -115,14 +115,24 @@ export async function readGithubState(board, opts = {}) {
           }
           out.repos[repo].tags_read.push(recent[i]);
         }
-        // A merge not found between the tags read: merged after the newest tag was cut means not released yet.
-        // Otherwise ask the newest production tag whether it holds the merge (it then shipped in an older tag).
+        // A merge not found between the tags read: ask git, never the clock (commit times can be out of order).
+        // One paged compare lists every integration-branch commit the newest production tag does not hold; a merge in
+        // that list is proven not released. Any other merge is checked on its own against the newest tag.
         const newest = recent[recent.length - 1];
-        const newestAt = newest ? Date.parse(tagDate.get(newest) ?? '') : NaN;
-        for (const pr of merged) {
-          if (release.has(pr.merge_commit_sha)) continue;
+        const notInNewest = new Set();
+        const rest = merged.filter((pr) => !release.has(pr.merge_commit_sha));
+        if (newest && rest.length) {
+          try {
+            for (let page = 1; page <= 10; page++) {
+              const cmp = await get(`/repos/${r.full}/compare/${encodeURIComponent(newest)}...${encodeURIComponent(r.integration)}?per_page=100&page=${page}`);
+              for (const c of cmp.commits ?? []) notInNewest.add(c.sha);
+              if ((cmp.commits ?? []).length < 100) break;
+            }
+          } catch (e) { fail(e); } // the single checks below still decide each merge
+        }
+        for (const pr of rest) {
           if (!newest) { unknown.add(pr.number); continue; }
-          if (Number.isFinite(newestAt) && Date.parse(pr.merged_at) > newestAt) continue; // proven: not in any tag yet
+          if (notInNewest.has(pr.merge_commit_sha)) continue; // proven: not in the newest production tag
           try {
             const cmp = await get(`/repos/${r.full}/compare/${pr.merge_commit_sha}...${encodeURIComponent(newest)}?per_page=1`);
             if (cmp.status === 'ahead' || cmp.status === 'identical') release.set(pr.merge_commit_sha, recent.length > 1 ? `${recent[0]} or earlier` : newest);

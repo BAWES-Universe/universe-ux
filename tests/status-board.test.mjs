@@ -178,12 +178,13 @@ test('the GitHub reader lists PRs, maps merges to the first version tag, and rep
 });
 
 test('releases outside the tags read are still found, and a failed release read is never shown as not released', async () => {
-  const board = [{ items: [row({ prs: ['game#1', 'game#2', 'game#3', 'game#4'] })] }];
+  const board = [{ items: [row({ prs: ['game#1', 'game#2', 'game#3', 'game#4', 'game#5'] })] }];
   const reply = (body, status = 200) => ({ ok: status === 200, status, json: async () => body });
   const pulls = [
     { number: 1, state: 'closed', merged_at: '2026-11-01T00:00:00Z', merge_commit_sha: 'old', title: 'Old' },
     { number: 2, state: 'closed', merged_at: '2026-12-17T00:00:00Z', merge_commit_sha: 'new', title: 'After the newest tag' },
     { number: 3, state: 'closed', merged_at: '2026-11-02T00:00:00Z', merge_commit_sha: 'side', title: 'Never on production' },
+    { number: 5, state: 'closed', merged_at: '2026-12-20T00:00:00Z', merge_commit_sha: 'skew', title: 'Clock says after the tag, git says inside it' },
   ];
   const ok = async (url) => {
     const path = url.replace('https://api.github.com', '');
@@ -191,16 +192,19 @@ test('releases outside the tags read are still found, and a failed release read 
     if (path.includes('/issues?')) return reply([]);
     if (path.endsWith('/issues/4')) return reply({ number: 4, state: 'open', title: 'An issue' });
     if (path.includes('/tags')) return reply([{ name: 'v0.5.8' }, { name: 'v0.5.7' }]);
-    if (path.includes('compare/v0.5.8...universe')) return reply({ status: 'identical', base_commit: { commit: { committer: { date: '2026-12-16T00:00:00Z' } } } });
+    if (path.includes('compare/v0.5.8...universe-develop')) return reply({ commits: [{ sha: 'new' }] });
+    if (path.includes('compare/v0.5.8...universe')) return reply({ status: 'identical' });
     if (path.includes('compare/v0.5.7...universe')) return reply({ status: 'ahead' });
     if (path.includes('compare/v0.5.7...v0.5.8')) return reply({ commits: [{ sha: 'x' }] });
     if (path.includes('compare/old...v0.5.8')) return reply({ status: 'ahead' });
     if (path.includes('compare/side...v0.5.8')) return reply({ status: 'diverged' });
+    if (path.includes('compare/skew...v0.5.8')) return reply({ status: 'ahead' });
     return reply({}, 404);
   };
   const out = await readGithubState(board, { fetchImpl: ok });
   assert.equal(out.prs['game#1'].release, 'v0.5.7 or earlier', 'a new tag never turns an old release back into merged');
-  assert.equal(out.prs['game#2'].release, null, 'merged after the newest tag: proven not released');
+  assert.equal(out.prs['game#2'].release, null, 'on the integration branch past the newest tag: proven not released');
+  assert.equal(out.prs['game#5'].release, 'v0.5.7 or earlier', 'commit times are never trusted over git');
   assert.equal(out.prs['game#3'].release, null);
   assert.equal(out.prs['game#4'].state, 'issue', 'an issue outside the lists is read as an issue, not a missing PR');
   assert.equal(out.complete, true);
