@@ -1,6 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { tempRoot, put } from './helpers.mjs';
+import { spawnSync } from 'node:child_process';
+import { writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { loadAndCheck } from '../tools/lib/problems.mjs';
 import { parsePrRef, parseMockRef, prBoardState, prTracking, autoState, effectiveState, looksLost, isUnclaimed, gatherMocks, countStates } from '../site/status-lib.mjs';
 import { readGithubState, boardPrNumbers, driftRows, driftReport, scopeToBoard } from '../tools/lib/status-github.mjs';
@@ -217,9 +221,16 @@ test('releases outside the tags read are still found, and a failed release read 
   assert.deepEqual([e.state, e.tracking, e.drift], ['released', 'unknown', false]);
 });
 
-test('a PR merged only into a side branch is still building', () => {
-  const gh = { prs: { 'game#5': { state: 'merged', base: 'feature/x', release: null }, 'game#6': { state: 'merged', base: 'universe-develop', release: null }, 'orbit#7': { state: 'merged', base: 'main', release: null } } };
+test('a PR merged into a side branch is building until git shows it on the integration branch', () => {
+  const gh = { prs: {
+    'game#5': { state: 'merged', base: 'feature/x', on_integration: false, release: null },
+    'game#8': { state: 'merged', base: 'feature/x', on_integration: true, release: null },
+    'game#9': { state: 'merged', base: 'feature/x', release: null },
+    'game#6': { state: 'merged', base: 'universe-develop', release: null },
+    'orbit#7': { state: 'merged', base: 'main', release: null } } };
   assert.equal(prBoardState(gh.prs['game#5'], 'game'), 'building');
+  assert.equal(prBoardState(gh.prs['game#8'], 'game'), 'merged', 'its parent merged: the merge is on the integration branch');
+  assert.equal(prBoardState(gh.prs['game#9'], 'game'), undefined, 'not read: never guessed');
   assert.equal(prBoardState(gh.prs['game#6'], 'game'), 'merged');
   assert.equal(prBoardState(gh.prs['orbit#7'], 'orbit'), 'merged', 'a release PR into production counts');
   assert.equal(prBoardState({ ...gh.prs['game#5'], release: 'v0.5.8' }, 'game'), 'released', 'its merge reached a production tag anyway');
@@ -273,4 +284,78 @@ test('a tag range cut short by the page cap never dates a merge to the oldest ta
   assert.equal(out.prs['game#1'].release, 'v0.5.8 or earlier', 'not in the oldest tag: only the newest is proven');
   assert.equal(out.prs['game#2'].release, 'v0.5.7 or earlier', 'the oldest tag holds it, checked by ancestry');
   assert.equal(out.complete, true);
+});
+
+test('the reader stops at its time budget, says why once, and never claims a full read', async () => {
+  const board = [{ items: [row({ prs: ['game#1', 'game#2', 'game#3'] })] }];
+  let now = 0;
+  const fetchImpl = async () => { await new Promise((r) => setTimeout(r, 30)); return { ok: true, status: 200, json: async () => [] }; };
+  const out = await readGithubState(board, { fetchImpl, totalMs: 40 });
+  assert.equal(out.complete, false);
+  assert.equal(out.errors.filter((e) => /time budget/.test(e)).length, 1, 'listed once');
+  assert.ok(out.calls < 6, `stopped early (${out.calls} reads)`);
+  void now;
+});
+
+test('no production tag, tags off one line and side-branch merges: release and state are never guessed', async () => {
+  const reply = (body, status = 200) => ({ ok: status === 200, status, json: async () => body });
+  const board = [{ items: [row({ prs: ['game#1', 'game#2'] })] }];
+  const pulls = [
+    { number: 1, state: 'closed', merged_at: '2026-12-10T00:00:00Z', merge_commit_sha: 'a1', base: { ref: 'universe-develop' }, title: 'A' },
+    { number: 2, state: 'closed', merged_at: '2026-12-10T00:00:00Z', merge_commit_sha: 'b2', base: { ref: 'feature/x' }, title: 'B' },
+  ];
+  // No version tag at all.
+  const noTags = async (url) => {
+    const path = url.replace('https://api.github.com', '');
+    if (path.includes('/pulls?')) return reply(pulls);
+    if (path.includes('/issues?')) return reply([]);
+    if (path.includes('/tags')) return reply([]);
+    if (path.includes('compare/b2...universe-develop')) return reply({ status: 'ahead' });
+    return reply({}, 404);
+  };
+  const out = await readGithubState(board, { fetchImpl: noTags });
+  assert.equal(out.complete, false);
+  assert.match(out.errors.join(' '), /no version tag on universe/);
+  assert.equal(out.prs['game#1'].release_unknown, true);
+  assert.equal(out.prs['game#2'].on_integration, true, 'the side-branch merge reached universe-develop');
+  const lines = driftReport(board, out, effectiveState, countStates).join('\n');
+  assert.doesNotMatch(lines, /Every row with a PR agrees/);
+
+  // Tags that do not follow one line: a merge missing from the newest one is not called unreleased.
+  const forked = async (url) => {
+    const path = url.replace('https://api.github.com', '');
+    if (path.includes('/tags')) return reply([{ name: 'v0.5.8' }, { name: 'v0.5.7' }]);
+    if (path.includes('compare/v0.5.8...universe-develop')) return reply({ commits: [{ sha: 'a1' }] });
+    if (path.includes('compare/v0.5.8...universe') || path.includes('compare/v0.5.7...universe')) return reply({ status: 'ahead' });
+    if (path.includes('compare/v0.5.7...v0.5.8')) return reply({ status: 'diverged', commits: [] });
+    if (path.includes('compare/b2...v0.5.8')) return reply({ status: 'diverged' });
+    return noTags(url);
+  };
+  const out2 = await readGithubState(board, { fetchImpl: forked });
+  assert.equal(out2.prs['game#1'].release_unknown, true, 'not in the newest tag, but the tags fork: unknown');
+  assert.match(out2.errors.join(' '), /do not follow one line/);
+});
+
+test('the drift report names rows it could not compare even when every read succeeded', () => {
+  const board = [{ id: 's', items: [row({ state: 'released', prs: ['game#1'] })] }];
+  const gh = { read_at: '2026-12-18T10:00Z', complete: true, calls: 1, errors: [], repos: {}, prs: { 'game#1': { state: 'merged', release: null, release_unknown: true } } };
+  const lines = driftReport(board, gh, effectiveState, countStates).join('\n');
+  assert.match(lines, /could not be verified for 1 row\(s\)\*\* \(SB-001\)/);
+  assert.doesNotMatch(lines, /Every row with a PR agrees/);
+});
+
+test('the drift CLI leaves a section that fails its checks out of the read and the counts, and exits 1', () => {
+  const t = tempRoot();
+  try {
+    put(t.dir, 'status/test.md', section([row({ state: 'in review', prs: ['game#1'] })]));
+    put(t.dir, 'status/bad.md', section([row({ id: 'SB-002', state: 'merged' })]).replace('id: "test"', 'id: "bad"'));
+    const saved = join(t.dir, 'saved.json');
+    writeFileSync(saved, JSON.stringify({ read_at: '2026-12-18T10:00Z', complete: true, calls: 1, errors: [], repos: {}, prs: { 'game#1': { state: 'open', title: 'T' } } }));
+    const cli = fileURLToPath(new URL('../tools/status-sync.mjs', import.meta.url));
+    const r = spawnSync('node', [cli, '--root', t.dir, '--github', saved, '--out', join(t.dir, 'out.json')], { encoding: 'utf8' });
+    assert.equal(r.status, 1);
+    assert.match(r.stdout, /status\/bad\.md/);
+    assert.match(r.stdout, /Rows 1:/, 'the failing section is not counted');
+    assert.doesNotMatch(r.stdout, /SB-002/);
+  } finally { t.done(); }
 });

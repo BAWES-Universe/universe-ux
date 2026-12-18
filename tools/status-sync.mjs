@@ -18,9 +18,11 @@ const outFile = resolve(flag('--out') ?? join(root, 'generated', 'status-github.
 const summary = flag('--summary');
 
 const model = loadAll(root);
-const board = model.board.filter((b) => b.ok);
-// The report speaks for the board as written, so a board file that fails its checks is named and no agreement is claimed.
+// The report speaks for the board as written, so a board file that fails its checks is named, left out of the read and
+// the counts, and no agreement is claimed.
 const boardProblems = [...model.problems, ...checkModel(model, root)].filter((p) => p.level === 'error' && /^status\//.test(p.file));
+const failing = new Set(boardProblems.map((p) => p.file));
+const board = model.board.filter((b) => b.ok && !failing.has(b.file));
 const saved = flag('--github');
 // A saved read only speaks for the PRs it holds: one made before a PR was added is marked incomplete.
 const gh = scopeToBoard(saved ? JSON.parse(readFileSync(resolve(saved), 'utf8')) : await readGithubState(board), board);

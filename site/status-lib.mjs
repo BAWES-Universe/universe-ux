@@ -59,8 +59,8 @@ const RANK = { building: 0, 'in review': 1, merged: 2, released: 3 };
 /**
  * What GitHub says about one PR, as a board state: draft -> building, open -> in review, merged -> merged or released
  * (released only when the merge commit sits inside a version tag on the production branch). Closed unmerged -> null.
- * A PR merged only into a side branch (say, a stacked PR into another PR's branch) has not reached the integration
- * branch, so it counts as building. `gh` is the entry for that PR in data/status-github.json, or undefined when it was
+ * A PR merged into a side branch (say, a stacked PR into another PR's branch) counts as building until git shows its
+ * merge on the integration branch (`on_integration`); when that was not read, its state is unknown. `gh` is the entry for that PR in data/status-github.json, or undefined when it was
  * not read; `repo` is game, orbit or ux.
  */
 export function prBoardState(gh, repo) {
@@ -70,15 +70,21 @@ export function prBoardState(gh, repo) {
   if (gh.state === 'merged') {
     if (gh.release) return 'released';
     if (gh.release_unknown) return undefined; // unknown release: never guess
+    if (mergedIntoSideBranch(gh, repo) && typeof gh.on_integration !== 'boolean') return undefined; // not read: never guess
     return mergedOffMainLine(gh, repo) ? 'building' : 'merged';
   }
   return null; // closed without merging, or an issue rather than a PR: says nothing about the row
 }
 
-/** True when a merged PR landed on a branch that is neither the repo's integration branch nor its production branch. */
-export function mergedOffMainLine(gh, repo) {
+/** True when a merged PR targeted a branch that is neither the repo's integration branch nor its production branch. */
+export function mergedIntoSideBranch(gh, repo) {
   const r = REPOS[repo];
   return Boolean(r && gh?.state === 'merged' && gh.base && gh.base !== r.integration && gh.base !== r.production);
+}
+
+/** True when git shows that a side-branch merge has not reached the integration branch (still building). */
+export function mergedOffMainLine(gh, repo) {
+  return mergedIntoSideBranch(gh, repo) && gh.on_integration === false;
 }
 
 const BUILT = ['building', 'in review', 'merged', 'released'];

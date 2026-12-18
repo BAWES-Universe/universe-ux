@@ -5,7 +5,7 @@ import {
   controlValues, pickFrames, maturityGroup, switchMaturity, statusSegments, parseMarkdown, suggestionDraft, leakWarnings, issueUrl, issueUrlFits, draftAsText,
 } from './lib.mjs';
 import { comparePage } from './compare.js';
-import { BOARD_STATES, STATE_HELP, REPOS, parsePrRef, prUrl, parseMockRef, mergedOffMainLine, effectiveState, looksLost, isUnclaimed, gatherMocks, countStates, sortSections } from './status-lib.mjs';
+import { BOARD_STATES, STATE_HELP, REPOS, parsePrRef, prUrl, parseMockRef, mergedOffMainLine, mergedIntoSideBranch, effectiveState, looksLost, isUnclaimed, gatherMocks, countStates, sortSections } from './status-lib.mjs';
 import { COMPARISONS } from './compare-lib.mjs';
 
 const app = document.getElementById('app');
@@ -468,6 +468,7 @@ function ghLabel(p) {
   if (!g) return 'not read';
   if (g.state === 'merged') return g.release ? `in the ${g.release} tag (deploy not checked)` : g.release_unknown ? 'merged, release not read'
     : mergedOffMainLine(g, p.repo) ? `merged into ${g.base} only, not yet into ${REPOS[p.repo].integration}`
+      : mergedIntoSideBranch(g, p.repo) && g.on_integration !== true ? `merged into ${g.base}; whether it reached ${REPOS[p.repo].integration} was not read`
       : p.repo === 'ux' ? 'merged into main (deploy not checked)' : 'merged, not in a release tag';
   if (g.state === 'closed') return 'closed without merging';
   if (g.state === 'issue') return `issue, ${g.issue_state}`;
@@ -610,7 +611,19 @@ async function loadGithub() {
     const r = await fetch('data/status-github.json', { signal: ctrl.signal });
     GITHUB = r.ok ? await r.json() : null;
   } catch { GITHUB = null; } finally { clearTimeout(timer); }
-  if (parseHash(location.hash).route === 'status') render(); // loaded, missing or timed out: the board stops saying "still loading"
+  if (parseHash(location.hash).route !== 'status') return;
+  // Loaded, missing or timed out: redraw the board so it stops saying "still loading", but keep what the reader was
+  // doing: the search box text, its focus and cursor, and the scroll position.
+  const box = app.querySelector('form[role="search"] input');
+  const keep = box ? { value: box.value, focused: document.activeElement === box, start: box.selectionStart, end: box.selectionEnd } : null;
+  const y = window.scrollY;
+  render();
+  const again = app.querySelector('form[role="search"] input');
+  if (keep && again) {
+    again.value = keep.value;
+    if (keep.focused) { again.focus(); try { again.setSelectionRange(keep.start, keep.end); } catch { /* not every input type allows it */ } }
+  }
+  window.scrollTo(0, y);
 }
 
 async function boot() {

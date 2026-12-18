@@ -37,25 +37,34 @@ export async function readGithubState(board, opts = {}) {
   const maxTags = opts.maxTags ?? 4;
   const maxListPages = opts.maxListPages ?? 5;
   const timeoutMs = opts.timeoutMs ?? 15000;
+  // One budget for the whole read, so a slow GitHub cannot hold a build or the drift job past its own limit.
+  const deadline = Date.now() + (opts.totalMs ?? 120000);
+  const OUT_OF_TIME = 'GitHub read stopped: its time budget ran out, so the rest was not read';
   const out = { read_at: (opts.now ?? new Date()).toISOString().slice(0, 16) + 'Z', complete: true, calls: 0, calls_by: {}, errors: [], repos: {}, prs: {} };
   const wanted = boardPrNumbers(board);
 
   let current = '';
   const get = async (path) => {
+    const left = deadline - Date.now();
+    if (left <= 0) throw new Error(OUT_OF_TIME);
     out.calls++;
     // Reads per repo and kind, so the report shows where the hourly budget goes (60 without a token).
     const kind = /\/compare\//.test(path) ? 'compare' : /\/tags\?/.test(path) ? 'tags' : /\?/.test(path) ? 'list' : 'single';
     const by = (out.calls_by[current] ??= {});
     by[kind] = (by[kind] ?? 0) + 1;
     const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+    const timer = setTimeout(() => ctrl.abort(), Math.min(timeoutMs, left));
     try {
       const res = await fetchImpl(`${API}${path}`, { signal: ctrl.signal, headers: { accept: 'application/vnd.github+json', 'x-github-api-version': '2022-11-28', 'user-agent': 'universe-ux-status-board', ...(token ? { authorization: `Bearer ${token}` } : {}) } });
       if (!res.ok) throw new Error(`GitHub answered ${res.status} for ${path.split('?')[0]}`);
       return await res.json();
     } finally { clearTimeout(timer); }
   };
-  const fail = (e) => { out.complete = false; out.errors.push(String(e?.message ?? e).slice(0, 200)); };
+  const fail = (e) => {
+    out.complete = false;
+    const msg = String(e?.message ?? e).slice(0, 200);
+    if (!out.errors.includes(msg)) out.errors.push(msg); // the time-budget stop is listed once, not once per read
+  };
 
   for (const [repo, numbers] of Object.entries(wanted)) {
     current = repo;
@@ -114,10 +123,12 @@ export async function readGithubState(board, opts = {}) {
           else out.repos[repo].tags_not_on_production.push(tag);
         }
         // A range longer than the page cap is listed only in part: then "not between the tags read" proves nothing.
-        let capped = false;
+        let capped = false; let nonLinear = false;
         for (let i = 1; i < recent.length; i++) {
           for (let page = 1; page <= 10; page++) {
             const cmp = await get(`/repos/${r.full}/compare/${recent[i - 1]}...${recent[i]}?per_page=100&page=${page}`);
+            // Each newer production tag should hold the older one. If not, "not in the newest" proves nothing.
+            if (page === 1 && cmp.status && cmp.status !== 'ahead' && cmp.status !== 'identical') nonLinear = true;
             for (const c of cmp.commits ?? []) if (!release.has(c.sha)) release.set(c.sha, recent[i]);
             if ((cmp.commits ?? []).length < 100) break;
             if (page === 10) capped = true;
@@ -139,12 +150,14 @@ export async function readGithubState(board, opts = {}) {
             }
           } catch (e) { fail(e); } // the single checks below still decide each merge
         }
+        if (!newest && rest.length) fail(`${repo}: no version tag on ${r.production} was found, so releases were not read`);
+        if (nonLinear && rest.length) fail(`${repo}: the production version tags do not follow one line, so a merge missing from the newest one was not dated`);
         for (const pr of rest) {
           if (!newest) { unknown.add(pr.number); continue; }
-          if (notInNewest.has(pr.merge_commit_sha)) continue; // proven: not in the newest production tag
+          if (notInNewest.has(pr.merge_commit_sha)) { if (nonLinear) unknown.add(pr.number); continue; } // not in the newest tag
           try {
             const cmp = await get(`/repos/${r.full}/compare/${pr.merge_commit_sha}...${encodeURIComponent(newest)}?per_page=1`);
-            if (cmp.status !== 'ahead' && cmp.status !== 'identical') continue; // proven: not in the newest production tag
+            if (cmp.status !== 'ahead' && cmp.status !== 'identical') { if (nonLinear) unknown.add(pr.number); continue; } // not in the newest tag
           } catch (e) { fail(e); unknown.add(pr.number); continue; }
           // In the newest tag. Every range was listed in full, so it is in the oldest tag read or an earlier one.
           // A range was cut short: only an ancestry check on the oldest tag proves that; otherwise say the newest.
@@ -159,6 +172,18 @@ export async function readGithubState(board, opts = {}) {
         }
       } catch (e) { fail(e); for (const pr of merged) if (!release.has(pr.merge_commit_sha)) unknown.add(pr.number); }
     }
+    // A PR merged into a side branch counts once git shows its merge on the integration branch (say, after the
+    // parent PR merged), whatever branch it first targeted. One read each; there are rarely any.
+    const onIntegration = new Map();
+    for (const pr of found.values()) {
+      const base = pr.base?.ref;
+      if (pr.is_issue || !pr.merged_at || !pr.merge_commit_sha || !base || base === r.integration || base === r.production) continue;
+      if (release.has(pr.merge_commit_sha)) continue; // in a production tag: released either way
+      try {
+        const cmp = await get(`/repos/${r.full}/compare/${pr.merge_commit_sha}...${encodeURIComponent(r.integration)}?per_page=1`);
+        onIntegration.set(pr.number, cmp.status === 'ahead' || cmp.status === 'identical');
+      } catch (e) { fail(e); }
+    }
     for (const [n, pr] of found) {
       if (pr.is_issue) { out.prs[`${repo}#${n}`] = { state: 'issue', issue_state: pr.state, title: String(pr.title ?? '').slice(0, 200), merged_at: null, release: null }; continue; }
       const state = prState(pr);
@@ -172,13 +197,14 @@ export async function readGithubState(board, opts = {}) {
         head: state === 'open' || state === 'draft' ? String(pr.head?.sha ?? '').slice(0, 7) || null : null,
         release: state === 'merged' && repo !== 'ux' ? release.get(pr.merge_commit_sha) ?? null : null,
         ...(state === 'merged' && unknown.has(n) ? { release_unknown: true } : {}),
+        ...(onIntegration.has(n) ? { on_integration: onIntegration.get(n) } : {}),
       };
     }
   }
   return out;
 }
 
-const PR_FIELDS = ['state', 'issue_state', 'title', 'merged_at', 'base', 'head', 'release', 'release_unknown'];
+const PR_FIELDS = ['state', 'issue_state', 'title', 'merged_at', 'base', 'on_integration', 'head', 'release', 'release_unknown'];
 
 /**
  * A GitHub read cut down to what the current board names, field by field, before it is published or trusted.
@@ -226,20 +252,23 @@ export function driftReport(board, gh, effectiveState, countStates, boardProblem
   const c = countStates(board.map((b) => b.data ?? b), gh);
   const partial = !gh.complete;
   const broken = boardProblems.length > 0;
+  // Rows whose PR state is unknown (not read, or read but inconclusive) were not compared, whatever `complete` says.
+  const uncompared = board.flatMap((sec) => ((sec.data ?? sec).items ?? []).filter((it) => effectiveState(it, gh).tracking === 'unknown').map((it) => it.id));
   return [
     `### Status board, GitHub read at ${gh.read_at ?? 'never'} (${gh.calls ?? 0} reads${partial ? ', INCOMPLETE' : ''})`,
     '',
     ...(Object.keys(gh.calls_by ?? {}).length ? [`Reads: ${Object.entries(gh.calls_by).map(([repo, k]) => `${repo} ${Object.entries(k).map(([a, b]) => `${a} ${b}`).join(', ')}`).join('; ')}.`, ''] : []),
     `Rows ${c.rows}: ${Object.entries(c.by_state).map(([k, v]) => `${k} ${v}`).join(', ')}. Unclaimed: ${c.unclaimed} (queued ${c.unclaimed - c.lost}). Looks lost: ${c.lost}.`,
     '',
-    ...(broken ? [`**The board itself has ${boardProblems.length} problem(s), so agreement is not claimed.** A section that fails its checks is left out of every count below until it is fixed (\`npm run validate\`):`,
+    ...(broken ? [`**The board itself has ${boardProblems.length} problem(s), so agreement is not claimed.** A section that fails its checks is left out of the GitHub read and every count below until it is fixed (\`npm run validate\`):`,
       ...boardProblems.map((p) => `- ${p.file}${p.path ? ' ' + p.path : ''}: ${p.message}`), ''] : []),
     drift.length ? `**${drift.length} row(s) say one thing and GitHub another.** Update the row's \`state\` (and its waiting and next step):`
       : broken ? 'No difference was found in the sections that passed their checks.'
+      : uncompared.length ? `**Agreement could not be verified for ${uncompared.length} row(s)** (${uncompared.join(', ')}): their PR state is unknown, so they keep their written state. No difference was found in the rows that were compared.`
       : partial ? '**Agreement could not be verified:** GitHub was only partly read, so rows with an unread PR were not compared. No difference was found in the rows that were read.'
         : 'Every row with a PR agrees with GitHub.',
     ...drift.map((d) => `- ${d.id} (${d.section}) "${d.title}": written \`${d.written}\`, GitHub says \`${d.github}\``),
-    ...(drift.length && partial ? ['', 'GitHub was only partly read: rows with an unread PR were not compared, so there may be more.'] : []),
+    ...(drift.length && (partial || uncompared.length) ? ['', `Rows whose PR state is unknown were not compared${uncompared.length ? ` (${uncompared.join(', ')})` : ''}, so there may be more.`] : []),
     ...((gh.errors ?? []).length ? ['', 'Not read:', ...gh.errors.map((e) => `- ${e}`)] : []),
   ];
 }
