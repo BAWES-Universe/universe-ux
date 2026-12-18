@@ -215,3 +215,16 @@ test('branding: the published link card and official icons exist and have correc
     }
   } finally { t.done(); }
 });
+
+test('a saved GitHub read is published only for what the current board names, even without a read time', () => {
+  const t = tempRoot();
+  try {
+    const saved = join(t.dir, 'saved-read.json');
+    writeFileSync(saved, JSON.stringify({ complete: true, calls: 1, errors: [], repos: { old: { production: 'x' } }, prs: { 'game#99999': { state: 'merged', title: 'Not on this board', secret_field: 'x' } } }));
+    execFileSync('node', [BUILD, '--root', t.dir, '--github', saved], { encoding: 'utf8' });
+    const out = JSON.parse(readFileSync(join(t.dir, 'dist', 'data', 'status-github.json'), 'utf8'));
+    assert.deepEqual(out.prs, {}, 'entries the board does not name are not published');
+    assert.deepEqual(out.repos, {});
+    assert.doesNotMatch(JSON.stringify(out), /Not on this board|secret_field/);
+  } finally { t.done(); }
+});

@@ -610,7 +610,7 @@ async function loadGithub() {
     const r = await fetch('data/status-github.json', { signal: ctrl.signal });
     GITHUB = r.ok ? await r.json() : null;
   } catch { GITHUB = null; } finally { clearTimeout(timer); }
-  if (GITHUB && parseHash(location.hash).route === 'status') render();
+  if (parseHash(location.hash).route === 'status') render(); // loaded, missing or timed out: the board stops saying "still loading"
 }
 
 async function boot() {

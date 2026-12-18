@@ -52,7 +52,7 @@ if (flag('--github')) {
   console.log(`Status board: GitHub read ${github.complete ? 'complete' : 'INCOMPLETE'} (${github.calls} reads)${github.errors.length ? ': ' + github.errors.join('; ') : ''}`);
 }
 // Only what the current board names is published, field by field, whether the read is live or saved.
-if (github.read_at) github = scopeToBoard(github, board);
+github = scopeToBoard(github, board); // always, also for a saved read without a read time
 writeFileSync(join(out, 'data', 'status-github.json'), JSON.stringify(github, null, 2) + '\n');
 let pictures = 0;
 for (const rel of [...view.media].sort()) {
