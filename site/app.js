@@ -5,11 +5,11 @@ import {
   controlValues, pickFrames, maturityGroup, switchMaturity, statusSegments, parseMarkdown, suggestionDraft, leakWarnings, issueUrl, issueUrlFits, draftAsText,
 } from './lib.mjs';
 import { comparePage } from './compare.js';
-import { BOARD_STATES, STATE_HELP, REPOS, parsePrRef, prUrl, parseMockRef, effectiveState, looksLost, isUnclaimed, gatherMocks, countStates, sortSections } from './status-lib.mjs';
+import { BOARD_STATES, STATE_HELP, REPOS, parsePrRef, prUrl, parseMockRef, mergedOffMainLine, effectiveState, looksLost, isUnclaimed, gatherMocks, countStates, sortSections } from './status-lib.mjs';
 import { COMPARISONS } from './compare-lib.mjs';
 
 const app = document.getElementById('app');
-let DATA; let INDEX; let SEARCH; let BY_ID; let GITHUB = null; const CURRENCY = new Map();
+let DATA; let INDEX; let SEARCH; let BY_ID; let GITHUB; const CURRENCY = new Map(); // GITHUB: undefined while loading, null when it could not be read
 
 // ---- tiny DOM helper ----
 function h(tag, attrs, ...kids) {
@@ -462,10 +462,13 @@ function proposePage(query) {
 // The hand-written part of every row comes from status/*.md; the state of each pull request comes from GitHub, read when
 // the site was built (data/status-github.json). A row whose written state disagrees with GitHub says so.
 const stTag = (s) => h('span', { class: `tag bs bs-${cls(s)}`, title: STATE_HELP[s] ?? s }, s);
+const utc = (t) => (t ? String(t).replace('T', ' ').replace('Z', ' UTC') : 'never');
 function ghLabel(p) {
   const g = GITHUB?.prs?.[p.key];
   if (!g) return 'not read';
-  if (g.state === 'merged') return g.release ? `in the ${g.release} tag (deploy not checked)` : g.release_unknown ? 'merged, release not read' : p.repo === 'ux' ? 'merged into main (deploy not checked)' : 'merged, not in a release tag';
+  if (g.state === 'merged') return g.release ? `in the ${g.release} tag (deploy not checked)` : g.release_unknown ? 'merged, release not read'
+    : mergedOffMainLine(g, p.repo) ? `merged into ${g.base} only, not yet into ${REPOS[p.repo].integration}`
+      : p.repo === 'ux' ? 'merged into main (deploy not checked)' : 'merged, not in a release tag';
   if (g.state === 'closed') return 'closed without merging';
   if (g.state === 'issue') return `issue, ${g.issue_state}`;
   return g.head ? `${g.state} at ${g.head}` : g.state;
@@ -522,7 +525,7 @@ function statusPage(query) {
   const unclaimedOnly = query.unclaimed === '1';
   const area = /^[A-L]$/.test(query.area ?? '') ? query.area : '';
   const c = countStates(sections, GITHUB);
-  const read = GITHUB?.read_at ? `read from GitHub ${GITHUB.read_at.replace('T', ' ').replace('Z', ' UTC')}${GITHUB.complete ? '' : ' (partly: ' + (GITHUB.errors ?? []).join('; ') + ')'}` : 'GitHub was not read in this build, so rows show their written state';
+  const read = GITHUB?.read_at ? `read from GitHub ${GITHUB.read_at.replace('T', ' ').replace('Z', ' UTC')}${GITHUB.complete ? '' : ' (partly: ' + (GITHUB.errors ?? []).join('; ') + ')'}` : GITHUB === undefined ? 'is still loading, so rows show their written state for now' : 'could not be read or loaded, so rows show their written state';
   const q = (extra) => buildHash('status', { query: { state: want, area, lost: lostOnly ? '1' : '', unclaimed: unclaimedOnly ? '1' : '', ...extra } });
   const chips = h('div', { class: 'chips bsum', 'aria-label': 'Rows by state' },
     link(q({ state: '', lost: '', unclaimed: '' }), `All ${c.rows}`, !want && !lostOnly && !unclaimedOnly ? { class: 'on' } : {}),
@@ -536,7 +539,7 @@ function statusPage(query) {
   const body = [];
   if (query.view === 'pictures') {
     for (const sec of pictures) {
-      body.push(h('h2', {}, sec.title), sec.intro ? h('p', { class: 'mut', dir: 'auto' }, sec.intro) : null,
+      body.push(h('h2', {}, sec.title), h('p', { class: 'small mut' }, `Checked by hand ${utc(sec.read_at)}.`), sec.intro ? h('p', { class: 'mut', dir: 'auto' }, sec.intro) : null,
         h('div', { class: 'scroll' }, h('table', { class: 'board' },
           h('thead', {}, h('tr', {}, ['Journey', 'Pictures', 'Why', 'Look at instead'].map((t) => h('th', {}, t)))),
           h('tbody', {}, sec.journeys.map((j) => h('tr', {}, h('td', { 'data-label': 'Journey' }, mockLink(j.record)), h('td', { 'data-label': 'Pictures' }, h('span', { class: `tag cur cur-${cls(j.currency)}` }, j.currency)), h('td', { dir: 'auto', 'data-label': 'Why' }, j.why), h('td', { 'data-label': 'Look at instead' }, (j.see ?? []).map(mockLink))))))));
@@ -549,6 +552,7 @@ function statusPage(query) {
       const mocks = gatherMocks({ items: rows.map((r) => r.it) });
       body.push(h('section', { class: 'bsec', id: `sec-${sec.id}` },
         h('h2', {}, sec.area ? `${sec.area} · ${sec.title}` : sec.title),
+        h('p', { class: 'small mut' }, `Rows checked by hand ${utc(sec.read_at)}.`),
         sec.intro ? h('p', { class: 'mut', dir: 'auto' }, sec.intro) : null,
         mocks.length ? h('details', { class: 'mocks', open: sec.order === 1 ? true : undefined },
           h('summary', {}, `Pictures and mocks for this part, in one place (${mocks.length})`),
@@ -563,7 +567,7 @@ function statusPage(query) {
   chrome('status', page(
     h('h1', {}, 'Status board'),
     h('p', { dir: 'auto' }, 'Every item Khalid asked for: where it stands, its pictures and pull requests, what it waits on and the next step. Discover first, then each part of the product.'),
-    h('p', { class: 'small mut' }, `Rows written by hand, last read ${board[0]?.read_at ?? 'never'}. Pull request state ${read}. `,
+    h('p', { class: 'small mut' }, `Rows are written by hand; each part says when its rows were last checked. Pull request state ${read}. `,
       link(`https://github.com/${REPO}/blob/main/status/README.md`, 'How to keep a row current', { rel: 'noopener noreferrer', target: '_blank' })),
     chips, areas,
     h('p', { class: 'small' }, query.view === 'pictures' ? link(buildHash('status', {}), '← Back to the board') : link(buildHash('status', { query: { view: 'pictures' } }), `Which pictured journeys are current or outdated (${total})`)),
@@ -597,11 +601,22 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'ArrowRight') window.__step.next?.(); else if (e.key === 'ArrowLeft') window.__step.prev?.();
 });
 
+// GitHub's state for the board, read at build time. Optional: a slow or missing file only delays the board's PR labels,
+// never another page. Until it arrives (or after 8 seconds without it) the board shows written states and says so.
+async function loadGithub() {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 8000);
+  try {
+    const r = await fetch('data/status-github.json', { signal: ctrl.signal });
+    GITHUB = r.ok ? await r.json() : null;
+  } catch { GITHUB = null; } finally { clearTimeout(timer); }
+  if (GITHUB && parseHash(location.hash).route === 'status') render();
+}
+
 async function boot() {
   try {
     const [records, index] = await Promise.all([fetch('data/records.json').then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }), fetch('data/index.json').then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })]);
     DATA = records; INDEX = index;
-    GITHUB = await fetch('data/status-github.json').then((r) => (r.ok ? r.json() : null)).catch(() => null);
     for (const sec of DATA.board ?? []) for (const j of sec.journeys ?? []) CURRENCY.set(j.record, j);
     const unverified = new Map(index.records.map((r) => [r.id, r.unverified]));
     DATA.records.forEach((r) => { r.unverified = unverified.get(r.id) ?? false; });
@@ -609,6 +624,7 @@ async function boot() {
     SEARCH = buildSearchIndex(DATA);
     window.addEventListener('hashchange', render);
     render();
+    loadGithub(); // only the status board uses it, so no other page waits for it
   } catch (e) {
     app.replaceChildren(h('main', { class: 'page' }, h('h1', {}, 'Could not load the records'), h('p', {}, 'The viewer reads data/records.json and data/index.json. Open it through a web server (npm run serve), not as a file.'), h('p', { class: 'mut small' }, String(e.message ?? e))));
   }

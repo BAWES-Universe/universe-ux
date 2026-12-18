@@ -1,7 +1,8 @@
 name: Status drift
 
 # Reads GitHub for every pull request the status board (status/) names and lists the rows whose written state
-# disagrees with GitHub, in the run summary. Read-only: it writes nothing back and never fails on drift.
+# disagrees with GitHub, in the run summary. Read-only: it writes nothing back and never fails on drift. It fails only when a board file
+# fails its own checks, because then its counts would leave that section out.
 # Event-based, never scheduled (the guide forbids clock-driven work): it runs when the board or its reader changes,
 # and on demand from the Actions tab, so any person, agent or Brick can ask for a fresh report.
 # The hosted site does the same read at every deploy, so the page itself stays current without this workflow.
@@ -13,6 +14,7 @@ on:
       - 'site/status-lib.mjs'
       - 'tools/lib/status-github.mjs'
       - 'tools/status-sync.mjs'
+      - 'tools/lib/rules.mjs'
       - '.github/workflows/status-drift.yml'
   push:
     branches: [main]

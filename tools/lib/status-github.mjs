@@ -89,7 +89,15 @@ export async function readGithubState(board, opts = {}) {
     out.repos[repo] = { production: r.production, tags_read: [], tags_not_on_production: [] };
     if (merged.length && repo !== 'ux') {
       try {
-        const tags = (await get(`/repos/${r.full}/tags?per_page=50`)).map((t) => t.name).filter((n) => SEMVER.test(n))
+        // Every tag page (GitHub does not promise an order), so the newest version tag is never missed.
+        const names = [];
+        for (let page = 1; page <= 10; page++) {
+          const list = await get(`/repos/${r.full}/tags?per_page=100&page=${page}`);
+          names.push(...list.map((t) => t.name));
+          if (list.length < 100) break;
+          if (page === 10) throw new Error(`more than 1000 tags in ${r.full}: release not read`);
+        }
+        const tags = names.filter((n) => SEMVER.test(n))
           .sort((a, b) => { const x = SEMVER.exec(a).slice(1).map(Number), y = SEMVER.exec(b).slice(1).map(Number); return x[0] - y[0] || x[1] - y[1] || x[2] - y[2]; });
         const recent = []; const tagDate = new Map();
         for (const tag of tags.reverse()) {
@@ -129,12 +137,45 @@ export async function readGithubState(board, opts = {}) {
         state,
         title: String(pr.title ?? '').slice(0, 200),
         merged_at: pr.merged_at ?? null,
+        // The branch it targets: a PR merged into a side branch has not reached the integration branch yet.
+        base: String(pr.base?.ref ?? '').slice(0, 100) || null,
         // The live head of an open or draft PR, so evidence can be compared with the revision it covered.
         head: state === 'open' || state === 'draft' ? String(pr.head?.sha ?? '').slice(0, 7) || null : null,
         release: state === 'merged' && repo !== 'ux' ? release.get(pr.merge_commit_sha) ?? null : null,
         ...(state === 'merged' && unknown.has(n) ? { release_unknown: true } : {}),
       };
     }
+  }
+  return out;
+}
+
+const PR_FIELDS = ['state', 'issue_state', 'title', 'merged_at', 'base', 'head', 'release', 'release_unknown'];
+
+/**
+ * A GitHub read cut down to what the current board names, field by field, before it is published or trusted.
+ * A saved read from an older board cannot publish entries the board no longer names, and a saved read made before a
+ * PR was added cannot claim to be complete: the missing PR is listed under `errors` and `complete` becomes false.
+ * Every repo the board can name (REPOS) is public, so nothing here is more than an anonymous visitor can read.
+ */
+export function scopeToBoard(gh, board) {
+  const wanted = boardPrNumbers(board);
+  const out = { read_at: gh?.read_at ?? null, complete: Boolean(gh?.complete), calls: Number(gh?.calls ?? 0), errors: [...(gh?.errors ?? [])].map((e) => String(e).slice(0, 200)), repos: {}, prs: {} };
+  const missing = [];
+  for (const [repo, numbers] of Object.entries(wanted)) {
+    if (gh?.repos?.[repo]) {
+      const r = gh.repos[repo];
+      out.repos[repo] = { production: REPOS[repo].production, tags_read: [...(r.tags_read ?? [])].map(String), tags_not_on_production: [...(r.tags_not_on_production ?? [])].map(String) };
+    }
+    for (const n of numbers) {
+      const key = `${repo}#${n}`;
+      const e = gh?.prs?.[key];
+      if (!e) { missing.push(key); continue; }
+      out.prs[key] = Object.fromEntries(PR_FIELDS.filter((f) => f in e).map((f) => [f, e[f]]));
+    }
+  }
+  if (missing.length && gh?.read_at) {
+    out.complete = false;
+    out.errors.push(`not in this read (named on the board after it was made, or not found): ${missing.join(', ')}`.slice(0, 200));
   }
   return out;
 }
@@ -150,16 +191,20 @@ export function driftRows(board, github, effectiveState) {
 }
 
 /** The drift report as markdown lines. A partial read never claims agreement for rows it could not compare. */
-export function driftReport(board, gh, effectiveState, countStates) {
+export function driftReport(board, gh, effectiveState, countStates, boardProblems = []) {
   const drift = driftRows(board, gh, effectiveState);
   const c = countStates(board.map((b) => b.data ?? b), gh);
   const partial = !gh.complete;
+  const broken = boardProblems.length > 0;
   return [
     `### Status board, GitHub read at ${gh.read_at ?? 'never'} (${gh.calls ?? 0} reads${partial ? ', INCOMPLETE' : ''})`,
     '',
     `Rows ${c.rows}: ${Object.entries(c.by_state).map(([k, v]) => `${k} ${v}`).join(', ')}. Unclaimed: ${c.unclaimed} (queued ${c.unclaimed - c.lost}). Looks lost: ${c.lost}.`,
     '',
+    ...(broken ? [`**The board itself has ${boardProblems.length} problem(s), so agreement is not claimed.** A section that fails its checks is left out of every count below until it is fixed (\`npm run validate\`):`,
+      ...boardProblems.map((p) => `- ${p.file}${p.path ? ' ' + p.path : ''}: ${p.message}`), ''] : []),
     drift.length ? `**${drift.length} row(s) say one thing and GitHub another.** Update the row's \`state\` (and its waiting and next step):`
+      : broken ? 'No difference was found in the sections that passed their checks.'
       : partial ? '**Agreement could not be verified:** GitHub was only partly read, so rows with an unread PR were not compared. No difference was found in the rows that were read.'
         : 'Every row with a PR agrees with GitHub.',
     ...drift.map((d) => `- ${d.id} (${d.section}) "${d.title}": written \`${d.written}\`, GitHub says \`${d.github}\``),

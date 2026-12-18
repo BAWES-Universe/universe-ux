@@ -7,7 +7,8 @@
 import { mkdirSync, writeFileSync, appendFileSync, readFileSync } from 'node:fs';
 import { resolve, join, dirname } from 'node:path';
 import { loadAll } from './lib/load.mjs';
-import { readGithubState, driftReport } from './lib/status-github.mjs';
+import { readGithubState, driftReport, scopeToBoard } from './lib/status-github.mjs';
+import { checkModel } from './lib/rules.mjs';
 import { effectiveState, countStates } from '../site/status-lib.mjs';
 
 const args = process.argv.slice(2);
@@ -16,12 +17,17 @@ const root = resolve(flag('--root') ?? process.cwd());
 const outFile = resolve(flag('--out') ?? join(root, 'generated', 'status-github.json'));
 const summary = flag('--summary');
 
-const board = loadAll(root).board.filter((b) => b.ok);
+const model = loadAll(root);
+const board = model.board.filter((b) => b.ok);
+// The report speaks for the board as written, so a board file that fails its checks is named and no agreement is claimed.
+const boardProblems = [...model.problems, ...checkModel(model, root)].filter((p) => p.level === 'error' && /^status\//.test(p.file));
 const saved = flag('--github');
-const gh = saved ? JSON.parse(readFileSync(resolve(saved), 'utf8')) : await readGithubState(board);
+// A saved read only speaks for the PRs it holds: one made before a PR was added is marked incomplete.
+const gh = scopeToBoard(saved ? JSON.parse(readFileSync(resolve(saved), 'utf8')) : await readGithubState(board), board);
 mkdirSync(dirname(outFile), { recursive: true });
 writeFileSync(outFile, JSON.stringify(gh, null, 2) + '\n');
 
-const lines = driftReport(board, gh, effectiveState, countStates);
+const lines = driftReport(board, gh, effectiveState, countStates, boardProblems);
 console.log(lines.join('\n'));
 if (summary) appendFileSync(summary, lines.join('\n') + '\n');
+if (boardProblems.length) process.exitCode = 1;

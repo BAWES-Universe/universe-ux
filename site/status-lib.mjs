@@ -9,7 +9,7 @@ export const STATE_HELP = {
   asked: 'He asked for it or reported it. No agreed design or picture yet.',
   mocked: 'A picture or mock exists. It waits for a yes or for agreement.',
   agreed: 'He said yes, or reviewers agreed. Nobody has opened a pull request.',
-  building: 'Only draft pull requests so far.',
+  building: 'Only draft pull requests so far, or work merged into a side branch that has not reached the integration branch yet.',
   'in review': 'At least one open pull request waits for checks, reviews or his merge.',
   merged: 'Merged (game universe-develop, Orbit develop, ux main), and not inside a version tag on the production branch. A merged ux PR stays here: its deploy is not checked.',
   released: 'Inside a version tag that is itself on the production branch (game universe, Orbit main). Whether the running site has it is not checked here.',
@@ -59,14 +59,26 @@ const RANK = { building: 0, 'in review': 1, merged: 2, released: 3 };
 /**
  * What GitHub says about one PR, as a board state: draft -> building, open -> in review, merged -> merged or released
  * (released only when the merge commit sits inside a version tag on the production branch). Closed unmerged -> null.
- * `gh` is the entry for that PR in data/status-github.json, or undefined when it was not read.
+ * A PR merged only into a side branch (say, a stacked PR into another PR's branch) has not reached the integration
+ * branch, so it counts as building. `gh` is the entry for that PR in data/status-github.json, or undefined when it was
+ * not read; `repo` is game, orbit or ux.
  */
-export function prBoardState(gh) {
+export function prBoardState(gh, repo) {
   if (!gh || !gh.state) return undefined;
   if (gh.state === 'draft') return 'building';
   if (gh.state === 'open') return 'in review';
-  if (gh.state === 'merged') return gh.release ? 'released' : gh.release_unknown ? undefined : 'merged'; // unknown release: never guess
+  if (gh.state === 'merged') {
+    if (gh.release) return 'released';
+    if (gh.release_unknown) return undefined; // unknown release: never guess
+    return mergedOffMainLine(gh, repo) ? 'building' : 'merged';
+  }
   return null; // closed without merging, or an issue rather than a PR: says nothing about the row
+}
+
+/** True when a merged PR landed on a branch that is neither the repo's integration branch nor its production branch. */
+export function mergedOffMainLine(gh, repo) {
+  const r = REPOS[repo];
+  return Boolean(r && gh?.state === 'merged' && gh.base && gh.base !== r.integration && gh.base !== r.production);
 }
 
 const BUILT = ['building', 'in review', 'merged', 'released'];
@@ -83,7 +95,7 @@ export function prTracking(item, github) {
   const unread = []; const closed = [];
   let worst = null;
   for (const p of prs) {
-    const s = prBoardState(github?.prs?.[p.key]);
+    const s = prBoardState(github?.prs?.[p.key], p.repo);
     if (s === undefined) unread.push(p.key);
     else if (s === null) closed.push(p.key);
     else if (worst === null || RANK[s] < RANK[worst]) worst = s;

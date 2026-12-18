@@ -80,17 +80,6 @@ items:
     waiting_on: "Khalid: a settings switch only he can turn."
     next: "His call."
     owner: "Khalid"
-  - id: "SB-132"
-    title: "Security fixes"
-    asked: "Held privately until fixed and live."
-    asked_on: "2026-12-09"
-    state: "in review"
-    mocks: []
-    prs: []
-    waiting_on: "Held privately."
-    next: "A maintainer-approved summary after the fix is live."
-    owner: "private"
-    unverified: "Details are not public by rule (README \"public boundary\")."
   - id: "SB-133"
     title: "A separate new app (and a light page as its own app)"
     asked: "His words: new app parked, perfect the existing app first."

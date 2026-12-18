@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { tempRoot, put } from './helpers.mjs';
 import { loadAndCheck } from '../tools/lib/problems.mjs';
 import { parsePrRef, parseMockRef, prBoardState, prTracking, autoState, effectiveState, looksLost, isUnclaimed, gatherMocks, countStates } from '../site/status-lib.mjs';
-import { readGithubState, boardPrNumbers, driftRows, driftReport } from '../tools/lib/status-github.mjs';
+import { readGithubState, boardPrNumbers, driftRows, driftReport, scopeToBoard } from '../tools/lib/status-github.mjs';
 
 const errorsOf = (dir) => loadAndCheck(dir).problems.filter((p) => p.level === 'error').map((p) => `${p.file} ${p.path}: ${p.message}`);
 const row = (extra = {}) => ({ id: 'SB-001', title: 'T', asked: 'A', asked_on: '2026-12-01', state: 'asked', waiting_on: 'W', next: 'N', owner: 'none', ...extra });
@@ -158,7 +158,7 @@ test('the GitHub reader lists PRs, maps merges to the first version tag, and rep
   };
   const out = await readGithubState(board, { fetchImpl, now: new Date('2026-12-18T13:00:00Z') });
   assert.equal(out.read_at, '2026-12-18T13:00Z');
-  assert.deepEqual(out.prs['orbit#5'], { state: 'merged', title: 'Five', merged_at: '2026-12-11T00:00:00Z', head: null, release: 'v0.5.8' });
+  assert.deepEqual(out.prs['orbit#5'], { state: 'merged', title: 'Five', merged_at: '2026-12-11T00:00:00Z', base: null, head: null, release: 'v0.5.8' });
   assert.equal(out.prs['orbit#6'].state, 'draft');
   assert.equal(out.prs['orbit#6'].head, 'abcdef1', 'the live head of an open PR is shown');
   assert.equal(out.prs['orbit#5'].head, null);
@@ -211,4 +211,36 @@ test('releases outside the tags read are still found, and a failed release read 
   assert.equal(prBoardState(out2.prs['game#1']), undefined, 'unknown release: the row keeps its written state');
   const e = effectiveState(row({ state: 'released', prs: ['game#1'] }), out2);
   assert.deepEqual([e.state, e.tracking, e.drift], ['released', 'unknown', false]);
+});
+
+test('a PR merged only into a side branch is still building', () => {
+  const gh = { prs: { 'game#5': { state: 'merged', base: 'feature/x', release: null }, 'game#6': { state: 'merged', base: 'universe-develop', release: null }, 'orbit#7': { state: 'merged', base: 'main', release: null } } };
+  assert.equal(prBoardState(gh.prs['game#5'], 'game'), 'building');
+  assert.equal(prBoardState(gh.prs['game#6'], 'game'), 'merged');
+  assert.equal(prBoardState(gh.prs['orbit#7'], 'orbit'), 'merged', 'a release PR into production counts');
+  assert.equal(prBoardState({ ...gh.prs['game#5'], release: 'v0.5.8' }, 'game'), 'released', 'its merge reached a production tag anyway');
+  const e = effectiveState(row({ state: 'merged', prs: ['game#5'] }), gh);
+  assert.deepEqual([e.state, e.drift], ['building', true]);
+});
+
+test('a saved read is cut to the current board and cannot vouch for PRs it never read', () => {
+  const board = [{ id: 's', items: [row({ state: 'in review', prs: ['game#1'], related: ['ux#9 issue'] }), row({ id: 'SB-002', prs: ['orbit#3'] })] }];
+  const saved = { read_at: '2026-12-18T10:00Z', complete: true, calls: 3, errors: [], repos: { game: { production: 'universe', tags_read: ['v1.0.0'], tags_not_on_production: [] }, old: { production: 'x' } },
+    prs: { 'game#1': { state: 'open', title: 'A', head: 'abc1234', extra: 'dropped' }, 'game#99': { state: 'merged', title: 'Removed from the board' }, 'ux#9': { state: 'issue', issue_state: 'open', title: 'I' } } };
+  const out = scopeToBoard(saved, board);
+  assert.deepEqual(Object.keys(out.prs).sort(), ['game#1', 'ux#9']);
+  assert.equal(out.prs['game#1'].extra, undefined, 'only known fields are published');
+  assert.deepEqual(Object.keys(out.repos), ['game']);
+  assert.equal(out.complete, false, 'orbit#3 was added after the read');
+  assert.match(out.errors.join(' '), /orbit#3/);
+  const lines = driftReport(board, out, effectiveState, countStates).join('\n');
+  assert.match(lines, /could not be verified/);
+});
+
+test('the drift report never claims agreement for a board that fails its checks', () => {
+  const board = [{ id: 's', items: [row()] }];
+  const gh = { read_at: '2026-12-18T10:00Z', complete: true, calls: 1, errors: [], repos: {}, prs: {} };
+  const lines = driftReport(board, gh, effectiveState, countStates, [{ level: 'error', file: 'status/area-x.md', path: 'items[0].state', message: 'is not a state' }]).join('\n');
+  assert.match(lines, /has 1 problem\(s\), so agreement is not claimed/);
+  assert.doesNotMatch(lines, /Every row with a PR agrees/);
 });

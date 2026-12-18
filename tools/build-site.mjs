@@ -11,7 +11,7 @@ import { loadAndCheck, printProblems } from './lib/problems.mjs';
 import { generateAll } from './lib/generate.mjs';
 import { publicView, verifyBuild, PICTURE_EXT, SITE_FILES } from './lib/publish.mjs';
 import { buildHeadersFile, checkHeadersFile } from './lib/policy.mjs';
-import { readGithubState, boardPrNumbers } from './lib/status-github.mjs';
+import { readGithubState, boardPrNumbers, scopeToBoard } from './lib/status-github.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2);
@@ -51,6 +51,8 @@ if (flag('--github')) {
   try { github = await readGithubState(board); } catch (e) { github.errors = [String(e?.message ?? e).slice(0, 200)]; }
   console.log(`Status board: GitHub read ${github.complete ? 'complete' : 'INCOMPLETE'} (${github.calls} reads)${github.errors.length ? ': ' + github.errors.join('; ') : ''}`);
 }
+// Only what the current board names is published, field by field, whether the read is live or saved.
+if (github.read_at) github = scopeToBoard(github, board);
 writeFileSync(join(out, 'data', 'status-github.json'), JSON.stringify(github, null, 2) + '\n');
 let pictures = 0;
 for (const rel of [...view.media].sort()) {

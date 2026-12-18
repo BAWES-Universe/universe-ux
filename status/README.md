@@ -6,7 +6,7 @@ The board at [`#/status`](https://ux.bawes.net/#/status) lists every item Khalid
 
 **Never typed: pull request state.** Every site build (each merge to `main` here) reads GitHub for every PR the board names: draft, open, merged, closed, and for a merged one the first version tag that holds it, counting only tags that are themselves on the production branch (a tag cut on a side branch proves nothing). The page shows that, not the written state. When the two disagree the row says `written: <state>` so someone can fix it. A row whose PRs were all closed without merging says so, and counts as lost if nobody owns it. A row with a PR that could not be read says so and shows its written state. A merged ux PR stays `merged`: the site's deploy is not checked.
 
-**Typed by whoever does the work:** `state` for rows without a PR, `waiting_on`, `next`, `owner`, `queue`, `mocks`, and adding the PR to `prs` the day it opens. Open PRs show their live head, so evidence can be compared with the revision it covered; never copy a commit id into a row.
+**Typed by whoever does the work:** `state` (for a row without a PR it is what the page shows; for a row with a PR the page shows GitHub's state, and when the row says `written: <state>` the written state is updated to match), `waiting_on`, `next`, `owner`, `queue`, `mocks`, and adding the PR to `prs` the day it opens. Open PRs show their live head, so evidence can be compared with the revision it covered; never copy a commit id into a row.
 
 | State | Means |
 |---|---|
@@ -31,7 +31,7 @@ To claim a row: comment on its issue, then in a PR set `owner` to who now drives
 3. `prs` holds the PRs that build the item: their state drives the row. A PR that is only context goes in `related`.
 4. References: `game#2292`, `orbit#1142`, `ux#61` (a word after the number is a note). Pictures: a journey id on this site (`H-J08`), a ux issue or PR (`ux#61`), a GitHub file link inside BAWES-Universe, or `artifact:<id>` for a claude.ai mock (needs the owner's sign-in).
 5. When you are not sure of a fact, write `unverified: "<what is unsure>"` on the row. Never guess a state.
-6. Public-safe only: made-up people, no keys or access details, no unfixed security problems, no money amounts. A row whose detail is private says `owner: "private"` and nothing more.
+6. Public-safe only: made-up people, no keys or access details, no unfixed security problems, no money amounts. Work that cannot be described in public is not on the board at all: no placeholder row, no state, no date. It gets a row once it is fixed and live and a maintainer has approved a summary. (SB-132 was such a placeholder and is retired; its number is not reused.)
 7. When a picture is replaced by newer work, mark the journey in `pictures.md` (`current`, `built`, `outdated`, `on hold`, `superseded`, `unverified`) and name what to look at instead.
 
 ## Checks and the drift report
