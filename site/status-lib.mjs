@@ -113,16 +113,22 @@ export function effectiveState(item, github) {
 }
 
 /**
- * A row looks lost when nobody owns it and no live PR moves it: either it is not built yet (asked, mocked or agreed)
- * with no PR, or every PR it names was closed without merging. Pass `tracking` from effectiveState when GitHub was read.
+ * A row is unclaimed when nobody has accepted it (owner none) and no live PR moves it: either it is not built yet
+ * (asked, mocked or agreed) with no PR, or every PR it names was closed without merging. Being queued (`queue`) does
+ * not count as a claim. Pass `tracking` from effectiveState when GitHub was read.
  */
-export function looksLost(item, state = item.state, tracking) {
+export function isUnclaimed(item, state = item.state, tracking) {
   const t = tracking ?? ((item.prs ?? []).length ? 'unknown' : 'none');
   if (state === 'parked' || state === 'dropped') return false;
   if (t === 'none' && !['asked', 'mocked', 'agreed'].includes(state)) return false;
   if (t !== 'none' && t !== 'closed') return false;
   const owner = String(item.owner ?? '').trim().toLowerCase();
   return owner === '' || owner === 'none';
+}
+
+/** A row looks lost when it is unclaimed and not even queued: nothing says what it needs or where to claim it. */
+export function looksLost(item, state = item.state, tracking) {
+  return isUnclaimed(item, state, tracking) && !String(item.queue ?? '').trim();
 }
 
 /** Every mock named by a section's rows, once, in the order first named. */
@@ -136,14 +142,15 @@ export function gatherMocks(section) {
 /** Count rows per effective state over the whole board (all states listed, zeros included), plus lost rows. */
 export function countStates(board, github) {
   const by = Object.fromEntries(BOARD_STATES.map((s) => [s, 0]));
-  let lost = 0; let drift = 0; let rows = 0;
+  let lost = 0; let drift = 0; let rows = 0; let unclaimed = 0;
   for (const sec of board) for (const it of sec.items ?? []) {
     const e = effectiveState(it, github);
     by[e.state]++; rows++;
     if (looksLost(it, e.state, e.tracking)) lost++;
+    if (isUnclaimed(it, e.state, e.tracking)) unclaimed++;
     if (e.drift) drift++;
   }
-  return { by_state: by, rows, lost, drift };
+  return { by_state: by, rows, lost, unclaimed, drift };
 }
 
 /** Board sections in display order (by `order`, then id). */

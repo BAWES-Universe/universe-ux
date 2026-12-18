@@ -5,7 +5,7 @@ import {
   controlValues, pickFrames, maturityGroup, switchMaturity, statusSegments, parseMarkdown, suggestionDraft, leakWarnings, issueUrl, issueUrlFits, draftAsText,
 } from './lib.mjs';
 import { comparePage } from './compare.js';
-import { BOARD_STATES, STATE_HELP, REPOS, parsePrRef, prUrl, parseMockRef, effectiveState, looksLost, gatherMocks, countStates, sortSections } from './status-lib.mjs';
+import { BOARD_STATES, STATE_HELP, REPOS, parsePrRef, prUrl, parseMockRef, effectiveState, looksLost, isUnclaimed, gatherMocks, countStates, sortSections } from './status-lib.mjs';
 import { COMPARISONS } from './compare-lib.mjs';
 
 const app = document.getElementById('app');
@@ -466,7 +466,7 @@ function ghLabel(p) {
   if (g.state === 'merged') return g.release ? `in the ${g.release} tag (deploy not checked)` : p.repo === 'ux' ? 'merged into main (deploy not checked)' : 'merged, not in a release tag';
   if (g.state === 'closed') return 'closed without merging';
   if (g.state === 'issue') return `issue, ${g.issue_state}`;
-  return g.state;
+  return g.head ? `${g.state} at ${g.head}` : g.state;
 }
 function prChip(ref, related) {
   const p = parsePrRef(ref);
@@ -493,8 +493,10 @@ function currencyNote(id) {
 }
 function boardRow(it, e) {
   const lost = looksLost(it, e.state, e.tracking);
-  return h('tr', { id: it.id, class: lost ? 'lostrow' : undefined },
+  const unclaimed = isUnclaimed(it, e.state, e.tracking);
+  return h('tr', { id: it.id, class: lost ? 'lostrow' : unclaimed ? 'unclaimedrow' : undefined },
     h('td', { dir: 'auto', 'data-label': 'Item' }, h('div', { class: 't' }, it.title), h('div', { class: 'small mut' }, `${it.id} · owner: ${it.owner}`),
+      unclaimed && it.queue ? h('div', { class: 'small' }, h('span', { class: 'tag unclaimed' }, 'unclaimed'), ` queued: ${it.queue}`) : null,
       it.unverified ? h('div', { class: 'small' }, h('span', { class: 'tag unv' }, 'UNVERIFIED'), ` ${it.unverified}`) : null,
       (it.mocks ?? []).length ? h('div', { class: 'small' }, (it.mocks ?? []).map(mockLink)) : null),
     h('td', { dir: 'auto', 'data-label': 'What he asked' }, it.asked, h('div', { class: 'small mut' }, it.asked_on)),
@@ -514,14 +516,16 @@ function statusPage(query) {
   const pictures = board.filter((s) => (s.journeys ?? []).length);
   const want = BOARD_STATES.includes(query.state) ? query.state : '';
   const lostOnly = query.lost === '1';
+  const unclaimedOnly = query.unclaimed === '1';
   const area = /^[A-L]$/.test(query.area ?? '') ? query.area : '';
   const c = countStates(sections, GITHUB);
   const read = GITHUB?.read_at ? `read from GitHub ${GITHUB.read_at.replace('T', ' ').replace('Z', ' UTC')}${GITHUB.complete ? '' : ' (partly: ' + (GITHUB.errors ?? []).join('; ') + ')'}` : 'GitHub was not read in this build, so rows show their written state';
-  const q = (extra) => buildHash('status', { query: { state: want, area, lost: lostOnly ? '1' : '', ...extra } });
+  const q = (extra) => buildHash('status', { query: { state: want, area, lost: lostOnly ? '1' : '', unclaimed: unclaimedOnly ? '1' : '', ...extra } });
   const chips = h('div', { class: 'chips bsum', 'aria-label': 'Rows by state' },
-    link(q({ state: '', lost: '' }), `All ${c.rows}`, !want && !lostOnly ? { class: 'on' } : {}),
-    BOARD_STATES.map((s) => link(q({ state: s, lost: '' }), h('span', {}, stTag(s), ` ${c.by_state[s]}`), want === s ? { class: 'on' } : {})),
-    link(q({ state: '', lost: '1' }), `Looks lost ${c.lost}`, lostOnly ? { class: 'on lost' } : { class: 'lost' }),
+    link(q({ state: '', lost: '', unclaimed: '' }), `All ${c.rows}`, !want && !lostOnly && !unclaimedOnly ? { class: 'on' } : {}),
+    BOARD_STATES.map((s) => link(q({ state: s, lost: '', unclaimed: '' }), h('span', {}, stTag(s), ` ${c.by_state[s]}`), want === s ? { class: 'on' } : {})),
+    link(q({ state: '', lost: '', unclaimed: '1' }), `Unclaimed ${c.unclaimed}`, unclaimedOnly ? { class: 'on lost' } : { class: 'lost', title: 'Nobody has accepted these. Queued rows say what they need and which issue to claim.' }),
+    link(q({ state: '', lost: '1', unclaimed: '' }), `Looks lost ${c.lost}`, lostOnly ? { class: 'on lost' } : { class: 'lost', title: 'Unclaimed and not even queued.' }),
     c.drift ? h('span', { class: 'small drift', title: 'The written state of these rows disagrees with GitHub; the page shows GitHub\'s.' }, `${c.drift} row(s) to update`) : null);
   const letters = sections.map((s) => s.area).filter((a, i, all) => a && all.indexOf(a) === i).sort();
   const areas = h('div', { class: 'chips bsum', 'aria-label': 'Part of the product' }, link(q({ area: '' }), 'Every part', !area ? { class: 'on' } : {}),
@@ -537,7 +541,7 @@ function statusPage(query) {
   } else {
     for (const sec of sections) {
       if (area && sec.area !== area) continue;
-      const rows = (sec.items ?? []).map((it) => ({ it, e: effectiveState(it, GITHUB) })).filter(({ it, e }) => (!want || e.state === want) && (!lostOnly || looksLost(it, e.state, e.tracking)));
+      const rows = (sec.items ?? []).map((it) => ({ it, e: effectiveState(it, GITHUB) })).filter(({ it, e }) => (!want || e.state === want) && (!lostOnly || looksLost(it, e.state, e.tracking)) && (!unclaimedOnly || isUnclaimed(it, e.state, e.tracking)));
       if (!rows.length) continue;
       const mocks = gatherMocks({ items: rows.map((r) => r.it) });
       body.push(h('section', { class: 'bsec', id: `sec-${sec.id}` },

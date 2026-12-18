@@ -2,8 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { tempRoot, put } from './helpers.mjs';
 import { loadAndCheck } from '../tools/lib/problems.mjs';
-import { parsePrRef, parseMockRef, prBoardState, prTracking, autoState, effectiveState, looksLost, gatherMocks, countStates } from '../site/status-lib.mjs';
-import { readGithubState, boardPrNumbers, driftRows } from '../tools/lib/status-github.mjs';
+import { parsePrRef, parseMockRef, prBoardState, prTracking, autoState, effectiveState, looksLost, isUnclaimed, gatherMocks, countStates } from '../site/status-lib.mjs';
+import { readGithubState, boardPrNumbers, driftRows, driftReport } from '../tools/lib/status-github.mjs';
 
 const errorsOf = (dir) => loadAndCheck(dir).problems.filter((p) => p.level === 'error').map((p) => `${p.file} ${p.path}: ${p.message}`);
 const row = (extra = {}) => ({ id: 'SB-001', title: 'T', asked: 'A', asked_on: '2026-12-01', state: 'asked', waiting_on: 'W', next: 'N', owner: 'none', ...extra });
@@ -79,6 +79,28 @@ test('a row looks lost when it is not built, nobody owns it and it has no PR', (
   assert.equal(looksLost(row({ state: 'parked' })), false);
 });
 
+test('a queued row with a next step but no accepted claim stays findable as unclaimed', () => {
+  const queued = row({ state: 'agreed', next: 'Draw Today and Proposed.', queue: 'batch 1 of 5: picture (mock). Claim ux#113.' });
+  assert.equal(isUnclaimed(queued), true);
+  assert.equal(looksLost(queued), false, 'queued: it says what it needs and where to claim it');
+  assert.equal(isUnclaimed({ ...queued, owner: 'GPT' }), false, 'claimed once someone accepts it');
+  const c = countStates([{ items: [queued, row({ id: 'SB-002' })] }], null);
+  assert.deepEqual([c.unclaimed, c.lost], [2, 1]);
+});
+
+test('a partial GitHub read never says every row agrees', () => {
+  const board = [{ id: 'test', items: [row({ state: 'in review', prs: ['game#2'] }), row({ id: 'SB-002', state: 'in review', prs: ['game#3'] })] }];
+  const partial = { read_at: '2026-12-18T13:00Z', complete: false, calls: 2, errors: ['GitHub answered 403 for /repos/x/pulls'], prs: { 'game#2': { state: 'open' } } };
+  const text = driftReport(board, partial, effectiveState, countStates).join('\n');
+  assert.doesNotMatch(text, /agrees with GitHub/);
+  assert.match(text, /Agreement could not be verified/);
+  const full = { ...partial, complete: true, errors: [], prs: { ...partial.prs, 'game#3': { state: 'open' } } };
+  assert.match(driftReport(board, full, effectiveState, countStates).join('\n'), /Every row with a PR agrees with GitHub/);
+  const drifted = { ...partial, prs: { 'game#2': { state: 'merged', release: null } } };
+  const t2 = driftReport(board, drifted, effectiveState, countStates).join('\n');
+  assert.match(t2, /SB-001/); assert.match(t2, /may be more/);
+});
+
 test('counts cover every state and mocks are gathered once per section', () => {
   const board = [{ items: [row({ mocks: ['H-J08', 'ux#61'] }), row({ id: 'SB-002', state: 'in review', prs: ['game#2'], owner: 'GPT', mocks: ['H-J08'] })] }];
   const c = countStates(board, { prs: { 'game#2': { state: 'merged', release: 'v0.5.8' } } });
@@ -115,7 +137,7 @@ test('the GitHub reader lists PRs, maps merges to the first version tag, and rep
     calls.push(path);
     if (path.includes('workadventure-universe-admin/pulls?')) return reply([
       { number: 5, state: 'closed', merged_at: '2026-12-11T00:00:00Z', merge_commit_sha: 'aaa', title: 'Five' },
-      { number: 6, state: 'open', draft: true, title: 'Six' },
+      { number: 6, state: 'open', draft: true, title: 'Six', head: { sha: 'abcdef1234567' } },
       { number: 8, state: 'closed', merged_at: '2026-12-17T00:00:00Z', merge_commit_sha: 'bbb', title: 'Eight' }]);
     if (path.includes('universe-ux/pulls?')) return reply([{ number: 12, state: 'closed', merged_at: '2026-12-17T00:00:00Z', merge_commit_sha: 'ccc', title: 'Twelve' }]);
     if (path.includes('universe-ux/issues?')) return reply([{ number: 12, pull_request: {} }, { number: 13, state: 'open', title: 'Claim here' }]);
@@ -129,8 +151,10 @@ test('the GitHub reader lists PRs, maps merges to the first version tag, and rep
   };
   const out = await readGithubState(board, { fetchImpl, now: new Date('2026-12-18T13:00:00Z') });
   assert.equal(out.read_at, '2026-12-18T13:00Z');
-  assert.deepEqual(out.prs['orbit#5'], { state: 'merged', title: 'Five', merged_at: '2026-12-11T00:00:00Z', release: 'v0.5.8' });
+  assert.deepEqual(out.prs['orbit#5'], { state: 'merged', title: 'Five', merged_at: '2026-12-11T00:00:00Z', head: null, release: 'v0.5.8' });
   assert.equal(out.prs['orbit#6'].state, 'draft');
+  assert.equal(out.prs['orbit#6'].head, 'abcdef1', 'the live head of an open PR is shown');
+  assert.equal(out.prs['orbit#5'].head, null);
   assert.equal(out.prs['orbit#8'].release, null, 'only in a tag that is not on main: merged, not released');
   assert.deepEqual(out.repos.orbit.tags_not_on_production, ['v0.5.9']);
   assert.deepEqual(out.repos.orbit.tags_read, ['v0.5.8']);

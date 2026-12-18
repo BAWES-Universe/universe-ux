@@ -106,6 +106,8 @@ export async function readGithubState(board, opts = {}) {
         state,
         title: String(pr.title ?? '').slice(0, 200),
         merged_at: pr.merged_at ?? null,
+        // The live head of an open or draft PR, so evidence can be compared with the revision it covered.
+        head: state === 'open' || state === 'draft' ? String(pr.head?.sha ?? '').slice(0, 7) || null : null,
         release: state === 'merged' && repo !== 'ux' ? release.get(pr.merge_commit_sha) ?? null : null,
       };
     }
@@ -121,4 +123,23 @@ export function driftRows(board, github, effectiveState) {
     if (e.drift) rows.push({ section: (sec.data ?? sec).id, id: it.id, title: it.title, written: it.state, github: e.github ?? e.state });
   }
   return rows;
+}
+
+/** The drift report as markdown lines. A partial read never claims agreement for rows it could not compare. */
+export function driftReport(board, gh, effectiveState, countStates) {
+  const drift = driftRows(board, gh, effectiveState);
+  const c = countStates(board.map((b) => b.data ?? b), gh);
+  const partial = !gh.complete;
+  return [
+    `### Status board, GitHub read at ${gh.read_at ?? 'never'} (${gh.calls ?? 0} reads${partial ? ', INCOMPLETE' : ''})`,
+    '',
+    `Rows ${c.rows}: ${Object.entries(c.by_state).map(([k, v]) => `${k} ${v}`).join(', ')}. Unclaimed: ${c.unclaimed} (queued ${c.unclaimed - c.lost}). Looks lost: ${c.lost}.`,
+    '',
+    drift.length ? `**${drift.length} row(s) say one thing and GitHub another.** Update the row's \`state\` (and its waiting and next step):`
+      : partial ? '**Agreement could not be verified:** GitHub was only partly read, so rows with an unread PR were not compared. No difference was found in the rows that were read.'
+        : 'Every row with a PR agrees with GitHub.',
+    ...drift.map((d) => `- ${d.id} (${d.section}) "${d.title}": written \`${d.written}\`, GitHub says \`${d.github}\``),
+    ...(drift.length && partial ? ['', 'GitHub was only partly read: rows with an unread PR were not compared, so there may be more.'] : []),
+    ...((gh.errors ?? []).length ? ['', 'Not read:', ...gh.errors.map((e) => `- ${e}`)] : []),
+  ];
 }

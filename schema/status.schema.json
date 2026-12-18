@@ -31,6 +31,7 @@
           "waiting_on": { "type": "string", "minLength": 1, "maxLength": 600 },
           "next": { "type": "string", "minLength": 1, "maxLength": 400 },
           "owner": { "type": "string", "minLength": 1, "maxLength": 120, "description": "who drives it now; none when nobody does" },
+          "queue": { "type": "string", "minLength": 1, "maxLength": 160, "description": "queued but not claimed: the batch, the kind of work needed and the issue to claim. Owner stays none until someone accepts it" },
           "unverified": { "type": "string", "minLength": 1, "maxLength": 400, "description": "what in this row was not checked, in words" }
         }
       }

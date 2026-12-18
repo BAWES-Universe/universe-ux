@@ -28,7 +28,8 @@ items:
       - "ux#149 issue: claim here"
     waiting_on: "A thread to claim ux#149 (batch 5 of 5). Depends on: Keys for Apps (SB-086)."
     next: "Write the design for AI inside what people make (lending a key safely)."
-    owner: "Coordinator queue, batch 5: Sonnet GitHub check"
+    owner: "none"
+    queue: "batch 5 of 5: GitHub check. Claim ux#149."
   - id: "SB-104"
     title: "Payments inside what people make (mini stores)"
     asked: "His ask 31 Oct."
@@ -40,5 +41,6 @@ items:
       - "ux#150 issue: claim here"
     waiting_on: "A thread to claim ux#150 (batch 5 of 5). Depends on: Keys for Apps (SB-086)."
     next: "Write the design for payments inside what people make."
-    owner: "Coordinator queue, batch 5: Sonnet GitHub check"
+    owner: "none"
+    queue: "batch 5 of 5: GitHub check. Claim ux#150."
 ---

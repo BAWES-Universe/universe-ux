@@ -7,7 +7,7 @@
 import { mkdirSync, writeFileSync, appendFileSync, readFileSync } from 'node:fs';
 import { resolve, join, dirname } from 'node:path';
 import { loadAll } from './lib/load.mjs';
-import { readGithubState, driftRows } from './lib/status-github.mjs';
+import { readGithubState, driftReport } from './lib/status-github.mjs';
 import { effectiveState, countStates } from '../site/status-lib.mjs';
 
 const args = process.argv.slice(2);
@@ -22,16 +22,6 @@ const gh = saved ? JSON.parse(readFileSync(resolve(saved), 'utf8')) : await read
 mkdirSync(dirname(outFile), { recursive: true });
 writeFileSync(outFile, JSON.stringify(gh, null, 2) + '\n');
 
-const drift = driftRows(board, gh, effectiveState);
-const c = countStates(board.map((b) => b.data), gh);
-const lines = [
-  `### Status board, GitHub read at ${gh.read_at} (${gh.calls} reads${gh.complete ? '' : ', INCOMPLETE'})`,
-  '',
-  `Rows ${c.rows}: ${Object.entries(c.by_state).map(([k, v]) => `${k} ${v}`).join(', ')}. Looks lost: ${c.lost}.`,
-  '',
-  drift.length ? `**${drift.length} row(s) say one thing and GitHub another.** Update the row's \`state\` (and its waiting and next step):` : 'Every row with a PR agrees with GitHub.',
-  ...drift.map((d) => `- ${d.id} (${d.section}) "${d.title}": written \`${d.written}\`, GitHub says \`${d.github}\``),
-  ...(gh.errors.length ? ['', 'Not read:', ...gh.errors.map((e) => `- ${e}`)] : []),
-];
+const lines = driftReport(board, gh, effectiveState, countStates);
 console.log(lines.join('\n'));
 if (summary) appendFileSync(summary, lines.join('\n') + '\n');
