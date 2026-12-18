@@ -167,6 +167,7 @@ items:
     asked_on: "2026-12-10"
     state: "mocked"
     mocks:
+      - "artifact:Y11qxYZU3FQqCtAdw8tsB2"
       - "H-J03"
       - "H-J04"
       - "H-J05"
@@ -181,11 +182,11 @@ items:
       - "ux#108"
     prs: []
     related:
+      - "ux#152 mock journeys H-J12/H-J13; not to merge before his answer"
       - "ux#113 issue: claim here"
-    waiting_on: "A thread to claim ux#113 (batch 1 of 5)."
-    next: "Add the 10 Dec Discover pictures (ux #60, #61, #108) to this site as Proposed journeys beside the 2 Dec ones, and mark the old ones outdated (done on the board)."
-    owner: "none"
-    queue: "batch 1 of 5: picture (mock). Claim ux#113."
+    waiting_on: "Khalid's answer: Are the 10 Dec Discover pictures what you want built?"
+    next: "After his yes: merge ux#152, which puts the 10 Dec pictures on this site as Proposed; mark H-J03 to H-J11 superseded in pictures.md."
+    owner: "Batch 1 mock thread (pictures done)"
   - id: "SB-013"
     title: "Card pictures (covers) on Discover cards"
     asked: "Agreed design shows pictures on cards (H-J06)."

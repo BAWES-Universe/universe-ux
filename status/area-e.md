@@ -133,18 +133,32 @@ items:
     title: "Steer a running computer job (tell it mid-job, do this next, cancel one)"
     asked: "Agreed computer plan; only the panel layout waited on his yes (23 Nov)."
     asked_on: "2026-11-23"
-    state: "agreed"
+    state: "released"
     mocks:
       - "artifact:QpheiJANyQuSQKZNCwbAxp"
       - "D-J09"
     prs: []
     related:
+      - "ux#118 issue: what shipped, checked 18 Dec"
+    waiting_on: "Nothing for the steering itself. The two Usage lines and a check on a real computer are SB-136."
+    next: "See SB-136."
+    owner: "Done (0.5.0)"
+    shipped: "0.5.0, 24 Nov: tell, ask, pause, resume, do this next, cancel, stop all, job list (read on production 18 Dec, ux#118)"
+    unverified: "Two Usage-page lines (\"Paused · so far\", \"Ran in N parts\") were not found; sign-ins put away with a paused job, and the conversation surviving a resting computer, were not checked on a real computer."
+  - id: "SB-136"
+    title: "Usage lines for paused computer jobs, and a check on a real computer"
+    asked: "Part of the agreed 23 Nov steering plan (SB-078): \"Paused · so far\" and \"Ran in N parts\" on Usage, and the real-computer checks the plan required."
+    asked_on: "2026-11-23"
+    state: "agreed"
+    mocks:
+      - "artifact:QpheiJANyQuSQKZNCwbAxp"
+    prs: []
+    related:
       - "ux#118 issue: claim here"
     waiting_on: "A thread to claim ux#118 (batch 1 of 5)."
-    next: "List which pieces of the agreed computer-steering plan shipped (only cancel and pause checks were found); file the rest as build issues."
+    next: "Confirm on production that the two Usage lines are really absent, then a small build; run the real-computer check (sign-ins come back, conversation survives a resting computer)."
     owner: "none"
-    queue: "batch 1 of 5: GitHub check. Claim ux#118."
-    unverified: "Only some pieces were found (Orbit cancel and pause checks). The rest was not read in the code."
+    queue: "batch 1 of 5: GitHub check, then build. Claim ux#118."
   - id: "SB-079"
     title: "Computer on a phone: maximize windows, zoom, keyboard layer"
     asked: "Mock 26 Nov (slices 1-3)."

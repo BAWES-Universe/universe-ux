@@ -120,6 +120,10 @@ test('board files are checked: bad state, unknown picture, built without a PR', 
     assert.match(errorsOf(t.dir).join('\n'), /A-J77/);
     put(t.dir, 'status/test.md', section([row({ state: 'merged' })]));
     assert.match(errorsOf(t.dir).join('\n'), /merged/);
+    put(t.dir, 'status/test.md', section([row({ state: 'released' })]));
+    assert.match(errorsOf(t.dir).join('\n'), /shipped/);
+    put(t.dir, 'status/test.md', section([row({ state: 'released' })]).replace('    owner: "none"', '    owner: "none"\n    shipped: "0.5.0, 24 Nov, read on production"'));
+    assert.deepEqual(errorsOf(t.dir), [], 'released work that predates the board may name where it shipped instead of a PR');
     put(t.dir, 'status/test.md', section([row(), row()]));
     assert.match(errorsOf(t.dir).join('\n'), /SB-001/);
     put(t.dir, 'status/other.md', section([row({ id: 'SB-009' })]));

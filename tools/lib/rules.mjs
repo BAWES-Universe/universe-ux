@@ -177,7 +177,7 @@ export function checkBoard(board, byId) {
       }
       const prs = [...(it.prs ?? []), ...(it.related ?? [])].map((p) => parsePrRef(p)?.key).filter(Boolean);
       if (new Set(prs).size !== prs.length) out.push(warn(f, `items[${i}].prs`, 'names the same PR twice'));
-      if (['building', 'in review', 'merged', 'released'].includes(it.state) && !(it.prs ?? []).length && it.owner !== 'private') out.push(err(f, `items[${i}].state`, `is "${it.state}" but the row names no PR; list it under prs, or lower the state`));
+      if (['building', 'in review', 'merged', 'released'].includes(it.state) && !(it.prs ?? []).length && it.owner !== 'private' && !(it.state === 'released' && it.shipped)) out.push(err(f, `items[${i}].state`, `is "${it.state}" but the row names no PR; list it under prs, give \`shipped\` for released work that predates the board, or lower the state`));
       if (['asked', 'mocked', 'agreed'].includes(it.state) && (it.prs ?? []).length) out.push(warn(f, `items[${i}].state`, `is "${it.state}" but the row names a PR; GitHub's state will be shown instead`));
     }
     for (const [i, j] of (d.journeys ?? []).entries()) {

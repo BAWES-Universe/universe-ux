@@ -503,6 +503,7 @@ function boardRow(it, e) {
     h('td', { 'data-label': 'State' }, stTag(e.state),
       e.drift ? h('div', { class: 'small drift', title: 'The row says one thing and GitHub another. Update the row.' }, `written: ${e.handState}`) : null,
       e.source === 'github' ? h('div', { class: 'small mut' }, 'from GitHub') : null,
+      it.shipped && !(it.prs ?? []).length ? h('div', { class: 'small mut', dir: 'auto' }, `shipped: ${it.shipped}`) : null,
       e.tracking === 'closed' ? h('div', { class: 'small drift' }, 'every PR closed without merging') : null,
       e.tracking === 'unknown' && GITHUB?.read_at ? h('div', { class: 'small mut' }, `PR state not read (${e.unread.join(', ')}), so this is the written state`) : null,
       lost ? h('div', { class: 'small lost' }, 'looks lost') : null),

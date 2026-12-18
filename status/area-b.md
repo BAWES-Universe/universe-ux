@@ -57,15 +57,14 @@ items:
     title: "Quiet notice when a message reaches the 100-mention limit"
     asked: "Agreed in the 9 Dec consensus round 2 (his \"That's it\")."
     asked_on: "2026-12-09"
-    state: "agreed"
+    state: "dropped"
     mocks: []
     prs: []
     related:
-      - "ux#115 issue: claim here"
-    waiting_on: "A thread to claim ux#115 (batch 1 of 5). Depends on: game #2224."
-    next: "Small before/after mock of the quiet notice, then add it to game #2224, which today drops the extra mentions silently."
-    owner: "none"
-    queue: "batch 1 of 5: picture (mock), then build. Claim ux#115."
+      - "ux#115 issue: closed, dropped"
+    waiting_on: "Nothing. He dropped it on 10 Dec: \"nobody realistically will mention that many\"."
+    next: "None. game#2224 keeps no new wording for the limit."
+    owner: "Khalid (dropped 10 Dec)"
   - id: "SB-029"
     title: "Bot in nearby chat carries on after you OK a tool on its card"
     asked: "His report 9 Dec, 6:16 PM Kuwait: the same permission popup again and again."

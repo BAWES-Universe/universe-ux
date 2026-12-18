@@ -30,12 +30,14 @@ items:
     asked_on: "2026-12-09"
     state: "agreed"
     mocks:
+      - "artifact:6TUSzoUTRtzntNiZwEtzYQ"
       - "ux#41"
     prs: []
-    waiting_on: "A thread to claim ux#41 (batch 1 of 5)."
-    next: "Draw Today and Proposed from the real game (the builder's claim lapsed 12 Dec), then reopen the build."
-    owner: "none"
-    queue: "batch 1 of 5: picture (mock), then build. Claim ux#41."
+    related:
+      - "ux#152 mock journeys A-J25/A-J26; not to merge before his answer"
+    waiting_on: "Khalid's answer: Should a link to a Brick or a person open the conversation first, with the map one tap away?"
+    next: "After his answer: merge ux#152 for this item, then the build (or a redraw if he wants changes)."
+    owner: "Batch 1 mock thread (pictures done)"
   - id: "SB-020"
     title: "Fast front door: talk to a Brick from a light page before name, avatar or map"
     asked: "Plan 1 Dec, three yes/no questions open."
