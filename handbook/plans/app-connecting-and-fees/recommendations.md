@@ -1,25 +1,18 @@
-# Connecting Apps and who pays: recommendations (18 Dec 2026)
+# Connecting Apps and who pays: final recommendations (18 Dec 2026)
 
-The owner asked for consensus recommendations, by industry standard, on the questions left to him ([#154](https://github.com/BAWES-Universe/universe-ux/issues/154)). Percentages and days are settings with a cited starting value ([#155](https://github.com/BAWES-Universe/universe-ux/issues/155)). Dollar settings got researched starting values too, at the owner's request on 18 Dec, so nothing is left blank for him to type ([#157](https://github.com/BAWES-Universe/universe-ux/issues/157)).
+**Status: every line is agreed by all four seats** (GPT Dot, Claude as Brick contributor, Brick Muse and Grok Bot). The last lines (M2, M5, M7) closed at v7.
 
-**These are recommendations, not decisions.** Money and limits are reserved for the owner (AGENTS.md). Nothing here is built or applied until he says yes. Each line shows its state.
-
-- **Agreed (4 of 4):** O1, O2, D2 to D5, D7 to D11, D13.
-- **In the closing vote (v5):** D1, D6, D12, D14 and M1 to M7.
+- The connecting design (P1 to P14) closed separately, at its own v7.
+- These are recommendations for the owner's yes, not settings. Nothing is built or applied until he says yes.
+- Every value is a prefilled setting in Orbit admin with a researched starting value, the same for everyone (no pilot group). He can change any of them, and give gifts or exceptions, at any time.
 
 ## The owner's questions
-
-*State: agreed 4 of 4 (text from round v1).*
 
 **O1. When a person explicitly picks quick connect for a Brick although their own connection exists, does the pick stand?**
 Recommend: **yes.** Own-first stays the default. A deliberate pick stands, with the payer line shown on the card, and the one-time switch offer from P3. It is never overridden silently.
 Practice: own keys are the default and preferred route, but the customer keeps the choice and can see it [S1, S2].
 
-*State: agreed 4 of 4 (text from round v2).*
-
 **O2. Offer the App's own connection first.** Offer it first when it can do the job with the access needed. Label it "No Universe connector fee", never "free": the App's own plan and the Brick's normal use still apply. An eligible quick connect stays clearly visible as the second option. [S2, agreed P1 and P4]
-
-*State: in the closing vote (v5).*
 
 **D1. The fee when someone uses quick connect with their own key.**
 - Universe pays it as a cost of running the platform. It never stops a person's use by itself.
@@ -28,14 +21,10 @@ Practice: own keys are the default and preferred route, but the customer keeps t
 - When the provider account runs out, the routes that depend on it are affected under D11.
 - Where the App has its own connection, O2 offers that first.
 
-*State: agreed 4 of 4 (text from round v1).*
-
 **D2. Who pays when quick connect is picked although an own connection exists?**
 Recommend: **Universe funds it, counted against the person's monthly allowance (today's per-person Limit), shown as a share of their month.** It is not a separate charge.
 Practice: platform-routed use draws from the plan's included allowance [S1, S4, S5, S6].
-Amount: the allowance is the owner's, typed from the system.
-
-*State: agreed 4 of 4 (text from round v3).*
+Amount: the owner's setting, prefilled with M1's starting value.
 
 **D3. The two quick-connect Limits.** Reserve against both applicable Limits before the call is sent:
 - the member allowance uses the dated rate schedule;
@@ -43,8 +32,6 @@ Amount: the allowance is the owner's, typed from the system.
 
 Keep D1's exempt costs visible separately. Release a confirmed non-success from the member allowance without erasing the provider cost. Show an unknown outcome as pending, then reconcile.
 *Build note (Claude): settle, release and hold are new lines or rows, never edits. A third outcome value ("unknown") is needed beside ok and failed.*
-
-*State: agreed 4 of 4 (text from round v2).*
 
 **D4. The provider's per-account fee.**
 - Universe absorbs it as a cost of running the platform; it is never passed to a person per account.
@@ -54,16 +41,12 @@ Keep D1's exempt costs visible separately. Release a confirmed non-success from 
 
 No per-person cap on the number of Apps beyond the provider's own. [S2, S9]
 
-*State: agreed 4 of 4 (text from round v2).*
-
 **D5. Instant Apps credit.**
 - The free monthly grant and any bought balance are kept as separate balances. The free grant is used first and does not roll over.
 - Bought credit never resets with the grant.
-- Its expiry, if any, and any markup are the owner's decisions. They are shown before purchase and on the Usage page, never hidden in the price.
+- Its expiry and any markup are the owner's settings (starting values in M6). They are shown before purchase and on the Usage page, never hidden in the price.
 
-Amounts and terms: the owner's. [S5, S6]
-
-*State: in the closing vote (v5).*
+Amounts and terms: the owner's settings, prefilled with M4's and M6's starting values. [S5, S6]
 
 **D6. What a person sees.**
 - A named remaining allowance, with its balance or units, the reset date, and what stops when it runs out. A bar or percentage is secondary.
@@ -71,13 +54,9 @@ Amounts and terms: the owner's. [S5, S6]
 - Settled charges are shown in the billing currency. Charges billed outside Universe, or not yet known, are marked separately.
 - A person on an own route sees no model cost for an App's tool list; it is part of the Brick's normal model use (D9).
 
-*State: agreed 4 of 4 (text from round v1).*
-
 **D7. Who pays during the silent fallback?**
 Recommend: **closed by P14 (agreed 4 of 4).** The fallback is removed. The payer follows whichever route the person picks, by P4.
 Practice: where a platform falls back to its own keys, it says so and lets you turn it off [S1]. P14 goes further and asks first.
-
-*State: agreed 4 of 4 (text from round v1).*
 
 **D8. Lent, shared and visitor use.**
 Recommend:
@@ -89,8 +68,6 @@ Recommend:
 Practice: the organisation adds a connector once and pays; members sign in individually; a shared-key connector uses one credential for everyone [S8]; end users are not charged [S9].
 Amount: the sheet's budget is the lender's to set.
 
-*State: agreed 4 of 4 (text from round v2).*
-
 **D9. Model tokens of tool definitions and tool replies.**
 - Both stay inside the Brick's normal model use, as the model provider meters them.
 - An oversized reply is handled against the model's measured context capacity, not a copied global cutoff. The bot server does this, and Orbit does it only for the routes it calls itself.
@@ -100,13 +77,9 @@ Amount: the sheet's budget is the lender's to set.
 
 [S12, S1]
 
-*State: agreed 4 of 4 (text from round v1).*
-
 **D10. Provider items not modelled yet** (shared-connection calls, proxy calls, trigger events, sandbox tokens, add-ons).
 Recommend: **kept off until each is in the price table and shown on the card.** Then each is decided like D2.
 Practice: extra features are off by default and charged only once turned on [S1].
-
-*State: agreed 4 of 4 (text from round v2).*
 
 **D11. The provider account's limit is reached.**
 - What stops is every route that depends on that provider account, **including quick connect with the person's own key**. Independent own connections (the App's own, key Apps, GitHub) keep working.
@@ -116,70 +89,91 @@ Practice: extra features are off by default and charged only once turned on [S1]
 
 [S5, S3]
 
-*State: in the closing vote (v5).*
-
 **D12. Failed, partial and retried calls.**
-- One stable Universe id deduplicates metering. The provider's own id for the call is stored beside it whenever the provider returns one, so Orbit's line and the provider's receipt can be matched. A call with no provider id (a timeout or a lost response) is matched by account, tool and time, and held until it is.
-- A retry is safe only when the provider enforces idempotency for that action, or reconciliation proves the call did not run. Otherwise the step is held and not replayed.
+- One stable Universe id deduplicates metering.
+- The provider's own receipt id for the call is stored beside it whenever the provider returns one, and lines are matched by that id first.
+- Account, tool and time are clues, not a match on their own. If more than one call could fit, the outcome stays pending, and nothing is retried or settled from a guess.
+- A retry is safe only when the provider enforces idempotency for that action (S11 describes the pattern), or when it is proven that the call did not run. Otherwise the step is held and not replayed.
 - Partial outcomes and corrections are kept as separate entries.
-
-*State: agreed 4 of 4 (text from round v1).*
 
 **D13. One task, several costs.**
 Recommend: **one receipt per task, with one line per cost (App fee, provider fee, model use), each naming its payer.** A member sees their own lines as a share of their month. The payer and admins see amounts.
 Practice: separate meters and separate grants per kind of use [S1, S6].
-
-*State: in the closing vote (v5).*
 
 **D14. Changing an existing connection's price or payer.**
 - Dated advance notice: the **notice period** is a setting in Orbit admin, in days, starting at **30 days** (S10: "Provide 30-day advance notice with specific dates and clear pricing details").
 - A change can't take effect sooner than the notice period allows. The admin screen shows the earliest allowed date.
 - Terms are versioned. Reserved terms are honoured while they can be fulfilled. If they can't be, the work is held and the person is asked before it goes ahead on new terms or the payer changes.
 
-## Dollar starting values (in the closing vote, v5)
+## Starting values for the dollar settings
 
-Each value is a recommended default on Orbit admin's Limits screen. The owner can change any of them. Each change is dated and kept.
+Each value is a recommended default on Orbit admin's Limits screen. Each change is dated and kept.
 
 **M1. A person's monthly App allowance (quick connect, paid by Universe): starting at $2.00.**
-- Maths at S13a list prices, adding the $0.0001 direct-execution add-on:
-  - Gmail, Calendar, Slack and the like: $0.0021 a call, so $2 is about 950 calls.
-  - Linear, Notion, GitHub and most other Apps: $0.0006 a call, so about 3,300 calls.
-  - Salesforce, YouTube and the like: $0.0101 a call, so about 198 calls.
-- Basis:
-  - It equals the provider's own free monthly credit for each developer account (S13: "$2 in credits").
-  - It covers two to thirty times a free automation plan's 100 tasks (S14).
+- Illustrations at the dated rate card (S13a), not promises. Each includes the $0.0001 direct-execution add-on:
+
+  | Kind of App | Cost per call | About this many calls for $2 |
+  |---|---|---|
+  | Gmail, Calendar, Slack and the like | $0.0021 | 952 |
+  | Linear, Notion, GitHub and most other Apps | $0.0006 | 3,333 |
+  | Salesforce, YouTube and the like | $0.0101 | 198 |
+
+- Reference: Zapier's free plan gives one user 100 tasks a month (S14). $2 covers about two to thirty times that, depending on the App.
+- The Universe-wide figure (M2) is shown beside it.
 - Keyed quick connect never counts toward it (D1).
 
-**M2. The Universe-wide monthly App Limit: starting at $29.00.**
-- Basis: the provider plan's included monthly credit (S13, S13a). Universe already pays this as the plan fee, and unused credit expires each month. So up to $29, App use costs Universe nothing extra. Above $29 is new money, so the Limit stops there until an admin raises it.
-- Admin alerts at the D1 levels: 80% ($23.20) and 100% ($29.00). Keyed use ($0.0003 a call) and per-account fees ($0.10 each after 1,000) are drawn from the same credit, so they count toward the alerts, but never toward the Limit (D1).
-- Beside the value, the screen shows: (people who used quick connect last month) × M1. That is the most they could use, so the admin sees when the Limit is tighter than the allowances.
+**M2. The Universe-wide monthly App Limit (quick connect): prefilled at $29.00, sponsored by the owner.**
+- **Basis (unchanged from v6):** the Pro plan's $29 monthly credit (S13, S13a). It expires unused each month, and App use, Instant runs, keyed calls past 100,000 and account fees past 1,000 all share it. So $29 is the point past which any of them is new money.
+- **One planning view shows:**
+  - **the planned Limit for quick connect** ($29 prefilled);
+  - **the headroom on the shared credit:** $29 minus what the other routes and fees have used or reserved this month. It is labelled "estimated from Orbit's records" until it has been checked against the provider's dashboard or invoice. Only then is it labelled "verified". An estimate never shows as verified money;
+  - **the extra funding needed:** the planned Limit plus the other routes' use, minus the credit. That is the part the owner sponsors on top of the plan. It is shown as its own figure, never hidden inside the Limit.
+- **The owner can sponsor more at any time** by raising the Limit (M7). On Hobby there is no credit, and the screen says so instead (`composio-billing.ts:262-263`).
 
 **M3. One price for every ready-made step: starting empty (provider list prices).**
 - This is already the code's usual case (`appUseMicros`, "Empty means those list prices are used").
 - Basis: no markup on use (S1).
 
 **M4. The Instant Apps free monthly credit, for each signed-in person: starting at $2.00.**
-- Maths: an Exa search is $0.007 (S13 rate card), so $2 is about 285 searches. A Tavily basic search is $0.008 (S17), so about 250 searches. That is roughly 8 a day.
-- Basis: it equals the provider's own free Instant credit (S13: "$2 in credits for Instant tools"). It sits at the low end of what search providers give developers each month: $5 at Vercel (S15), $10 at Exa (S16), and about $8 at Tavily (1,000 credits at $0.008, S17).
-- It does not roll over (agreed D7).
+- **Maths:** each run costs the tool's price plus the $0.0006 call fee (`lib/instant/values.ts:194-204`). That is $0.0076 for an Exa search and $0.0086 for a Tavily search. So $2 is about 263 Exa or 232 Tavily searches, roughly 8 a day.
+- **Basis:** this is below what search providers give one developer account for free each month: $5 at Vercel (S15), $10 at Exa (S16), and about $8 at Tavily (S17). Those credits are for a whole developer account, not for each of its users, so $2 per person is generous by comparison.
+- What Universe can afford in total is set by M5, against the shared Pro credit (M2).
+- It does not roll over (agreed D5).
 
-**M5. The funded rollout budget (all credit Universe gives away in a month): starting at M4 × the number of signed-in accounts the monthly grant reaches.**
-- The screen works this figure out and shows it, so nobody has to type it. The admin confirms it once, and it is saved as a dated value.
-- Basis: the default grant issues nothing while this is empty (`lib/meter-values.ts:197-202`). A budget smaller than the grants it funds would silently leave some people without their credit.
-- Alerts at the D1 levels.
+**M5. The funded rollout budget: prefilled so that everyone gets the advertised credit.**
+- **The issuance ceiling (prefilled):**
+  - what was already issued this month;
+  - plus every remaining grant due this month under the actual rules: monthly defaults × the eligible accounts that have not had theirs yet, approved gifts, and replacements;
+  - with nothing counted twice. A monthly renewal is a default lot.
+- **A separate funding check for each funding source:**
+  - the provider's balance funds Instant runs and App fees, against M2's shared credit;
+  - computer credit is funded on its own.
+  
+  For each source, the check shows the unspent balances already issued and the estimated use of what will be issued.
+- **If the offer to everyone is underfunded,** the check shows the exact gap and a one-tap proposal to sponsor it, before the offer is confirmed. Sign-in order never decides who gets the credit.
+- The owner confirms with one tap; there is nothing to type. It is saved as a dated value. When sign-ups grow, the gap is shown again with its one-tap proposal. It is never raised silently.
 
-**M6. Bought credit (applies when buying opens):**
+**M6. Bought credit (applies only when buying opens with the owner's yes):**
 - No markup on use. Credit is spent at the provider's list price (S1, S13a).
-- A minimum purchase of $5, with $10 preselected (S18).
-- Bought credit expires 12 months after purchase (S15, S18, and n8n S5). Free credit is spent first (agreed D7).
-- The card's payment processing fee is shown as its own line before paying, and passed on at cost (S1: "You're responsible for any payment processing fees"). This is preferred over a flat percentage, such as OpenRouter's 5.5% (S19), because it adds nothing on top of the real cost.
+- A minimum purchase of $5, and $10 shown as the suggested amount, not selected for the person (S18 for the sizes).
+- No card surcharge to start with. Universe absorbs the payment processing fee. Passing it on is a separate setting, and it stays off the table until the card network's surcharge rules have been checked for where Universe sells. Visa's rules restrict surcharging (https://www.visa.com/en-us/support/visa-rules).
+- Bought credit expires 12 months after purchase (S15, S18, and n8n S5). That is the prefilled value, shown before payment along with the total. Free credit is spent first (agreed D5).
 
 **M7. How a dollar setting changes.**
-- Each change is a dated record: the value, who changed it, when it takes effect, and the earlier value, which is kept. This is the same pattern as v4.
-- A raise takes effect at once.
-- A cut to what people get (M1 or M4 lower) takes effect only after the D14 notice period, from the start of a month. A cut to M2 or M5 takes effect at once, because it limits Universe's own spending. People who would be stopped by it see the D6 warning first.
-- Every dollar setting shows its starting value and source beside the current value, like the existing recommended values on the Limits screen (`app/admin/components/limits.tsx`).
+- Every change is recorded with who made it, the value before and after, and the date it takes effect. History is never rewritten.
+- **A cut to M2** stops new quick-connect reservations only. **A cut to M5** stops new credit from being issued only. Spending from credit already issued continues.
+- Neither cut rewrites an accepted hold or removes credit already issued. If continuing work genuinely can't be funded, it is held, and D14 applies before it resumes.
+- **A cut to what people get (M1 or M4)** follows D14's notice and consent rules. It starts at the next monthly renewal.
+- **A raise** takes effect once an admin confirms it and funding is verified for the source that pays for it. For computer credit, the provider's headroom does not count.
+- Each dollar setting shows its starting value and source beside the current value, like the existing recommended values on the Limits screen (`app/admin/components/limits.tsx`).
+
+**One approval card for all three.** M2, M5 and M7 appear together on one card for the owner. The card shows:
+- the offer everyone gets;
+- the funding it needs from each source;
+- the gap he would sponsor;
+- what each limit pauses.
+
+He approves it with one tap.
 
 ## Sources
 
@@ -216,8 +210,18 @@ All were read on 18 Dec 2026.
 - [S1] Vercel AI Gateway pricing, again: "no markup and no platform fee on tokens"; "You're responsible for any payment processing fees that may apply."
 
 
+- [S20] Visa rules, https://www.visa.com/en-us/support/visa-rules: a merchant must not add any amount over the advertised or normal price except where the law expressly allows it (why M6 starts with no card surcharge).
+
 **Corrections made during the vote (kept so they are not repeated):**
 - S1 and S2 do not say own keys are the default or preferred route; O1 rests on the agreed P2 and P3 instead.
 - S1 (Vercel) falls back to its own keys by default and charges for it, so it is a counterexample for D7, not support.
 - S8 has no pricing information; it is not cited for cost.
 - S9 bills the developer per unique external user, and never describes charging those users. Supportive, but not stated.
+
+## Build notes from the votes (no vote)
+
+- `AppUseOutcome` needs a column for the provider's receipt id. `use()` returns it already (`lib/app-adapter/composio.ts:732-741`), but nothing stores it (D12).
+- Pro includes 10,000 direct-execution calls before the $0.0001 add-on starts. Orbit charges the add-on from the first run (`lib/composio-rates.ts:57`, `lib/composio-billing.ts:260`), so a counter is needed.
+- D3 needs a third outcome, "unknown", beside ok and failed. Settling, releasing and holding are new lines or rows, never edits.
+- The App Limits keep no dated history today. They join the `MeterAllowanceChange` pattern (`prisma/schema.prisma:2630-2642`).
+- Read the provider's rate file again before any starting value is saved (`lib/composio-rates.ts`, read 14 Nov).

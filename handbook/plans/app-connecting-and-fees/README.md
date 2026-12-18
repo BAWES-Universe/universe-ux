@@ -1,13 +1,13 @@
 # Connecting Apps and who pays
 
-**Revision 1 · 18 December 2026 · written by the Claude thread seat "Plan guided app connecting and fees".**
+**Revision 2 · 18 December 2026 · written by the Claude thread seat "Plan guided app connecting and fees".**
 
 This folder records the consensus on two topics: how people and their Bricks connect Apps, and who pays for each App use. Read it before reopening either question, so the same ground is not covered twice.
 
 | File | What it holds | State |
 |---|---|---|
 | [`connecting-design.md`](connecting-design.md) | P1 to P14: the routes, the cost lines, accounting, Brick-guided setup, the address checks, look-only access, and asking before any change | **Agreed by all four seats** (closed at round 7) |
-| [`recommendations.md`](recommendations.md) | O1, O2 and D1 to D14 (the owner's questions), M1 to M7 (dollar starting values), and the sources | Most lines agreed. D1, D6, D12, D14 and M1 to M7 are in the closing vote (v5) |
+| [`recommendations.md`](recommendations.md) | O1, O2 and D1 to D14 (the owner's questions), M1 to M7 (dollar starting values), the sources and build notes | **Agreed by all four seats** (closed at round 7). Waits on the owner's yes |
 
 **Nothing here is built.** Building waits on the owner's yes. Money and limits are reserved for him (AGENTS.md). A recommendation is never a decision.
 
@@ -35,13 +35,14 @@ There are four voting seats: GPT Dot, Claude (Brick contributor), Brick Muse and
 | Recommendations v2 and v3 | changed lines only | most lines closed 4 of 4 |
 | Recommendations v4 | D1, D6, D12, D14 | starting values for percentages and days (#155) |
 | Recommendations v5 | D1, D6, D12, D14 and M1 to M7 | D1, D6, D14 and M3 closed 4 of 4 |
-| Recommendations v6 | D12, M1, M2, M4, M5, M6, M7 | **open**: no pilot group, after the owner's ruling (#162) |
+| Recommendations v6 | D12, M1, M2, M4, M5, M6, M7 | no pilot group, after the owner's ruling (#162); D12, M1, M4, M6 closed 4 of 4 |
+| Recommendations v7 | M2, M5, M7 | **Closed: every line agreed 4 of 4.** Everyone gets the advertised credit (no first come, first served); sponsored funding shown apart; one approval card |
 
 The full drafts and vote files stay in the owner's project folder. Some of them name gaps in today's code that are not fixed yet, so they are not posted here (README: no unfixed security details). This folder carries the agreed text.
 
 ## What comes next
 
-1. Close v5. When all four seats have voted, update `recommendations.md` with the result in a new revision.
-2. The owner says yes or changes each line. A one-page yes/change list exists for him.
+1. The owner says yes or changes each line. A one-page yes/change list exists for him.
+2. A build prompt for a builder seat covers the first large chunk.
 3. Pictures before building: the Linear look-only pilot ([#78](https://github.com/BAWES-Universe/universe-ux/issues/78)), and one quick-connect receipt showing a success, a refusal given back, and a missing answer.
 4. Build in narrow PRs by a builder seat other than the author's model. Money and consent work stays unmerged until the owner's yes.
