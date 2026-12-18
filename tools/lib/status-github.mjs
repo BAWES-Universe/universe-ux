@@ -7,6 +7,12 @@
 import { REPOS, parsePrRef } from '../../site/status-lib.mjs';
 
 const API = 'https://api.github.com';
+/**
+ * Which reader wrote a read. Raise it whenever a field's meaning changes, so a saved read from an older reader is
+ * never trusted for what it could not tell. Reader 3: merged PRs carry base, release_unknown, on_integration, and a
+ * release tag is named first only when proven.
+ */
+export const READER = 3;
 const SEMVER = /^v(\d+)\.(\d+)\.(\d+)$/;
 
 /** Every PR key the board names (prs and related), grouped by repo: { game: Set(2292, ...), ... }. */
@@ -40,7 +46,7 @@ export async function readGithubState(board, opts = {}) {
   // One budget for the whole read, so a slow GitHub cannot hold a build or the drift job past its own limit.
   const deadline = Date.now() + (opts.totalMs ?? 120000);
   const OUT_OF_TIME = 'GitHub read stopped: its time budget ran out, so the rest was not read';
-  const out = { read_at: (opts.now ?? new Date()).toISOString().slice(0, 16) + 'Z', complete: true, calls: 0, calls_by: {}, errors: [], repos: {}, prs: {} };
+  const out = { reader: READER, read_at: (opts.now ?? new Date()).toISOString().slice(0, 16) + 'Z', complete: true, calls: 0, calls_by: {}, errors: [], repos: {}, prs: {} };
   const wanted = boardPrNumbers(board);
 
   let current = '';
@@ -263,8 +269,12 @@ const PR_FIELDS = ['state', 'issue_state', 'title', 'merged_at', 'base', 'on_int
 export function scopeToBoard(gh, board) {
   const wanted = boardPrNumbers(board);
   const callsBy = Object.fromEntries(Object.entries(gh?.calls_by ?? {}).filter(([k]) => k in REPOS).map(([k, v]) => [k, Object.fromEntries(Object.entries(v ?? {}).map(([a, b]) => [String(a).slice(0, 20), Number(b) || 0]))]));
-  const out = { read_at: gh?.read_at ?? null, complete: Boolean(gh?.complete), calls: Number(gh?.calls ?? 0), calls_by: callsBy, errors: [...(gh?.errors ?? [])].map((e) => String(e).slice(0, 200)), repos: {}, prs: {} };
-  const missing = [];
+  // A saved read from an older reader (or one that names none) cannot tell "not released" from "not checked", nor
+  // a side-branch merge from one on the integration branch, and early readers counted tags that were not on the
+  // production branch: its merged PRs keep their written state. Open, draft and closed states are still used.
+  const current = gh?.reader === READER;
+  const out = { reader: current ? READER : null, read_at: gh?.read_at ?? null, complete: Boolean(gh?.complete), calls: Number(gh?.calls ?? 0), calls_by: callsBy, errors: [...(gh?.errors ?? [])].map((e) => String(e).slice(0, 200)), repos: {}, prs: {} };
+  const missing = []; const stale = [];
   for (const [repo, numbers] of Object.entries(wanted)) {
     if (gh?.repos?.[repo]) {
       const r = gh.repos[repo];
@@ -274,8 +284,14 @@ export function scopeToBoard(gh, board) {
       const key = `${repo}#${n}`;
       const e = gh?.prs?.[key];
       if (!e) { missing.push(key); continue; }
-      out.prs[key] = Object.fromEntries(PR_FIELDS.filter((f) => f in e).map((f) => [f, e[f]]));
+      const entry = Object.fromEntries(PR_FIELDS.filter((f) => f in e).map((f) => [f, e[f]]));
+      if (!current && entry.state === 'merged') { entry.release = null; entry.release_unknown = true; stale.push(key); }
+      out.prs[key] = entry;
     }
+  }
+  if (stale.length && gh?.read_at) {
+    out.complete = false;
+    out.errors.push(`made by an older reader, so not trusted for: ${stale.join(', ')}; make a fresh read`.slice(0, 200));
   }
   if (missing.length && gh?.read_at) {
     out.complete = false;

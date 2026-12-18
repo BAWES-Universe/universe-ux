@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadAndCheck } from '../tools/lib/problems.mjs';
 import { parsePrRef, parseMockRef, prBoardState, prTracking, autoState, effectiveState, looksLost, isUnclaimed, gatherMocks, countStates } from '../site/status-lib.mjs';
-import { readGithubState, boardPrNumbers, driftRows, driftReport, scopeToBoard } from '../tools/lib/status-github.mjs';
+import { readGithubState, boardPrNumbers, driftRows, driftReport, scopeToBoard, READER } from '../tools/lib/status-github.mjs';
 
 const errorsOf = (dir) => loadAndCheck(dir).problems.filter((p) => p.level === 'error').map((p) => `${p.file} ${p.path}: ${p.message}`);
 const row = (extra = {}) => ({ id: 'SB-001', title: 'T', asked: 'A', asked_on: '2026-12-01', state: 'asked', waiting_on: 'W', next: 'N', owner: 'none', ...extra });
@@ -250,6 +250,27 @@ test('a saved read is cut to the current board and cannot vouch for PRs it never
   assert.match(out.errors.join(' '), /orbit#3/);
   const lines = driftReport(board, out, effectiveState, countStates).join('\n');
   assert.match(lines, /could not be verified/);
+});
+
+test('a saved read from an older reader never vouches for what it could not tell', () => {
+  const board = [{ id: 's', items: [row({ state: 'released', prs: ['game#1'] }), row({ id: 'SB-002', state: 'building', prs: ['game#2'] }), row({ id: 'SB-003', state: 'merged', prs: ['orbit#3'] })] }];
+  const prs = { 'game#1': { state: 'merged', title: 'A', release: null }, 'game#2': { state: 'merged', title: 'Stacked, no base', release: null }, 'orbit#3': { state: 'merged', title: 'C', release: 'v0.5.8' } };
+  const old = scopeToBoard({ read_at: '2026-12-18T10:00Z', complete: true, calls: 3, errors: [], repos: {}, prs }, board);
+  assert.equal(old.reader, null);
+  assert.equal(old.prs['game#1'].release_unknown, true, 'null release from an older reader: not proven unreleased');
+  assert.equal(prBoardState(old.prs['game#1'], 'game'), undefined, 'the written released state is kept');
+  assert.equal(prBoardState(old.prs['game#2'], 'game'), undefined, 'no branch evidence: never promoted to merged');
+  assert.equal(prBoardState(old.prs['orbit#3'], 'orbit'), undefined, 'its tag may not be on production: not trusted');
+  assert.equal(old.complete, false);
+  assert.match(old.errors.join(' '), /older reader.*game#1, game#2, orbit#3/);
+  assert.equal(driftRows(board, old, effectiveState).length, 0, 'no drift is claimed from it');
+
+  const fresh = scopeToBoard({ reader: READER, read_at: '2026-12-18T10:00Z', complete: true, calls: 3, errors: [], repos: {}, prs }, board);
+  assert.equal(fresh.reader, READER, 'a current read keeps its reader mark, so it can be saved and reused');
+  assert.equal(fresh.prs['game#1'].release, null);
+  assert.equal(fresh.prs['game#1'].release_unknown, undefined);
+  assert.equal(fresh.prs['orbit#3'].release, 'v0.5.8');
+  assert.equal(fresh.complete, true);
 });
 
 test('the drift report never claims agreement for a board that fails its checks', () => {
