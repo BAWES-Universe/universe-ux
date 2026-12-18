@@ -4,6 +4,7 @@
 
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
+import { parseMockRef, parsePrRef } from '../../site/status-lib.mjs';
 
 const err = (file, path, message) => ({ level: 'error', file, path, message });
 const warn = (file, path, message) => ({ level: 'warning', file, path, message });
@@ -149,6 +150,45 @@ export function checkModel(model, root) {
     for (const [i, e] of (d.evidence ?? []).entries()) {
       if (e.public === 'no' || e.public === false) {
         if (/^media\//.test(e.source ?? '')) out.push(err(f, `evidence[${i}]`, '`public: no` means the picture is held back, so its source cannot be a file under media/'));
+      }
+    }
+  }
+  out.push(...checkBoard(model.board ?? [], byId));
+  return out;
+}
+
+/** The status board: ids never repeat, every picture or record it names exists, and every PR reference is well formed. */
+export function checkBoard(board, byId) {
+  const out = [];
+  const sections = new Map();
+  const items = new Map();
+  const pictured = new Map();
+  for (const sec of board) {
+    if (!sec.ok) continue;
+    const f = sec.file;
+    const d = sec.data;
+    if (sections.has(d.id)) out.push(err(f, 'id', `duplicate board section ${d.id} (also in ${sections.get(d.id)})`)); else sections.set(d.id, f);
+    for (const [i, it] of (d.items ?? []).entries()) {
+      if (items.has(it.id)) out.push(err(f, `items[${i}].id`, `duplicate row ${it.id} (also in ${items.get(it.id)})`)); else items.set(it.id, f);
+      for (const [j, ref] of (it.mocks ?? []).entries()) {
+        const m = parseMockRef(ref);
+        if (!m) out.push(err(f, `items[${i}].mocks[${j}]`, `"${ref}" is not a record id, ux#N, game#N, orbit#N, artifact:<id> or a github.com/BAWES-Universe link`));
+        else if (m.kind === 'record' && !byId.has(m.id)) out.push(err(f, `items[${i}].mocks[${j}]`, `${m.id} does not exist`));
+      }
+      const prs = [...(it.prs ?? []), ...(it.related ?? [])].map((p) => parsePrRef(p)?.key).filter(Boolean);
+      if (new Set(prs).size !== prs.length) out.push(warn(f, `items[${i}].prs`, 'names the same PR twice'));
+      if (['building', 'in review', 'merged', 'released'].includes(it.state) && !(it.prs ?? []).length && !(it.state === 'released' && it.shipped)) out.push(err(f, `items[${i}].state`, `is "${it.state}" but the row names no PR; list it under prs, give \`shipped\` for released work that predates the board, or lower the state`));
+      if (['asked', 'mocked', 'agreed'].includes(it.state) && (it.prs ?? []).length) out.push(warn(f, `items[${i}].state`, `is "${it.state}" but the row names a PR; GitHub's state will be shown instead`));
+    }
+    for (const [i, j] of (d.journeys ?? []).entries()) {
+      const r = byId.get(j.record);
+      if (!r) out.push(err(f, `journeys[${i}].record`, `${j.record} does not exist`));
+      else if (r.data.kind !== 'journey') out.push(err(f, `journeys[${i}].record`, `${j.record} is not a journey`));
+      if (pictured.has(j.record)) out.push(err(f, `journeys[${i}].record`, `${j.record} is listed twice`)); else pictured.set(j.record, f);
+      for (const [k, ref] of (j.see ?? []).entries()) {
+        const m = parseMockRef(ref);
+        if (!m) out.push(err(f, `journeys[${i}].see[${k}]`, `"${ref}" is not a record id, ux#N, artifact:<id> or a github.com/BAWES-Universe link`));
+        else if (m.kind === 'record' && !byId.has(m.id)) out.push(err(f, `journeys[${i}].see[${k}]`, `${m.id} does not exist`));
       }
     }
   }

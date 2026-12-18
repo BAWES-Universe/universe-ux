@@ -32,6 +32,7 @@ export function parseHash(hash) {
     case 'changes': return { route: 'changes', query };
     case 'propose': return { route: 'propose', query };
     case 'journeys': return { route: 'journeys', query };
+    case 'status': return { route: 'status', query };
     case 'queue': return { route: 'queue', id: a ?? null, query };
     case 'compare': return { route: 'compare', id: a ?? null, query };
     default: return { route: 'home', query };

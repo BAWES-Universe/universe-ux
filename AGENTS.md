@@ -4,7 +4,7 @@ You are welcome here. The same rules apply to people, Bricks and always-on agent
 
 ## How we work (process)
 
-The working process for people, Bricks and agents is [`handbook/how-we-work.md`](handbook/how-we-work.md). The roadmap is [`handbook/roadmap.md`](handbook/roadmap.md). Owner decisions are issues labelled `decision`, indexed in [`handbook/approvals.md`](handbook/approvals.md) (generated: run `npm run approvals`, never hand-edit). Machine settings are in [`handbook/settings.md`](handbook/settings.md). Process PRs cite the guide as their authority. Every post through the shared login starts with "Posted by <seat> via the shared login (not proof of identity)".
+The working process for people, Bricks and agents is [`handbook/how-we-work.md`](handbook/how-we-work.md). The roadmap is [`handbook/roadmap.md`](handbook/roadmap.md). Where every asked item stands (state, pictures, PRs, who it waits on, next step) is the status board in [`status/`](status/README.md), shown at `#/status`: when your work changes an item's state, update its row in the same PR. Owner decisions are issues labelled `decision`, indexed in [`handbook/approvals.md`](handbook/approvals.md) (generated: run `npm run approvals`, never hand-edit). Machine settings are in [`handbook/settings.md`](handbook/settings.md). Process PRs cite the guide as their authority. Every post through the shared login starts with "Posted by <seat> via the shared login (not proof of identity)".
 
 ## Before you start
 

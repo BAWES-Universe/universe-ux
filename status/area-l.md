@@ -1,0 +1,116 @@
+---
+id: "area-l"
+title: "Foundations"
+area: "L"
+order: 13
+read_at: "2026-12-18T17:55Z"
+items:
+  - id: "SB-126"
+    title: "Licence files in every repository"
+    asked: "Reserved call kept since November (open source until the files change)."
+    asked_on: "2026-11-20"
+    state: "merged"
+    mocks: []
+    prs:
+      - "orbit#1156 merged to develop 18 Dec"
+      - "game#2325 merged 18 Dec"
+    waiting_on: "The next game and Orbit releases."
+    next: "Goes out with the next releases."
+    owner: "Dev desk (release)"
+  - id: "SB-127"
+    title: "Logs and errors agents can read"
+    asked: "Agreed with reviewers 4 Dec; his word 4 Dec: no builds until he reviews the mocks."
+    asked_on: "2026-12-04"
+    state: "mocked"
+    mocks: []
+    prs: []
+    related:
+      - "ux#143 issue: claim here"
+    waiting_on: "Khalid: one look at the compare page, which is not on this site yet."
+    next: "Put the logs-and-errors compare page on this site; his one look."
+    owner: "none"
+    queue: "batch 4 of 5: picture (mock), then his call. Claim ux#143."
+  - id: "SB-128"
+    title: "Privacy policy written from what the product really stores"
+    asked: "Reserved call (legal)."
+    asked_on: "2026-11-20"
+    state: "in review"
+    mocks: []
+    prs:
+      - "ux#156 the fact list: what Universe stores and what people can manage"
+    related:
+      - "ux#144 issue: inventory result 18 Dec (comment 7844650956); claim released"
+    waiting_on: "An independent read of ux#156 (retention, access and deletion claims against the linked code), then his merge. The policy wording is Khalid's."
+    next: "Independent read of ux#156. Then Khalid words the policy from it, keeping the October decisions (saved chats kept, no bot announcements about data handling). Retention and backups per deployment are still unknown."
+    owner: "Review queue: independent read of ux#156"
+  - id: "SB-129"
+    title: "Linting debt (about 280 errors)"
+    asked: "Queued, no objection recorded."
+    asked_on: "2026-12-01"
+    state: "in review"
+    mocks: []
+    prs:
+      - "orbit#1160 page and route types (72 errors)"
+      - "orbit#1161 libraries, fixtures and scripts (12 errors)"
+      - "orbit#1162 theme and preview effects (2 errors)"
+    related:
+      - "ux#130 issue: counts 18 Dec (comment 7845689112): Orbit 277 errors; the three PRs clear 86; the other 191 sit in files other open PRs change. The game already lints in CI with none"
+    waiting_on: "One CodeRabbit pass each via the Dev desk (largest first), an independent code read, then his merge."
+    next: "After the three merge: list the changed files again, clear the remaining errors, and at zero add the Orbit lint job. No rule is weakened."
+    owner: "Dev desk queue"
+  - id: "SB-130"
+    title: "Old-image clean-up for Orbit, like the game's"
+    asked: "Game fix merged 4 Dec; the Orbit twin had no PR."
+    asked_on: "2026-12-04"
+    state: "released"
+    mocks: []
+    prs:
+      - "orbit#1001 weekly clean-up"
+      - "orbit#1027 clean-up when a PR closes"
+    related:
+      - "ux#131 issue: GitHub check 18 Dec (comment 7844278991): built, two successful runs on 18 Dec; claim released"
+    waiting_on: "Nothing."
+    next: "Nothing. The Orbit twin already existed."
+    owner: "Done (26 Nov)"
+  - id: "SB-131"
+    title: "Discard visitor IP addresses in product analytics"
+    asked: "Reminder kept since November."
+    asked_on: "2026-11-20"
+    state: "asked"
+    mocks: []
+    prs: []
+    waiting_on: "Khalid: a settings switch only he can turn."
+    next: "His call."
+    owner: "Khalid"
+  - id: "SB-133"
+    title: "A separate new app (and a light page as its own app)"
+    asked: "His words: new app parked, perfect the existing app first."
+    asked_on: "2026-12-01"
+    state: "parked"
+    mocks: []
+    prs: []
+    waiting_on: "Khalid lifts it."
+    next: "Nothing."
+    owner: "Khalid"
+  - id: "SB-134"
+    title: "Native phone apps"
+    asked: "Parked since May."
+    asked_on: "2026-05-01"
+    state: "parked"
+    mocks: []
+    prs: []
+    waiting_on: "Khalid lifts it."
+    next: "Nothing."
+    owner: "Khalid"
+    unverified: "Exact date of the parking not traced."
+  - id: "SB-135"
+    title: "A pause switch, flags or off-by-default for new features"
+    asked: "His words 10 Dec, 11:28 PM Kuwait: nothing ever has a switch; released is released."
+    asked_on: "2026-12-10"
+    state: "dropped"
+    mocks: []
+    prs: []
+    waiting_on: "Nothing. game#2205 still names a switch in its title and must lose it."
+    next: "Remove the switch from game#2205."
+    owner: "Rule"
+---

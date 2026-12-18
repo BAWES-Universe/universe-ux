@@ -1,0 +1,93 @@
+---
+id: "area-a"
+title: "Opening and coming back"
+area: "A"
+order: 2
+read_at: "2026-12-18T12:50Z"
+items:
+  - id: "SB-018"
+    title: "How Universe opens (the R6 opening)"
+    asked: "Mock drawn 3 Dec; he put it on hold the same day."
+    asked_on: "2026-12-03"
+    state: "parked"
+    mocks:
+      - "A-J07"
+      - "A-J09"
+      - "A-J11"
+      - "A-J13"
+      - "A-J15"
+      - "A-J17"
+      - "A-J19"
+      - "A-J21"
+      - "artifact:CtKfX1pSm4asDqfh3pabMX"
+    prs: []
+    waiting_on: "Khalid lifts the hold."
+    next: "Nothing until he lifts it."
+    owner: "Khalid"
+  - id: "SB-019"
+    title: "Links to a Brick or a person open the conversation first"
+    asked: "Proposal agreed (gpt. AGREE with a proof change, 11 Dec)."
+    asked_on: "2026-12-09"
+    state: "agreed"
+    mocks:
+      - "artifact:6TUSzoUTRtzntNiZwEtzYQ"
+      - "ux#41"
+    prs: []
+    related:
+      - "ux#152 mock journeys A-J25/A-J26; not to merge before his answer"
+    waiting_on: "Khalid's answer: Should a link to a Brick or a person open the conversation first, with the map one tap away?"
+    next: "After his answer: merge ux#152 for this item, then the build (or a redraw if he wants changes)."
+    owner: "Batch 1 mock thread (pictures done)"
+  - id: "SB-020"
+    title: "Fast front door: talk to a Brick from a light page before name, avatar or map"
+    asked: "Plan 1 Dec, three yes/no questions open."
+    asked_on: "2026-12-01"
+    state: "asked"
+    mocks:
+      - "ux#42"
+    prs: []
+    waiting_on: "Khalid: three yes/no questions on ux#42."
+    next: "Ask his three yes/no questions on ux #42 once; measure today's cold open first (ux #43)."
+    owner: "none"
+    queue: "batch 4 of 5: his call. Claim ux#42."
+  - id: "SB-021"
+    title: "Faster game loading (measure first, load chat encryption after sign-in, keep big files cached across releases)"
+    asked: "Old item #1410 was \"later by his word\"; started as GPT slice 9 on 17 Dec."
+    asked_on: "2026-12-17"
+    state: "in review"
+    mocks:
+      - "ux#43"
+    prs:
+      - "game#2301 open"
+      - "game#2302 open (stacked)"
+      - "game#2304 open"
+      - "game#2305 open"
+      - "orbit#1148 open (stacked)"
+    waiting_on: "Reads, CodeRabbit slots, his merge."
+    next: "Merge the measuring PR first."
+    owner: "GPT built it; Sonnet fixes review findings"
+  - id: "SB-022"
+    title: "Smaller sign-in and camera background picture, \"avatar\" in the hint"
+    asked: "Look approved by him 18 Dec, 10:03 AM Kuwait."
+    asked_on: "2026-12-18"
+    state: "merged"
+    mocks: []
+    prs:
+      - "orbit#1149 merged to develop 18 Dec"
+      - "game#2303 merged to universe-develop 18 Dec"
+    waiting_on: "Next release."
+    next: "Goes out with the next release."
+    owner: "Dev desk (release)"
+  - id: "SB-023"
+    title: "Sign-in name field: iPhone Chrome stops offering a saved card"
+    asked: "Fix PR opened 17 Dec."
+    asked_on: "2026-12-17"
+    state: "in review"
+    mocks: []
+    prs:
+      - "game#2307 open"
+    waiting_on: "Review and his merge."
+    next: "Review."
+    owner: "open PR"
+    unverified: "Who asked for it was not traced."
+---

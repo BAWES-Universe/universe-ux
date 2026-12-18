@@ -1,0 +1,494 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { tempRoot, put } from './helpers.mjs';
+import { spawnSync } from 'node:child_process';
+import { writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { loadAndCheck } from '../tools/lib/problems.mjs';
+import { parsePrRef, parseMockRef, prBoardState, prTracking, autoState, effectiveState, looksLost, isUnclaimed, gatherMocks, countStates } from '../site/status-lib.mjs';
+import { readGithubState, boardPrNumbers, driftRows, driftReport, scopeToBoard, READER } from '../tools/lib/status-github.mjs';
+
+const errorsOf = (dir) => loadAndCheck(dir).problems.filter((p) => p.level === 'error').map((p) => `${p.file} ${p.path}: ${p.message}`);
+const row = (extra = {}) => ({ id: 'SB-001', title: 'T', asked: 'A', asked_on: '2026-12-01', state: 'asked', waiting_on: 'W', next: 'N', owner: 'none', ...extra });
+const section = (items, extra = '') => `---\nid: "test"\ntitle: "Test"\norder: 1\nread_at: "2026-12-18T12:00Z"\n${extra}items:\n${items.map((i) => [
+  `  - id: "${i.id}"`, `    title: "${i.title}"`, `    asked: "${i.asked}"`, `    asked_on: "${i.asked_on}"`, `    state: "${i.state}"`,
+  `    mocks: [${(i.mocks ?? []).map((m) => `"${m}"`).join(', ')}]`, `    prs: [${(i.prs ?? []).map((m) => `"${m}"`).join(', ')}]`,
+  `    waiting_on: "${i.waiting_on}"`, `    next: "${i.next}"`, `    owner: "${i.owner}"`].join('\n')).join('\n')}\n---\n`;
+
+test('PR references name a repo and a number, with an optional note', () => {
+  assert.deepEqual(parsePrRef('orbit#1142 open'), { repo: 'orbit', n: 1142, key: 'orbit#1142', note: 'open' });
+  assert.equal(parsePrRef('game#2292').key, 'game#2292');
+  assert.equal(parsePrRef('game#02307').key, 'game#2307', 'the key uses the number GitHub answers for');
+  for (const bad of ['orbit 1142', 'studenthub#1', '#12', 'game#']) assert.equal(parsePrRef(bad), null, bad);
+});
+
+test('mock references point at a record, a ux issue, another repo, a claude.ai mock or a GitHub file', () => {
+  assert.deepEqual(parseMockRef('H-J08'), { kind: 'record', id: 'H-J08' });
+  assert.equal(parseMockRef('ux#61').href, 'https://github.com/BAWES-Universe/universe-ux/issues/61');
+  assert.equal(parseMockRef('game#2289').kind, 'github');
+  assert.equal(parseMockRef('artifact:Db1X1e6ave32dEF3pUJgWn').kind, 'artifact');
+  assert.equal(parseMockRef('https://github.com/BAWES-Universe/universe-ux/blob/770d5dc/a%20b.webp').label, 'a b.webp');
+  assert.equal(parseMockRef('https://example.com/x.png'), null, 'only this organisation on GitHub');
+  assert.equal(parseMockRef('https://github.com/BAWES-Universe/universe-ux/blob/main/100%.png').label, '100%.png', 'a stray % never throws');
+});
+
+test('GitHub states map to board states; a merged PR is released only inside a version tag', () => {
+  assert.equal(prBoardState({ state: 'draft' }), 'building');
+  assert.equal(prBoardState({ state: 'open' }), 'in review');
+  assert.equal(prBoardState({ state: 'merged', release: null }), 'merged');
+  assert.equal(prBoardState({ state: 'merged', release: 'v0.5.8' }), 'released');
+  assert.equal(prBoardState({ state: 'closed' }), null);
+  assert.equal(prBoardState(undefined), undefined);
+});
+
+test('a row with several PRs takes the least advanced one, ignores closed ones, and never guesses an unread PR', () => {
+  const gh = { prs: { 'orbit#1': { state: 'merged', release: 'v0.5.8' }, 'game#2': { state: 'open' }, 'game#3': { state: 'closed' } } };
+  assert.equal(autoState(row({ prs: ['orbit#1', 'game#2'] }), gh), 'in review');
+  assert.equal(autoState(row({ prs: ['orbit#1', 'game#3'] }), gh), 'released');
+  assert.equal(autoState(row({ prs: ['orbit#1', 'game#9'] }), gh), undefined);
+  assert.equal(autoState(row({ prs: ['game#3'] }), gh), null);
+  assert.equal(autoState(row({ related: ['game#2'] }), gh), null, 'related PRs never drive the state');
+});
+
+test('the page shows GitHub\'s state and flags drift; parked and dropped rows stay as written', () => {
+  const gh = { prs: { 'orbit#1': { state: 'merged', release: null } } };
+  const pick = (e) => ({ state: e.state, source: e.source, drift: e.drift, handState: e.handState });
+  assert.deepEqual(pick(effectiveState(row({ state: 'in review', prs: ['orbit#1'] }), gh)), { state: 'merged', source: 'github', drift: true, handState: 'in review' });
+  assert.equal(effectiveState(row({ state: 'merged', prs: ['orbit#1'] }), gh).drift, false);
+  assert.equal(effectiveState(row({ state: 'parked', prs: ['orbit#1'] }), gh).state, 'parked');
+  assert.deepEqual(pick(effectiveState(row({ state: 'in review', prs: ['orbit#1'] }), null)), { state: 'in review', source: 'hand', drift: false, handState: 'in review' });
+});
+
+test('a row whose PRs were all closed without merging keeps its written state, is flagged, and can look lost', () => {
+  const gh = { prs: { 'game#3': { state: 'closed' }, 'game#4': { state: 'closed' } } };
+  const e = effectiveState(row({ state: 'in review', prs: ['game#3', 'game#4'] }), gh);
+  assert.equal(e.tracking, 'closed'); assert.equal(e.state, 'in review'); assert.equal(e.source, 'hand'); assert.equal(e.drift, true);
+  assert.equal(e.github, 'closed without merging');
+  assert.equal(looksLost(row({ state: 'in review', prs: ['game#3'] }), e.state, e.tracking), true);
+  assert.equal(effectiveState(row({ state: 'agreed', prs: ['game#3'] }), gh).drift, false, 'not built and no live PR: nothing to correct');
+});
+
+test('a row with one unread PR says so and never takes a state from the PRs that were read', () => {
+  const gh = { prs: { 'orbit#1': { state: 'merged', release: 'v0.5.8' } } };
+  const e = effectiveState(row({ state: 'in review', prs: ['orbit#1', 'game#9'] }), gh);
+  assert.deepEqual([e.tracking, e.state, e.source, e.drift, e.unread], ['unknown', 'in review', 'hand', false, ['game#9']]);
+  assert.equal(looksLost(row({ prs: ['game#9'] }), 'asked', e.tracking), false, 'unknown is not lost');
+  assert.deepEqual(prTracking(row(), gh).tracking, 'none');
+});
+
+test('a row looks lost when it is not built, nobody owns it and it has no PR', () => {
+  assert.equal(looksLost(row()), true);
+  assert.equal(looksLost(row({ state: 'agreed', mocks: ['H-J08'] })), true, 'a picture alone does not move work');
+  assert.equal(looksLost(row({ owner: 'Sonnet' })), false);
+  assert.equal(looksLost(row({ prs: ['game#2'] })), false);
+  assert.equal(looksLost(row({ state: 'parked' })), false);
+});
+
+test('a queued row with a next step but no accepted claim stays findable as unclaimed', () => {
+  const queued = row({ state: 'agreed', next: 'Draw Today and Proposed.', queue: 'batch 1 of 5: picture (mock). Claim ux#113.' });
+  assert.equal(isUnclaimed(queued), true);
+  assert.equal(looksLost(queued), false, 'queued: it says what it needs and where to claim it');
+  assert.equal(isUnclaimed({ ...queued, owner: 'GPT' }), false, 'claimed once someone accepts it');
+  const c = countStates([{ items: [queued, row({ id: 'SB-002' })] }], null);
+  assert.deepEqual([c.unclaimed, c.lost], [2, 1]);
+});
+
+test('a partial GitHub read never says every row agrees', () => {
+  const board = [{ id: 'test', items: [row({ state: 'in review', prs: ['game#2'] }), row({ id: 'SB-002', state: 'in review', prs: ['game#3'] })] }];
+  const partial = { read_at: '2026-12-18T13:00Z', complete: false, calls: 2, errors: ['GitHub answered 403 for /repos/x/pulls'], prs: { 'game#2': { state: 'open' } } };
+  const text = driftReport(board, partial, effectiveState, countStates).join('\n');
+  assert.doesNotMatch(text, /agrees with GitHub/);
+  assert.match(text, /Agreement could not be verified/);
+  const full = { ...partial, complete: true, errors: [], prs: { ...partial.prs, 'game#3': { state: 'open' } } };
+  assert.match(driftReport(board, full, effectiveState, countStates).join('\n'), /Every row with a PR agrees with GitHub/);
+  const drifted = { ...partial, prs: { 'game#2': { state: 'merged', release: null } } };
+  const t2 = driftReport(board, drifted, effectiveState, countStates).join('\n');
+  assert.match(t2, /SB-001/); assert.match(t2, /may be more/);
+});
+
+test('counts cover every state and mocks are gathered once per section', () => {
+  const board = [{ items: [row({ mocks: ['H-J08', 'ux#61'] }), row({ id: 'SB-002', state: 'in review', prs: ['game#2'], owner: 'GPT', mocks: ['H-J08'] })] }];
+  const c = countStates(board, { prs: { 'game#2': { state: 'merged', release: 'v0.5.8' } } });
+  assert.equal(c.rows, 2); assert.equal(c.by_state.asked, 1); assert.equal(c.by_state.released, 1); assert.equal(c.lost, 1); assert.equal(c.drift, 1);
+  assert.equal(Object.keys(c.by_state).length, 9);
+  assert.deepEqual(gatherMocks(board[0]), [{ ref: 'H-J08', items: ['SB-001', 'SB-002'] }, { ref: 'ux#61', items: ['SB-001'] }]);
+});
+
+test('board files are checked: bad state, unknown picture, built without a PR', () => {
+  const t = tempRoot();
+  try {
+    put(t.dir, 'status/test.md', section([row({ mocks: ['A-J01'] })]));
+    assert.deepEqual(errorsOf(t.dir), []);
+    put(t.dir, 'status/test.md', section([row({ state: 'shipped' })]));
+    assert.match(errorsOf(t.dir).join('\n'), /state/);
+    put(t.dir, 'status/test.md', section([row({ mocks: ['A-J77'] })]));
+    assert.match(errorsOf(t.dir).join('\n'), /A-J77/);
+    put(t.dir, 'status/test.md', section([row({ state: 'merged' })]));
+    assert.match(errorsOf(t.dir).join('\n'), /merged/);
+    put(t.dir, 'status/test.md', section([row({ state: 'released' })]));
+    assert.match(errorsOf(t.dir).join('\n'), /shipped/);
+    put(t.dir, 'status/test.md', section([row({ state: 'released' })]).replace('    owner: "none"', '    owner: "none"\n    shipped: "0.5.0, 24 Nov, read on production"'));
+    assert.deepEqual(errorsOf(t.dir), [], 'released work that predates the board may name where it shipped instead of a PR');
+    put(t.dir, 'status/test.md', section([row(), row()]));
+    assert.match(errorsOf(t.dir).join('\n'), /SB-001/);
+    put(t.dir, 'status/other.md', section([row({ id: 'SB-009' })]));
+    assert.match(errorsOf(t.dir).join('\n'), /other/, 'the id must match the file name');
+  } finally { t.done(); }
+});
+
+test('the GitHub reader lists PRs, maps merges to the first version tag, and reports failures without throwing', async () => {
+  const board = [{ items: [row({ prs: ['orbit#5', 'orbit#6', 'orbit#8', 'game#7', 'ux#12'], related: ['ux#13 issue: claim here'] })] }];
+  assert.deepEqual(Object.fromEntries(Object.entries(boardPrNumbers(board)).map(([k, v]) => [k, [...v]])), { orbit: [5, 6, 8], game: [7], ux: [12, 13] });
+  const calls = [];
+  const reply = (body, status = 200) => ({ ok: status === 200, status, json: async () => body });
+  const fetchImpl = async (url) => {
+    const path = url.replace('https://api.github.com', '');
+    calls.push(path);
+    if (path.includes('workadventure-universe-admin/pulls?')) return reply([
+      { number: 5, state: 'closed', merged_at: '2026-12-11T00:00:00Z', merge_commit_sha: 'aaa', title: 'Five' },
+      { number: 6, state: 'open', draft: true, title: 'Six', head: { sha: 'abcdef1234567' } },
+      { number: 8, state: 'closed', merged_at: '2026-12-17T00:00:00Z', merge_commit_sha: 'bbb', title: 'Eight' }]);
+    if (path.includes('universe-ux/pulls?')) return reply([{ number: 12, state: 'closed', merged_at: '2026-12-17T00:00:00Z', merge_commit_sha: 'ccc', title: 'Twelve' }]);
+    if (path.includes('universe-ux/issues?')) return reply([{ number: 12, pull_request: {} }, { number: 13, state: 'open', title: 'Claim here' }]);
+    if (path.includes('workadventure-universe-admin/tags')) return reply([{ name: 'v0.5.9' }, { name: 'v0.5.8' }, { name: 'v0.5.7' }, { name: 'not-a-version' }]);
+    // v0.5.9 was cut on a side branch: main does not hold it, so it must never make anything released.
+    if (path.includes('compare/v0.5.9...main')) return reply({ status: 'diverged' });
+    if (path.includes('compare/v0.5.8...main')) return reply({ status: 'ahead', base_commit: { commit: { committer: { date: '2026-12-16T00:00:00Z' } } } });
+    if (path.includes('compare/v0.5.7...main')) return reply({ status: 'ahead' });
+    if (path.includes('compare/v0.5.7...v0.5.8')) return reply({ commits: [{ sha: 'aaa' }] });
+    if (path.includes('compare/v0.5.8...v0.5.9')) return reply({ commits: [{ sha: 'bbb' }] });
+    return reply({}, 403);
+  };
+  const out = await readGithubState(board, { fetchImpl, now: new Date('2026-12-18T13:00:00Z') });
+  assert.equal(out.read_at, '2026-12-18T13:00Z');
+  assert.deepEqual(out.prs['orbit#5'], { state: 'merged', title: 'Five', merged_at: '2026-12-11T00:00:00Z', base: null, head: null, release: 'v0.5.8' });
+  assert.equal(out.prs['orbit#6'].state, 'draft');
+  assert.equal(out.prs['orbit#6'].head, 'abcdef1', 'the live head of an open PR is shown');
+  assert.equal(out.prs['orbit#5'].head, null);
+  assert.equal(out.prs['orbit#8'].release, null, 'only in a tag that is not on main: merged, not released');
+  assert.deepEqual(out.repos.orbit.tags_not_on_production, ['v0.5.9']);
+  assert.deepEqual(out.repos.orbit.tags_read, ['v0.5.8']);
+  assert.deepEqual([out.prs['ux#12'].state, out.prs['ux#12'].release], ['merged', null], 'a ux merge is not proof of a deploy');
+  assert.equal(prBoardState(out.prs['ux#12']), 'merged');
+  assert.deepEqual([out.prs['ux#13'].state, out.prs['ux#13'].issue_state], ['issue', 'open'], 'an issue in related is read from the issue list, not as a missing PR');
+  assert.equal(prBoardState(out.prs['ux#13']), null);
+  assert.equal(out.prs['game#7'], undefined);
+  assert.equal(out.complete, false);
+  assert.match(out.errors.join('\n'), /403/);
+  assert.ok(calls.every((c) => !c.includes('authorization')));
+  const drift = driftRows([{ id: 'test', items: [row({ state: 'in review', prs: ['orbit#5'] })] }], out, effectiveState);
+  assert.deepEqual(drift, [{ section: 'test', id: 'SB-001', title: 'T', written: 'in review', github: 'released' }]);
+});
+
+test('releases outside the tags read are still found, and a failed release read is never shown as not released', async () => {
+  const board = [{ items: [row({ prs: ['game#1', 'game#2', 'game#3', 'game#4', 'game#5'] })] }];
+  const reply = (body, status = 200) => ({ ok: status === 200, status, json: async () => body });
+  const pulls = [
+    { number: 1, state: 'closed', merged_at: '2026-11-01T00:00:00Z', merge_commit_sha: 'old', title: 'Old' },
+    { number: 2, state: 'closed', merged_at: '2026-12-17T00:00:00Z', merge_commit_sha: 'new', title: 'After the newest tag' },
+    { number: 3, state: 'closed', merged_at: '2026-11-02T00:00:00Z', merge_commit_sha: 'side', title: 'Never on production' },
+    { number: 5, state: 'closed', merged_at: '2026-12-20T00:00:00Z', merge_commit_sha: 'skew', title: 'Clock says after the tag, git says inside it' },
+  ];
+  const ok = async (url) => {
+    const path = url.replace('https://api.github.com', '');
+    if (path.includes('/pulls?')) return reply(pulls);
+    if (path.includes('/issues?')) return reply([]);
+    if (path.endsWith('/issues/4')) return reply({ number: 4, state: 'open', title: 'An issue' });
+    if (path.includes('/tags')) return reply([{ name: 'v0.5.8' }, { name: 'v0.5.7' }]);
+    if (path.includes('compare/v0.5.8...universe-develop')) return reply({ commits: [{ sha: 'new' }] });
+    if (path.includes('compare/v0.5.8...universe')) return reply({ status: 'identical' });
+    if (path.includes('compare/v0.5.7...universe')) return reply({ status: 'ahead' });
+    if (path.includes('compare/v0.5.7...v0.5.8')) return reply({ commits: [{ sha: 'x' }] });
+    if (path.includes('compare/old...v0.5.8')) return reply({ status: 'ahead' });
+    if (path.includes('compare/side...v0.5.8')) return reply({ status: 'diverged' });
+    if (path.includes('compare/skew...v0.5.8')) return reply({ status: 'ahead' });
+    return reply({}, 404);
+  };
+  const out = await readGithubState(board, { fetchImpl: ok });
+  assert.equal(out.prs['game#1'].release, 'v0.5.7 or earlier', 'a new tag never turns an old release back into merged');
+  assert.equal(out.prs['game#2'].release, null, 'on the integration branch past the newest tag: proven not released');
+  assert.equal(out.prs['game#5'].release, 'v0.5.7 or earlier', 'commit times are never trusted over git');
+  assert.equal(out.prs['game#3'].release, null);
+  assert.equal(out.prs['game#4'].state, 'issue', 'an issue outside the lists is read as an issue, not a missing PR');
+  assert.equal(out.complete, true);
+
+  const tagsFail = async (url) => (url.includes('/tags') ? reply({}, 403) : ok(url));
+  const out2 = await readGithubState(board, { fetchImpl: tagsFail });
+  assert.equal(out2.prs['game#1'].release_unknown, true);
+  assert.equal(prBoardState(out2.prs['game#1']), undefined, 'unknown release: the row keeps its written state');
+  const e = effectiveState(row({ state: 'released', prs: ['game#1'] }), out2);
+  assert.deepEqual([e.state, e.tracking, e.drift], ['released', 'unknown', false]);
+});
+
+test('a PR merged into a side branch is building until git shows it on the integration branch', () => {
+  const gh = { prs: {
+    'game#5': { state: 'merged', base: 'feature/x', on_integration: false, release: null },
+    'game#8': { state: 'merged', base: 'feature/x', on_integration: true, release: null },
+    'game#9': { state: 'merged', base: 'feature/x', release: null },
+    'game#6': { state: 'merged', base: 'universe-develop', release: null },
+    'orbit#7': { state: 'merged', base: 'main', release: null } } };
+  assert.equal(prBoardState(gh.prs['game#5'], 'game'), 'building');
+  assert.equal(prBoardState(gh.prs['game#8'], 'game'), 'merged', 'its parent merged: the merge is on the integration branch');
+  assert.equal(prBoardState(gh.prs['game#9'], 'game'), undefined, 'not read: never guessed');
+  assert.equal(prBoardState(gh.prs['game#6'], 'game'), 'merged');
+  assert.equal(prBoardState(gh.prs['orbit#7'], 'orbit'), 'merged', 'a release PR into production counts');
+  assert.equal(prBoardState({ ...gh.prs['game#5'], release: 'v0.5.8' }, 'game'), 'released', 'its merge reached a production tag anyway');
+  const e = effectiveState(row({ state: 'merged', prs: ['game#5'] }), gh);
+  assert.deepEqual([e.state, e.drift], ['building', true]);
+});
+
+test('a saved read is cut to the current board and cannot vouch for PRs it never read', () => {
+  const board = [{ id: 's', items: [row({ state: 'in review', prs: ['game#1'], related: ['ux#9 issue'] }), row({ id: 'SB-002', prs: ['orbit#3'] })] }];
+  const saved = { read_at: '2026-12-18T10:00Z', complete: true, calls: 3, errors: [], repos: { game: { production: 'universe', tags_read: ['v1.0.0'], tags_not_on_production: [] }, old: { production: 'x' } },
+    prs: { 'game#1': { state: 'open', title: 'A', head: 'abc1234', extra: 'dropped' }, 'game#99': { state: 'merged', title: 'Removed from the board' }, 'ux#9': { state: 'issue', issue_state: 'open', title: 'I' } } };
+  const out = scopeToBoard(saved, board);
+  assert.deepEqual(Object.keys(out.prs).sort(), ['game#1', 'ux#9']);
+  assert.equal(out.prs['game#1'].extra, undefined, 'only known fields are published');
+  assert.deepEqual(Object.keys(out.repos), ['game']);
+  assert.equal(out.complete, false, 'orbit#3 was added after the read');
+  assert.match(out.errors.join(' '), /orbit#3/);
+  const lines = driftReport(board, out, effectiveState, countStates).join('\n');
+  assert.match(lines, /could not be verified/);
+});
+
+test('a saved read from an older reader never vouches for what it could not tell', () => {
+  const board = [{ id: 's', items: [row({ state: 'released', prs: ['game#1'] }), row({ id: 'SB-002', state: 'building', prs: ['game#2'] }), row({ id: 'SB-003', state: 'merged', prs: ['orbit#3'] })] }];
+  const prs = { 'game#1': { state: 'merged', title: 'A', release: null }, 'game#2': { state: 'merged', title: 'Stacked, no base', release: null }, 'orbit#3': { state: 'merged', title: 'C', release: 'v0.5.8' } };
+  const old = scopeToBoard({ read_at: '2026-12-18T10:00Z', complete: true, calls: 3, errors: [], repos: {}, prs }, board);
+  assert.equal(old.reader, null);
+  assert.equal(old.prs['game#1'].release_unknown, true, 'null release from an older reader: not proven unreleased');
+  assert.equal(prBoardState(old.prs['game#1'], 'game'), undefined, 'the written released state is kept');
+  assert.equal(prBoardState(old.prs['game#2'], 'game'), undefined, 'no branch evidence: never promoted to merged');
+  assert.equal(prBoardState(old.prs['orbit#3'], 'orbit'), undefined, 'its tag may not be on production: not trusted');
+  assert.equal(old.complete, false);
+  assert.match(old.errors.join(' '), /older reader: make a fresh read\. 3 merged PR\(s\) not trusted: game#1, game#2, orbit#3/);
+
+  // No read time, and many affected PRs: still incomplete, and the guidance survives the length cut.
+  const many = Array.from({ length: 60 }, (_, i) => `game#${100 + i}`);
+  const bigBoard = [{ id: 's', items: [row({ state: 'merged', prs: many })] }];
+  const noTime = scopeToBoard({ complete: true, calls: 1, errors: [], repos: {}, prs: Object.fromEntries(many.map((k) => [k, { state: 'merged', title: k, release: null }])) }, bigBoard);
+  assert.equal(noTime.complete, false);
+  const msg = noTime.errors.find((e) => /older reader/.test(e));
+  assert.ok(msg.length <= 200);
+  assert.match(msg, /make a fresh read\. 60 merged PR\(s\) not trusted/);
+  assert.equal(driftRows(board, old, effectiveState).length, 0, 'no drift is claimed from it');
+
+  const fresh = scopeToBoard({ reader: READER, read_at: '2026-12-18T10:00Z', complete: true, calls: 3, errors: [], repos: {}, prs }, board);
+  assert.equal(fresh.reader, READER, 'a current read keeps its reader mark, so it can be saved and reused');
+  assert.equal(fresh.prs['game#1'].release, null);
+  assert.equal(fresh.prs['game#1'].release_unknown, undefined);
+  assert.equal(fresh.prs['orbit#3'].release, 'v0.5.8');
+  assert.equal(fresh.complete, true);
+});
+
+test('the drift report never claims agreement for a board that fails its checks', () => {
+  const board = [{ id: 's', items: [row()] }];
+  const gh = { read_at: '2026-12-18T10:00Z', complete: true, calls: 1, errors: [], repos: {}, prs: {} };
+  const lines = driftReport(board, gh, effectiveState, countStates, [{ level: 'error', file: 'status/area-x.md', path: 'items[0].state', message: 'is not a state' }]).join('\n');
+  assert.match(lines, /has 1 problem\(s\), so agreement is not claimed/);
+  assert.doesNotMatch(lines, /Every row with a PR agrees/);
+});
+
+test('a tag range cut short by the page cap never dates a merge to the oldest tag without proof', async () => {
+  const board = [{ items: [row({ prs: ['game#1', 'game#2'] })] }];
+  const reply = (body, status = 200) => ({ ok: status === 200, status, json: async () => body });
+  const pulls = [
+    { number: 1, state: 'closed', merged_at: '2026-12-10T00:00:00Z', merge_commit_sha: 'mid', title: 'In the newest tag, past the cap' },
+    { number: 2, state: 'closed', merged_at: '2026-11-01T00:00:00Z', merge_commit_sha: 'old', title: 'In the oldest tag' },
+  ];
+  const full = Array.from({ length: 100 }, (_, i) => ({ sha: `filler${i}` }));
+  const fetchImpl = async (url) => {
+    const path = url.replace('https://api.github.com', '');
+    if (path.includes('/pulls?')) return reply(pulls);
+    if (path.includes('/issues?')) return reply([]);
+    if (path.includes('/tags')) return reply([{ name: 'v0.5.8' }, { name: 'v0.5.7' }]);
+    if (path.includes('compare/v0.5.8...universe-develop')) return reply({ commits: [] });
+    if (path.includes('compare/v0.5.8...universe') || path.includes('compare/v0.5.7...universe')) return reply({ status: 'ahead' });
+    if (path.includes('compare/v0.5.7...v0.5.8')) return reply({ commits: full }); // ten full pages: cut short
+    if (path.includes('compare/mid...v0.5.8') || path.includes('compare/old...v0.5.8') || path.includes('compare/old...v0.5.7')) return reply({ status: 'ahead' });
+    if (path.includes('compare/mid...v0.5.7')) return reply({ status: 'diverged' });
+    return reply({}, 404);
+  };
+  const out = await readGithubState(board, { fetchImpl });
+  assert.equal(out.prs['game#1'].release, 'v0.5.8 or earlier', 'not in the oldest tag: only the newest is proven');
+  assert.equal(out.prs['game#2'].release, 'v0.5.7 or earlier', 'the oldest tag holds it, checked by ancestry');
+  assert.equal(out.complete, true);
+});
+
+test('the reader stops at its time budget, says why once, and never claims a full read', async () => {
+  const board = [{ items: [row({ prs: ['game#1', 'game#2', 'game#3'] })] }];
+  let now = 0;
+  const fetchImpl = async () => { await new Promise((r) => setTimeout(r, 30)); return { ok: true, status: 200, json: async () => [] }; };
+  const out = await readGithubState(board, { fetchImpl, totalMs: 40 });
+  assert.equal(out.complete, false);
+  assert.equal(out.errors.filter((e) => /time budget/.test(e)).length, 1, 'listed once');
+  assert.ok(out.calls < 6, `stopped early (${out.calls} reads)`);
+  void now;
+});
+
+test('no production tag, tags off one line and side-branch merges: release and state are never guessed', async () => {
+  const reply = (body, status = 200) => ({ ok: status === 200, status, json: async () => body });
+  const board = [{ items: [row({ prs: ['game#1', 'game#2'] })] }];
+  const pulls = [
+    { number: 1, state: 'closed', merged_at: '2026-12-10T00:00:00Z', merge_commit_sha: 'a1', base: { ref: 'universe-develop' }, title: 'A' },
+    { number: 2, state: 'closed', merged_at: '2026-12-10T00:00:00Z', merge_commit_sha: 'b2', base: { ref: 'feature/x' }, title: 'B' },
+  ];
+  // No version tag at all.
+  const noTags = async (url) => {
+    const path = url.replace('https://api.github.com', '');
+    if (path.includes('/pulls?')) return reply(pulls);
+    if (path.includes('/issues?')) return reply([]);
+    if (path.includes('/tags')) return reply([]);
+    if (path.includes('compare/b2...universe-develop')) return reply({ status: 'ahead' });
+    return reply({}, 404);
+  };
+  const out = await readGithubState(board, { fetchImpl: noTags });
+  assert.equal(out.complete, false);
+  assert.match(out.errors.join(' '), /no version tag on universe/);
+  assert.equal(out.prs['game#1'].release_unknown, true);
+  assert.equal(out.prs['game#2'].on_integration, true, 'the side-branch merge reached universe-develop');
+  const lines = driftReport(board, out, effectiveState, countStates).join('\n');
+  assert.doesNotMatch(lines, /Every row with a PR agrees/);
+
+  // Tags that do not follow one line: a merge missing from the newest one is not called unreleased.
+  const forked = async (url) => {
+    const path = url.replace('https://api.github.com', '');
+    if (path.includes('/tags')) return reply([{ name: 'v0.5.8' }, { name: 'v0.5.7' }]);
+    if (path.includes('compare/v0.5.8...universe-develop')) return reply({ commits: [{ sha: 'a1' }] });
+    if (path.includes('compare/v0.5.8...universe') || path.includes('compare/v0.5.7...universe')) return reply({ status: 'ahead' });
+    if (path.includes('compare/v0.5.7...v0.5.8')) return reply({ status: 'diverged', commits: [] });
+    if (path.includes('compare/b2...v0.5.8')) return reply({ status: 'diverged' });
+    return noTags(url);
+  };
+  const out2 = await readGithubState(board, { fetchImpl: forked });
+  assert.equal(out2.prs['game#1'].release_unknown, true, 'not in the newest tag, but the tags fork: unknown');
+  assert.match(out2.errors.join(' '), /do not follow one line/);
+});
+
+test('production tags older than the window are never assumed: the production branch decides, or the release stays unknown', async () => {
+  const reply = (body, status = 200) => ({ ok: status === 200, status, json: async () => body });
+  const board = [{ items: [row({ prs: ['game#1', 'game#2'] })] }];
+  const pulls = [
+    { number: 1, state: 'closed', merged_at: '2026-12-10T00:00:00Z', merge_commit_sha: 'dev', base: { ref: 'universe-develop' }, title: 'Not on production' },
+    { number: 2, state: 'closed', merged_at: '2026-10-10T00:00:00Z', merge_commit_sha: 'hot', base: { ref: 'universe' }, title: 'On production, not in the newest tag' },
+  ];
+  const seen = [];
+  const fetchImpl = async (url) => {
+    const path = url.replace('https://api.github.com', '');
+    seen.push(path);
+    if (path.includes('/pulls?')) return reply(pulls);
+    if (path.includes('/issues?')) return reply([]);
+    if (path.includes('/tags')) return reply([{ name: 'v0.5.9' }, { name: 'v0.5.8' }, { name: 'v0.5.7' }]);
+    if (path.includes('compare/v0.5.9...universe-develop')) return reply({ commits: [{ sha: 'dev' }] });
+    if (/compare\/v0\.5\.[789]\.\.\.universe\?/.test(path)) return reply({ status: 'ahead' });
+    if (path.includes('compare/v0.5.8...v0.5.9')) return reply({ status: 'ahead', commits: [{ sha: 'x' }] });
+    if (path.includes('compare/hot...v0.5.9')) return reply({ status: 'diverged' });
+    if (path.includes('compare/universe...universe-develop')) return reply({ commits: [{ sha: 'dev' }] });
+    if (path.includes('compare/hot...universe?')) return reply({ status: 'ahead' });
+    return reply({}, 404);
+  };
+  const out = await readGithubState(board, { fetchImpl, maxTags: 1 });
+  assert.ok(!seen.some((p) => p.includes('v0.5.7...')), 'v0.5.7 is outside the window');
+  assert.equal(out.prs['game#1'].release, null, 'production does not hold it, so no production tag does');
+  assert.ok(!seen.some((p) => p.includes('compare/dev...')), 'the one list of commits production lacks covers it');
+  assert.equal(out.prs['game#2'].release_unknown, true, 'an older tag outside the window may hold it');
+  assert.equal(prBoardState(out.prs['game#2'], 'game'), undefined, 'the row keeps its written state');
+
+  // Every production tag inside the window and one line: the newest tag alone proves it, no extra read.
+  seen.length = 0;
+  const out2 = await readGithubState(board, { fetchImpl: async (url) => (url.includes('/tags') ? reply([{ name: 'v0.5.9' }, { name: 'v0.5.8' }]) : fetchImpl(url)) });
+  assert.equal(out2.prs['game#2'].release, null);
+  assert.ok(!seen.some((p) => p.includes('...universe?per_page=1') && /compare\/(dev|hot)/.test(p)), 'no production-branch read needed');
+});
+
+test('tags off one line never date a merge to a later tag as its first: an older tag may already hold it', async () => {
+  const reply = (body, status = 200) => ({ ok: status === 200, status, json: async () => body });
+  const board = [{ items: [row({ prs: ['game#1', 'game#2'] })] }];
+  const pulls = [
+    { number: 1, state: 'closed', merged_at: '2026-11-01T00:00:00Z', merge_commit_sha: 'x', base: { ref: 'universe-develop' }, title: 'In v0.5.7 and v0.5.9, not in v0.5.8' },
+    { number: 2, state: 'closed', merged_at: '2026-11-20T00:00:00Z', merge_commit_sha: 'y', base: { ref: 'universe-develop' }, title: 'Listed between v0.5.7 and v0.5.8' },
+  ];
+  const fetchImpl = async (url) => {
+    const path = url.replace('https://api.github.com', '');
+    if (path.includes('/pulls?')) return reply(pulls);
+    if (path.includes('/issues?')) return reply([]);
+    if (path.includes('/tags')) return reply([{ name: 'v0.5.9' }, { name: 'v0.5.8' }, { name: 'v0.5.7' }]);
+    if (/compare\/v0\.5\.[789]\.\.\.universe\?/.test(path)) return reply({ status: 'ahead' });
+    if (path.includes('compare/v0.5.7...v0.5.8')) return reply({ status: 'diverged', commits: [{ sha: 'y' }] });
+    if (path.includes('compare/v0.5.8...v0.5.9')) return reply({ status: 'diverged', commits: [{ sha: 'x' }] });
+    return reply({}, 404);
+  };
+  const out = await readGithubState(board, { fetchImpl });
+  assert.equal(out.prs['game#1'].release, 'v0.5.9 or earlier', 'v0.5.7 already held it: v0.5.9 is not proven the first');
+  assert.equal(out.prs['game#2'].release, 'v0.5.8 or earlier');
+  assert.equal(prBoardState(out.prs['game#1'], 'game'), 'released', 'still released: the newer tag holds it');
+});
+
+test('a tag is named first only when every production tag was read in one line, even after a failed read', async () => {
+  const reply = (body, status = 200) => ({ ok: status === 200, status, json: async () => body });
+  const board = [{ items: [row({ prs: ['game#1'] })] }];
+  const pulls = [{ number: 1, state: 'closed', merged_at: '2026-11-01T00:00:00Z', merge_commit_sha: 'x', base: { ref: 'universe-develop' }, title: 'X' }];
+  const base = async (url) => {
+    const path = url.replace('https://api.github.com', '');
+    if (path.includes('/pulls?')) return reply(pulls);
+    if (path.includes('/issues?')) return reply([]);
+    if (path.includes('/tags')) return reply([{ name: 'v1.0.2' }, { name: 'v1.0.1' }, { name: 'v1.0.0' }]);
+    if (/compare\/v1\.0\.[012]\.\.\.universe\?/.test(path)) return reply({ status: 'ahead' });
+    if (path.includes('compare/v1.0.0...v1.0.1')) return reply({ status: 'ahead', commits: [{ sha: 'y' }] });
+    if (path.includes('compare/v1.0.1...v1.0.2')) return reply({ status: 'ahead', commits: [{ sha: 'x' }] });
+    return reply({}, 404);
+  };
+  const all = await readGithubState(board, { fetchImpl: base });
+  assert.equal(all.prs['game#1'].release, 'v1.0.2', 'every tag read, one line: v1.0.2 is the first');
+
+  // v1.0.0 is outside a window of one: the window is one line, but v1.0.0 may already hold the merge.
+  const windowed = await readGithubState(board, { fetchImpl: base, maxTags: 1 });
+  assert.equal(windowed.prs['game#1'].release, 'v1.0.2 or earlier');
+  assert.equal(prBoardState(windowed.prs['game#1'], 'game'), 'released');
+
+  // The first range dates the merge, then the next range read fails: the tag already found is kept, never as first.
+  const failing = async (url) => {
+    if (url.includes('compare/v1.0.1...v1.0.2')) return reply({}, 502);
+    if (url.includes('compare/v1.0.0...v1.0.1')) return reply({ status: 'ahead', commits: [{ sha: 'x' }] });
+    return base(url);
+  };
+  const partial = await readGithubState(board, { fetchImpl: failing });
+  assert.equal(partial.complete, false);
+  assert.equal(partial.prs['game#1'].release, 'v1.0.1 or earlier', 'kept as released, not named the first');
+});
+
+test('a read cut short by the end of the time budget says the budget ran out, not only that it was aborted', async () => {
+  const board = [{ items: [row({ prs: ['game#1'] })] }];
+  const stall = (url, { signal }) => new Promise((_, reject) => signal.addEventListener('abort', () => reject(Object.assign(new Error('This operation was aborted'), { name: 'AbortError' }))));
+  const out = await readGithubState(board, { fetchImpl: stall, totalMs: 50 });
+  assert.equal(out.complete, false);
+  assert.match(out.errors.join(' '), /time budget ran out/);
+  assert.doesNotMatch(out.errors.join(' '), /aborted/);
+  const out2 = await readGithubState(board, { fetchImpl: stall, timeoutMs: 30, totalMs: 10000 });
+  assert.match(out2.errors.join(' '), /did not answer within/, 'a single slow read is named as that, not as the budget');
+});
+
+test('the drift report names rows it could not compare even when every read succeeded', () => {
+  const board = [{ id: 's', items: [row({ state: 'released', prs: ['game#1'] })] }];
+  const gh = { read_at: '2026-12-18T10:00Z', complete: true, calls: 1, errors: [], repos: {}, prs: { 'game#1': { state: 'merged', release: null, release_unknown: true } } };
+  const lines = driftReport(board, gh, effectiveState, countStates).join('\n');
+  assert.match(lines, /could not be verified for 1 row\(s\)\*\* \(SB-001\)/);
+  assert.doesNotMatch(lines, /Every row with a PR agrees/);
+});
+
+test('the drift CLI leaves a section that fails its checks out of the read and the counts, and exits 1', () => {
+  const t = tempRoot();
+  try {
+    put(t.dir, 'status/test.md', section([row({ state: 'in review', prs: ['game#1'] })]));
+    put(t.dir, 'status/bad.md', section([row({ id: 'SB-002', state: 'merged' })]).replace('id: "test"', 'id: "bad"'));
+    const saved = join(t.dir, 'saved.json');
+    writeFileSync(saved, JSON.stringify({ read_at: '2026-12-18T10:00Z', complete: true, calls: 1, errors: [], repos: {}, prs: { 'game#1': { state: 'open', title: 'T' } } }));
+    const cli = fileURLToPath(new URL('../tools/status-sync.mjs', import.meta.url));
+    const r = spawnSync('node', [cli, '--root', t.dir, '--github', saved, '--out', join(t.dir, 'out.json')], { encoding: 'utf8' });
+    assert.equal(r.status, 1);
+    assert.match(r.stdout, /status\/bad\.md/);
+    assert.match(r.stdout, /Rows 1:/, 'the failing section is not counted');
+    assert.doesNotMatch(r.stdout, /SB-002/);
+  } finally { t.done(); }
+});

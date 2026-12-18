@@ -84,8 +84,8 @@ test('E3: a record marked public: no and an orphan picture are both absent from 
       assert.ok(!text.includes(MARK), `${f} holds withheld text`);
       assert.ok(!/A-J77/.test(text), `${f} names the withheld record`);
     }
-    // The allowlist is exact: site files, the four data files, and pictures that included records name.
-    assert.deepEqual(files.filter((x) => !x.startsWith('media/')).sort(), ['404.html', '_headers', 'app.js', 'apple-touch-icon.png', 'compare-lib.mjs', 'compare.js', 'data/coverage.json', 'data/export.md', 'data/index.json', 'data/records.json', 'favicon.png', 'favicon.svg', 'index.html', 'inter.woff2', 'lib.mjs', 'logo.svg', 'sentry-config.js', 'space-grotesk.woff2', 'style.css', 'universe-ux-social.png']);
+    // The allowlist is exact: site files, the five data files (the status board's GitHub read included), and pictures that included records name.
+    assert.deepEqual(files.filter((x) => !x.startsWith('media/')).sort(), ['404.html', '_headers', 'app.js', 'apple-touch-icon.png', 'compare-lib.mjs', 'compare.js', 'data/coverage.json', 'data/export.md', 'data/index.json', 'data/records.json', 'data/status-github.json', 'favicon.png', 'favicon.svg', 'index.html', 'inter.woff2', 'lib.mjs', 'logo.svg', 'sentry-config.js', 'space-grotesk.woff2', 'status-lib.mjs', 'style.css', 'universe-ux-social.png']);
     assert.ok(files.includes('media/sample-start.png'), 'a picture a public record names is copied');
     // The counts do not count the withheld record either.
     const idx = JSON.parse(readFileSync(join(dist, 'data/index.json'), 'utf8'));
@@ -187,7 +187,7 @@ test('E3: a picture that is a link inside media/ is copied as the picture itself
 });
 
 test('E3: the viewer code names no real-looking record id, so a withheld record can never trip the output check by accident', () => {
-  for (const f of ['index.html', 'app.js', 'lib.mjs', 'compare.js', 'compare-lib.mjs', 'style.css', 'sentry-config.js']) {
+  for (const f of ['index.html', 'app.js', 'lib.mjs', 'compare.js', 'compare-lib.mjs', 'status-lib.mjs', 'style.css', 'sentry-config.js']) {
     const text = readFileSync(new URL(`../site/${f}`, import.meta.url), 'utf8');
     assert.doesNotMatch(text, /(?<![A-Za-z0-9-])[A-L]-[A-Z][0-9]{2}(?![A-Za-z0-9-])/, `${f} must use <id> placeholders in comments and examples`);
   }
@@ -213,5 +213,18 @@ test('branding: the published link card and official icons exist and have correc
       const markup = readFileSync(join(dist, page), 'utf8');
       for (const icon of ['favicon.svg', 'favicon.png', 'apple-touch-icon.png']) assert.ok(markup.includes('href="/' + icon + '"'), page + ': ' + icon);
     }
+  } finally { t.done(); }
+});
+
+test('a saved GitHub read is published only for what the current board names, even without a read time', () => {
+  const t = tempRoot();
+  try {
+    const saved = join(t.dir, 'saved-read.json');
+    writeFileSync(saved, JSON.stringify({ complete: true, calls: 1, errors: [], repos: { old: { production: 'x' } }, prs: { 'game#99999': { state: 'merged', title: 'Not on this board', secret_field: 'x' } } }));
+    execFileSync('node', [BUILD, '--root', t.dir, '--github', saved], { encoding: 'utf8' });
+    const out = JSON.parse(readFileSync(join(t.dir, 'dist', 'data', 'status-github.json'), 'utf8'));
+    assert.deepEqual(out.prs, {}, 'entries the board does not name are not published');
+    assert.deepEqual(out.repos, {});
+    assert.doesNotMatch(JSON.stringify(out), /Not on this board|secret_field/);
   } finally { t.done(); }
 });
