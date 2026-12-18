@@ -8,6 +8,8 @@
 
 **Corrected a third time on 14 Dec 2026** (gpt.'s read of the third head): the status cell on the combined GitHub-permission-card row no longer says "not on production" unqualified, since only the game compare was run. It reads **Game: not on production at the 11 Dec read; Orbit: production not checked**. The older conflict total now carries the window it was read in, **21:06Z-21:07Z**, because Orbit #1087 was read at 21:07Z.
 
+**Corrected a fourth time on 18 Dec 2026** (Khalid and gpt. found this page still called Discover an idea and Brick teamwork parked). Where each item stands now is the **status board** ([`status/`](../status/README.md), shown at `#/status` on ux.bawes.net), whose pull request state is read from GitHub at every build, so it cannot drift the way this page did. Rows changed here: Discover (building: Orbit #1098, the listing core, and Orbit #1096, its access tests, are inside the `v0.5.8` tag on Orbit's `main`; Orbit #1097, #1099 and #1147 merged into `develop`; Orbit #1142, #1143, #1145 and game #2283, #2292, #2293, #2300 open), Publishing (done in 0.5.6), Feature switches (dropped: his rule of 10 Dec is that nothing ships behind a switch), and Brick teamwork (the wider peer teamwork stays parked; the Brick-to-Brick hand-off from ux #62 is being built in draft PRs Orbit #1132, game #2278 and game #2279, and its 16 Dec simulation passed, game issue #2277; the live connection is not done). The `v0.5.7` and `v0.5.8` tags exist on both production branches (read 18 Dec), so the 0.5.7 section below is history. The rest of this page is unchanged from its 11 Dec read.
+
 **Read at 13:08Z-13:11Z, the one read in this version:** state, base, merge state and merge time for 28 PRs across `universe-ux`, `workadventure-universe` and `workadventure-universe-admin`; production-branch presence through the compare API for the eight merge commits whose rows claim it. Not read this time: release tags, CI job-by-job results, deployments, and the open-PR head SHAs where the row says so.
 
 **Status words:** idea · pitched · approved, not built · building · in review · merged · in release · live · verified for users · parked · rejected. An open PR alone proves none of merged, live or verified. Each row keeps four things separate: the PR and revision (GitHub), the approved scope (the decision issue), the deployment (the running build) and the user outcome (a task check). One reviewer reading a PR establishes only the first.
@@ -52,7 +54,7 @@ Where the only evidence is commit ancestry, a row says **"on production branch; 
 | What's new page (10 Dec, R30) | pitched | not a prerequisite for anything |
 | Contributions page + when Bricks may write code (4 Dec) | pitched | `imported from Claude notes` |
 | Small subset of rich replies (6 Dec) | pitched | `imported from Claude notes` |
-| Discover moderation and scope (Nov) | pitched | the Discover mock on ux.bawes.net still shows the 2 Dec drawing; redraw to the agreed rules first |
+| Discover moderation and scope (Nov) | building (18 Dec; see the status board) | consensus closed 9 Dec. Built in Orbit #1142 (reports, private case, admin queue) and #1145 (checks run), both open. The Discover pictures on ux.bawes.net still show the 2 Dec drawing and are marked outdated; the 10 Dec redraw is in ux #60 and ux #61 |
 | WhatsApp Brick inbox route (9 Dec) | pitched | `imported from Claude notes` |
 | [private: security fix] | held privately | the real row and its owner are held privately |
 | ux #40 step 3: let the Universe GitHub App write in universe-ux | his access call | Prism can comment but not push or open PRs |
@@ -79,14 +81,14 @@ ux #40 step 4 (the Sentry answer) is **done, not asked**: his 9 Dec order retire
 
 | Item | Status | Note |
 |---|---|---|
-| Publishing put right (Publish button and version history lost 27 Nov) | idea | both earlier reviewers wanted it before Discover |
-| Discover (finding and copying what people made, Brick templates) | idea | needs publishing first and a mock redraw |
+| Publishing put right (Publish button and version history lost 27 Nov) | done (corrected 18 Dec) | shipped in 0.5.6 on 10 Dec, before Discover as both reviewers wanted |
+| Discover (finding and copying what people made, Brick templates) | building (corrected 18 Dec) | not an idea: the listing core (Orbit #1098) and its access tests (Orbit #1096) are inside `v0.5.8` on Orbit `main`; check engine and team Library backend merged into `develop` (Orbit #1097, #1099); browse, collections, checks and the game tabs are open PRs. Every row, with pictures and next steps: the status board, Discover section |
 | Money stage 2 | idea | only after stage 1 (read-only) is live and looked at; needs consensus and his yes. Stage 1, [Orbit #1075](https://github.com/BAWES-Universe/workadventure-universe-admin/pull/1075), **confirmed on `workadventure-universe-admin`'s production branch `main` at 13:08Z** by the compare API — so the location is settled; whether it needed his word before shipping stays a decision question, and this roadmap does not answer it |
-| Feature switches ("new work ships behind a switch") | idea | guide section 1.5: no switch system exists yet |
+| Feature switches ("new work ships behind a switch") | dropped (corrected 18 Dec) | his rule of 10 Dec: nothing ships behind a switch; released means released, and unwanted work is removed or changed |
 
 ## Parked by him (do not re-pitch)
 
-New app · Brick teamwork (after release, consensus first) · GPU/desktop and hosting computers · creative software on computers · companion device · partnerships.
+New app · Brick teamwork between peers (after release, consensus first; the narrower Brick-to-Brick hand-off from ux #62 is **not** parked: it is in draft PRs, see the 18 Dec correction above) · GPU/desktop and hosting computers · creative software on computers · companion device · partnerships.
 
 ## Open items found during import (for the stuck check and the triager)
 

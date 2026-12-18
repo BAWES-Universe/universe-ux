@@ -1,0 +1,76 @@
+---
+id: "area-f"
+title: "Rooms and the map"
+area: "F"
+order: 7
+read_at: "2026-12-18T12:50Z"
+items:
+  - id: "SB-091"
+    title: "Look around without the panel covering the map"
+    asked: "His message 15 Dec, 11:13 PM Kuwait (A5)."
+    asked_on: "2026-12-15"
+    state: "in review"
+    mocks:
+      - "ux#84"
+    prs:
+      - "game#2319 open"
+    waiting_on: "Review and his merge."
+    next: "Ready check."
+    owner: "GPT built it; Sonnet fixes review findings"
+  - id: "SB-092"
+    title: "One room entry saves one visit, not two"
+    asked: "game issue #1233."
+    asked_on: "2026-12-15"
+    state: "building"
+    mocks: []
+    prs:
+      - "game#2264 draft"
+      - "orbit#1123 draft"
+    waiting_on: "Builder."
+    next: "Finish the drafts."
+    owner: "open drafts"
+    unverified: "Who asked was not traced."
+  - id: "SB-093"
+    title: "Keep editor items when saving room details"
+    asked: "Orbit issue #1109."
+    asked_on: "2026-12-15"
+    state: "in review"
+    mocks: []
+    prs:
+      - "orbit#1116 open"
+    waiting_on: "Review and his merge."
+    next: "Ready check."
+    owner: "open PR"
+    unverified: "Who asked was not traced."
+  - id: "SB-094"
+    title: "Stage and Audience settings explained"
+    asked: "His own report 16 Oct; first mock rejected as confusing."
+    asked_on: "2026-10-16"
+    state: "mocked"
+    mocks: []
+    prs: []
+    waiting_on: "Nobody: the simpler 21 Nov mock was never shown to him."
+    next: "Put the simpler mock on this site."
+    owner: "none"
+  - id: "SB-095"
+    title: "Quests (Welcome tour led by a Brick; hosts make quests)"
+    asked: "His words 17 Dec, 9:26 PM Kuwait: \"revisit quests later\", queued after the higher-priority releases."
+    asked_on: "2026-12-17"
+    state: "parked"
+    mocks:
+      - "artifact:SKbE9CVzf2xqh9j1eCHPJt"
+    prs: []
+    waiting_on: "Khalid lifts the hold."
+    next: "Revisit after faster loading and the updated ux site."
+    owner: "Khalid"
+  - id: "SB-096"
+    title: "Kick for game hosts (musical chairs)"
+    asked: "His \"later idea\" (4 Oct)."
+    asked_on: "2026-10-04"
+    state: "asked"
+    mocks: []
+    prs: []
+    waiting_on: "Nobody."
+    next: "Write the pitch."
+    owner: "none"
+---

@@ -5,10 +5,11 @@ import {
   controlValues, pickFrames, maturityGroup, switchMaturity, statusSegments, parseMarkdown, suggestionDraft, leakWarnings, issueUrl, issueUrlFits, draftAsText,
 } from './lib.mjs';
 import { comparePage } from './compare.js';
+import { BOARD_STATES, STATE_HELP, REPOS, parsePrRef, prUrl, parseMockRef, effectiveState, looksLost, gatherMocks, countStates, sortSections } from './status-lib.mjs';
 import { COMPARISONS } from './compare-lib.mjs';
 
 const app = document.getElementById('app');
-let DATA; let INDEX; let SEARCH; let BY_ID;
+let DATA; let INDEX; let SEARCH; let BY_ID; let GITHUB = null; const CURRENCY = new Map();
 
 // ---- tiny DOM helper ----
 function h(tag, attrs, ...kids) {
@@ -76,7 +77,7 @@ function idLink(id) { const r = BY_ID.get(id); return r ? link(buildHash('record
 // ---- page chrome ----
 function chrome(active, ...content) {
   const q = parseHash(location.hash).route === 'search' ? (parseHash(location.hash).query.q ?? '') : '';
-  const nav = [['home', 'Explore', '#/'], ['journeys', 'Try a journey', '#/journeys'], ['changes', 'See what changed', '#/changes'], ['propose', 'Propose a change', '#/propose']];
+  const nav = [['home', 'Explore', '#/'], ['status', 'Status board', '#/status'], ['journeys', 'Try a journey', '#/journeys'], ['changes', 'See what changed', '#/changes'], ['propose', 'Propose a change', '#/propose']];
   const input = h('input', { type: 'search', name: 'q', placeholder: 'Search in ordinary words', 'aria-label': 'Search', value: q, autocomplete: 'off' });
   const form = h('form', { role: 'search', onsubmit: (e) => { e.preventDefault(); go(buildHash('search', { query: { q: input.value.trim() } })); } }, input, h('button', { class: 'btn', type: 'submit' }, 'Search'));
   const header = h('header', { class: 'top' },
@@ -349,6 +350,7 @@ function journeyPage(id, stepId, query) {
 
   chrome('journeys', h('div', { class: 'jv' },
     h('div', { class: 'bar2' }, h('h1', { dir: 'auto' }, `${j.id} · ${j.title}`), j.maturity ? matTag(j.maturity) : null, statusTag(j.status), j.unverified ? unvTag() : null, (j.flags ?? []).map(flagTag)),
+    currencyNote(j.id),
     // Read left to right: pick a step, read about it, then look at the pictures.
     ctl, h('div', { class: 'main3' }, nav, side, stage)));
   document.title = `${j.title} · step ${idx + 1} · Universe UX`;
@@ -454,6 +456,110 @@ function proposePage(query) {
   document.title = 'Propose a change · Universe UX';
 }
 
+// ---- status board ----
+// The hand-written part of every row comes from status/*.md; the state of each pull request comes from GitHub, read when
+// the site was built (data/status-github.json). A row whose written state disagrees with GitHub says so.
+const stTag = (s) => h('span', { class: `tag bs bs-${cls(s)}`, title: STATE_HELP[s] ?? s }, s);
+function ghLabel(p) {
+  const g = GITHUB?.prs?.[p.key];
+  if (!g) return 'not read';
+  if (g.state === 'merged') return g.release ? (g.release === 'main' ? 'merged (live site branch)' : `released in ${g.release}`) : 'merged, not released';
+  return g.state;
+}
+function prChip(ref, related) {
+  const p = parsePrRef(ref);
+  if (!p) return h('span', {}, ref);
+  return h('span', { class: `pr${related ? ' rel' : ''}` },
+    h('a', { href: prUrl(p), rel: 'noopener noreferrer', target: '_blank' }, `${REPOS[p.repo].name} #${p.n}`),
+    h('span', { class: 'small mut' }, ` ${ghLabel(p)}${related ? ' · related' : ''}`));
+}
+function mockLink(ref) {
+  const m = parseMockRef(ref);
+  if (!m) return h('span', {}, ref);
+  if (m.kind === 'record') {
+    const r = BY_ID.get(m.id);
+    const cur = CURRENCY.get(m.id);
+    const flag = cur && cur.currency !== 'current' && cur.currency !== 'built' ? h('span', { class: `tag cur cur-${cls(cur.currency)}`, title: cur.why }, cur.currency) : null;
+    return h('span', { class: 'mk' }, r ? recordLink(r, `${m.id} · ${r.title}`) : h('span', { class: 'mut' }, m.id), flag);
+  }
+  return h('span', { class: 'mk' }, h('a', { href: m.href, rel: 'noopener noreferrer', target: '_blank' }, m.label));
+}
+function currencyNote(id) {
+  const c = CURRENCY.get(id);
+  if (!c || c.currency === 'current') return null;
+  return h('p', { class: `curnote cur-${cls(c.currency)}`, dir: 'auto' }, h('strong', {}, `Pictures ${c.currency}: `), c.why, ' ', link(buildHash('status', { query: { view: 'pictures' } }), 'All pictured journeys'));
+}
+function boardRow(it, e) {
+  const lost = looksLost(it, e.state);
+  return h('tr', { id: it.id, class: lost ? 'lostrow' : undefined },
+    h('td', { dir: 'auto', 'data-label': 'Item' }, h('div', { class: 't' }, it.title), h('div', { class: 'small mut' }, `${it.id} · owner: ${it.owner}`),
+      it.unverified ? h('div', { class: 'small' }, h('span', { class: 'tag unv' }, 'UNVERIFIED'), ` ${it.unverified}`) : null,
+      (it.mocks ?? []).length ? h('div', { class: 'small' }, (it.mocks ?? []).map(mockLink)) : null),
+    h('td', { dir: 'auto', 'data-label': 'What he asked' }, it.asked, h('div', { class: 'small mut' }, it.asked_on)),
+    h('td', { 'data-label': 'State' }, stTag(e.state),
+      e.drift ? h('div', { class: 'small drift', title: 'The row says one thing and GitHub another. Update the row.' }, `written: ${e.handState}`) : null,
+      e.source === 'github' ? h('div', { class: 'small mut' }, 'from GitHub') : null,
+      lost ? h('div', { class: 'small lost' }, 'looks lost') : null),
+    h('td', { 'data-label': 'Pull requests' }, [...(it.prs ?? []).map((r) => prChip(r, false)), ...(it.related ?? []).map((r) => prChip(r, true))]),
+    h('td', { dir: 'auto', 'data-label': 'Waiting on' }, it.waiting_on),
+    h('td', { dir: 'auto', 'data-label': 'Next step' }, it.next));
+}
+function statusPage(query) {
+  const board = sortSections(DATA.board ?? []);
+  const sections = board.filter((s) => (s.items ?? []).length);
+  const pictures = board.filter((s) => (s.journeys ?? []).length);
+  const want = BOARD_STATES.includes(query.state) ? query.state : '';
+  const lostOnly = query.lost === '1';
+  const area = /^[A-L]$/.test(query.area ?? '') ? query.area : '';
+  const c = countStates(sections, GITHUB);
+  const read = GITHUB?.read_at ? `read from GitHub ${GITHUB.read_at.replace('T', ' ').replace('Z', ' UTC')}${GITHUB.complete ? '' : ' (partly: ' + (GITHUB.errors ?? []).join('; ') + ')'}` : 'GitHub was not read in this build, so rows show their written state';
+  const q = (extra) => buildHash('status', { query: { state: want, area, lost: lostOnly ? '1' : '', ...extra } });
+  const chips = h('div', { class: 'chips bsum', 'aria-label': 'Rows by state' },
+    link(q({ state: '', lost: '' }), `All ${c.rows}`, !want && !lostOnly ? { class: 'on' } : {}),
+    BOARD_STATES.map((s) => link(q({ state: s, lost: '' }), h('span', {}, stTag(s), ` ${c.by_state[s]}`), want === s ? { class: 'on' } : {})),
+    link(q({ state: '', lost: '1' }), `Looks lost ${c.lost}`, lostOnly ? { class: 'on lost' } : { class: 'lost' }),
+    c.drift ? h('span', { class: 'small drift', title: 'The written state of these rows disagrees with GitHub; the page shows GitHub\'s.' }, `${c.drift} row(s) to update`) : null);
+  const letters = sections.map((s) => s.area).filter((a, i, all) => a && all.indexOf(a) === i).sort();
+  const areas = h('div', { class: 'chips bsum', 'aria-label': 'Part of the product' }, link(q({ area: '' }), 'Every part', !area ? { class: 'on' } : {}),
+    letters.map((a) => link(q({ area: a }), a, area === a ? { class: 'on' } : {})));
+  const body = [];
+  if (query.view === 'pictures') {
+    for (const sec of pictures) {
+      body.push(h('h2', {}, sec.title), sec.intro ? h('p', { class: 'mut', dir: 'auto' }, sec.intro) : null,
+        h('div', { class: 'scroll' }, h('table', { class: 'board' },
+          h('thead', {}, h('tr', {}, ['Journey', 'Pictures', 'Why', 'Look at instead'].map((t) => h('th', {}, t)))),
+          h('tbody', {}, sec.journeys.map((j) => h('tr', {}, h('td', {}, mockLink(j.record)), h('td', {}, h('span', { class: `tag cur cur-${cls(j.currency)}` }, j.currency)), h('td', { dir: 'auto' }, j.why), h('td', {}, (j.see ?? []).map(mockLink))))))));
+    }
+  } else {
+    for (const sec of sections) {
+      if (area && sec.area !== area) continue;
+      const rows = (sec.items ?? []).map((it) => ({ it, e: effectiveState(it, GITHUB) })).filter(({ it, e }) => (!want || e.state === want) && (!lostOnly || looksLost(it, e.state)));
+      if (!rows.length) continue;
+      const mocks = gatherMocks({ items: rows.map((r) => r.it) });
+      body.push(h('section', { class: 'bsec', id: `sec-${sec.id}` },
+        h('h2', {}, sec.area ? `${sec.area} · ${sec.title}` : sec.title),
+        sec.intro ? h('p', { class: 'mut', dir: 'auto' }, sec.intro) : null,
+        mocks.length ? h('details', { class: 'mocks', open: sec.order === 1 ? true : undefined },
+          h('summary', {}, `Pictures and mocks for this part, in one place (${mocks.length})`),
+          h('ul', { class: 'list' }, mocks.map((m) => h('li', {}, mockLink(m.ref), h('span', { class: 'small mut' }, ` (${m.items.join(', ')})`))))) : null,
+        h('div', { class: 'scroll' }, h('table', { class: 'board' },
+          h('thead', {}, h('tr', {}, ['Item', 'What he asked', 'State', 'Pull requests', 'Waiting on', 'Next step'].map((t) => h('th', {}, t)))),
+          h('tbody', {}, rows.map(({ it, e }) => boardRow(it, e)))))));
+    }
+    if (!body.length) body.push(h('p', { class: 'mut' }, 'No row matches.'));
+  }
+  const total = pictures.reduce((n, s) => n + s.journeys.length, 0);
+  chrome('status', page(
+    h('h1', {}, 'Status board'),
+    h('p', { dir: 'auto' }, 'Every item Khalid asked for: where it stands, its pictures and pull requests, what it waits on and the next step. Discover first, then each part of the product.'),
+    h('p', { class: 'small mut' }, `Rows written by hand, last read ${board[0]?.read_at ?? 'never'}. Pull request state ${read}. `,
+      link(`https://github.com/${REPO}/blob/main/status/README.md`, 'How to keep a row current', { rel: 'noopener noreferrer', target: '_blank' })),
+    chips, areas,
+    h('p', { class: 'small' }, query.view === 'pictures' ? link(buildHash('status', {}), '← Back to the board') : link(buildHash('status', { query: { view: 'pictures' } }), `Which pictured journeys are current or outdated (${total})`)),
+    body));
+  document.title = 'Status board · Universe UX';
+}
+
 function notFound(msg) { chrome('home', page(h('h1', {}, 'Not found'), h('p', {}, msg), link('#/', 'Back to the start'))); document.title = 'Not found · Universe UX'; }
 
 function render() {
@@ -469,6 +575,7 @@ function render() {
     case 'queue': return queuePage(r.id);
     case 'compare': return comparePage({ h, link, chrome, labelTag, buildHash, notFound, REPO, suggestion: { asText: draftAsText, leak: leakWarnings, fits: issueUrlFits, url: issueUrl } }, r.id, r.query);
     case 'propose': return proposePage(r.query);
+    case 'status': return statusPage(r.query);
     default: return homePage();
   }
 }
@@ -483,6 +590,8 @@ async function boot() {
   try {
     const [records, index] = await Promise.all([fetch('data/records.json').then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }), fetch('data/index.json').then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })]);
     DATA = records; INDEX = index;
+    GITHUB = await fetch('data/status-github.json').then((r) => (r.ok ? r.json() : null)).catch(() => null);
+    for (const sec of DATA.board ?? []) for (const j of sec.journeys ?? []) CURRENCY.set(j.record, j);
     const unverified = new Map(index.records.map((r) => [r.id, r.unverified]));
     DATA.records.forEach((r) => { r.unverified = unverified.get(r.id) ?? false; });
     BY_ID = new Map(DATA.records.map((r) => [r.id, r]));

@@ -1,0 +1,109 @@
+// Reads what GitHub knows about every pull request the status board names: draft, open, merged or closed, and, for a
+// merged one, the first version tag on the production branch that holds its merge commit. Read-only, public REST API.
+// A token is used only when one is in the environment (GITHUB_TOKEN or GH_TOKEN); without one GitHub allows 60 reads
+// an hour, which this stays under for a board of this size. Nothing is written to GitHub. Never throws: a failed read is
+// listed under `errors` and the board shows the hand-written state for those rows.
+
+import { REPOS, parsePrRef } from '../../site/status-lib.mjs';
+
+const API = 'https://api.github.com';
+const SEMVER = /^v(\d+)\.(\d+)\.(\d+)$/;
+
+/** Every PR key the board names (prs and related), grouped by repo: { game: Set(2292, ...), ... }. */
+export function boardPrNumbers(board) {
+  const by = {};
+  for (const sec of board) for (const it of (sec.data ?? sec).items ?? []) {
+    for (const ref of [...(it.prs ?? []), ...(it.related ?? [])]) {
+      const p = parsePrRef(ref);
+      if (p) (by[p.repo] ??= new Set()).add(p.n);
+    }
+  }
+  return by;
+}
+
+function prState(pr) {
+  if (pr.merged_at) return 'merged';
+  if (pr.state === 'closed') return 'closed';
+  return pr.draft ? 'draft' : 'open';
+}
+
+/**
+ * @param board   loaded status sections (as from loadAll().board, or plain section objects)
+ * @param opts    { token, fetchImpl, maxTags (default 4), maxListPages (default 5), timeoutMs (default 15000), now }
+ */
+export async function readGithubState(board, opts = {}) {
+  const token = opts.token ?? process.env.GITHUB_TOKEN ?? process.env.GH_TOKEN ?? '';
+  const fetchImpl = opts.fetchImpl ?? fetch;
+  const maxTags = opts.maxTags ?? 4;
+  const maxListPages = opts.maxListPages ?? 5;
+  const timeoutMs = opts.timeoutMs ?? 15000;
+  const out = { read_at: (opts.now ?? new Date()).toISOString().slice(0, 16) + 'Z', complete: true, calls: 0, errors: [], repos: {}, prs: {} };
+  const wanted = boardPrNumbers(board);
+
+  const get = async (path) => {
+    out.calls++;
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+    try {
+      const res = await fetchImpl(`${API}${path}`, { signal: ctrl.signal, headers: { accept: 'application/vnd.github+json', 'x-github-api-version': '2022-11-28', 'user-agent': 'universe-ux-status-board', ...(token ? { authorization: `Bearer ${token}` } : {}) } });
+      if (!res.ok) throw new Error(`GitHub answered ${res.status} for ${path.split('?')[0]}`);
+      return await res.json();
+    } finally { clearTimeout(timer); }
+  };
+  const fail = (e) => { out.complete = false; out.errors.push(String(e?.message ?? e).slice(0, 200)); };
+
+  for (const [repo, numbers] of Object.entries(wanted)) {
+    const r = REPOS[repo];
+    const found = new Map();
+    try {
+      // Recently updated PRs first: one list read covers a hundred of them.
+      for (let page = 1; page <= maxListPages && found.size < numbers.size; page++) {
+        const list = await get(`/repos/${r.full}/pulls?state=all&sort=updated&direction=desc&per_page=100&page=${page}`);
+        for (const pr of list) if (numbers.has(pr.number)) found.set(pr.number, pr);
+        if (list.length < 100) break;
+      }
+      for (const n of numbers) if (!found.has(n)) found.set(n, await get(`/repos/${r.full}/pulls/${n}`));
+    } catch (e) { fail(e); }
+
+    // Which version tag on the production branch first holds each merge commit (game and Orbit; ux deploys main itself).
+    const release = new Map();
+    const merged = [...found.values()].filter((pr) => pr.merged_at && pr.merge_commit_sha);
+    out.repos[repo] = { production: r.production, tags_read: [] };
+    if (merged.length && repo !== 'ux') {
+      try {
+        const tags = (await get(`/repos/${r.full}/tags?per_page=50`)).map((t) => t.name).filter((n) => SEMVER.test(n))
+          .sort((a, b) => { const x = SEMVER.exec(a).slice(1).map(Number), y = SEMVER.exec(b).slice(1).map(Number); return x[0] - y[0] || x[1] - y[1] || x[2] - y[2]; });
+        const recent = tags.slice(-(maxTags + 1));
+        for (let i = 1; i < recent.length; i++) {
+          for (let page = 1; page <= 10; page++) {
+            const cmp = await get(`/repos/${r.full}/compare/${recent[i - 1]}...${recent[i]}?per_page=100&page=${page}`);
+            for (const c of cmp.commits ?? []) if (!release.has(c.sha)) release.set(c.sha, recent[i]);
+            if ((cmp.commits ?? []).length < 100) break;
+          }
+          out.repos[repo].tags_read.push(recent[i]);
+        }
+      } catch (e) { fail(e); }
+    }
+    for (const [n, pr] of found) {
+      const state = prState(pr);
+      out.prs[`${repo}#${n}`] = {
+        state,
+        title: String(pr.title ?? '').slice(0, 200),
+        merged_at: pr.merged_at ?? null,
+        // ux deploys its main branch, so a merged ux PR is on production. For game and Orbit, a tag that holds the merge.
+        release: state === 'merged' ? (repo === 'ux' ? 'main' : release.get(pr.merge_commit_sha) ?? null) : null,
+      };
+    }
+  }
+  return out;
+}
+
+/** The board rows whose hand-written state disagrees with GitHub, for the drift report. */
+export function driftRows(board, github, effectiveState) {
+  const rows = [];
+  for (const sec of board) for (const it of (sec.data ?? sec).items ?? []) {
+    const e = effectiveState(it, github);
+    if (e.drift) rows.push({ section: (sec.data ?? sec).id, id: it.id, title: it.title, written: it.state, github: e.state });
+  }
+  return rows;
+}

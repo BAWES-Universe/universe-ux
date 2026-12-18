@@ -1,0 +1,41 @@
+# Status board: how to keep it current
+
+The board at [`#/status`](https://ux.bawes.net/#/status) lists every item Khalid asked for, one row each: what he asked (his words and date), where it stands, its pictures, its pull requests, who or what it waits on, and the next step. Discover comes first, then each part of the product (A to L). [`pictures.md`](pictures.md) says which pictured journeys on this site are current and which are outdated.
+
+## What is typed by hand and what is not
+
+**Never typed: pull request state.** Every site build (each merge to `main` here) reads GitHub for every PR the board names: draft, open, merged, closed, and for a merged one the first version tag on the production branch that holds it. The page shows that, not the written state. When the two disagree the row says `written: <state>` so someone can fix it.
+
+**Typed by whoever does the work:** `state` for rows without a PR, `waiting_on`, `next`, `owner`, `mocks`, and adding the PR to `prs` the day it opens.
+
+| State | Means |
+|---|---|
+| asked | He asked for it. Nothing drawn yet. |
+| mocked | A picture or mock exists. He has not said yes to it. |
+| agreed | He (or the agreed consensus) said yes. Nobody is building it. |
+| building | A draft PR exists. |
+| in review | An open PR exists. |
+| merged | Merged into the integration branch (game `universe-develop`, Orbit `develop`). Not on the live product yet. |
+| released | Inside a version tag on the production branch (game `universe`, Orbit `main`). This checks the code, not the deployment. |
+| parked | He said not now. Kept with his words and date. |
+| dropped | He said no. Kept with his words and date. |
+
+A row **looks lost** when it is asked, mocked or agreed, has no PR, and its owner is `none`. Those rows need an owner first.
+
+## Rules
+
+1. One row per item he asked for. New rows take the next free `SB-` number. Never reuse or renumber one.
+2. Each section is its own file (`discover.md`, `area-a.md` to `area-l.md`). Edit only the file for your area, in a narrow PR.
+3. `prs` holds the PRs that build the item: their state drives the row. A PR that is only context goes in `related`.
+4. References: `game#2292`, `orbit#1142`, `ux#61` (a word after the number is a note). Pictures: a journey id on this site (`H-J08`), a ux issue or PR (`ux#61`), a GitHub file link inside BAWES-Universe, or `artifact:<id>` for a claude.ai mock (needs the owner's sign-in).
+5. When you are not sure of a fact, write `unverified: "<what is unsure>"` on the row. Never guess a state.
+6. Public-safe only: made-up people, no keys or access details, no unfixed security problems, no money amounts. A row whose detail is private says `owner: "private"` and nothing more.
+7. When a picture is replaced by newer work, mark the journey in `pictures.md` (`current`, `built`, `outdated`, `on hold`, `superseded`, `unverified`) and name what to look at instead.
+
+## Checks and the drift report
+
+- `npm run validate` checks every row: known states, references that parse, journeys that exist, a built state only with a PR.
+- `npm run status` reads GitHub now and prints the rows whose written state disagrees (it writes only `generated/status-github.json`). `--github <file>` reuses a saved read.
+- The **Status drift** workflow runs the same report whenever the board changes, and on demand from the Actions tab (never on a clock), and shows it in the run summary. It is read-only: it changes nothing. Any person, agent or Brick may read it and open a PR that fixes the rows.
+
+The site refreshes PR state at each deploy of this repository. A merge in the game or Orbit shows after the next deploy here.

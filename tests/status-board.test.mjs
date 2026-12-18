@@ -1,0 +1,115 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { tempRoot, put } from './helpers.mjs';
+import { loadAndCheck } from '../tools/lib/problems.mjs';
+import { parsePrRef, parseMockRef, prBoardState, autoState, effectiveState, looksLost, gatherMocks, countStates } from '../site/status-lib.mjs';
+import { readGithubState, boardPrNumbers, driftRows } from '../tools/lib/status-github.mjs';
+
+const errorsOf = (dir) => loadAndCheck(dir).problems.filter((p) => p.level === 'error').map((p) => `${p.file} ${p.path}: ${p.message}`);
+const row = (extra = {}) => ({ id: 'SB-001', title: 'T', asked: 'A', asked_on: '2026-12-01', state: 'asked', waiting_on: 'W', next: 'N', owner: 'none', ...extra });
+const section = (items, extra = '') => `---\nid: "test"\ntitle: "Test"\norder: 1\nread_at: "2026-12-18T12:00Z"\n${extra}items:\n${items.map((i) => [
+  `  - id: "${i.id}"`, `    title: "${i.title}"`, `    asked: "${i.asked}"`, `    asked_on: "${i.asked_on}"`, `    state: "${i.state}"`,
+  `    mocks: [${(i.mocks ?? []).map((m) => `"${m}"`).join(', ')}]`, `    prs: [${(i.prs ?? []).map((m) => `"${m}"`).join(', ')}]`,
+  `    waiting_on: "${i.waiting_on}"`, `    next: "${i.next}"`, `    owner: "${i.owner}"`].join('\n')).join('\n')}\n---\n`;
+
+test('PR references name a repo and a number, with an optional note', () => {
+  assert.deepEqual(parsePrRef('orbit#1142 open'), { repo: 'orbit', n: 1142, key: 'orbit#1142', note: 'open' });
+  assert.equal(parsePrRef('game#2292').key, 'game#2292');
+  for (const bad of ['orbit 1142', 'studenthub#1', '#12', 'game#']) assert.equal(parsePrRef(bad), null, bad);
+});
+
+test('mock references point at a record, a ux issue, another repo, a claude.ai mock or a GitHub file', () => {
+  assert.deepEqual(parseMockRef('H-J08'), { kind: 'record', id: 'H-J08' });
+  assert.equal(parseMockRef('ux#61').href, 'https://github.com/BAWES-Universe/universe-ux/issues/61');
+  assert.equal(parseMockRef('game#2289').kind, 'github');
+  assert.equal(parseMockRef('artifact:Db1X1e6ave32dEF3pUJgWn').kind, 'artifact');
+  assert.equal(parseMockRef('https://github.com/BAWES-Universe/universe-ux/blob/770d5dc/a%20b.webp').label, 'a b.webp');
+  assert.equal(parseMockRef('https://example.com/x.png'), null, 'only this organisation on GitHub');
+});
+
+test('GitHub states map to board states; a merged PR is released only inside a version tag', () => {
+  assert.equal(prBoardState({ state: 'draft' }), 'building');
+  assert.equal(prBoardState({ state: 'open' }), 'in review');
+  assert.equal(prBoardState({ state: 'merged', release: null }), 'merged');
+  assert.equal(prBoardState({ state: 'merged', release: 'v0.5.8' }), 'released');
+  assert.equal(prBoardState({ state: 'closed' }), null);
+  assert.equal(prBoardState(undefined), undefined);
+});
+
+test('a row with several PRs takes the least advanced one, ignores closed ones, and never guesses an unread PR', () => {
+  const gh = { prs: { 'orbit#1': { state: 'merged', release: 'v0.5.8' }, 'game#2': { state: 'open' }, 'game#3': { state: 'closed' } } };
+  assert.equal(autoState(row({ prs: ['orbit#1', 'game#2'] }), gh), 'in review');
+  assert.equal(autoState(row({ prs: ['orbit#1', 'game#3'] }), gh), 'released');
+  assert.equal(autoState(row({ prs: ['orbit#1', 'game#9'] }), gh), undefined);
+  assert.equal(autoState(row({ prs: ['game#3'] }), gh), null);
+  assert.equal(autoState(row({ related: ['game#2'] }), gh), null, 'related PRs never drive the state');
+});
+
+test('the page shows GitHub\'s state and flags drift; parked and dropped rows stay as written', () => {
+  const gh = { prs: { 'orbit#1': { state: 'merged', release: null } } };
+  assert.deepEqual(effectiveState(row({ state: 'in review', prs: ['orbit#1'] }), gh), { state: 'merged', source: 'github', drift: true, handState: 'in review' });
+  assert.equal(effectiveState(row({ state: 'merged', prs: ['orbit#1'] }), gh).drift, false);
+  assert.equal(effectiveState(row({ state: 'parked', prs: ['orbit#1'] }), gh).state, 'parked');
+  assert.deepEqual(effectiveState(row({ state: 'in review', prs: ['orbit#1'] }), null), { state: 'in review', source: 'hand', drift: false });
+});
+
+test('a row looks lost when it is not built, nobody owns it and it has no PR', () => {
+  assert.equal(looksLost(row()), true);
+  assert.equal(looksLost(row({ state: 'agreed', mocks: ['H-J08'] })), true, 'a picture alone does not move work');
+  assert.equal(looksLost(row({ owner: 'Sonnet' })), false);
+  assert.equal(looksLost(row({ prs: ['game#2'] })), false);
+  assert.equal(looksLost(row({ state: 'parked' })), false);
+});
+
+test('counts cover every state and mocks are gathered once per section', () => {
+  const board = [{ items: [row({ mocks: ['H-J08', 'ux#61'] }), row({ id: 'SB-002', state: 'in review', prs: ['game#2'], owner: 'GPT', mocks: ['H-J08'] })] }];
+  const c = countStates(board, { prs: { 'game#2': { state: 'merged', release: 'v0.5.8' } } });
+  assert.equal(c.rows, 2); assert.equal(c.by_state.asked, 1); assert.equal(c.by_state.released, 1); assert.equal(c.lost, 1); assert.equal(c.drift, 1);
+  assert.equal(Object.keys(c.by_state).length, 9);
+  assert.deepEqual(gatherMocks(board[0]), [{ ref: 'H-J08', items: ['SB-001', 'SB-002'] }, { ref: 'ux#61', items: ['SB-001'] }]);
+});
+
+test('board files are checked: bad state, unknown picture, built without a PR', () => {
+  const t = tempRoot();
+  try {
+    put(t.dir, 'status/test.md', section([row({ mocks: ['A-J01'] })]));
+    assert.deepEqual(errorsOf(t.dir), []);
+    put(t.dir, 'status/test.md', section([row({ state: 'shipped' })]));
+    assert.match(errorsOf(t.dir).join('\n'), /state/);
+    put(t.dir, 'status/test.md', section([row({ mocks: ['A-J77'] })]));
+    assert.match(errorsOf(t.dir).join('\n'), /A-J77/);
+    put(t.dir, 'status/test.md', section([row({ state: 'merged' })]));
+    assert.match(errorsOf(t.dir).join('\n'), /merged/);
+    put(t.dir, 'status/test.md', section([row(), row()]));
+    assert.match(errorsOf(t.dir).join('\n'), /SB-001/);
+    put(t.dir, 'status/other.md', section([row({ id: 'SB-009' })]));
+    assert.match(errorsOf(t.dir).join('\n'), /other/, 'the id must match the file name');
+  } finally { t.done(); }
+});
+
+test('the GitHub reader lists PRs, maps merges to the first version tag, and reports failures without throwing', async () => {
+  const board = [{ items: [row({ prs: ['orbit#5', 'orbit#6', 'game#7'] })] }];
+  assert.deepEqual(Object.fromEntries(Object.entries(boardPrNumbers(board)).map(([k, v]) => [k, [...v]])), { orbit: [5, 6], game: [7] });
+  const calls = [];
+  const reply = (body, status = 200) => ({ ok: status === 200, status, json: async () => body });
+  const fetchImpl = async (url) => {
+    const path = url.replace('https://api.github.com', '');
+    calls.push(path);
+    if (path.includes('workadventure-universe-admin/pulls?')) return reply([
+      { number: 5, state: 'closed', merged_at: '2026-12-11T00:00:00Z', merge_commit_sha: 'aaa', title: 'Five' },
+      { number: 6, state: 'open', draft: true, title: 'Six' }]);
+    if (path.includes('workadventure-universe-admin/tags')) return reply([{ name: 'v0.5.8' }, { name: 'v0.5.7' }, { name: 'not-a-version' }]);
+    if (path.includes('compare/v0.5.7...v0.5.8')) return reply({ commits: [{ sha: 'aaa' }] });
+    return reply({}, 403);
+  };
+  const out = await readGithubState(board, { fetchImpl, now: new Date('2026-12-18T13:00:00Z') });
+  assert.equal(out.read_at, '2026-12-18T13:00Z');
+  assert.deepEqual(out.prs['orbit#5'], { state: 'merged', title: 'Five', merged_at: '2026-12-11T00:00:00Z', release: 'v0.5.8' });
+  assert.equal(out.prs['orbit#6'].state, 'draft');
+  assert.equal(out.prs['game#7'], undefined);
+  assert.equal(out.complete, false);
+  assert.match(out.errors.join('\n'), /403/);
+  assert.ok(calls.every((c) => !c.includes('authorization')));
+  const drift = driftRows([{ id: 'test', items: [row({ state: 'in review', prs: ['orbit#5'] })] }], out, effectiveState);
+  assert.deepEqual(drift, [{ section: 'test', id: 'SB-001', title: 'T', written: 'in review', github: 'released' }]);
+});

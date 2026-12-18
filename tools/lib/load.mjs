@@ -5,6 +5,7 @@
 //   records/<letter a-l>/<ID>.md    one journey, surface, state or transition per file
 //   queue/Q-nn.md                   one queue item per file
 //   imports/IMP-nn.md               one import ledger entry per pack
+//   status/<section>.md             one status board section (see status/README.md)
 
 import { readdirSync, readFileSync, statSync, existsSync } from 'node:fs';
 import { join, relative } from 'node:path';
@@ -36,13 +37,14 @@ function readOne(root, abs, schemaFile, problems) {
   return { file: rel, data: parsed.data, body: parsed.body.replace(/^(?:[ \t]*\r?\n)+/, '').replace(/\s+$/, ''), ok: errors.length === 0 };
 }
 
-/** Load everything under `root`. Returns { areas, records, queue, imports, problems }. */
+/** Load everything under `root`. Returns { areas, records, queue, imports, board, problems }. */
 export function loadAll(root) {
   const problems = [];
   const areas = {};
   const records = [];
   const queue = [];
   const imports = [];
+  const board = [];
   const recordsDir = join(root, 'records');
 
   if (existsSync(recordsDir)) {
@@ -91,8 +93,14 @@ export function loadAll(root) {
     if (r.data.id !== abs.split(/[\\/]/).pop().replace(/\.md$/, '')) problems.push({ level: 'error', file: r.file, path: 'id', message: 'must match the file name' });
     imports.push(r);
   }
+  for (const abs of listMd(join(root, 'status'))) {
+    const r = readOne(root, abs, 'status.schema.json', problems);
+    if (!r) continue;
+    if (r.data.id !== abs.split(/[\\/]/).pop().replace(/\.md$/, '')) problems.push({ level: 'error', file: r.file, path: 'id', message: 'must match the file name' });
+    board.push(r);
+  }
   for (const letter of AREA_LETTERS) {
     if (!areas[letter]) problems.push({ level: 'error', file: `records/${letter.toLowerCase()}/_area.md`, path: '', message: 'every area A to L needs its _area.md' });
   }
-  return { areas, records, queue, imports, problems };
+  return { areas, records, queue, imports, board, problems };
 }

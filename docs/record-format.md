@@ -7,6 +7,7 @@ records/<letter a-l>/_area.md      area seats and what the area must include
 records/<letter a-l>/<ID>.md       one journey, surface, state or transition
 queue/Q-nn.md                      one queue item
 imports/IMP-nn.md                  one import ledger entry per pack
+status/<section>.md                one status board section (see status/README.md)
 media/                             cleaned pictures only (see "Pictures")
 schema/                            the rules each file is checked against
 ```

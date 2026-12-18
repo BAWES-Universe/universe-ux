@@ -1,14 +1,17 @@
 #!/usr/bin/env node
 // Builds the static viewer into dist/: the site files, the generated data, and the cleaned pictures.
 // Refuses to build from records that fail validation. Deploying dist/ is a separate step (not done here).
-//   node tools/build-site.mjs [--root <dir>] [--out <dir>]
-import { mkdirSync, writeFileSync, cpSync, copyFileSync, rmSync, statSync } from 'node:fs';
+// The status board's pull request states are read from GitHub here (read-only, best effort), so every deploy shows
+// GitHub's current state. --no-sync (or UX_STATUS_SYNC=off) skips the read; --github <file> uses a saved read instead.
+//   node tools/build-site.mjs [--root <dir>] [--out <dir>] [--no-sync] [--github <file>]
+import { mkdirSync, writeFileSync, cpSync, copyFileSync, rmSync, statSync, readFileSync } from 'node:fs';
 import { resolve, join, dirname, extname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadAndCheck, printProblems } from './lib/problems.mjs';
 import { generateAll } from './lib/generate.mjs';
 import { publicView, verifyBuild, PICTURE_EXT, SITE_FILES } from './lib/publish.mjs';
 import { buildHeadersFile, checkHeadersFile } from './lib/policy.mjs';
+import { readGithubState, boardPrNumbers } from './lib/status-github.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2);
@@ -39,6 +42,16 @@ if (headerProblems.length) { for (const p of headerProblems) console.error(`ERRO
 writeFileSync(join(out, '_headers'), headers);
 const files = generateAll(view.loaded);
 for (const [name, text] of Object.entries(files)) writeFileSync(join(out, 'data', name), text);
+// GitHub's state for the board's PRs. Never blocks the build: if it cannot be read, the page says so and shows the written states.
+let github = { read_at: null, complete: false, calls: 0, errors: ['not read in this build'], repos: {}, prs: {} };
+const board = view.loaded.board.filter((b) => b.ok);
+if (flag('--github')) {
+  github = JSON.parse(readFileSync(resolve(flag('--github')), 'utf8'));
+} else if (!args.includes('--no-sync') && process.env.UX_STATUS_SYNC !== 'off' && Object.keys(boardPrNumbers(board)).length) {
+  try { github = await readGithubState(board); } catch (e) { github.errors = [String(e?.message ?? e).slice(0, 200)]; }
+  console.log(`Status board: GitHub read ${github.complete ? 'complete' : 'INCOMPLETE'} (${github.calls} reads)${github.errors.length ? ': ' + github.errors.join('; ') : ''}`);
+}
+writeFileSync(join(out, 'data', 'status-github.json'), JSON.stringify(github, null, 2) + '\n');
 let pictures = 0;
 for (const rel of [...view.media].sort()) {
   const from = join(root, rel);
@@ -50,4 +63,4 @@ for (const rel of [...view.media].sort()) {
 // The finished output is checked against the allowlist before anything can be served from it.
 const leaks = verifyBuild(out, { media: new Set([...view.media].filter((m) => PICTURE_EXT.has(extname(m).toLowerCase()) && statSync(join(root, m)).isFile())), withheld: view.withheld });
 if (leaks.length) { for (const l of leaks) console.error(`ERROR  ${l}`); rmSync(out, { recursive: true, force: true }); console.error('Not publishing: the build holds something that is not allowlisted.'); process.exit(1); }
-console.log(`Built ${out}: ${view.loaded.records.length} record(s)${view.withheld.length ? ` (${view.withheld.length} held back)` : ''}, ${pictures} picture(s), data/ ${Object.keys(files).join(', ')}`);
+console.log(`Built ${out}: ${view.loaded.records.length} record(s)${view.withheld.length ? ` (${view.withheld.length} held back)` : ''}, ${pictures} picture(s), data/ ${[...Object.keys(files), 'status-github.json'].join(', ')}`);

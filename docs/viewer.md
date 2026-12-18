@@ -25,6 +25,14 @@ Universe's own look, as in Orbit's light theme and on bawes.net: a light ground,
 - **See what changed** and the open queue, links to the one generated markdown export and the machine index.
 - **Propose a change**: shows the exact public text first, warns about keys or real email addresses, then opens a prefilled GitHub issue. Nothing is sent from the page.
 
+## Status board
+
+`#/status` shows the board kept in `status/` (how to keep it current: [`status/README.md`](../status/README.md)). One row per item Khalid asked for, Discover first, then areas A to L, with each part's pictures gathered in one place. Filters: `state=`, `area=`, `lost=1` (not built, no owner, no PR), and `view=pictures` (which pictured journeys are current or outdated; an outdated journey also says so above its pictures).
+
+- Pull request state is never typed. `tools/build-site.mjs` reads the public GitHub API at every build (`tools/lib/status-github.mjs`: the PR lists, then the version tags on each production branch) and writes `data/status-github.json`. The page shows GitHub's state for rows with PRs and marks a row whose written state disagrees. The read is best effort: if GitHub cannot be reached the build still succeeds and the page says the rows show their written state. `--no-sync` or `UX_STATUS_SYNC=off` skips it; `--github <file>` uses a saved read.
+- The page only fetches its own files (`connect-src 'self'`); GitHub is read at build time, not by the visitor's browser.
+- The logic is `site/status-lib.mjs` (pure, tested in `tests/status-board.test.mjs`).
+
 ## Compare the options (Q-20)
 
 `#/compare/Q-20` shows the proposal for "wide window on Bricks and Goals" as one permanent page: **Today**, **List with detail** and **One column**, side by side when there is room (two across or stacked on a smaller screen) or one at a time (`layout=today|list-detail|one-column|all`).
