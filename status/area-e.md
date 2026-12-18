@@ -3,7 +3,7 @@ id: "area-e"
 title: "Apps and computers"
 area: "E"
 order: 6
-read_at: "2026-12-18T15:40Z"
+read_at: "2026-12-18T16:20Z"
 items:
   - id: "SB-068"
     title: "Computer bar says who has the screen; Hand back; the Brick says when it took the screen back"
@@ -248,10 +248,12 @@ items:
       - "ux#78"
     prs: []
     related:
-      - "ux#161 PR: the App connecting consensus (SB-137)"
-    waiting_on: "Nothing here: the question is folded into SB-137."
-    next: "Answered by SB-137."
-    owner: "Apps connecting thread"
+      - "ux#78 issue: desk comparison posted 18 Dec (comment 7844484481): no winner; claim released"
+      - "ux#161 PR: the agreed App connecting design (SB-137), separate from this comparison"
+    waiting_on: "Separate authorization for the matched read-only runs in the ux#78 runbook (test accounts, no live route change)."
+    next: "Run the matched read-only comparison on Linear, PostHog and Sentry, then an independent repeat by a different reviewer. No winner until then."
+    owner: "none"
+    queue: "batch 3 of 5: read-only test runs, after authorization. Claim ux#78."
   - id: "SB-086"
     title: "Keys for Apps (owner's own payment or API keys for Bricks and pages)"
     asked: "\"keys to apps mock approved\" (13 Nov)."
