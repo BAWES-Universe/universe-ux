@@ -37,11 +37,16 @@ export async function readGithubState(board, opts = {}) {
   const maxTags = opts.maxTags ?? 4;
   const maxListPages = opts.maxListPages ?? 5;
   const timeoutMs = opts.timeoutMs ?? 15000;
-  const out = { read_at: (opts.now ?? new Date()).toISOString().slice(0, 16) + 'Z', complete: true, calls: 0, errors: [], repos: {}, prs: {} };
+  const out = { read_at: (opts.now ?? new Date()).toISOString().slice(0, 16) + 'Z', complete: true, calls: 0, calls_by: {}, errors: [], repos: {}, prs: {} };
   const wanted = boardPrNumbers(board);
 
+  let current = '';
   const get = async (path) => {
     out.calls++;
+    // Reads per repo and kind, so the report shows where the hourly budget goes (60 without a token).
+    const kind = /\/compare\//.test(path) ? 'compare' : /\/tags\?/.test(path) ? 'tags' : /\?/.test(path) ? 'list' : 'single';
+    const by = (out.calls_by[current] ??= {});
+    by[kind] = (by[kind] ?? 0) + 1;
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), timeoutMs);
     try {
@@ -53,6 +58,7 @@ export async function readGithubState(board, opts = {}) {
   const fail = (e) => { out.complete = false; out.errors.push(String(e?.message ?? e).slice(0, 200)); };
 
   for (const [repo, numbers] of Object.entries(wanted)) {
+    current = repo;
     const r = REPOS[repo];
     const found = new Map();
     try {
@@ -169,7 +175,8 @@ const PR_FIELDS = ['state', 'issue_state', 'title', 'merged_at', 'base', 'head',
  */
 export function scopeToBoard(gh, board) {
   const wanted = boardPrNumbers(board);
-  const out = { read_at: gh?.read_at ?? null, complete: Boolean(gh?.complete), calls: Number(gh?.calls ?? 0), errors: [...(gh?.errors ?? [])].map((e) => String(e).slice(0, 200)), repos: {}, prs: {} };
+  const callsBy = Object.fromEntries(Object.entries(gh?.calls_by ?? {}).filter(([k]) => k in REPOS).map(([k, v]) => [k, Object.fromEntries(Object.entries(v ?? {}).map(([a, b]) => [String(a).slice(0, 20), Number(b) || 0]))]));
+  const out = { read_at: gh?.read_at ?? null, complete: Boolean(gh?.complete), calls: Number(gh?.calls ?? 0), calls_by: callsBy, errors: [...(gh?.errors ?? [])].map((e) => String(e).slice(0, 200)), repos: {}, prs: {} };
   const missing = [];
   for (const [repo, numbers] of Object.entries(wanted)) {
     if (gh?.repos?.[repo]) {
@@ -209,6 +216,7 @@ export function driftReport(board, gh, effectiveState, countStates, boardProblem
   return [
     `### Status board, GitHub read at ${gh.read_at ?? 'never'} (${gh.calls ?? 0} reads${partial ? ', INCOMPLETE' : ''})`,
     '',
+    ...(Object.keys(gh.calls_by ?? {}).length ? [`Reads: ${Object.entries(gh.calls_by).map(([repo, k]) => `${repo} ${Object.entries(k).map(([a, b]) => `${a} ${b}`).join(', ')}`).join('; ')}.`, ''] : []),
     `Rows ${c.rows}: ${Object.entries(c.by_state).map(([k, v]) => `${k} ${v}`).join(', ')}. Unclaimed: ${c.unclaimed} (queued ${c.unclaimed - c.lost}). Looks lost: ${c.lost}.`,
     '',
     ...(broken ? [`**The board itself has ${boardProblems.length} problem(s), so agreement is not claimed.** A section that fails its checks is left out of every count below until it is fixed (\`npm run validate\`):`,
