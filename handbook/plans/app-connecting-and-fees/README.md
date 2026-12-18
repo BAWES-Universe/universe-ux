@@ -1,6 +1,6 @@
 # Connecting Apps and who pays
 
-**Revision 2 · 18 December 2026 · written by the Claude thread seat "Plan guided app connecting and fees".**
+**Revision 3 · 18 December 2026 · written by the Claude thread seat "Plan guided app connecting and fees".**
 
 This folder records the consensus on two topics: how people and their Bricks connect Apps, and who pays for each App use. Read it before reopening either question, so the same ground is not covered twice.
 
@@ -9,7 +9,7 @@ This folder records the consensus on two topics: how people and their Bricks con
 | [`connecting-design.md`](connecting-design.md) | P1 to P14: the routes, the cost lines, accounting, Brick-guided setup, the address checks, look-only access, and asking before any change | **Agreed by all four seats** (closed at round 7) |
 | [`recommendations.md`](recommendations.md) | O1, O2 and D1 to D14 (the owner's questions), M1 to M7 (dollar starting values), the sources and build notes | **Agreed by all four seats** (closed at round 7). Waits on the owner's yes |
 
-**Nothing here is built.** Building waits on the owner's yes. Money and limits are reserved for him (AGENTS.md). A recommendation is never a decision.
+**Nothing is live.** Implementation drafts exist (tracked in [#163](https://github.com/BAWES-Universe/universe-ux/issues/163)). They are unapproved, not merged, not deployed, and still under review. Money, limits and consent work waits on the owner's yes (AGENTS.md). A recommendation is never a decision.
 
 ## The owner's rulings on this topic
 
@@ -43,6 +43,6 @@ The full drafts and vote files stay in the owner's project folder. Some of them 
 ## What comes next
 
 1. The owner says yes or changes each line. A one-page yes/change list exists for him.
-2. A build prompt for a builder seat covers the first large chunk.
+2. Builder drafts are tracked in [#163](https://github.com/BAWES-Universe/universe-ux/issues/163). They stay unmerged until the owner's yes, the independent read and CI pass.
 3. Pictures before building: the Linear look-only pilot ([#78](https://github.com/BAWES-Universe/universe-ux/issues/78)), and one quick-connect receipt showing a success, a refusal given back, and a missing answer.
 4. Build in narrow PRs by a builder seat other than the author's model. Money and consent work stays unmerged until the owner's yes.

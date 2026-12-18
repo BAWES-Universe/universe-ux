@@ -126,9 +126,12 @@ Each value is a recommended default on Orbit admin's Limits screen. Each change 
 - **Basis (unchanged from v6):** the Pro plan's $29 monthly credit (S13, S13a). It expires unused each month, and App use, Instant runs, keyed calls past 100,000 and account fees past 1,000 all share it. So $29 is the point past which any of them is new money.
 - **One planning view shows:**
   - **the planned Limit for quick connect** ($29 prefilled);
-  - **the headroom on the shared credit:** $29 minus what the other routes and fees have used or reserved this month. It is labelled "estimated from Orbit's records" until it has been checked against the provider's dashboard or invoice. Only then is it labelled "verified". An estimate never shows as verified money;
+  - **two separate figures, never merged:**
+    - *capacity left for quick connect:* $29 minus what the other routes and fees (Instant runs, keyed calls, account fees) have used or reserved this month. This is how much quick connect can still use before it becomes new money;
+    - *shared credit remaining:* $29 minus everything used or reserved this month, quick connect included.
+  - Both are labelled "estimated from Orbit's records" until they have been checked against the provider's dashboard or invoice. Only then are they labelled "verified". The pricing page is not a balance, and an estimate is never shown as verified money;
   - **the extra funding needed:** the planned Limit plus the other routes' use, minus the credit. That is the part the owner sponsors on top of the plan. It is shown as its own figure, never hidden inside the Limit.
-- **The owner can sponsor more at any time** by raising the Limit (M7). On Hobby there is no credit, and the screen says so instead (`composio-billing.ts:262-263`).
+- **The owner can sponsor more at any time** by raising the Limit (M7). On Hobby there is no recurring $29 usage credit. Hobby's only credit is a $2 credit for Instant tools (S13), which does not cover App calls, and the provider refuses paid App calls once the free ones run out. The screen says so instead of showing $29 (`composio-billing.ts:262-263`).
 
 **M3. One price for every ready-made step: starting empty (provider list prices).**
 - This is already the code's usual case (`appUseMicros`, "Empty means those list prices are used").
