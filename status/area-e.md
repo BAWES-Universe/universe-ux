@@ -3,7 +3,7 @@ id: "area-e"
 title: "Apps and computers"
 area: "E"
 order: 6
-read_at: "2026-12-18T12:50Z"
+read_at: "2026-12-18T15:25Z"
 items:
   - id: "SB-068"
     title: "Computer bar says who has the screen; Hand back; the Brick says when it took the screen back"
@@ -247,10 +247,11 @@ items:
     mocks:
       - "ux#78"
     prs: []
-    waiting_on: "A thread to claim ux#78 (batch 3 of 5)."
-    next: "Write the comparison of today's Apps with native connections for Linear, PostHog and Sentry."
-    owner: "none"
-    queue: "batch 3 of 5: GitHub check. Claim ux#78."
+    related:
+      - "ux#161 PR: the App connecting consensus (SB-137)"
+    waiting_on: "Nothing here: the question is folded into SB-137."
+    next: "Answered by SB-137."
+    owner: "Apps connecting thread"
   - id: "SB-086"
     title: "Keys for Apps (owner's own payment or API keys for Bricks and pages)"
     asked: "\"keys to apps mock approved\" (13 Nov)."
@@ -318,4 +319,21 @@ items:
     waiting_on: "After the UX source of truth and 0.5.x."
     next: "A research row only."
     owner: "Khalid"
+  - id: "SB-137"
+    title: "Guided App connecting and who pays (consensus)"
+    asked: "Consensus recorded 18 Dec: how people and their Bricks connect Apps (P1 to P14, agreed by four reviewers) and who pays for each App use, with the owner's questions and recommendations (ux#161)."
+    asked_on: "2026-12-18"
+    state: "agreed"
+    mocks: []
+    prs: []
+    related:
+      - "ux#78 issue: the earlier comparison question (SB-085)"
+      - "ux#153 decision: no trusted list of App addresses"
+      - "ux#154 decision: owner questions come with a consensus recommendation"
+      - "ux#155 decision: non-dollar values are settings"
+      - "ux#157 decision: dollar settings get a researched starting value"
+      - "ux#161 PR: records the consensus and recommendations"
+    waiting_on: "The closing vote on the lines still open in ux#161, then Khalid's answers to the owner questions."
+    next: "Merge ux#161 so the consensus is on the site, then write the build brief for the agreed P1 to P14."
+    owner: "Apps connecting thread"
 ---
