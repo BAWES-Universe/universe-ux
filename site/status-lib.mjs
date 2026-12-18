@@ -11,8 +11,8 @@ export const STATE_HELP = {
   agreed: 'He said yes, or reviewers agreed. Nobody has opened a pull request.',
   building: 'Only draft pull requests so far.',
   'in review': 'At least one open pull request waits for checks, reviews or his merge.',
-  merged: 'Merged into the integration branch (game universe-develop, Orbit develop). Not on the production branch yet.',
-  released: 'On the production branch inside a version tag. Whether the running site has it is not checked here.',
+  merged: 'Merged (game universe-develop, Orbit develop, ux main), and not inside a version tag on the production branch. A merged ux PR stays here: its deploy is not checked.',
+  released: 'Inside a version tag that is itself on the production branch (game universe, Orbit main). Whether the running site has it is not checked here.',
   parked: 'Held by his own word. The row says when it may move.',
   dropped: 'Ruled out.',
 };
@@ -67,36 +67,62 @@ export function prBoardState(gh) {
   return null; // closed without merging: says nothing about the row
 }
 
+const BUILT = ['building', 'in review', 'merged', 'released'];
+
 /**
- * The state GitHub implies for a row from its `prs` (the least advanced of its live PRs), or undefined when GitHub
- * was not read for every PR, or null when the row has no live PR. `related` refs never count.
+ * What the row's own `prs` say, read from GitHub. `related` refs never count.
+ *   tracking 'none'    no PR named
+ *   tracking 'unknown' at least one PR was not read: never guess (unread lists them)
+ *   tracking 'closed'  every PR was closed without merging: there is no live work
+ *   tracking 'live'    auto = the least advanced state among the live PRs (closed ones are history)
  */
-export function autoState(item, github) {
+export function prTracking(item, github) {
   const prs = (item.prs ?? []).map(parsePrRef).filter(Boolean);
-  if (!prs.length) return null;
+  const unread = []; const closed = [];
   let worst = null;
   for (const p of prs) {
     const s = prBoardState(github?.prs?.[p.key]);
-    if (s === undefined) return undefined; // not read: never guess
-    if (s === null) continue;
-    if (worst === null || RANK[s] < RANK[worst]) worst = s;
+    if (s === undefined) unread.push(p.key);
+    else if (s === null) closed.push(p.key);
+    else if (worst === null || RANK[s] < RANK[worst]) worst = s;
   }
-  return worst;
+  if (!prs.length) return { tracking: 'none', auto: null, unread, closed };
+  if (unread.length) return { tracking: 'unknown', auto: undefined, unread, closed };
+  if (worst === null) return { tracking: 'closed', auto: null, unread, closed };
+  return { tracking: 'live', auto: worst, unread, closed };
 }
 
-/** The state a row shows: GitHub's for rows with PRs (when read), else the hand-written state. Parked and dropped stay. */
+/** The state GitHub implies for a row: a state, null when it has no live PR, undefined when a PR was not read. */
+export function autoState(item, github) {
+  const t = prTracking(item, github);
+  return t.tracking === 'live' ? t.auto : t.tracking === 'unknown' ? undefined : null;
+}
+
+/**
+ * The state a row shows. Rows with live PRs show GitHub's state. Parked and dropped stay as written. A row whose PRs
+ * were all closed without merging keeps its written state but is flagged when that state claims work in progress.
+ * A row with an unread PR shows its written state and says the PR state is unknown.
+ */
 export function effectiveState(item, github) {
-  if (item.state === 'parked' || item.state === 'dropped') return { state: item.state, source: 'hand', drift: false };
-  const auto = autoState(item, github);
-  if (auto) return { state: auto, source: 'github', drift: auto !== item.state, handState: item.state };
-  return { state: item.state, source: 'hand', drift: false };
+  const t = prTracking(item, github);
+  const base = { tracking: t.tracking, unread: t.unread, closed: t.closed, handState: item.state };
+  if (item.state === 'parked' || item.state === 'dropped') return { ...base, state: item.state, source: 'hand', drift: false };
+  if (t.tracking === 'live') return { ...base, state: t.auto, source: 'github', drift: t.auto !== item.state, github: t.auto };
+  if (t.tracking === 'closed') return { ...base, state: item.state, source: 'hand', drift: BUILT.includes(item.state), github: 'closed without merging' };
+  return { ...base, state: item.state, source: 'hand', drift: false };
 }
 
-/** A row looks lost when it is not built yet (asked, mocked or agreed), nobody owns it and it has no PR. */
-export function looksLost(item, state = item.state) {
-  if (!['asked', 'mocked', 'agreed'].includes(state)) return false;
+/**
+ * A row looks lost when nobody owns it and no live PR moves it: either it is not built yet (asked, mocked or agreed)
+ * with no PR, or every PR it names was closed without merging. Pass `tracking` from effectiveState when GitHub was read.
+ */
+export function looksLost(item, state = item.state, tracking) {
+  const t = tracking ?? ((item.prs ?? []).length ? 'unknown' : 'none');
+  if (state === 'parked' || state === 'dropped') return false;
+  if (t === 'none' && !['asked', 'mocked', 'agreed'].includes(state)) return false;
+  if (t !== 'none' && t !== 'closed') return false;
   const owner = String(item.owner ?? '').trim().toLowerCase();
-  return (item.prs ?? []).length === 0 && (owner === '' || owner === 'none');
+  return owner === '' || owner === 'none';
 }
 
 /** Every mock named by a section's rows, once, in the order first named. */
@@ -114,7 +140,7 @@ export function countStates(board, github) {
   for (const sec of board) for (const it of sec.items ?? []) {
     const e = effectiveState(it, github);
     by[e.state]++; rows++;
-    if (looksLost(it, e.state)) lost++;
+    if (looksLost(it, e.state, e.tracking)) lost++;
     if (e.drift) drift++;
   }
   return { by_state: by, rows, lost, drift };

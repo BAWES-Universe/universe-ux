@@ -4,7 +4,7 @@ The board at [`#/status`](https://ux.bawes.net/#/status) lists every item Khalid
 
 ## What is typed by hand and what is not
 
-**Never typed: pull request state.** Every site build (each merge to `main` here) reads GitHub for every PR the board names: draft, open, merged, closed, and for a merged one the first version tag on the production branch that holds it. The page shows that, not the written state. When the two disagree the row says `written: <state>` so someone can fix it.
+**Never typed: pull request state.** Every site build (each merge to `main` here) reads GitHub for every PR the board names: draft, open, merged, closed, and for a merged one the first version tag that holds it, counting only tags that are themselves on the production branch (a tag cut on a side branch proves nothing). The page shows that, not the written state. When the two disagree the row says `written: <state>` so someone can fix it. A row whose PRs were all closed without merging says so, and counts as lost if nobody owns it. A row with a PR that could not be read says so and shows its written state. A merged ux PR stays `merged`: the site's deploy is not checked.
 
 **Typed by whoever does the work:** `state` for rows without a PR, `waiting_on`, `next`, `owner`, `mocks`, and adding the PR to `prs` the day it opens.
 
@@ -16,11 +16,11 @@ The board at [`#/status`](https://ux.bawes.net/#/status) lists every item Khalid
 | building | A draft PR exists. |
 | in review | An open PR exists. |
 | merged | Merged into the integration branch (game `universe-develop`, Orbit `develop`). Not on the live product yet. |
-| released | Inside a version tag on the production branch (game `universe`, Orbit `main`). This checks the code, not the deployment. |
+| released | Inside a version tag that is on the production branch (game `universe`, Orbit `main`). This checks the code, not the deployment. ux PRs never show released. |
 | parked | He said not now. Kept with his words and date. |
 | dropped | He said no. Kept with his words and date. |
 
-A row **looks lost** when it is asked, mocked or agreed, has no PR, and its owner is `none`. Those rows need an owner first.
+A row **looks lost** when its owner is `none` and no live PR moves it: it is asked, mocked or agreed with no PR, or every PR it names was closed without merging. Those rows need an owner first.
 
 ## Rules
 

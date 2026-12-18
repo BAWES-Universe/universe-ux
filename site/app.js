@@ -463,7 +463,8 @@ const stTag = (s) => h('span', { class: `tag bs bs-${cls(s)}`, title: STATE_HELP
 function ghLabel(p) {
   const g = GITHUB?.prs?.[p.key];
   if (!g) return 'not read';
-  if (g.state === 'merged') return g.release ? (g.release === 'main' ? 'merged (live site branch)' : `released in ${g.release}`) : 'merged, not released';
+  if (g.state === 'merged') return g.release ? `in the ${g.release} tag (deploy not checked)` : p.repo === 'ux' ? 'merged into main (deploy not checked)' : 'merged, not in a release tag';
+  if (g.state === 'closed') return 'closed without merging';
   return g.state;
 }
 function prChip(ref, related) {
@@ -490,7 +491,7 @@ function currencyNote(id) {
   return h('p', { class: `curnote cur-${cls(c.currency)}`, dir: 'auto' }, h('strong', {}, `Pictures ${c.currency}: `), c.why, ' ', link(buildHash('status', { query: { view: 'pictures' } }), 'All pictured journeys'));
 }
 function boardRow(it, e) {
-  const lost = looksLost(it, e.state);
+  const lost = looksLost(it, e.state, e.tracking);
   return h('tr', { id: it.id, class: lost ? 'lostrow' : undefined },
     h('td', { dir: 'auto', 'data-label': 'Item' }, h('div', { class: 't' }, it.title), h('div', { class: 'small mut' }, `${it.id} · owner: ${it.owner}`),
       it.unverified ? h('div', { class: 'small' }, h('span', { class: 'tag unv' }, 'UNVERIFIED'), ` ${it.unverified}`) : null,
@@ -499,6 +500,8 @@ function boardRow(it, e) {
     h('td', { 'data-label': 'State' }, stTag(e.state),
       e.drift ? h('div', { class: 'small drift', title: 'The row says one thing and GitHub another. Update the row.' }, `written: ${e.handState}`) : null,
       e.source === 'github' ? h('div', { class: 'small mut' }, 'from GitHub') : null,
+      e.tracking === 'closed' ? h('div', { class: 'small drift' }, 'every PR closed without merging') : null,
+      e.tracking === 'unknown' && GITHUB?.read_at ? h('div', { class: 'small mut' }, `PR state not read (${e.unread.join(', ')}), so this is the written state`) : null,
       lost ? h('div', { class: 'small lost' }, 'looks lost') : null),
     h('td', { 'data-label': 'Pull requests' }, [...(it.prs ?? []).map((r) => prChip(r, false)), ...(it.related ?? []).map((r) => prChip(r, true))]),
     h('td', { dir: 'auto', 'data-label': 'Waiting on' }, it.waiting_on),
@@ -533,7 +536,7 @@ function statusPage(query) {
   } else {
     for (const sec of sections) {
       if (area && sec.area !== area) continue;
-      const rows = (sec.items ?? []).map((it) => ({ it, e: effectiveState(it, GITHUB) })).filter(({ it, e }) => (!want || e.state === want) && (!lostOnly || looksLost(it, e.state)));
+      const rows = (sec.items ?? []).map((it) => ({ it, e: effectiveState(it, GITHUB) })).filter(({ it, e }) => (!want || e.state === want) && (!lostOnly || looksLost(it, e.state, e.tracking)));
       if (!rows.length) continue;
       const mocks = gatherMocks({ items: rows.map((r) => r.it) });
       body.push(h('section', { class: 'bsec', id: `sec-${sec.id}` },

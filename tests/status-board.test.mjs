@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { tempRoot, put } from './helpers.mjs';
 import { loadAndCheck } from '../tools/lib/problems.mjs';
-import { parsePrRef, parseMockRef, prBoardState, autoState, effectiveState, looksLost, gatherMocks, countStates } from '../site/status-lib.mjs';
+import { parsePrRef, parseMockRef, prBoardState, prTracking, autoState, effectiveState, looksLost, gatherMocks, countStates } from '../site/status-lib.mjs';
 import { readGithubState, boardPrNumbers, driftRows } from '../tools/lib/status-github.mjs';
 
 const errorsOf = (dir) => loadAndCheck(dir).problems.filter((p) => p.level === 'error').map((p) => `${p.file} ${p.path}: ${p.message}`);
@@ -47,10 +47,28 @@ test('a row with several PRs takes the least advanced one, ignores closed ones, 
 
 test('the page shows GitHub\'s state and flags drift; parked and dropped rows stay as written', () => {
   const gh = { prs: { 'orbit#1': { state: 'merged', release: null } } };
-  assert.deepEqual(effectiveState(row({ state: 'in review', prs: ['orbit#1'] }), gh), { state: 'merged', source: 'github', drift: true, handState: 'in review' });
+  const pick = (e) => ({ state: e.state, source: e.source, drift: e.drift, handState: e.handState });
+  assert.deepEqual(pick(effectiveState(row({ state: 'in review', prs: ['orbit#1'] }), gh)), { state: 'merged', source: 'github', drift: true, handState: 'in review' });
   assert.equal(effectiveState(row({ state: 'merged', prs: ['orbit#1'] }), gh).drift, false);
   assert.equal(effectiveState(row({ state: 'parked', prs: ['orbit#1'] }), gh).state, 'parked');
-  assert.deepEqual(effectiveState(row({ state: 'in review', prs: ['orbit#1'] }), null), { state: 'in review', source: 'hand', drift: false });
+  assert.deepEqual(pick(effectiveState(row({ state: 'in review', prs: ['orbit#1'] }), null)), { state: 'in review', source: 'hand', drift: false, handState: 'in review' });
+});
+
+test('a row whose PRs were all closed without merging keeps its written state, is flagged, and can look lost', () => {
+  const gh = { prs: { 'game#3': { state: 'closed' }, 'game#4': { state: 'closed' } } };
+  const e = effectiveState(row({ state: 'in review', prs: ['game#3', 'game#4'] }), gh);
+  assert.equal(e.tracking, 'closed'); assert.equal(e.state, 'in review'); assert.equal(e.source, 'hand'); assert.equal(e.drift, true);
+  assert.equal(e.github, 'closed without merging');
+  assert.equal(looksLost(row({ state: 'in review', prs: ['game#3'] }), e.state, e.tracking), true);
+  assert.equal(effectiveState(row({ state: 'agreed', prs: ['game#3'] }), gh).drift, false, 'not built and no live PR: nothing to correct');
+});
+
+test('a row with one unread PR says so and never takes a state from the PRs that were read', () => {
+  const gh = { prs: { 'orbit#1': { state: 'merged', release: 'v0.5.8' } } };
+  const e = effectiveState(row({ state: 'in review', prs: ['orbit#1', 'game#9'] }), gh);
+  assert.deepEqual([e.tracking, e.state, e.source, e.drift, e.unread], ['unknown', 'in review', 'hand', false, ['game#9']]);
+  assert.equal(looksLost(row({ prs: ['game#9'] }), 'asked', e.tracking), false, 'unknown is not lost');
+  assert.deepEqual(prTracking(row(), gh).tracking, 'none');
 });
 
 test('a row looks lost when it is not built, nobody owns it and it has no PR', () => {
@@ -88,8 +106,8 @@ test('board files are checked: bad state, unknown picture, built without a PR', 
 });
 
 test('the GitHub reader lists PRs, maps merges to the first version tag, and reports failures without throwing', async () => {
-  const board = [{ items: [row({ prs: ['orbit#5', 'orbit#6', 'game#7'] })] }];
-  assert.deepEqual(Object.fromEntries(Object.entries(boardPrNumbers(board)).map(([k, v]) => [k, [...v]])), { orbit: [5, 6], game: [7] });
+  const board = [{ items: [row({ prs: ['orbit#5', 'orbit#6', 'orbit#8', 'game#7', 'ux#12'] })] }];
+  assert.deepEqual(Object.fromEntries(Object.entries(boardPrNumbers(board)).map(([k, v]) => [k, [...v]])), { orbit: [5, 6, 8], game: [7], ux: [12] });
   const calls = [];
   const reply = (body, status = 200) => ({ ok: status === 200, status, json: async () => body });
   const fetchImpl = async (url) => {
@@ -97,15 +115,26 @@ test('the GitHub reader lists PRs, maps merges to the first version tag, and rep
     calls.push(path);
     if (path.includes('workadventure-universe-admin/pulls?')) return reply([
       { number: 5, state: 'closed', merged_at: '2026-12-11T00:00:00Z', merge_commit_sha: 'aaa', title: 'Five' },
-      { number: 6, state: 'open', draft: true, title: 'Six' }]);
-    if (path.includes('workadventure-universe-admin/tags')) return reply([{ name: 'v0.5.8' }, { name: 'v0.5.7' }, { name: 'not-a-version' }]);
+      { number: 6, state: 'open', draft: true, title: 'Six' },
+      { number: 8, state: 'closed', merged_at: '2026-12-17T00:00:00Z', merge_commit_sha: 'bbb', title: 'Eight' }]);
+    if (path.includes('universe-ux/pulls?')) return reply([{ number: 12, state: 'closed', merged_at: '2026-12-17T00:00:00Z', merge_commit_sha: 'ccc', title: 'Twelve' }]);
+    if (path.includes('workadventure-universe-admin/tags')) return reply([{ name: 'v0.5.9' }, { name: 'v0.5.8' }, { name: 'v0.5.7' }, { name: 'not-a-version' }]);
+    // v0.5.9 was cut on a side branch: main does not hold it, so it must never make anything released.
+    if (path.includes('compare/v0.5.9...main')) return reply({ status: 'diverged' });
+    if (/compare\/v0\.5\.[78]\.\.\.main/.test(path)) return reply({ status: 'ahead' });
     if (path.includes('compare/v0.5.7...v0.5.8')) return reply({ commits: [{ sha: 'aaa' }] });
+    if (path.includes('compare/v0.5.8...v0.5.9')) return reply({ commits: [{ sha: 'bbb' }] });
     return reply({}, 403);
   };
   const out = await readGithubState(board, { fetchImpl, now: new Date('2026-12-18T13:00:00Z') });
   assert.equal(out.read_at, '2026-12-18T13:00Z');
   assert.deepEqual(out.prs['orbit#5'], { state: 'merged', title: 'Five', merged_at: '2026-12-11T00:00:00Z', release: 'v0.5.8' });
   assert.equal(out.prs['orbit#6'].state, 'draft');
+  assert.equal(out.prs['orbit#8'].release, null, 'only in a tag that is not on main: merged, not released');
+  assert.deepEqual(out.repos.orbit.tags_not_on_production, ['v0.5.9']);
+  assert.deepEqual(out.repos.orbit.tags_read, ['v0.5.8']);
+  assert.deepEqual([out.prs['ux#12'].state, out.prs['ux#12'].release], ['merged', null], 'a ux merge is not proof of a deploy');
+  assert.equal(prBoardState(out.prs['ux#12']), 'merged');
   assert.equal(out.prs['game#7'], undefined);
   assert.equal(out.complete, false);
   assert.match(out.errors.join('\n'), /403/);

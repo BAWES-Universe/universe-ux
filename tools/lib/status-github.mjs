@@ -65,15 +65,24 @@ export async function readGithubState(board, opts = {}) {
       for (const n of numbers) if (!found.has(n)) found.set(n, await get(`/repos/${r.full}/pulls/${n}`));
     } catch (e) { fail(e); }
 
-    // Which version tag on the production branch first holds each merge commit (game and Orbit; ux deploys main itself).
+    // Which version tag first holds each merge commit, counting only tags that are themselves on the production
+    // branch (a tag cut on a side branch proves nothing). Game and Orbit only: ux has no version tags, and a merge to
+    // its main is not proof that the site deployed, so a merged ux PR stays `merged`.
     const release = new Map();
     const merged = [...found.values()].filter((pr) => pr.merged_at && pr.merge_commit_sha);
-    out.repos[repo] = { production: r.production, tags_read: [] };
+    out.repos[repo] = { production: r.production, tags_read: [], tags_not_on_production: [] };
     if (merged.length && repo !== 'ux') {
       try {
         const tags = (await get(`/repos/${r.full}/tags?per_page=50`)).map((t) => t.name).filter((n) => SEMVER.test(n))
           .sort((a, b) => { const x = SEMVER.exec(a).slice(1).map(Number), y = SEMVER.exec(b).slice(1).map(Number); return x[0] - y[0] || x[1] - y[1] || x[2] - y[2]; });
-        const recent = tags.slice(-(maxTags + 1));
+        const recent = [];
+        for (const tag of tags.reverse()) {
+          if (recent.length > maxTags) break;
+          // The production branch holds the tag when it is ahead of it or the same commit.
+          const cmp = await get(`/repos/${r.full}/compare/${encodeURIComponent(tag)}...${encodeURIComponent(r.production)}?per_page=1`);
+          if (cmp.status === 'ahead' || cmp.status === 'identical') recent.unshift(tag);
+          else out.repos[repo].tags_not_on_production.push(tag);
+        }
         for (let i = 1; i < recent.length; i++) {
           for (let page = 1; page <= 10; page++) {
             const cmp = await get(`/repos/${r.full}/compare/${recent[i - 1]}...${recent[i]}?per_page=100&page=${page}`);
@@ -90,8 +99,7 @@ export async function readGithubState(board, opts = {}) {
         state,
         title: String(pr.title ?? '').slice(0, 200),
         merged_at: pr.merged_at ?? null,
-        // ux deploys its main branch, so a merged ux PR is on production. For game and Orbit, a tag that holds the merge.
-        release: state === 'merged' ? (repo === 'ux' ? 'main' : release.get(pr.merge_commit_sha) ?? null) : null,
+        release: state === 'merged' && repo !== 'ux' ? release.get(pr.merge_commit_sha) ?? null : null,
       };
     }
   }
@@ -103,7 +111,7 @@ export function driftRows(board, github, effectiveState) {
   const rows = [];
   for (const sec of board) for (const it of (sec.data ?? sec).items ?? []) {
     const e = effectiveState(it, github);
-    if (e.drift) rows.push({ section: (sec.data ?? sec).id, id: it.id, title: it.title, written: it.state, github: e.state });
+    if (e.drift) rows.push({ section: (sec.data ?? sec).id, id: it.id, title: it.title, written: it.state, github: e.github ?? e.state });
   }
   return rows;
 }
