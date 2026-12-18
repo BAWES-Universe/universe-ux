@@ -395,6 +395,39 @@ test('tags off one line never date a merge to a later tag as its first: an older
   assert.equal(prBoardState(out.prs['game#1'], 'game'), 'released', 'still released: the newer tag holds it');
 });
 
+test('a tag is named first only when every production tag was read in one line, even after a failed read', async () => {
+  const reply = (body, status = 200) => ({ ok: status === 200, status, json: async () => body });
+  const board = [{ items: [row({ prs: ['game#1'] })] }];
+  const pulls = [{ number: 1, state: 'closed', merged_at: '2026-11-01T00:00:00Z', merge_commit_sha: 'x', base: { ref: 'universe-develop' }, title: 'X' }];
+  const base = async (url) => {
+    const path = url.replace('https://api.github.com', '');
+    if (path.includes('/pulls?')) return reply(pulls);
+    if (path.includes('/issues?')) return reply([]);
+    if (path.includes('/tags')) return reply([{ name: 'v1.0.2' }, { name: 'v1.0.1' }, { name: 'v1.0.0' }]);
+    if (/compare\/v1\.0\.[012]\.\.\.universe\?/.test(path)) return reply({ status: 'ahead' });
+    if (path.includes('compare/v1.0.0...v1.0.1')) return reply({ status: 'ahead', commits: [{ sha: 'y' }] });
+    if (path.includes('compare/v1.0.1...v1.0.2')) return reply({ status: 'ahead', commits: [{ sha: 'x' }] });
+    return reply({}, 404);
+  };
+  const all = await readGithubState(board, { fetchImpl: base });
+  assert.equal(all.prs['game#1'].release, 'v1.0.2', 'every tag read, one line: v1.0.2 is the first');
+
+  // v1.0.0 is outside a window of one: the window is one line, but v1.0.0 may already hold the merge.
+  const windowed = await readGithubState(board, { fetchImpl: base, maxTags: 1 });
+  assert.equal(windowed.prs['game#1'].release, 'v1.0.2 or earlier');
+  assert.equal(prBoardState(windowed.prs['game#1'], 'game'), 'released');
+
+  // The first range dates the merge, then the next range read fails: the tag already found is kept, never as first.
+  const failing = async (url) => {
+    if (url.includes('compare/v1.0.1...v1.0.2')) return reply({}, 502);
+    if (url.includes('compare/v1.0.0...v1.0.1')) return reply({ status: 'ahead', commits: [{ sha: 'x' }] });
+    return base(url);
+  };
+  const partial = await readGithubState(board, { fetchImpl: failing });
+  assert.equal(partial.complete, false);
+  assert.equal(partial.prs['game#1'].release, 'v1.0.1 or earlier', 'kept as released, not named the first');
+});
+
 test('a read cut short by the end of the time budget says the budget ran out, not only that it was aborted', async () => {
   const board = [{ items: [row({ prs: ['game#1'] })] }];
   const stall = (url, { signal }) => new Promise((_, reject) => signal.addEventListener('abort', () => reject(Object.assign(new Error('This operation was aborted'), { name: 'AbortError' }))));

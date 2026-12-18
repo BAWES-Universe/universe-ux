@@ -108,6 +108,7 @@ export async function readGithubState(board, opts = {}) {
     const release = new Map(); const unknown = new Set();
     const merged = [...found.values()].filter((pr) => !pr.is_issue && pr.merged_at && pr.merge_commit_sha);
     out.repos[repo] = { production: r.production, tags_read: [], tags_not_on_production: [] };
+    let firstProven = false;
     if (merged.length && repo !== 'ux') {
       try {
         // Every tag page (GitHub does not promise an order), so the newest version tag is never missed.
@@ -145,9 +146,11 @@ export async function readGithubState(board, opts = {}) {
           }
           out.repos[repo].tags_read.push(recent[i]);
         }
-        // Off one line, a commit listed between two tags may already sit in an older tag (in A and C, not in B, so
-        // the B...C range lists it). The newer tag still holds it, but it is not proven the first: say "or earlier".
-        if (nonLinear) for (const [sha, tag] of release) release.set(sha, `${tag} or earlier`);
+        // A tag is named as the FIRST that holds a merge only when every production tag was read and they form one
+        // line. Off one line, a commit listed between two tags may already sit in an older tag (in A and C, not in B,
+        // so B...C lists it); with older tags left unread, one of them may hold it. Either way the merge is released,
+        // but the label says "or earlier" (applied when the result is written, so a later failed read cannot skip it).
+        firstProven = !nonLinear && !unchecked;
         // A merge not found between the tags read: ask git, never the clock (commit times can be out of order).
         // One paged compare lists every integration-branch commit the newest production tag does not hold; a merge in
         // that list is proven not released. Any other merge is checked on its own against the newest tag.
@@ -234,13 +237,19 @@ export async function readGithubState(board, opts = {}) {
         base: String(pr.base?.ref ?? '').slice(0, 100) || null,
         // The live head of an open or draft PR, so evidence can be compared with the revision it covered.
         head: state === 'open' || state === 'draft' ? String(pr.head?.sha ?? '').slice(0, 7) || null : null,
-        release: state === 'merged' && repo !== 'ux' ? release.get(pr.merge_commit_sha) ?? null : null,
+        release: state === 'merged' && repo !== 'ux' ? releaseLabel(release.get(pr.merge_commit_sha), firstProven) : null,
         ...(state === 'merged' && unknown.has(n) ? { release_unknown: true } : {}),
         ...(onIntegration.has(n) ? { on_integration: onIntegration.get(n) } : {}),
       };
     }
   }
   return out;
+}
+
+/** The tag as written, or "<tag> or earlier" when that tag is not proven the first to hold the merge. */
+function releaseLabel(tag, firstProven) {
+  if (!tag) return null;
+  return firstProven || tag.endsWith(' or earlier') ? tag : `${tag} or earlier`;
 }
 
 const PR_FIELDS = ['state', 'issue_state', 'title', 'merged_at', 'base', 'on_integration', 'head', 'release', 'release_unknown'];

@@ -466,7 +466,7 @@ const utc = (t) => (t ? String(t).replace('T', ' ').replace('Z', ' UTC') : 'neve
 function ghLabel(p) {
   const g = GITHUB?.prs?.[p.key];
   if (!g) return 'not read';
-  if (g.state === 'merged') return g.release ? `in the ${g.release} tag (deploy not checked)` : g.release_unknown ? 'merged, release not read'
+  if (g.state === 'merged') return g.release ? (g.release.endsWith(' or earlier') ? `released: in ${g.release.replace(/ or earlier$/, '')}, first in it or an earlier tag (deploy not checked)` : `released: first in ${g.release} (deploy not checked)`) : g.release_unknown ? 'merged, release not read'
     : mergedOffMainLine(g, p.repo) ? `merged into ${g.base} only, not yet into ${REPOS[p.repo].integration}`
       : mergedIntoSideBranch(g, p.repo) && g.on_integration !== true ? `merged into ${g.base}; whether it reached ${REPOS[p.repo].integration} was not read`
       : p.repo === 'ux' ? 'merged into main (deploy not checked)' : 'merged, not in a release tag';
