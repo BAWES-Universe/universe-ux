@@ -1,8 +1,8 @@
 # Approvals index (generated)
 
-Generated at 2026-12-18T13:12:21Z by `tools/generate-approvals.mjs` from the issues labelled `decision` in BAWES-Universe/universe-ux. **Do not edit by hand**: run `npm run approvals`. This file is a navigation index only (decision ID, title, issue link). Status, verification, and corrections stay on the decision issue, which is the record (guide section 2 and section 5).
+Generated at 2026-12-18T15:27:10Z by `tools/generate-approvals.mjs` from the issues labelled `decision` in BAWES-Universe/universe-ux. **Do not edit by hand**: run `npm run approvals`. This file is a navigation index only (decision ID, title, issue link). Status, verification, and corrections stay on the decision issue, which is the record (guide section 2 and section 5).
 
-Decisions: 16.
+Decisions: 20.
 
 | Decision ID | What | Issue |
 |---|---|---|
@@ -21,4 +21,8 @@ Decisions: 16.
 | `DEC-2026-12-15-builders-not-claude` | new work is built by agents other than Claude | [#82](https://github.com/BAWES-Universe/universe-ux/issues/82) |
 | `DEC-2026-12-15-limits-owner-set` | every limit is the owner's to set; person-to-person files 20 MB | [#81](https://github.com/BAWES-Universe/universe-ux/issues/81) |
 | `DEC-2026-12-15-old-computers-recreate` | old Brick computers that open on a blank page are deleted and recreated | [#83](https://github.com/BAWES-Universe/universe-ux/issues/83) |
+| `DEC-2026-12-18-dollar-starting-values-recommended` | Decision: dollar settings get a researched starting value (DEC-2026-12-18-dollar-starting-values-recommended) | [#157](https://github.com/BAWES-Universe/universe-ux/issues/157) |
+| `DEC-2026-12-18-no-trusted-list` | Universe keeps no trusted list of App addresses or sign-in hosts | [#153](https://github.com/BAWES-Universe/universe-ux/issues/153) |
+| `DEC-2026-12-18-non-dollar-values-are-settings` | percentages and periods get a cited starting value and an Orbit admin setting, not an open question | [#155](https://github.com/BAWES-Universe/universe-ux/issues/155) |
+| `DEC-2026-12-18-owner-questions-get-consensus-recommendations` | the owner's open questions come with a consensus recommendation based on industry practice | [#154](https://github.com/BAWES-Universe/universe-ux/issues/154) |
 | `DEC-apps-list-infinite-scroll` | Apps list keeps infinite scroll, items moved above the list | [#56](https://github.com/BAWES-Universe/universe-ux/issues/56) |
