@@ -113,11 +113,14 @@ export async function readGithubState(board, opts = {}) {
           if (cmp.status === 'ahead' || cmp.status === 'identical') recent.unshift(tag);
           else out.repos[repo].tags_not_on_production.push(tag);
         }
+        // A range longer than the page cap is listed only in part: then "not between the tags read" proves nothing.
+        let capped = false;
         for (let i = 1; i < recent.length; i++) {
           for (let page = 1; page <= 10; page++) {
             const cmp = await get(`/repos/${r.full}/compare/${recent[i - 1]}...${recent[i]}?per_page=100&page=${page}`);
             for (const c of cmp.commits ?? []) if (!release.has(c.sha)) release.set(c.sha, recent[i]);
             if ((cmp.commits ?? []).length < 100) break;
+            if (page === 10) capped = true;
           }
           out.repos[repo].tags_read.push(recent[i]);
         }
@@ -141,8 +144,18 @@ export async function readGithubState(board, opts = {}) {
           if (notInNewest.has(pr.merge_commit_sha)) continue; // proven: not in the newest production tag
           try {
             const cmp = await get(`/repos/${r.full}/compare/${pr.merge_commit_sha}...${encodeURIComponent(newest)}?per_page=1`);
-            if (cmp.status === 'ahead' || cmp.status === 'identical') release.set(pr.merge_commit_sha, recent.length > 1 ? `${recent[0]} or earlier` : newest);
-          } catch (e) { fail(e); unknown.add(pr.number); }
+            if (cmp.status !== 'ahead' && cmp.status !== 'identical') continue; // proven: not in the newest production tag
+          } catch (e) { fail(e); unknown.add(pr.number); continue; }
+          // In the newest tag. Every range was listed in full, so it is in the oldest tag read or an earlier one.
+          // A range was cut short: only an ancestry check on the oldest tag proves that; otherwise say the newest.
+          if (recent.length === 1) { release.set(pr.merge_commit_sha, newest); continue; }
+          if (!capped) { release.set(pr.merge_commit_sha, `${recent[0]} or earlier`); continue; }
+          let inOldest = false;
+          try {
+            const old = await get(`/repos/${r.full}/compare/${pr.merge_commit_sha}...${encodeURIComponent(recent[0])}?per_page=1`);
+            inOldest = old.status === 'ahead' || old.status === 'identical';
+          } catch (e) { fail(e); }
+          release.set(pr.merge_commit_sha, `${inOldest ? recent[0] : newest} or earlier`);
         }
       } catch (e) { fail(e); for (const pr of merged) if (!release.has(pr.merge_commit_sha)) unknown.add(pr.number); }
     }

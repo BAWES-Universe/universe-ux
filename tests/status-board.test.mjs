@@ -248,3 +248,29 @@ test('the drift report never claims agreement for a board that fails its checks'
   assert.match(lines, /has 1 problem\(s\), so agreement is not claimed/);
   assert.doesNotMatch(lines, /Every row with a PR agrees/);
 });
+
+test('a tag range cut short by the page cap never dates a merge to the oldest tag without proof', async () => {
+  const board = [{ items: [row({ prs: ['game#1', 'game#2'] })] }];
+  const reply = (body, status = 200) => ({ ok: status === 200, status, json: async () => body });
+  const pulls = [
+    { number: 1, state: 'closed', merged_at: '2026-12-10T00:00:00Z', merge_commit_sha: 'mid', title: 'In the newest tag, past the cap' },
+    { number: 2, state: 'closed', merged_at: '2026-11-01T00:00:00Z', merge_commit_sha: 'old', title: 'In the oldest tag' },
+  ];
+  const full = Array.from({ length: 100 }, (_, i) => ({ sha: `filler${i}` }));
+  const fetchImpl = async (url) => {
+    const path = url.replace('https://api.github.com', '');
+    if (path.includes('/pulls?')) return reply(pulls);
+    if (path.includes('/issues?')) return reply([]);
+    if (path.includes('/tags')) return reply([{ name: 'v0.5.8' }, { name: 'v0.5.7' }]);
+    if (path.includes('compare/v0.5.8...universe-develop')) return reply({ commits: [] });
+    if (path.includes('compare/v0.5.8...universe') || path.includes('compare/v0.5.7...universe')) return reply({ status: 'ahead' });
+    if (path.includes('compare/v0.5.7...v0.5.8')) return reply({ commits: full }); // ten full pages: cut short
+    if (path.includes('compare/mid...v0.5.8') || path.includes('compare/old...v0.5.8') || path.includes('compare/old...v0.5.7')) return reply({ status: 'ahead' });
+    if (path.includes('compare/mid...v0.5.7')) return reply({ status: 'diverged' });
+    return reply({}, 404);
+  };
+  const out = await readGithubState(board, { fetchImpl });
+  assert.equal(out.prs['game#1'].release, 'v0.5.8 or earlier', 'not in the oldest tag: only the newest is proven');
+  assert.equal(out.prs['game#2'].release, 'v0.5.7 or earlier', 'the oldest tag holds it, checked by ancestry');
+  assert.equal(out.complete, true);
+});
