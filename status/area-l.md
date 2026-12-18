@@ -3,7 +3,7 @@ id: "area-l"
 title: "Foundations"
 area: "L"
 order: 13
-read_at: "2026-12-18T12:50Z"
+read_at: "2026-12-18T17:55Z"
 items:
   - id: "SB-126"
     title: "Licence files in every repository"
@@ -34,42 +34,44 @@ items:
     title: "Privacy policy written from what the product really stores"
     asked: "Reserved call (legal)."
     asked_on: "2026-11-20"
-    state: "asked"
+    state: "in review"
     mocks: []
-    prs: []
+    prs:
+      - "ux#156 the fact list: what Universe stores and what people can manage"
     related:
-      - "ux#144 issue: claim here"
-    waiting_on: "Khalid."
-    next: "Write the fact list of what the product stores, from the bot data review; the policy is his legal call."
-    owner: "none"
-    queue: "batch 4 of 5: GitHub check, then his call. Claim ux#144."
+      - "ux#144 issue: inventory result 18 Dec (comment 7844650956); claim released"
+    waiting_on: "An independent read of ux#156 (retention, access and deletion claims against the linked code), then his merge. The policy wording is Khalid's."
+    next: "Independent read of ux#156. Then Khalid words the policy from it, keeping the October decisions (saved chats kept, no bot announcements about data handling). Retention and backups per deployment are still unknown."
+    owner: "Review queue: independent read of ux#156"
   - id: "SB-129"
     title: "Linting debt (about 280 errors)"
     asked: "Queued, no objection recorded."
     asked_on: "2026-12-01"
-    state: "agreed"
+    state: "in review"
     mocks: []
-    prs: []
+    prs:
+      - "orbit#1160 page and route types (72 errors)"
+      - "orbit#1161 libraries, fixtures and scripts (12 errors)"
+      - "orbit#1162 theme and preview effects (2 errors)"
     related:
-      - "ux#130 issue: claim here"
-    waiting_on: "A thread to claim ux#130 (batch 3 of 5)."
-    next: "Split the lint errors by folder; one small PR per folder, no behaviour change."
-    owner: "none"
-    queue: "batch 3 of 5: build. Claim ux#130."
+      - "ux#130 issue: counts 18 Dec (comment 7845689112): Orbit 277 errors; the three PRs clear 86; the other 191 sit in files other open PRs change. The game already lints in CI with none"
+    waiting_on: "One CodeRabbit pass each via the Dev desk (largest first), an independent code read, then his merge."
+    next: "After the three merge: list the changed files again, clear the remaining errors, and at zero add the Orbit lint job. No rule is weakened."
+    owner: "Dev desk queue"
   - id: "SB-130"
     title: "Old-image clean-up for Orbit, like the game's"
     asked: "Game fix merged 4 Dec; the Orbit twin had no PR."
     asked_on: "2026-12-04"
-    state: "agreed"
+    state: "released"
     mocks: []
-    prs: []
+    prs:
+      - "orbit#1001 weekly clean-up"
+      - "orbit#1027 clean-up when a PR closes"
     related:
-      - "ux#131 issue: claim here"
-    waiting_on: "A thread to claim ux#131 (batch 3 of 5)."
-    next: "Check Orbit workflows for old-image clean-up; open the twin of the game fix if missing."
-    owner: "none"
-    queue: "batch 3 of 5: GitHub check, then build. Claim ux#131."
-    unverified: "Not checked against Orbit's workflows."
+      - "ux#131 issue: GitHub check 18 Dec (comment 7844278991): built, two successful runs on 18 Dec; claim released"
+    waiting_on: "Nothing."
+    next: "Nothing. The Orbit twin already existed."
+    owner: "Done (26 Nov)"
   - id: "SB-131"
     title: "Discard visitor IP addresses in product analytics"
     asked: "Reminder kept since November."

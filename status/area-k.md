@@ -3,7 +3,7 @@ id: "area-k"
 title: "Helping build Universe"
 area: "K"
 order: 12
-read_at: "2026-12-18T12:50Z"
+read_at: "2026-12-18T17:55Z"
 items:
   - id: "SB-118"
     title: "This status board, kept in step with GitHub automatically"
@@ -104,8 +104,13 @@ items:
     mocks:
       - "ux#32"
     prs: []
-    waiting_on: "A thread to claim ux#32 (batch 3 of 5)."
-    next: "Claim ux #32: check every pictured journey in Arabic."
+    related:
+      - "ux#32 issue: phone pass 18 Dec (comment 7844766517): 105 journeys, 297 steps; only 1 of 140 proposed steps has an Arabic picture"
+      - "ux#158 finding: elapsed time reads like a start time (E-J11)"
+      - "ux#159 finding: the typing footer leaves who is typing unclear (E-J11)"
+      - "ux#160 finding: Arabic stays selected while an English picture shows (K-J04)"
+    waiting_on: "A thread to claim the three findings and the missing Arabic pictures (batch 3 of 5)."
+    next: "Fix ux#158, ux#159 and ux#160; then add Arabic pictures for the proposed steps, starting with the journeys Khalid reviews next. Records and pictures are unchanged so far."
     owner: "none"
-    queue: "batch 3 of 5: build. Claim ux#32."
+    queue: "batch 3 of 5: picture (Arabic frames) and three fixes. Claim ux#32."
 ---

@@ -3,7 +3,7 @@ id: "area-e"
 title: "Apps and computers"
 area: "E"
 order: 6
-read_at: "2026-12-18T16:20Z"
+read_at: "2026-12-18T17:55Z"
 items:
   - id: "SB-068"
     title: "Computer bar says who has the screen; Hand back; the Brick says when it took the screen back"
@@ -169,12 +169,14 @@ items:
       - "artifact:S4dnYXDrdCUF8zUioaBERM"
     prs: []
     related:
+      - "orbit#1076 slice 1 (windows open maximized) merged 5 Dec; checked 18 Dec on ux#122 (comment 7844326539)"
+      - "game#2296 Expand and Restore for Watch on a phone (SB-069), related, not these slices"
       - "ux#122 issue: claim here"
-    waiting_on: "A thread to claim ux#122 (batch 2 of 5). Depends on: game #2296."
-    next: "Check what game #2296 covers; draw slices 2-3 (maximize, zoom, keyboard) on a phone; slice 1 is invisible and can be built now."
+    waiting_on: "Pictures for slices 2-3 (phone zoom, phone keyboard), then his yes."
+    next: "Draw slices 2-3 on a phone from the 26 Nov mock; build only after his yes."
     owner: "none"
-    queue: "batch 2 of 5: GitHub check, then picture (mock). Claim ux#122."
-    unverified: "His yes on this mock was not found in the notes."
+    queue: "batch 2 of 5: picture (mock) for slices 2-3. Claim ux#122."
+    unverified: "His yes on the 26 Nov mock was not found in the notes."
   - id: "SB-080"
     title: "Show a Brick's computer at rest; let the owner use its browser any time; show the site address while you hold it"
     asked: "Muse comparison of 10 Dec."
@@ -224,11 +226,11 @@ items:
     mocks: []
     prs: []
     related:
-      - "ux#147 issue: claim here"
-    waiting_on: "A thread to claim ux#147 (batch 5 of 5)."
-    next: "Write the pitch: any App can wake a Brick when something arrives."
+      - "ux#147 issue: proposal posted 18 Dec (comment 7844691411): signed events, no duplicates, owner permissions, retry; claim released"
+    waiting_on: "Pictures of the proposal, then Khalid's decisions on who pays for a wake and the wake limits."
+    next: "Draw the ux#147 proposal (what the owner sees and allows); then put the payer and limit questions to Khalid. No build before that."
     owner: "none"
-    queue: "batch 5 of 5: GitHub check. Claim ux#147."
+    queue: "batch 5 of 5: picture (mock), then his call. Claim ux#147."
   - id: "SB-084"
     title: "WhatsApp inbox for a Brick"
     asked: "Card 9 Dec, unanswered."
@@ -251,7 +253,7 @@ items:
       - "ux#78 issue: desk comparison posted 18 Dec (comment 7844484481): no winner; claim released"
       - "ux#161 PR: the agreed App connecting design (SB-137), separate from this comparison"
     waiting_on: "Separate authorization for the matched read-only runs in the ux#78 runbook (test accounts, no live route change)."
-    next: "Run the matched read-only comparison on Linear, PostHog and Sentry, then an independent repeat by a different reviewer. No winner until then."
+    next: "Confirm each route and account first, so both runs don't use one connection. Then run the matched read-only comparison on Linear, PostHog and Sentry and an independent repeat by a different reviewer. No winner until then."
     owner: "none"
     queue: "batch 3 of 5: read-only test runs, after authorization. Claim ux#78."
   - id: "SB-086"
@@ -262,12 +264,13 @@ items:
     mocks: []
     prs: []
     related:
-      - "ux#126 issue: claim here"
-    waiting_on: "A thread to claim ux#126 (batch 3 of 5)."
-    next: "Check GitHub for what of Keys for Apps was built; file what is missing as build issues."
+      - "ux#126 issue: agreement checked against code 18 Dec (comments 7844429284 and 7845826528): 6 entries have code and tests, 10 lack a piece, 12 lack full proof"
+      - "game#2044 issue: keep open; the 22 follow-ups are listed on ux#126 (Orbit #1159, #1163-#1178; game #2330-#2334)"
+    waiting_on: "An independent read of the ux#126 matrix, then Khalid's confirmation of the later decisions before any build. The follow-up tickets authorize no build or live test."
+    next: "Reconcile the empty preset list with the earlier per-service requirements, keeping the later own-key decision; then compare the approved key journey and per-page Stop with today's product."
     owner: "none"
-    queue: "batch 3 of 5: GitHub check. Claim ux#126."
-    unverified: "Parts may be built (pages take payments through the owner's own service). Not checked."
+    queue: "batch 3 of 5: independent read, then his call. Claim ux#126."
+    unverified: "An unproven entry may already work: the check was source and named tests only, no live acceptance."
   - id: "SB-087"
     title: "Handing a file to the Brick's computer, ask first, long reviews (file steps 5-8)"
     asked: "\"Build this\" (6 Dec, 2:42 PM Kuwait)."
