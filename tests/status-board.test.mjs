@@ -262,7 +262,16 @@ test('a saved read from an older reader never vouches for what it could not tell
   assert.equal(prBoardState(old.prs['game#2'], 'game'), undefined, 'no branch evidence: never promoted to merged');
   assert.equal(prBoardState(old.prs['orbit#3'], 'orbit'), undefined, 'its tag may not be on production: not trusted');
   assert.equal(old.complete, false);
-  assert.match(old.errors.join(' '), /older reader.*game#1, game#2, orbit#3/);
+  assert.match(old.errors.join(' '), /older reader: make a fresh read\. 3 merged PR\(s\) not trusted: game#1, game#2, orbit#3/);
+
+  // No read time, and many affected PRs: still incomplete, and the guidance survives the length cut.
+  const many = Array.from({ length: 60 }, (_, i) => `game#${100 + i}`);
+  const bigBoard = [{ id: 's', items: [row({ state: 'merged', prs: many })] }];
+  const noTime = scopeToBoard({ complete: true, calls: 1, errors: [], repos: {}, prs: Object.fromEntries(many.map((k) => [k, { state: 'merged', title: k, release: null }])) }, bigBoard);
+  assert.equal(noTime.complete, false);
+  const msg = noTime.errors.find((e) => /older reader/.test(e));
+  assert.ok(msg.length <= 200);
+  assert.match(msg, /make a fresh read\. 60 merged PR\(s\) not trusted/);
   assert.equal(driftRows(board, old, effectiveState).length, 0, 'no drift is claimed from it');
 
   const fresh = scopeToBoard({ reader: READER, read_at: '2026-12-18T10:00Z', complete: true, calls: 3, errors: [], repos: {}, prs }, board);

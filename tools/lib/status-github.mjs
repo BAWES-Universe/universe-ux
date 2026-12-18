@@ -289,9 +289,11 @@ export function scopeToBoard(gh, board) {
       out.prs[key] = entry;
     }
   }
-  if (stale.length && gh?.read_at) {
+  // With or without a read time: an older reader's merged PRs are never vouched for. The guidance comes before the
+  // names, so the 200-character cut can only shorten the list.
+  if (stale.length) {
     out.complete = false;
-    out.errors.push(`made by an older reader, so not trusted for: ${stale.join(', ')}; make a fresh read`.slice(0, 200));
+    out.errors.push(`made by an older reader: make a fresh read. ${stale.length} merged PR(s) not trusted: ${stale.join(', ')}`.slice(0, 200));
   }
   if (missing.length && gh?.read_at) {
     out.complete = false;
