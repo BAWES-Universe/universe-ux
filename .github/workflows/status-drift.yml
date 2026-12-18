@@ -25,6 +25,7 @@ on:
 permissions:
   contents: read
   pull-requests: read
+  issues: read # without it the issue list hides this repo's issues and each claim issue costs a read of its own
 
 concurrency:
   group: status-drift-${{ github.ref }}
