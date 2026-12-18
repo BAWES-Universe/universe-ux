@@ -37,6 +37,7 @@ To claim a row: comment on its issue, then in a PR set `owner` to who now drives
 ## Checks and the drift report
 
 - `npm run validate` checks every row: known states, references that parse, journeys that exist, a built state only with a PR.
+- The read needs about 45 GitHub reads per build (the drift report lists them by repo and kind). A build without a token gets 60 an hour, shared with whatever else uses the build machine's address, so a busy hour can run out: then the page says the read was partial and those rows show their written state until the next build. A read-only token in the build's `GITHUB_TOKEN` raises the limit; it reads nothing more, since every repo the board names is public.
 - `npm run status` reads GitHub now and prints the rows whose written state disagrees (it writes only `generated/status-github.json`). `--github <file>` reuses a saved read.
 - The **Status drift** workflow runs the same report whenever the board changes, and on demand from the Actions tab (never on a clock), and shows it in the run summary. It is read-only: it changes nothing. Any person, agent or Brick may read it and open a PR that fixes the rows.
 
