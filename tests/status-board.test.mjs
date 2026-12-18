@@ -372,6 +372,29 @@ test('production tags older than the window are never assumed: the production br
   assert.ok(!seen.some((p) => p.includes('...universe?per_page=1') && /compare\/(dev|hot)/.test(p)), 'no production-branch read needed');
 });
 
+test('tags off one line never date a merge to a later tag as its first: an older tag may already hold it', async () => {
+  const reply = (body, status = 200) => ({ ok: status === 200, status, json: async () => body });
+  const board = [{ items: [row({ prs: ['game#1', 'game#2'] })] }];
+  const pulls = [
+    { number: 1, state: 'closed', merged_at: '2026-11-01T00:00:00Z', merge_commit_sha: 'x', base: { ref: 'universe-develop' }, title: 'In v0.5.7 and v0.5.9, not in v0.5.8' },
+    { number: 2, state: 'closed', merged_at: '2026-11-20T00:00:00Z', merge_commit_sha: 'y', base: { ref: 'universe-develop' }, title: 'Listed between v0.5.7 and v0.5.8' },
+  ];
+  const fetchImpl = async (url) => {
+    const path = url.replace('https://api.github.com', '');
+    if (path.includes('/pulls?')) return reply(pulls);
+    if (path.includes('/issues?')) return reply([]);
+    if (path.includes('/tags')) return reply([{ name: 'v0.5.9' }, { name: 'v0.5.8' }, { name: 'v0.5.7' }]);
+    if (/compare\/v0\.5\.[789]\.\.\.universe\?/.test(path)) return reply({ status: 'ahead' });
+    if (path.includes('compare/v0.5.7...v0.5.8')) return reply({ status: 'diverged', commits: [{ sha: 'y' }] });
+    if (path.includes('compare/v0.5.8...v0.5.9')) return reply({ status: 'diverged', commits: [{ sha: 'x' }] });
+    return reply({}, 404);
+  };
+  const out = await readGithubState(board, { fetchImpl });
+  assert.equal(out.prs['game#1'].release, 'v0.5.9 or earlier', 'v0.5.7 already held it: v0.5.9 is not proven the first');
+  assert.equal(out.prs['game#2'].release, 'v0.5.8 or earlier');
+  assert.equal(prBoardState(out.prs['game#1'], 'game'), 'released', 'still released: the newer tag holds it');
+});
+
 test('a read cut short by the end of the time budget says the budget ran out, not only that it was aborted', async () => {
   const board = [{ items: [row({ prs: ['game#1'] })] }];
   const stall = (url, { signal }) => new Promise((_, reject) => signal.addEventListener('abort', () => reject(Object.assign(new Error('This operation was aborted'), { name: 'AbortError' }))));

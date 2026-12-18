@@ -145,6 +145,9 @@ export async function readGithubState(board, opts = {}) {
           }
           out.repos[repo].tags_read.push(recent[i]);
         }
+        // Off one line, a commit listed between two tags may already sit in an older tag (in A and C, not in B, so
+        // the B...C range lists it). The newer tag still holds it, but it is not proven the first: say "or earlier".
+        if (nonLinear) for (const [sha, tag] of release) release.set(sha, `${tag} or earlier`);
         // A merge not found between the tags read: ask git, never the clock (commit times can be out of order).
         // One paged compare lists every integration-branch commit the newest production tag does not hold; a merge in
         // that list is proven not released. Any other merge is checked on its own against the newest tag.
