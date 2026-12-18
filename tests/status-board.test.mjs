@@ -336,6 +336,53 @@ test('no production tag, tags off one line and side-branch merges: release and s
   assert.match(out2.errors.join(' '), /do not follow one line/);
 });
 
+test('production tags older than the window are never assumed: the production branch decides, or the release stays unknown', async () => {
+  const reply = (body, status = 200) => ({ ok: status === 200, status, json: async () => body });
+  const board = [{ items: [row({ prs: ['game#1', 'game#2'] })] }];
+  const pulls = [
+    { number: 1, state: 'closed', merged_at: '2026-12-10T00:00:00Z', merge_commit_sha: 'dev', base: { ref: 'universe-develop' }, title: 'Not on production' },
+    { number: 2, state: 'closed', merged_at: '2026-10-10T00:00:00Z', merge_commit_sha: 'hot', base: { ref: 'universe' }, title: 'On production, not in the newest tag' },
+  ];
+  const seen = [];
+  const fetchImpl = async (url) => {
+    const path = url.replace('https://api.github.com', '');
+    seen.push(path);
+    if (path.includes('/pulls?')) return reply(pulls);
+    if (path.includes('/issues?')) return reply([]);
+    if (path.includes('/tags')) return reply([{ name: 'v0.5.9' }, { name: 'v0.5.8' }, { name: 'v0.5.7' }]);
+    if (path.includes('compare/v0.5.9...universe-develop')) return reply({ commits: [{ sha: 'dev' }] });
+    if (/compare\/v0\.5\.[789]\.\.\.universe\?/.test(path)) return reply({ status: 'ahead' });
+    if (path.includes('compare/v0.5.8...v0.5.9')) return reply({ status: 'ahead', commits: [{ sha: 'x' }] });
+    if (path.includes('compare/hot...v0.5.9')) return reply({ status: 'diverged' });
+    if (path.includes('compare/universe...universe-develop')) return reply({ commits: [{ sha: 'dev' }] });
+    if (path.includes('compare/hot...universe?')) return reply({ status: 'ahead' });
+    return reply({}, 404);
+  };
+  const out = await readGithubState(board, { fetchImpl, maxTags: 1 });
+  assert.ok(!seen.some((p) => p.includes('v0.5.7...')), 'v0.5.7 is outside the window');
+  assert.equal(out.prs['game#1'].release, null, 'production does not hold it, so no production tag does');
+  assert.ok(!seen.some((p) => p.includes('compare/dev...')), 'the one list of commits production lacks covers it');
+  assert.equal(out.prs['game#2'].release_unknown, true, 'an older tag outside the window may hold it');
+  assert.equal(prBoardState(out.prs['game#2'], 'game'), undefined, 'the row keeps its written state');
+
+  // Every production tag inside the window and one line: the newest tag alone proves it, no extra read.
+  seen.length = 0;
+  const out2 = await readGithubState(board, { fetchImpl: async (url) => (url.includes('/tags') ? reply([{ name: 'v0.5.9' }, { name: 'v0.5.8' }]) : fetchImpl(url)) });
+  assert.equal(out2.prs['game#2'].release, null);
+  assert.ok(!seen.some((p) => p.includes('...universe?per_page=1') && /compare\/(dev|hot)/.test(p)), 'no production-branch read needed');
+});
+
+test('a read cut short by the end of the time budget says the budget ran out, not only that it was aborted', async () => {
+  const board = [{ items: [row({ prs: ['game#1'] })] }];
+  const stall = (url, { signal }) => new Promise((_, reject) => signal.addEventListener('abort', () => reject(Object.assign(new Error('This operation was aborted'), { name: 'AbortError' }))));
+  const out = await readGithubState(board, { fetchImpl: stall, totalMs: 50 });
+  assert.equal(out.complete, false);
+  assert.match(out.errors.join(' '), /time budget ran out/);
+  assert.doesNotMatch(out.errors.join(' '), /aborted/);
+  const out2 = await readGithubState(board, { fetchImpl: stall, timeoutMs: 30, totalMs: 10000 });
+  assert.match(out2.errors.join(' '), /did not answer within/, 'a single slow read is named as that, not as the budget');
+});
+
 test('the drift report names rows it could not compare even when every read succeeded', () => {
   const board = [{ id: 's', items: [row({ state: 'released', prs: ['game#1'] })] }];
   const gh = { read_at: '2026-12-18T10:00Z', complete: true, calls: 1, errors: [], repos: {}, prs: { 'game#1': { state: 'merged', release: null, release_unknown: true } } };

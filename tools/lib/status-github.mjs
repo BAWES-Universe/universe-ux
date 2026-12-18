@@ -53,11 +53,17 @@ export async function readGithubState(board, opts = {}) {
     const by = (out.calls_by[current] ??= {});
     by[kind] = (by[kind] ?? 0) + 1;
     const ctrl = new AbortController();
+    // The read stops at whichever comes first: this request's own limit or what is left of the whole budget.
+    // Say which one stopped it, so a budget that ran out on the last read is reported as the budget.
+    const byBudget = left <= timeoutMs;
     const timer = setTimeout(() => ctrl.abort(), Math.min(timeoutMs, left));
     try {
       const res = await fetchImpl(`${API}${path}`, { signal: ctrl.signal, headers: { accept: 'application/vnd.github+json', 'x-github-api-version': '2022-11-28', 'user-agent': 'universe-ux-status-board', ...(token ? { authorization: `Bearer ${token}` } : {}) } });
       if (!res.ok) throw new Error(`GitHub answered ${res.status} for ${path.split('?')[0]}`);
       return await res.json();
+    } catch (e) {
+      if (!ctrl.signal.aborted) throw e;
+      throw new Error(byBudget ? OUT_OF_TIME : `GitHub did not answer within ${Math.round(timeoutMs / 1000)} s for ${path.split('?')[0]}`);
     } finally { clearTimeout(timer); }
   };
   const fail = (e) => {
@@ -115,8 +121,12 @@ export async function readGithubState(board, opts = {}) {
         const tags = names.filter((n) => SEMVER.test(n))
           .sort((a, b) => { const x = SEMVER.exec(a).slice(1).map(Number), y = SEMVER.exec(b).slice(1).map(Number); return x[0] - y[0] || x[1] - y[1] || x[2] - y[2]; });
         const recent = [];
+        // Production tags older than the window are not read. Only a linear window with nothing left out lets
+        // "not in the newest tag" stand for "in no production tag"; otherwise the production branch must say so.
+        let unchecked = tags.length;
         for (const tag of tags.reverse()) {
           if (recent.length > maxTags) break;
+          unchecked--;
           // The production branch holds the tag when it is ahead of it or the same commit.
           const cmp = await get(`/repos/${r.full}/compare/${encodeURIComponent(tag)}...${encodeURIComponent(r.production)}?per_page=1`);
           if (cmp.status === 'ahead' || cmp.status === 'identical') recent.unshift(tag);
@@ -152,12 +162,38 @@ export async function readGithubState(board, opts = {}) {
         }
         if (!newest && rest.length) fail(`${repo}: no version tag on ${r.production} was found, so releases were not read`);
         if (nonLinear && rest.length) fail(`${repo}: the production version tags do not follow one line, so a merge missing from the newest one was not dated`);
+        // Not in the newest tag. Proven unreleased when the tags read are one line and none was left out, or when the
+        // production branch itself does not hold the merge (every production tag is on that branch). Else unknown.
+        // One paged compare lists every integration-branch commit the production branch lacks: a merge in it needs no
+        // read of its own. Read once, only when a merge needs it.
+        let offProduction;
+        const offProductionSet = async () => {
+          if (offProduction) return offProduction;
+          offProduction = new Set();
+          try {
+            for (let page = 1; page <= 10; page++) {
+              const cmp = await get(`/repos/${r.full}/compare/${encodeURIComponent(r.production)}...${encodeURIComponent(r.integration)}?per_page=100&page=${page}`);
+              for (const c of cmp.commits ?? []) offProduction.add(c.sha);
+              if ((cmp.commits ?? []).length < 100) break;
+            }
+          } catch (e) { fail(e); } // the single reads below still decide each merge
+          return offProduction;
+        };
+        const notInAnyTag = async (pr) => {
+          if (nonLinear) { unknown.add(pr.number); return; }
+          if (!unchecked) return;
+          if ((await offProductionSet()).has(pr.merge_commit_sha)) return;
+          try {
+            const cmp = await get(`/repos/${r.full}/compare/${pr.merge_commit_sha}...${encodeURIComponent(r.production)}?per_page=1`);
+            if (cmp.status === 'ahead' || cmp.status === 'identical') unknown.add(pr.number); // an older tag may hold it
+          } catch (e) { fail(e); unknown.add(pr.number); }
+        };
         for (const pr of rest) {
           if (!newest) { unknown.add(pr.number); continue; }
-          if (notInNewest.has(pr.merge_commit_sha)) { if (nonLinear) unknown.add(pr.number); continue; } // not in the newest tag
+          if (notInNewest.has(pr.merge_commit_sha)) { await notInAnyTag(pr); continue; }
           try {
             const cmp = await get(`/repos/${r.full}/compare/${pr.merge_commit_sha}...${encodeURIComponent(newest)}?per_page=1`);
-            if (cmp.status !== 'ahead' && cmp.status !== 'identical') { if (nonLinear) unknown.add(pr.number); continue; } // not in the newest tag
+            if (cmp.status !== 'ahead' && cmp.status !== 'identical') { await notInAnyTag(pr); continue; }
           } catch (e) { fail(e); unknown.add(pr.number); continue; }
           // In the newest tag. Every range was listed in full, so it is in the oldest tag read or an earlier one.
           // A range was cut short: only an ancestry check on the oldest tag proves that; otherwise say the newest.
