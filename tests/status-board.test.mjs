@@ -15,6 +15,7 @@ const section = (items, extra = '') => `---\nid: "test"\ntitle: "Test"\norder: 1
 test('PR references name a repo and a number, with an optional note', () => {
   assert.deepEqual(parsePrRef('orbit#1142 open'), { repo: 'orbit', n: 1142, key: 'orbit#1142', note: 'open' });
   assert.equal(parsePrRef('game#2292').key, 'game#2292');
+  assert.equal(parsePrRef('game#02307').key, 'game#2307', 'the key uses the number GitHub answers for');
   for (const bad of ['orbit 1142', 'studenthub#1', '#12', 'game#']) assert.equal(parsePrRef(bad), null, bad);
 });
 
@@ -25,6 +26,7 @@ test('mock references point at a record, a ux issue, another repo, a claude.ai m
   assert.equal(parseMockRef('artifact:Db1X1e6ave32dEF3pUJgWn').kind, 'artifact');
   assert.equal(parseMockRef('https://github.com/BAWES-Universe/universe-ux/blob/770d5dc/a%20b.webp').label, 'a b.webp');
   assert.equal(parseMockRef('https://example.com/x.png'), null, 'only this organisation on GitHub');
+  assert.equal(parseMockRef('https://github.com/BAWES-Universe/universe-ux/blob/main/100%.png').label, '100%.png', 'a stray % never throws');
 });
 
 test('GitHub states map to board states; a merged PR is released only inside a version tag', () => {
@@ -148,7 +150,8 @@ test('the GitHub reader lists PRs, maps merges to the first version tag, and rep
     if (path.includes('workadventure-universe-admin/tags')) return reply([{ name: 'v0.5.9' }, { name: 'v0.5.8' }, { name: 'v0.5.7' }, { name: 'not-a-version' }]);
     // v0.5.9 was cut on a side branch: main does not hold it, so it must never make anything released.
     if (path.includes('compare/v0.5.9...main')) return reply({ status: 'diverged' });
-    if (/compare\/v0\.5\.[78]\.\.\.main/.test(path)) return reply({ status: 'ahead' });
+    if (path.includes('compare/v0.5.8...main')) return reply({ status: 'ahead', base_commit: { commit: { committer: { date: '2026-12-16T00:00:00Z' } } } });
+    if (path.includes('compare/v0.5.7...main')) return reply({ status: 'ahead' });
     if (path.includes('compare/v0.5.7...v0.5.8')) return reply({ commits: [{ sha: 'aaa' }] });
     if (path.includes('compare/v0.5.8...v0.5.9')) return reply({ commits: [{ sha: 'bbb' }] });
     return reply({}, 403);
@@ -172,4 +175,40 @@ test('the GitHub reader lists PRs, maps merges to the first version tag, and rep
   assert.ok(calls.every((c) => !c.includes('authorization')));
   const drift = driftRows([{ id: 'test', items: [row({ state: 'in review', prs: ['orbit#5'] })] }], out, effectiveState);
   assert.deepEqual(drift, [{ section: 'test', id: 'SB-001', title: 'T', written: 'in review', github: 'released' }]);
+});
+
+test('releases outside the tags read are still found, and a failed release read is never shown as not released', async () => {
+  const board = [{ items: [row({ prs: ['game#1', 'game#2', 'game#3', 'game#4'] })] }];
+  const reply = (body, status = 200) => ({ ok: status === 200, status, json: async () => body });
+  const pulls = [
+    { number: 1, state: 'closed', merged_at: '2026-11-01T00:00:00Z', merge_commit_sha: 'old', title: 'Old' },
+    { number: 2, state: 'closed', merged_at: '2026-12-17T00:00:00Z', merge_commit_sha: 'new', title: 'After the newest tag' },
+    { number: 3, state: 'closed', merged_at: '2026-11-02T00:00:00Z', merge_commit_sha: 'side', title: 'Never on production' },
+  ];
+  const ok = async (url) => {
+    const path = url.replace('https://api.github.com', '');
+    if (path.includes('/pulls?')) return reply(pulls);
+    if (path.includes('/issues?')) return reply([]);
+    if (path.endsWith('/issues/4')) return reply({ number: 4, state: 'open', title: 'An issue' });
+    if (path.includes('/tags')) return reply([{ name: 'v0.5.8' }, { name: 'v0.5.7' }]);
+    if (path.includes('compare/v0.5.8...universe')) return reply({ status: 'identical', base_commit: { commit: { committer: { date: '2026-12-16T00:00:00Z' } } } });
+    if (path.includes('compare/v0.5.7...universe')) return reply({ status: 'ahead' });
+    if (path.includes('compare/v0.5.7...v0.5.8')) return reply({ commits: [{ sha: 'x' }] });
+    if (path.includes('compare/old...v0.5.8')) return reply({ status: 'ahead' });
+    if (path.includes('compare/side...v0.5.8')) return reply({ status: 'diverged' });
+    return reply({}, 404);
+  };
+  const out = await readGithubState(board, { fetchImpl: ok });
+  assert.equal(out.prs['game#1'].release, 'v0.5.7 or earlier', 'a new tag never turns an old release back into merged');
+  assert.equal(out.prs['game#2'].release, null, 'merged after the newest tag: proven not released');
+  assert.equal(out.prs['game#3'].release, null);
+  assert.equal(out.prs['game#4'].state, 'issue', 'an issue outside the lists is read as an issue, not a missing PR');
+  assert.equal(out.complete, true);
+
+  const tagsFail = async (url) => (url.includes('/tags') ? reply({}, 403) : ok(url));
+  const out2 = await readGithubState(board, { fetchImpl: tagsFail });
+  assert.equal(out2.prs['game#1'].release_unknown, true);
+  assert.equal(prBoardState(out2.prs['game#1']), undefined, 'unknown release: the row keeps its written state');
+  const e = effectiveState(row({ state: 'released', prs: ['game#1'] }), out2);
+  assert.deepEqual([e.state, e.tracking, e.drift], ['released', 'unknown', false]);
 });

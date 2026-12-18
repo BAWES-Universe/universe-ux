@@ -233,7 +233,7 @@ export function buildExport(model, index) {
   L.push('States as written by hand in status/*.md. The site lays the live GitHub state of each PR over them (data/status-github.json); this export does not.');
   L.push('');
   const bc = countStates(model.board, null);
-  L.push(`Rows: ${bc.rows}. ${BOARD_STATES.map((s) => `${s} ${bc.by_state[s]}`).join(', ')}. Looks lost (not started, no owner, no PR): ${bc.lost}.`);
+  L.push(`Rows: ${bc.rows}. ${BOARD_STATES.map((s) => `${s} ${bc.by_state[s]}`).join(', ')}. Unclaimed (no owner, no live PR): ${bc.unclaimed}. Looks lost (unclaimed and not queued): ${bc.lost}.`);
   L.push('');
   for (const sec of model.board) {
     if (!(sec.items ?? []).length && !(sec.journeys ?? []).length) continue;

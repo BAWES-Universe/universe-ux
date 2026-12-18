@@ -31,7 +31,7 @@ export const GITHUB_URL = /^https:\/\/github\.com\/BAWES-Universe\/[A-Za-z0-9._-
 /** "game#2292 open (stacked)" -> { repo: 'game', n: 2292, key: 'game#2292', note: 'open (stacked)' } or null. */
 export function parsePrRef(ref) {
   const m = PR_REF.exec(String(ref).trim());
-  return m ? { repo: m[1], n: Number(m[2]), key: `${m[1]}#${m[2]}`, note: m[3] ?? '' } : null;
+  return m ? { repo: m[1], n: Number(m[2]), key: `${m[1]}#${Number(m[2])}`, note: m[3] ?? '' } : null;
 }
 
 export const prUrl = (p, kind = 'pull') => `https://github.com/${REPOS[p.repo].full}/${kind}/${p.n}`;
@@ -47,7 +47,9 @@ export function parseMockRef(ref) {
   if (a) return { kind: 'artifact', href: `https://claude.ai/artifact/${a[1]}`, label: 'claude.ai mock (owner sign-in)' };
   if (GITHUB_URL.test(s)) {
     const file = s.split('/').pop();
-    return { kind: 'github', href: s, label: decodeURIComponent(file) };
+    let label = file;
+    try { label = decodeURIComponent(file); } catch { /* a stray % in the name: show it as written */ }
+    return { kind: 'github', href: s, label };
   }
   return null;
 }
@@ -63,7 +65,7 @@ export function prBoardState(gh) {
   if (!gh || !gh.state) return undefined;
   if (gh.state === 'draft') return 'building';
   if (gh.state === 'open') return 'in review';
-  if (gh.state === 'merged') return gh.release ? 'released' : 'merged';
+  if (gh.state === 'merged') return gh.release ? 'released' : gh.release_unknown ? undefined : 'merged'; // unknown release: never guess
   return null; // closed without merging, or an issue rather than a PR: says nothing about the row
 }
 

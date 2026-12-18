@@ -51,7 +51,8 @@ items:
     prs: []
     related:
       - "ux#123 issue: claim here"
-    waiting_on: "A thread to claim ux#123 (batch 2 of 5). Depends on: none (Orbit #1089 stays the build)."
+      - "game#1089 issue: Stage and Audience help (context)"
+    waiting_on: "A thread to claim ux#123 (batch 2 of 5)."
     next: "Put the simpler 21 Nov Stage and Audience mock on this site as a journey."
     owner: "none"
     queue: "batch 2 of 5: picture (mock). Claim ux#123."

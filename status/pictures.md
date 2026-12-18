@@ -142,6 +142,8 @@ journeys:
   - record: "D-J21"
     currency: "outdated"
     why: "Today side of file reading. Handing a file to the computer shipped in version 0.5.7, so this is no longer today."
+    see:
+      - "D-J22"
   - record: "D-J22"
     currency: "built"
     why: "Shipped in version 0.5.7, with three differences from these pictures that wait for his choice."
@@ -169,6 +171,8 @@ journeys:
   - record: "E-J10"
     currency: "outdated"
     why: "New Brick computers open on their own Home page since Orbit #1076 (5 Dec). Only old computers still open blank (being fixed in orbit#1155)."
+    see:
+      - "E-J11"
   - record: "E-J11"
     currency: "built"
     why: "Orbit #1076 merged 5 Dec."

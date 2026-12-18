@@ -350,7 +350,9 @@ function journeyPage(id, stepId, query) {
 
   chrome('journeys', h('div', { class: 'jv' },
     h('div', { class: 'bar2' }, h('h1', { dir: 'auto' }, `${j.id} · ${j.title}`), j.maturity ? matTag(j.maturity) : null, statusTag(j.status), j.unverified ? unvTag() : null, (j.flags ?? []).map(flagTag)),
-    currencyNote(j.id),
+    currencyNote(j.id, view === 'pair' && other ? j.id : null),
+    // In side by side the other journey's pictures show too, so its own note shows as well.
+    view === 'pair' && other ? currencyNote(other.id, other.id) : null,
     // Read left to right: pick a step, read about it, then look at the pictures.
     ctl, h('div', { class: 'main3' }, nav, side, stage)));
   document.title = `${j.title} · step ${idx + 1} · Universe UX`;
@@ -463,7 +465,7 @@ const stTag = (s) => h('span', { class: `tag bs bs-${cls(s)}`, title: STATE_HELP
 function ghLabel(p) {
   const g = GITHUB?.prs?.[p.key];
   if (!g) return 'not read';
-  if (g.state === 'merged') return g.release ? `in the ${g.release} tag (deploy not checked)` : p.repo === 'ux' ? 'merged into main (deploy not checked)' : 'merged, not in a release tag';
+  if (g.state === 'merged') return g.release ? `in the ${g.release} tag (deploy not checked)` : g.release_unknown ? 'merged, release not read' : p.repo === 'ux' ? 'merged into main (deploy not checked)' : 'merged, not in a release tag';
   if (g.state === 'closed') return 'closed without merging';
   if (g.state === 'issue') return `issue, ${g.issue_state}`;
   return g.head ? `${g.state} at ${g.head}` : g.state;
@@ -486,10 +488,10 @@ function mockLink(ref) {
   }
   return h('span', { class: 'mk' }, h('a', { href: m.href, rel: 'noopener noreferrer', target: '_blank' }, m.label));
 }
-function currencyNote(id) {
+function currencyNote(id, named = null) {
   const c = CURRENCY.get(id);
   if (!c || c.currency === 'current') return null;
-  return h('p', { class: `curnote cur-${cls(c.currency)}`, dir: 'auto' }, h('strong', {}, `Pictures ${c.currency}: `), c.why, ' ', link(buildHash('status', { query: { view: 'pictures' } }), 'All pictured journeys'));
+  return h('p', { class: `curnote cur-${cls(c.currency)}`, dir: 'auto' }, h('strong', {}, `${named ? named + ' ' : ''}Pictures ${c.currency}: `), c.why, ' ', link(buildHash('status', { query: { view: 'pictures' } }), 'All pictured journeys'));
 }
 function boardRow(it, e) {
   const lost = looksLost(it, e.state, e.tracking);
@@ -537,7 +539,7 @@ function statusPage(query) {
       body.push(h('h2', {}, sec.title), sec.intro ? h('p', { class: 'mut', dir: 'auto' }, sec.intro) : null,
         h('div', { class: 'scroll' }, h('table', { class: 'board' },
           h('thead', {}, h('tr', {}, ['Journey', 'Pictures', 'Why', 'Look at instead'].map((t) => h('th', {}, t)))),
-          h('tbody', {}, sec.journeys.map((j) => h('tr', {}, h('td', {}, mockLink(j.record)), h('td', {}, h('span', { class: `tag cur cur-${cls(j.currency)}` }, j.currency)), h('td', { dir: 'auto' }, j.why), h('td', {}, (j.see ?? []).map(mockLink))))))));
+          h('tbody', {}, sec.journeys.map((j) => h('tr', {}, h('td', { 'data-label': 'Journey' }, mockLink(j.record)), h('td', { 'data-label': 'Pictures' }, h('span', { class: `tag cur cur-${cls(j.currency)}` }, j.currency)), h('td', { dir: 'auto', 'data-label': 'Why' }, j.why), h('td', { 'data-label': 'Look at instead' }, (j.see ?? []).map(mockLink))))))));
     }
   } else {
     for (const sec of sections) {

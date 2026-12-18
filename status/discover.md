@@ -143,9 +143,10 @@ items:
     mocks:
       - "ux#109"
     prs:
-      - "ux#109 open (mocks)"
       - "orbit#1138 merged to develop 17 Dec, not on main"
       - "game#2283 open"
+    related:
+      - "ux#109 open (mocks)"
     waiting_on: "Review of game#2283 and ux#109, then his merge."
     next: "game#2283 is the base for the Discover and Library tabs."
     owner: "GPT built it; Sonnet fixes review findings"

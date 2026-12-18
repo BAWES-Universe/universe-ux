@@ -68,25 +68,35 @@ export async function readGithubState(board, opts = {}) {
         for (const it of list) if (numbers.has(it.number) && !found.has(it.number) && !it.pull_request) found.set(it.number, { ...it, is_issue: true });
         if (list.length < 100) break;
       }
-      for (const n of numbers) if (!found.has(n)) found.set(n, await get(`/repos/${r.full}/pulls/${n}`));
     } catch (e) { fail(e); }
+    // Anything still unresolved: read it as an issue first (that works for issues and PRs alike), then the PR fields.
+    // A failure stays with that one reference.
+    for (const n of numbers) {
+      if (found.has(n)) continue;
+      try {
+        const it = await get(`/repos/${r.full}/issues/${n}`);
+        found.set(n, it.pull_request ? await get(`/repos/${r.full}/pulls/${n}`) : { ...it, is_issue: true });
+      } catch (e) { fail(e); }
+    }
 
     // Which version tag first holds each merge commit, counting only tags that are themselves on the production
     // branch (a tag cut on a side branch proves nothing). Game and Orbit only: ux has no version tags, and a merge to
     // its main is not proof that the site deployed, so a merged ux PR stays `merged`.
-    const release = new Map();
-    const merged = [...found.values()].filter((pr) => pr.merged_at && pr.merge_commit_sha);
+    // Each merged PR ends with release = a tag, release = null only when it is proven not to be in any production tag,
+    // or release_unknown = true when the reads could not tell (then the board keeps the row's written state).
+    const release = new Map(); const unknown = new Set();
+    const merged = [...found.values()].filter((pr) => !pr.is_issue && pr.merged_at && pr.merge_commit_sha);
     out.repos[repo] = { production: r.production, tags_read: [], tags_not_on_production: [] };
     if (merged.length && repo !== 'ux') {
       try {
         const tags = (await get(`/repos/${r.full}/tags?per_page=50`)).map((t) => t.name).filter((n) => SEMVER.test(n))
           .sort((a, b) => { const x = SEMVER.exec(a).slice(1).map(Number), y = SEMVER.exec(b).slice(1).map(Number); return x[0] - y[0] || x[1] - y[1] || x[2] - y[2]; });
-        const recent = [];
+        const recent = []; const tagDate = new Map();
         for (const tag of tags.reverse()) {
           if (recent.length > maxTags) break;
           // The production branch holds the tag when it is ahead of it or the same commit.
           const cmp = await get(`/repos/${r.full}/compare/${encodeURIComponent(tag)}...${encodeURIComponent(r.production)}?per_page=1`);
-          if (cmp.status === 'ahead' || cmp.status === 'identical') recent.unshift(tag);
+          if (cmp.status === 'ahead' || cmp.status === 'identical') { recent.unshift(tag); tagDate.set(tag, cmp.base_commit?.commit?.committer?.date ?? null); }
           else out.repos[repo].tags_not_on_production.push(tag);
         }
         for (let i = 1; i < recent.length; i++) {
@@ -97,7 +107,20 @@ export async function readGithubState(board, opts = {}) {
           }
           out.repos[repo].tags_read.push(recent[i]);
         }
-      } catch (e) { fail(e); }
+        // A merge not found between the tags read: merged after the newest tag was cut means not released yet.
+        // Otherwise ask the newest production tag whether it holds the merge (it then shipped in an older tag).
+        const newest = recent[recent.length - 1];
+        const newestAt = newest ? Date.parse(tagDate.get(newest) ?? '') : NaN;
+        for (const pr of merged) {
+          if (release.has(pr.merge_commit_sha)) continue;
+          if (!newest) { unknown.add(pr.number); continue; }
+          if (Number.isFinite(newestAt) && Date.parse(pr.merged_at) > newestAt) continue; // proven: not in any tag yet
+          try {
+            const cmp = await get(`/repos/${r.full}/compare/${pr.merge_commit_sha}...${encodeURIComponent(newest)}?per_page=1`);
+            if (cmp.status === 'ahead' || cmp.status === 'identical') release.set(pr.merge_commit_sha, recent.length > 1 ? `${recent[0]} or earlier` : newest);
+          } catch (e) { fail(e); unknown.add(pr.number); }
+        }
+      } catch (e) { fail(e); for (const pr of merged) if (!release.has(pr.merge_commit_sha)) unknown.add(pr.number); }
     }
     for (const [n, pr] of found) {
       if (pr.is_issue) { out.prs[`${repo}#${n}`] = { state: 'issue', issue_state: pr.state, title: String(pr.title ?? '').slice(0, 200), merged_at: null, release: null }; continue; }
@@ -109,6 +132,7 @@ export async function readGithubState(board, opts = {}) {
         // The live head of an open or draft PR, so evidence can be compared with the revision it covered.
         head: state === 'open' || state === 'draft' ? String(pr.head?.sha ?? '').slice(0, 7) || null : null,
         release: state === 'merged' && repo !== 'ux' ? release.get(pr.merge_commit_sha) ?? null : null,
+        ...(state === 'merged' && unknown.has(n) ? { release_unknown: true } : {}),
       };
     }
   }

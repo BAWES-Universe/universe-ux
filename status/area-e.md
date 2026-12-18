@@ -125,6 +125,7 @@ items:
     prs:
       - "game#2265 draft"
       - "orbit#1126 draft"
+    related:
       - "ux#107 draft (mocks)"
     waiting_on: "Khalid: one question from the 16 Dec read; then the builder finishes."
     next: "His answer."
