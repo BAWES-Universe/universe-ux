@@ -126,11 +126,22 @@ Each value is a recommended default on Orbit admin's Limits screen. Each change 
 - **Basis (unchanged from v6):** the Pro plan's $29 monthly credit (S13, S13a). It expires unused each month, and App use, Instant runs, keyed calls past 100,000 and account fees past 1,000 all share it. So $29 is the point past which any of them is new money.
 - **One planning view shows:**
   - **the planned Limit for quick connect** ($29 prefilled);
-  - **two separate figures, never merged:**
-    - *capacity left for quick connect:* $29 minus what the other routes and fees (Instant runs, keyed calls, account fees) have used or reserved this month. This is how much quick connect can still use before it becomes new money;
-    - *shared credit remaining:* $29 minus everything used or reserved this month, quick connect included.
-  - Both are labelled "estimated from Orbit's records" until they have been checked against the provider's dashboard or invoice. Only then are they labelled "verified". The pricing page is not a balance, and an estimate is never shown as verified money;
-  - **the extra funding needed:** the planned Limit plus the other routes' use, minus the credit. That is the part the owner sponsors on top of the plan. It is shown as its own figure, never hidden inside the Limit.
+  - **four figures for this month, never merged** (each "used" includes what is reserved):
+    - *quick connect's funded allocation* = $29 − other routes' use (Instant runs, keyed calls, account fees). This is its share of the credit before its own use. It is not what is left;
+    - *quick connect spendable before new money* = allocation − quick connect's own use;
+    - *quick connect spendable under the Limit* = planned Limit − quick connect's own use;
+    - *shared credit remaining* = $29 − everything used, quick connect included;
+  - Each figure is labelled "estimated from Orbit's records" until it has been checked against the provider's dashboard or invoice, and is labelled "verified" only after that check. The pricing page is not a balance, and an estimate is never shown as verified money;
+  - **the extra funding needed** = max(0, planned Limit + other routes' use − $29). It is never negative. It is the part the owner sponsors on top of the plan, shown as its own figure and never hidden inside the Limit.
+  - **Worked example.** The included credit is $29. Other routes have used $7. Quick connect has used or reserved $10. The planned Limit is $29.
+
+    | Figure | Value |
+    |---|---|
+    | Funded allocation | $22 |
+    | Spendable before new money | $12 |
+    | Spendable under the Limit | $19 |
+    | Shared credit remaining | $12 |
+    | Extra funding needed | $7 |
 - **The owner can sponsor more at any time** by raising the Limit (M7). On Hobby there is no recurring $29 usage credit. Hobby's only credit is a $2 credit for Instant tools (S13), which does not cover App calls, and the provider refuses paid App calls once the free ones run out. The screen says so instead of showing $29 (`composio-billing.ts:262-263`).
 
 **M3. One price for every ready-made step: starting empty (provider list prices).**
