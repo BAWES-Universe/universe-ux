@@ -17,6 +17,7 @@ This folder records the consensus on two topics: how people and their Bricks con
 - [#154](https://github.com/BAWES-Universe/universe-ux/issues/154): the questions left to him get consensus recommendations, by industry standard.
 - [#155](https://github.com/BAWES-Universe/universe-ux/issues/155): percentages and periods get a cited starting value and become a setting in Orbit admin. This extends [#81](https://github.com/BAWES-Universe/universe-ux/issues/81).
 - [#157](https://github.com/BAWES-Universe/universe-ux/issues/157): dollar settings also get a researched starting value, so he has no data entry left. This supersedes one line of #155.
+- [#162](https://github.com/BAWES-Universe/universe-ux/issues/162): no pilot groups. Everyone gets the same generous usage, sponsored by the owner, and he can adjust it at any time.
 - Standing rules that apply here: no switches; visible changes need a Today / Proposed picture first; builders are not the author's model ([#82](https://github.com/BAWES-Universe/universe-ux/issues/82)).
 
 ## The seats and the rounds
@@ -33,7 +34,8 @@ There are four voting seats: GPT Dot, Claude (Brick contributor), Brick Muse and
 | Recommendations v1 | O1, O2, D1 to D14 | Muse and Grok 16/16; Claude and GPT Dot objected to some lines |
 | Recommendations v2 and v3 | changed lines only | most lines closed 4 of 4 |
 | Recommendations v4 | D1, D6, D12, D14 | starting values for percentages and days (#155) |
-| Recommendations v5 | D1, D6, D12, D14 and M1 to M7 | **open**: dollar starting values (#157) |
+| Recommendations v5 | D1, D6, D12, D14 and M1 to M7 | D1, D6, D14 and M3 closed 4 of 4 |
+| Recommendations v6 | D12, M1, M2, M4, M5, M6, M7 | **open**: no pilot group, after the owner's ruling (#162) |
 
 The full drafts and vote files stay in the owner's project folder. Some of them name gaps in today's code that are not fixed yet, so they are not posted here (README: no unfixed security details). This folder carries the agreed text.
 
