@@ -3,7 +3,7 @@ id: "area-e"
 title: "Apps and computers"
 area: "E"
 order: 6
-read_at: "2026-12-18T15:25Z"
+read_at: "2026-12-18T15:40Z"
 items:
   - id: "SB-068"
     title: "Computer bar says who has the screen; Hand back; the Brick says when it took the screen back"
@@ -333,7 +333,7 @@ items:
       - "ux#155 decision: non-dollar values are settings"
       - "ux#157 decision: dollar settings get a researched starting value"
       - "ux#161 PR: records the consensus and recommendations"
-    waiting_on: "The closing vote on the lines still open in ux#161, then Khalid's answers to the owner questions."
-    next: "Merge ux#161 so the consensus is on the site, then write the build brief for the agreed P1 to P14."
+    waiting_on: "Khalid's yes. All four reviewers agreed every line (ux#161, second revision)."
+    next: "Build brief is ready in ux#161. After his yes: merge ux#161 and hand the brief to a builder."
     owner: "Apps connecting thread"
 ---
