@@ -334,6 +334,6 @@ items:
       - "ux#157 decision: dollar settings get a researched starting value"
       - "ux#161 PR: records the consensus and recommendations"
     waiting_on: "Khalid's yes. All four reviewers agreed every line (ux#161, second revision)."
-    next: "Build brief is ready in ux#161. After his yes: merge ux#161 and hand the brief to a builder."
+    next: "Build brief ready: the build notes in ux#161. After his yes: merge ux#161 and hand the brief to a builder."
     owner: "Apps connecting thread"
 ---
