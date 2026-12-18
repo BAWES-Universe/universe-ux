@@ -13,9 +13,9 @@ items:
     mocks:
       - "ux#79"
     prs: []
-    waiting_on: "Nobody."
-    next: "Draw Today and Proposed."
-    owner: "none"
+    waiting_on: "A thread to claim ux#79 (batch 2 of 5)."
+    next: "Trace whether \"Meet now\" was his ask; draw Today and Proposed."
+    owner: "Coordinator queue, batch 2: Opus mock"
     unverified: "Whether this was his ask or a suggestion to him was not traced."
   - id: "SB-039"
     title: "People and Bricks in one group; your people and Bricks day to day"
@@ -26,7 +26,9 @@ items:
       - "C-J06"
       - "B-J05"
     prs: []
-    waiting_on: "Nobody."
-    next: "Stays design until Bricks can work together (hand-off below)."
-    owner: "none"
+    related:
+      - "ux#120 issue: claim here"
+    waiting_on: "A thread to claim ux#120 (batch 2 of 5). Depends on: Brick hand-off (Orbit #1132, game #2278, #2279)."
+    next: "Keep as design; re-read C-J06 and B-J05 once Brick hand-off lands and say what changes."
+    owner: "Coordinator queue, batch 2: Opus mock"
 ---

@@ -180,9 +180,11 @@ items:
       - "ux#60"
       - "ux#108"
     prs: []
-    waiting_on: "Nobody."
-    next: "Add the ux#60 and ux#61 pictures as Proposed journeys beside the 2 Dec ones (build checklist line 2)."
-    owner: "none"
+    related:
+      - "ux#113 issue: claim here"
+    waiting_on: "A thread to claim ux#113 (batch 1 of 5)."
+    next: "Add the 10 Dec Discover pictures (ux #60, #61, #108) to this site as Proposed journeys beside the 2 Dec ones, and mark the old ones outdated (done on the board)."
+    owner: "Coordinator queue, batch 1: Opus mock"
   - id: "SB-013"
     title: "Card pictures (covers) on Discover cards"
     asked: "Agreed design shows pictures on cards (H-J06)."
@@ -191,9 +193,11 @@ items:
     mocks:
       - "H-J06"
     prs: []
-    waiting_on: "A picture check needs an AI chosen on the Decisions screen first. Cards show a simple kind picture until then."
-    next: "After orbit#1145 ships and an AI is chosen for checks."
-    owner: "none"
+    related:
+      - "ux#114 issue: claim here"
+    waiting_on: "A thread to claim ux#114 (batch 1 of 5). Depends on: Orbit #1145 merged and an AI chosen for checks on the Decisions screen."
+    next: "Write the build brief for card pictures from the agreed H-J06 design; cards keep the plain kind picture until a picture check exists."
+    owner: "Coordinator queue, batch 1: GPT build"
   - id: "SB-014"
     title: "Paid side-by-side test of the check AI"
     asked: "Planned 10 Dec as piece 9 of the Discover build."
@@ -201,9 +205,11 @@ items:
     state: "agreed"
     mocks: []
     prs: []
+    related:
+      - "ux#132 issue: claim here"
     waiting_on: "Khalid: the spending limit for the test (his number; none is suggested here)."
-    next: "Runs after he types the limit."
-    owner: "none"
+    next: "The paid check test runs after he types the spending limit (no number suggested)."
+    owner: "Coordinator queue, batch 4: his call in one bundled review"
   - id: "SB-015"
     title: "A named backup person for urgent Discover alerts"
     asked: "Asked of him 10 Dec (optional). Until then alerts go to him alone and repeat until acknowledged."
@@ -233,7 +239,9 @@ items:
     state: "agreed"
     mocks: []
     prs: []
-    waiting_on: "Discover reaching production."
-    next: "Re-read the listed pages when Discover ships."
-    owner: "none"
+    related:
+      - "ux#125 issue: claim here"
+    waiting_on: "A thread to claim ux#125 (batch 3 of 5). Depends on: Discover on production."
+    next: "Re-read the bawes.net pages that say Discover and Quests are live; correct them when Discover ships."
+    owner: "Coordinator queue, batch 3: Sonnet GitHub check"
 ---

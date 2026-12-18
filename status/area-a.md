@@ -32,9 +32,9 @@ items:
     mocks:
       - "ux#41"
     prs: []
-    waiting_on: "Nobody: the builder's claim lapsed 12 Dec."
-    next: "Draw the screens from the real game, then build."
-    owner: "none"
+    waiting_on: "A thread to claim ux#41 (batch 1 of 5)."
+    next: "Draw Today and Proposed from the real game (the builder's claim lapsed 12 Dec), then reopen the build."
+    owner: "Coordinator queue, batch 1: Opus mock then GPT build"
   - id: "SB-020"
     title: "Fast front door: talk to a Brick from a light page before name, avatar or map"
     asked: "Plan 1 Dec, three yes/no questions open."
@@ -44,8 +44,8 @@ items:
       - "ux#42"
     prs: []
     waiting_on: "Khalid: three yes/no questions on ux#42."
-    next: "Measure today's cold open first (ux#43)."
-    owner: "none"
+    next: "Ask his three yes/no questions on ux #42 once; measure today's cold open first (ux #43)."
+    owner: "Coordinator queue, batch 4: his call in one bundled review"
   - id: "SB-021"
     title: "Faster game loading (measure first, load chat encryption after sign-in, keep big files cached across releases)"
     asked: "Old item #1410 was \"later by his word\"; started as GPT slice 9 on 17 Dec."

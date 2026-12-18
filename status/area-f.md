@@ -49,9 +49,11 @@ items:
     state: "mocked"
     mocks: []
     prs: []
-    waiting_on: "Nobody: the simpler 21 Nov mock was never shown to him."
-    next: "Put the simpler mock on this site."
-    owner: "none"
+    related:
+      - "ux#123 issue: claim here"
+    waiting_on: "A thread to claim ux#123 (batch 2 of 5). Depends on: none (Orbit #1089 stays the build)."
+    next: "Put the simpler 21 Nov Stage and Audience mock on this site as a journey."
+    owner: "Coordinator queue, batch 2: Opus mock"
   - id: "SB-095"
     title: "Quests (Welcome tour led by a Brick; hosts make quests)"
     asked: "His words 17 Dec, 9:26 PM Kuwait: \"revisit quests later\", queued after the higher-priority releases."
@@ -70,7 +72,9 @@ items:
     state: "asked"
     mocks: []
     prs: []
-    waiting_on: "Nobody."
-    next: "Write the pitch."
-    owner: "none"
+    related:
+      - "ux#148 issue: claim here"
+    waiting_on: "A thread to claim ux#148 (batch 5 of 5)."
+    next: "Write the \"kick for game hosts\" pitch."
+    owner: "Coordinator queue, batch 5: Opus mock"
 ---

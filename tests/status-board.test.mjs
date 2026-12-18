@@ -106,8 +106,8 @@ test('board files are checked: bad state, unknown picture, built without a PR', 
 });
 
 test('the GitHub reader lists PRs, maps merges to the first version tag, and reports failures without throwing', async () => {
-  const board = [{ items: [row({ prs: ['orbit#5', 'orbit#6', 'orbit#8', 'game#7', 'ux#12'] })] }];
-  assert.deepEqual(Object.fromEntries(Object.entries(boardPrNumbers(board)).map(([k, v]) => [k, [...v]])), { orbit: [5, 6, 8], game: [7], ux: [12] });
+  const board = [{ items: [row({ prs: ['orbit#5', 'orbit#6', 'orbit#8', 'game#7', 'ux#12'], related: ['ux#13 issue: claim here'] })] }];
+  assert.deepEqual(Object.fromEntries(Object.entries(boardPrNumbers(board)).map(([k, v]) => [k, [...v]])), { orbit: [5, 6, 8], game: [7], ux: [12, 13] });
   const calls = [];
   const reply = (body, status = 200) => ({ ok: status === 200, status, json: async () => body });
   const fetchImpl = async (url) => {
@@ -118,6 +118,7 @@ test('the GitHub reader lists PRs, maps merges to the first version tag, and rep
       { number: 6, state: 'open', draft: true, title: 'Six' },
       { number: 8, state: 'closed', merged_at: '2026-12-17T00:00:00Z', merge_commit_sha: 'bbb', title: 'Eight' }]);
     if (path.includes('universe-ux/pulls?')) return reply([{ number: 12, state: 'closed', merged_at: '2026-12-17T00:00:00Z', merge_commit_sha: 'ccc', title: 'Twelve' }]);
+    if (path.includes('universe-ux/issues?')) return reply([{ number: 12, pull_request: {} }, { number: 13, state: 'open', title: 'Claim here' }]);
     if (path.includes('workadventure-universe-admin/tags')) return reply([{ name: 'v0.5.9' }, { name: 'v0.5.8' }, { name: 'v0.5.7' }, { name: 'not-a-version' }]);
     // v0.5.9 was cut on a side branch: main does not hold it, so it must never make anything released.
     if (path.includes('compare/v0.5.9...main')) return reply({ status: 'diverged' });
@@ -135,6 +136,8 @@ test('the GitHub reader lists PRs, maps merges to the first version tag, and rep
   assert.deepEqual(out.repos.orbit.tags_read, ['v0.5.8']);
   assert.deepEqual([out.prs['ux#12'].state, out.prs['ux#12'].release], ['merged', null], 'a ux merge is not proof of a deploy');
   assert.equal(prBoardState(out.prs['ux#12']), 'merged');
+  assert.deepEqual([out.prs['ux#13'].state, out.prs['ux#13'].issue_state], ['issue', 'open'], 'an issue in related is read from the issue list, not as a missing PR');
+  assert.equal(prBoardState(out.prs['ux#13']), null);
   assert.equal(out.prs['game#7'], undefined);
   assert.equal(out.complete, false);
   assert.match(out.errors.join('\n'), /403/);

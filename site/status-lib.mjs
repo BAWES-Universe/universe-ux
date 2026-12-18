@@ -64,7 +64,7 @@ export function prBoardState(gh) {
   if (gh.state === 'draft') return 'building';
   if (gh.state === 'open') return 'in review';
   if (gh.state === 'merged') return gh.release ? 'released' : 'merged';
-  return null; // closed without merging: says nothing about the row
+  return null; // closed without merging, or an issue rather than a PR: says nothing about the row
 }
 
 const BUILT = ['building', 'in review', 'merged', 'released'];

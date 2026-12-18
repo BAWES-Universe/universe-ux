@@ -62,6 +62,12 @@ export async function readGithubState(board, opts = {}) {
         for (const pr of list) if (numbers.has(pr.number)) found.set(pr.number, pr);
         if (list.length < 100) break;
       }
+      // A `related` ref may name an issue (for example the claimable issue of a row): the issue list covers those.
+      for (let page = 1; page <= maxListPages && found.size < numbers.size; page++) {
+        const list = await get(`/repos/${r.full}/issues?state=all&sort=updated&direction=desc&per_page=100&page=${page}`);
+        for (const it of list) if (numbers.has(it.number) && !found.has(it.number) && !it.pull_request) found.set(it.number, { ...it, is_issue: true });
+        if (list.length < 100) break;
+      }
       for (const n of numbers) if (!found.has(n)) found.set(n, await get(`/repos/${r.full}/pulls/${n}`));
     } catch (e) { fail(e); }
 
@@ -94,6 +100,7 @@ export async function readGithubState(board, opts = {}) {
       } catch (e) { fail(e); }
     }
     for (const [n, pr] of found) {
+      if (pr.is_issue) { out.prs[`${repo}#${n}`] = { state: 'issue', issue_state: pr.state, title: String(pr.title ?? '').slice(0, 200), merged_at: null, release: null }; continue; }
       const state = prState(pr);
       out.prs[`${repo}#${n}`] = {
         state,

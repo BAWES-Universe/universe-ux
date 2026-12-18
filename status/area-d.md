@@ -56,9 +56,9 @@ items:
     mocks:
       - "ux#95"
     prs: []
-    waiting_on: "Nobody."
-    next: "Check whether game#2306 covers it; if not, build."
-    owner: "none"
+    waiting_on: "A thread to claim ux#95 (batch 1 of 5). Depends on: game #2306."
+    next: "Check whether game #2306 already says a held check once and never at night; if not, build it."
+    owner: "Coordinator queue, batch 1: Sonnet cause check then GPT build"
     unverified: "Not checked against game#2306."
   - id: "SB-044"
     title: "Goal checks pause: tell the owner, offer own key, ask for more, check less often"
@@ -69,9 +69,11 @@ items:
       - "D-J05"
       - "D-J17"
     prs: []
-    waiting_on: "A redraw with made-up content (the first mock shows real mail), then his yes. Counting a check as one use changes limits: his call."
-    next: "Redraw with made-up content."
-    owner: "none"
+    related:
+      - "ux#116 issue: claim here"
+    waiting_on: "A thread to claim ux#116 (batch 1 of 5). Depends on: his yes on the redraw before any build."
+    next: "Redraw the goal-check pause with made-up content (the first mock shows real mail). Counting a check as one use changes limits: that part goes to him."
+    owner: "Coordinator queue, batch 1: Opus mock"
   - id: "SB-045"
     title: "Red X on a Brick's tool summary when one step failed but the reply worked"
     asked: "Proposal ux#59 (10 Dec), gpt. review 11 Dec."
@@ -126,9 +128,11 @@ items:
     state: "agreed"
     mocks: []
     prs: []
-    waiting_on: "Nobody has built it."
-    next: "Build after game#2284."
-    owner: "none"
+    related:
+      - "ux#117 issue: claim here"
+    waiting_on: "A thread to claim ux#117 (batch 1 of 5). Depends on: game #2284 (step 3)."
+    next: "Check game issue #2200 steps 4-5 against the 17 Dec GPT prompt; open the build PR (Copy and split, Edit a copy, by code)."
+    owner: "Coordinator queue, batch 1: GPT build"
     unverified: "A GPT prompt for it was written 17 Dec; no PR was found."
   - id: "SB-050"
     title: "Count PDF unpacking inside ZIPs against usage"
@@ -160,9 +164,9 @@ items:
     mocks:
       - "ux#85"
     prs: []
-    waiting_on: "Nobody."
-    next: "Find the cause, then build."
-    owner: "none"
+    waiting_on: "A thread to claim ux#85 (batch 1 of 5)."
+    next: "Find why a new Brick's hello disappears after the first message, then fix it."
+    owner: "Coordinator queue, batch 1: Sonnet cause check then GPT build"
   - id: "SB-053"
     title: "Change a Brick's look by asking in chat, and a share card after a new look"
     asked: "Muse comparison of 10 Dec."
@@ -172,9 +176,9 @@ items:
       - "ux#87"
       - "ux#88"
     prs: []
-    waiting_on: "Nobody."
-    next: "Draw Today and Proposed."
-    owner: "none"
+    waiting_on: "A thread to claim ux#87 (batch 2 of 5)."
+    next: "Draw Today and Proposed for changing a Brick's look in chat, and the share card after it."
+    owner: "Coordinator queue, batch 2: Opus mock"
   - id: "SB-054"
     title: "Show what a Brick is doing outside its chat"
     asked: "Muse comparison of 10 Dec."
@@ -183,9 +187,9 @@ items:
     mocks:
       - "ux#92"
     prs: []
-    waiting_on: "Nobody."
-    next: "Draw Today and Proposed."
-    owner: "none"
+    waiting_on: "A thread to claim ux#92 (batch 2 of 5)."
+    next: "Draw Today and Proposed for showing what a Brick is doing outside its chat."
+    owner: "Coordinator queue, batch 2: Opus mock"
   - id: "SB-055"
     title: "Brick explains up front what it can run at once"
     asked: "Muse comparison of 10 Dec."
@@ -249,9 +253,11 @@ items:
       - "D-J06"
       - "D-J07"
     prs: []
-    waiting_on: "A redraw with made-up chats (the first pictures show real chats), then his yes."
-    next: "Redraw with made-up chats (build checklist line 3)."
-    owner: "none"
+    related:
+      - "ux#121 issue: claim here"
+    waiting_on: "A thread to claim ux#121 (batch 2 of 5). Depends on: his yes on the redraw."
+    next: "Redraw short plain answers and the report line with made-up chats (the first pictures show real chats)."
+    owner: "Coordinator queue, batch 2: Opus mock"
   - id: "SB-060"
     title: "A Brick asks \"Start a new job?\" before a paid start when your words only hint at one"
     asked: "Mock 17 Dec."
@@ -259,9 +265,11 @@ items:
     state: "mocked"
     mocks: []
     prs: []
+    related:
+      - "ux#133 issue: claim here"
     waiting_on: "Khalid: yes on the mock."
-    next: "Build after his yes."
-    owner: "none"
+    next: "His yes on the 17 Dec \"Start a new job?\" mock, then build."
+    owner: "Coordinator queue, batch 4: his call in one bundled review"
   - id: "SB-061"
     title: "\"This model can't use tools\" line"
     asked: "Wording card 16 Dec."
@@ -270,10 +278,11 @@ items:
     mocks: []
     prs: []
     related:
+      - "ux#134 issue: claim here"
       - "game#2275 merged: the refusal handling itself"
     waiting_on: "Khalid: pick of the wording."
-    next: "Change the words after his pick."
-    owner: "none"
+    next: "His pick of the \"This model can't use tools\" wording (16 Dec card), then change the words."
+    owner: "Coordinator queue, batch 4: his call in one bundled review"
   - id: "SB-062"
     title: "Brick on its owner's own key says why a reply failed; a key that keeps refusing shows \"Refusing\""
     asked: "Tester reports 8 Dec; his 9 Dec rule: real issues are fixed now."
@@ -297,9 +306,11 @@ items:
     state: "asked"
     mocks: []
     prs: []
-    waiting_on: "Nobody."
-    next: "Design and mock (privacy read)."
-    owner: "none"
+    related:
+      - "ux#145 issue: claim here"
+    waiting_on: "A thread to claim ux#145 (batch 5 of 5)."
+    next: "Write the pitch and mock for a Brick handing over when deleted (with a privacy read)."
+    owner: "Coordinator queue, batch 5: Opus mock"
   - id: "SB-064"
     title: "Brick memory you choose to keep, and thinking overnight on its own chats"
     asked: "Design 1 Dec; three yes/no questions never brought back to him."
@@ -307,9 +318,11 @@ items:
     state: "asked"
     mocks: []
     prs: []
+    related:
+      - "ux#135 issue: claim here"
     waiting_on: "Khalid: consent and money questions."
-    next: "Ask the three questions once, plainly."
-    owner: "none"
+    next: "Ask the three consent and money questions on chosen memory once, plainly."
+    owner: "Coordinator queue, batch 4: his call in one bundled review"
   - id: "SB-065"
     title: "Website Brick: a company puts its Brick on its own website"
     asked: "Proposal ux#105 with mocks (16 Dec). His words: the owner picks their own allowance or own key."
@@ -331,9 +344,11 @@ items:
     state: "asked"
     mocks: []
     prs: []
-    waiting_on: "Nobody."
-    next: "Write the pitch with the Proposal form."
-    owner: "none"
+    related:
+      - "ux#146 issue: claim here"
+    waiting_on: "A thread to claim ux#146 (batch 5 of 5)."
+    next: "Write the Brick schools pitch with the Proposal form."
+    owner: "Coordinator queue, batch 5: Opus mock"
   - id: "SB-067"
     title: "Brick companion device (round-screen voice client)"
     asked: "His words 7 Dec: archived, no timeline."

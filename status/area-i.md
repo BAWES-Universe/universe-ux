@@ -26,9 +26,11 @@ items:
     state: "asked"
     mocks: []
     prs: []
-    waiting_on: "Nobody."
-    next: "Re-read each against today's screens; pitch what still applies."
-    owner: "none"
+    related:
+      - "ux#151 issue: claim here"
+    waiting_on: "A thread to claim ux#151 (batch 5 of 5)."
+    next: "Re-read the October Orbit layout, friends' home and uploads ideas against today's screens; pitch what still applies."
+    owner: "Coordinator queue, batch 5: Opus mock"
   - id: "SB-107"
     title: "Pass a universe to another account"
     asked: "Findings and a recommendation 5 Nov."
@@ -36,9 +38,11 @@ items:
     state: "asked"
     mocks: []
     prs: []
-    waiting_on: "Nobody."
-    next: "Check GitHub; write the design if missing."
-    owner: "none"
+    related:
+      - "ux#128 issue: claim here"
+    waiting_on: "A thread to claim ux#128 (batch 3 of 5)."
+    next: "Check GitHub for a universe hand-over feature; if missing, write the design from the 5 Nov findings."
+    owner: "Coordinator queue, batch 3: Sonnet GitHub check"
     unverified: "Not checked against GitHub."
   - id: "SB-108"
     title: "Roles and memberships redesign (departments, end dates)"

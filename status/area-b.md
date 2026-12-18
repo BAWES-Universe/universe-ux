@@ -60,9 +60,11 @@ items:
     state: "agreed"
     mocks: []
     prs: []
-    waiting_on: "Nobody: game#2224 closes the list silently."
-    next: "Small mock, then add it to game#2224."
-    owner: "none"
+    related:
+      - "ux#115 issue: claim here"
+    waiting_on: "A thread to claim ux#115 (batch 1 of 5). Depends on: game #2224."
+    next: "Small before/after mock of the quiet notice, then add it to game #2224, which today drops the extra mentions silently."
+    owner: "Coordinator queue, batch 1: Opus mock then GPT build"
   - id: "SB-029"
     title: "Bot in nearby chat carries on after you OK a tool on its card"
     asked: "His report 9 Dec, 6:16 PM Kuwait: the same permission popup again and again."

@@ -33,9 +33,11 @@ items:
     state: "asked"
     mocks: []
     prs: []
-    waiting_on: "Nobody."
-    next: "Draw the mock."
-    owner: "none"
+    related:
+      - "ux#124 issue: claim here"
+    waiting_on: "A thread to claim ux#124 (batch 2 of 5)."
+    next: "Draw the walkie-talkie linked areas mock he asked for on 17 Nov."
+    owner: "Coordinator queue, batch 2: Opus mock"
   - id: "SB-100"
     title: "Video faces for bots"
     asked: "His ask 8 Nov, \"not urgent\"."
@@ -43,9 +45,11 @@ items:
     state: "asked"
     mocks: []
     prs: []
+    related:
+      - "ux#138 issue: claim here"
     waiting_on: "Khalid: a short test needs a vendor key of his."
-    next: "Spike plan is written."
-    owner: "none"
+    next: "Spike plan is written; a short test needs a vendor key of his."
+    owner: "Coordinator queue, batch 4: his call in one bundled review"
   - id: "SB-101"
     title: "Meeting recording from upstream"
     asked: "His ask 2 Nov."
@@ -53,7 +57,9 @@ items:
     state: "asked"
     mocks: []
     prs: []
-    waiting_on: "Nobody."
-    next: "Look at upstream first."
-    owner: "none"
+    related:
+      - "ux#127 issue: claim here"
+    waiting_on: "A thread to claim ux#127 (batch 3 of 5)."
+    next: "Read upstream WorkAdventure for meeting recording; write what it would take here."
+    owner: "Coordinator queue, batch 3: Sonnet GitHub check"
 ---

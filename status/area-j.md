@@ -78,9 +78,11 @@ items:
       - "J-J03"
       - "J-J04"
     prs: []
+    related:
+      - "ux#139 issue: claim here"
     waiting_on: "Khalid: every amount and every switch-on is his."
-    next: "Report what stage 1 shows."
-    owner: "none"
+    next: "Report what money stage 1 shows; every amount and switch-on is his."
+    owner: "Coordinator queue, batch 4: Sonnet GitHub check then his call in one bundled review"
   - id: "SB-115"
     title: "A fixed-price App asked first (the music App as the first)"
     asked: "Memo 3 Dec."
@@ -88,9 +90,11 @@ items:
     state: "asked"
     mocks: []
     prs: []
+    related:
+      - "ux#140 issue: claim here"
     waiting_on: "Khalid: money question."
-    next: "Reviewer votes on the memo."
-    owner: "none"
+    next: "Reviewer votes on the 3 Dec fixed-price App memo, then his money question."
+    owner: "Coordinator queue, batch 4: his call in one bundled review"
   - id: "SB-116"
     title: "Linked billing for AI providers"
     asked: "Reminder kept since November."
@@ -108,7 +112,9 @@ items:
     state: "asked"
     mocks: []
     prs: []
+    related:
+      - "ux#141 issue: claim here"
     waiting_on: "Khalid: money."
-    next: "Write the pitch."
-    owner: "none"
+    next: "Write the pitch for bot compute tiers; the money part is his."
+    owner: "Coordinator queue, batch 4: Sonnet GitHub check then his call in one bundled review"
 ---

@@ -465,6 +465,7 @@ function ghLabel(p) {
   if (!g) return 'not read';
   if (g.state === 'merged') return g.release ? `in the ${g.release} tag (deploy not checked)` : p.repo === 'ux' ? 'merged into main (deploy not checked)' : 'merged, not in a release tag';
   if (g.state === 'closed') return 'closed without merging';
+  if (g.state === 'issue') return `issue, ${g.issue_state}`;
   return g.state;
 }
 function prChip(ref, related) {

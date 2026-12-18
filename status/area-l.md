@@ -24,9 +24,11 @@ items:
     state: "mocked"
     mocks: []
     prs: []
+    related:
+      - "ux#143 issue: claim here"
     waiting_on: "Khalid: one look at the compare page, which is not on this site yet."
-    next: "Put the compare page on this site."
-    owner: "none"
+    next: "Put the logs-and-errors compare page on this site; his one look."
+    owner: "Coordinator queue, batch 4: Opus mock then his call in one bundled review"
   - id: "SB-128"
     title: "Privacy policy written from what the product really stores"
     asked: "Reserved call (legal)."
@@ -34,9 +36,11 @@ items:
     state: "asked"
     mocks: []
     prs: []
+    related:
+      - "ux#144 issue: claim here"
     waiting_on: "Khalid."
-    next: "Fact list from the bot data review."
-    owner: "none"
+    next: "Write the fact list of what the product stores, from the bot data review; the policy is his legal call."
+    owner: "Coordinator queue, batch 4: Sonnet GitHub check then his call in one bundled review"
   - id: "SB-129"
     title: "Linting debt (about 280 errors)"
     asked: "Queued, no objection recorded."
@@ -44,9 +48,11 @@ items:
     state: "agreed"
     mocks: []
     prs: []
-    waiting_on: "Nobody."
-    next: "Small PRs per folder, no behaviour change."
-    owner: "none"
+    related:
+      - "ux#130 issue: claim here"
+    waiting_on: "A thread to claim ux#130 (batch 3 of 5)."
+    next: "Split the lint errors by folder; one small PR per folder, no behaviour change."
+    owner: "Coordinator queue, batch 3: GPT build"
   - id: "SB-130"
     title: "Old-image clean-up for Orbit, like the game's"
     asked: "Game fix merged 4 Dec; the Orbit twin had no PR."
@@ -54,9 +60,11 @@ items:
     state: "agreed"
     mocks: []
     prs: []
-    waiting_on: "Nobody."
-    next: "Check Orbit workflows; open the twin if missing."
-    owner: "none"
+    related:
+      - "ux#131 issue: claim here"
+    waiting_on: "A thread to claim ux#131 (batch 3 of 5)."
+    next: "Check Orbit workflows for old-image clean-up; open the twin of the game fix if missing."
+    owner: "Coordinator queue, batch 3: Sonnet GitHub check then GPT build"
     unverified: "Not checked against Orbit's workflows."
   - id: "SB-131"
     title: "Discard visitor IP addresses in product analytics"

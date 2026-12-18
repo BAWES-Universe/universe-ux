@@ -138,9 +138,11 @@ items:
       - "artifact:QpheiJANyQuSQKZNCwbAxp"
       - "D-J09"
     prs: []
-    waiting_on: "Nobody listed which pieces shipped."
-    next: "List what shipped, file the rest as build issues."
-    owner: "none"
+    related:
+      - "ux#118 issue: claim here"
+    waiting_on: "A thread to claim ux#118 (batch 1 of 5)."
+    next: "List which pieces of the agreed computer-steering plan shipped (only cancel and pause checks were found); file the rest as build issues."
+    owner: "Coordinator queue, batch 1: Sonnet GitHub check"
     unverified: "Only some pieces were found (Orbit cancel and pause checks). The rest was not read in the code."
   - id: "SB-079"
     title: "Computer on a phone: maximize windows, zoom, keyboard layer"
@@ -150,9 +152,11 @@ items:
     mocks:
       - "artifact:S4dnYXDrdCUF8zUioaBERM"
     prs: []
-    waiting_on: "Nobody."
-    next: "Check what game#2296 already covers; build slice 1 (invisible)."
-    owner: "none"
+    related:
+      - "ux#122 issue: claim here"
+    waiting_on: "A thread to claim ux#122 (batch 2 of 5). Depends on: game #2296."
+    next: "Check what game #2296 covers; draw slices 2-3 (maximize, zoom, keyboard) on a phone; slice 1 is invisible and can be built now."
+    owner: "Coordinator queue, batch 2: Sonnet GitHub check then Opus mock"
     unverified: "His yes on this mock was not found in the notes."
   - id: "SB-080"
     title: "Show a Brick's computer at rest; let the owner use its browser any time; show the site address while you hold it"
@@ -164,9 +168,9 @@ items:
       - "ux#90"
       - "ux#91"
     prs: []
-    waiting_on: "Nobody."
-    next: "Draw Today and Proposed."
-    owner: "none"
+    waiting_on: "A thread to claim ux#89 (batch 2 of 5). Depends on: Brick computer screen-preview card (approved 16 Dec)."
+    next: "Draw Today and Proposed for the computer at rest, the owner's browser and the site address."
+    owner: "Coordinator queue, batch 2: Opus mock"
   - id: "SB-081"
     title: "GitHub \"G\" tile in Apps"
     asked: "Asked \"Build this?\" 9 Dec, unanswered."
@@ -174,9 +178,11 @@ items:
     state: "mocked"
     mocks: []
     prs: []
+    related:
+      - "ux#136 issue: claim here"
     waiting_on: "Khalid: yes on the before/after picture."
-    next: "Put the before/after on this site."
-    owner: "none"
+    next: "Put the GitHub \"G\" tile before/after on this site; his yes."
+    owner: "Coordinator queue, batch 4: Opus mock then his call in one bundled review"
   - id: "SB-082"
     title: "Visitors may make a map bot use one named action of the owner's App"
     asked: "His yes 2 Dec on the broad version; a reviewer objected; a narrower version was drawn at his request."
@@ -185,9 +191,11 @@ items:
     mocks:
       - "E-J03"
     prs: []
+    related:
+      - "ux#137 issue: claim here"
     waiting_on: "Khalid: consent question, both sheets side by side."
-    next: "Draw both sheets with a real example."
-    owner: "none"
+    next: "Draw both consent sheets side by side with one real example; his pick."
+    owner: "Coordinator queue, batch 4: Opus mock then his call in one bundled review"
   - id: "SB-083"
     title: "Apps can wake a Brick when something arrives (any App, not only one)"
     asked: "Gap noted 9 Dec (WhatsApp inbox)."
@@ -195,9 +203,11 @@ items:
     state: "asked"
     mocks: []
     prs: []
-    waiting_on: "Nobody."
-    next: "Write the pitch."
-    owner: "none"
+    related:
+      - "ux#147 issue: claim here"
+    waiting_on: "A thread to claim ux#147 (batch 5 of 5)."
+    next: "Write the pitch: any App can wake a Brick when something arrives."
+    owner: "Coordinator queue, batch 5: Sonnet GitHub check"
   - id: "SB-084"
     title: "WhatsApp inbox for a Brick"
     asked: "Card 9 Dec, unanswered."
@@ -216,9 +226,9 @@ items:
     mocks:
       - "ux#78"
     prs: []
-    waiting_on: "Nobody."
-    next: "Write the comparison."
-    owner: "none"
+    waiting_on: "A thread to claim ux#78 (batch 3 of 5)."
+    next: "Write the comparison of today's Apps with native connections for Linear, PostHog and Sentry."
+    owner: "Coordinator queue, batch 3: Sonnet GitHub check"
   - id: "SB-086"
     title: "Keys for Apps (owner's own payment or API keys for Bricks and pages)"
     asked: "\"keys to apps mock approved\" (13 Nov)."
@@ -226,9 +236,11 @@ items:
     state: "agreed"
     mocks: []
     prs: []
-    waiting_on: "Nobody checked what was built."
-    next: "Check GitHub, file what is missing."
-    owner: "none"
+    related:
+      - "ux#126 issue: claim here"
+    waiting_on: "A thread to claim ux#126 (batch 3 of 5)."
+    next: "Check GitHub for what of Keys for Apps was built; file what is missing as build issues."
+    owner: "Coordinator queue, batch 3: Sonnet GitHub check"
     unverified: "Parts may be built (pages take payments through the owner's own service). Not checked."
   - id: "SB-087"
     title: "Handing a file to the Brick's computer, ask first, long reviews (file steps 5-8)"

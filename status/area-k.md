@@ -26,9 +26,11 @@ items:
       - "K-J05"
       - "artifact:Db1X1e6ave32dEF3pUJgWn"
     prs: []
+    related:
+      - "ux#142 issue: claim here"
     waiting_on: "Khalid: the code-writing step is his licence call."
-    next: "Build the report and suggest parts he already ruled on."
-    owner: "none"
+    next: "Build the report and suggest parts he already ruled on; the code-writing step waits on his licence call."
+    owner: "Coordinator queue, batch 4: GPT build; his call in one bundled review"
   - id: "SB-120"
     title: "Bricks can suggest and help, not only report"
     asked: "Same 4 Dec rule."
@@ -38,9 +40,11 @@ items:
       - "K-J01"
       - "K-J02"
     prs: []
-    waiting_on: "Nobody: report intake is built, suggest and help were not found."
-    next: "Check what shipped, file the rest."
-    owner: "none"
+    related:
+      - "ux#119 issue: claim here"
+    waiting_on: "A thread to claim ux#119 (batch 1 of 5)."
+    next: "List what of \"suggest and help\" shipped (report intake is built); file the rest as build issues from K-J01 and K-J02."
+    owner: "Coordinator queue, batch 1: Sonnet GitHub check then GPT build"
   - id: "SB-121"
     title: "\"What's new\" page on this site"
     asked: "Pitched 10 Dec."
@@ -48,9 +52,11 @@ items:
     state: "mocked"
     mocks: []
     prs: []
-    waiting_on: "Nobody."
-    next: "Build the version that links to GitHub (no hosted previews)."
-    owner: "none"
+    related:
+      - "ux#129 issue: claim here"
+    waiting_on: "A thread to claim ux#129 (batch 3 of 5). Depends on: this board (PR #112)."
+    next: "Build the \"What's new\" page on this site that links to GitHub (no hosted previews)."
+    owner: "Coordinator queue, batch 3: GPT build"
   - id: "SB-122"
     title: "Split the tall boards into one step per frame"
     asked: "Build checklist line 1 (6 Dec)."
@@ -95,7 +101,7 @@ items:
     mocks:
       - "ux#32"
     prs: []
-    waiting_on: "Nobody has claimed it."
-    next: "Claim ux#32."
-    owner: "none"
+    waiting_on: "A thread to claim ux#32 (batch 3 of 5)."
+    next: "Claim ux #32: check every pictured journey in Arabic."
+    owner: "Coordinator queue, batch 3: GPT build"
 ---
