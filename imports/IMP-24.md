@@ -7,7 +7,7 @@ maturity: "Today and Proposed."
 authority: "Visible parts wait for the owner's yes on these pictures. D13 is his October rule."
 built: "Not built in the game. The Orbit back end for Discover is in review (status board row for Discover)."
 disposition: "Imported 18 Dec 2026 (status board row SB-012, ux #113): every 10 Dec picture, phone and desktop, English and Arabic, as a Today and a Proposed journey. Made-up people only (Sara, Omar, Ali, Lina, Scout)."
-carried_open: "Owner said yes on 19 Dec 2026 (decision #167). Then: The owner's yes on the pictures. Card pictures are a separate row (SB-013, ux #114)."
+carried_open: "Owner said yes on 19 Dec 2026 (decision #167). Still open here: nothing; card pictures are a separate row (SB-013, ux #114)."
 records: "H-J12, H-J13"
 scanned: "2026-12-18"
 withheld: []
