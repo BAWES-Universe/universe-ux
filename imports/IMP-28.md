@@ -7,7 +7,7 @@ maturity: "Today and two candidates."
 authority: "The owner picks A or B."
 built: "Not built."
 disposition: "Imported 18 Dec 2026: phone frames, made-up chat."
-carried_open: "His pick; covers the #2213 hello too."
+carried_open: "Owner said yes on 19 Dec 2026 (decision #167). Option B picked; it covers the #2213 hello too."
 records: "D-J29, D-J30, D-J31"
 scanned: "2026-12-18"
 withheld: []

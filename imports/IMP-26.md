@@ -7,7 +7,7 @@ maturity: "Today and Proposed."
 authority: "Building awaits the owner's yes. Counting is his call."
 built: "Not built."
 disposition: "Imported 18 Dec 2026: phone frames, made-up inbox."
-carried_open: "His yes; desktop and Arabic frames."
+carried_open: "Owner said yes on 19 Dec 2026 (decision #167). Then: His yes; desktop and Arabic frames."
 records: "D-J25, D-J26"
 scanned: "2026-12-18"
 withheld:
