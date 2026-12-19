@@ -1,30 +1,57 @@
 # Living Bricks · Text chat in the participant video tile
 
-**Design proposal · [UX #164](https://github.com/BAWES-Universe/universe-ux/issues/164) · Area D with B and G · 19 December 2026**
+**[UX #164](https://github.com/BAWES-Universe/universe-ux/issues/164) · [Draft #165](https://github.com/BAWES-Universe/universe-ux/pull/165) · Area D with B and G · 19 December 2026**
 
-Open [index.html](index.html) from a checkout in a browser. It runs locally with no build, login or model. Keep the files together. The two fonts come from the repo’s site folder. System fonts work if you copy this folder alone. [Watch the silent demo](text-chat.mp4) or [inspect the same-size comparison](comparison.png).
+> “it should know when to be calm and when to be playful”
 
-**Today** is a reconstruction based on the [video tile](https://github.com/BAWES-Universe/workadventure-universe/blob/8b371e62131f55f06bddc27f719c90d984d73cfd/play/src/front/Components/Video/VideoMediaBox.svelte) and [cues](https://github.com/BAWES-Universe/workadventure-universe/blob/8b371e62131f55f06bddc27f719c90d984d73cfd/play/src/front/Components/Video/BotMoodEmoji.svelte) at Game 8b371e62. Current release unverified. **Proposed** is a mock. The surrounding preview controls and sample chat let you test the participant tile. This pitch makes no decision about redesigning chat, the map, private calls or the builder.
+**Today** reconstructs the portrait and cues from Game source. The live release is unverified. **Proposed** is a local mock for native Bricks in nearby chat. The map, builder and Woka portraits stay as they are.
+
+[Watch the silent exchange](text-chat.mp4) · [Compare the same moments side by side](comparison.png)
 
 ## Try it
 
-1. Let the opening conversation play. Look away from the transcript. Can you see the change from searching to reading to writing? Which reply needs your input?
-2. Select **Compare** and **Phone strip**. Each side follows the same turn. Compare expressions on the native Brick with the nearby Woka and human controls. Pick **Find the brief** to replay the work at the small size.
-3. Ask about the budget. Pick **Ad budget** and open the attached breakdown. Change the launch day, correct Thursday to Friday, then confirm or cancel. Check the resulting brief. All amounts and actions are fictional.
-4. Try **Locked file**, draft an access request, or replace the request during the search. The old result must stay gone. A blocked request should be easy to distinguish from success.
-5. Try a joke, ask for another, type ‘هلا بريك’, or say ‘We did it!’. Open **Customize** for twelve looks, eight mood previews, movement levels and a Woka outfit. The Woka retains its existing portrait and cues.
-6. Try **Voice** last. Compare the same synthetic line with steady motion and accents. Interrupt it, then return to text. The recording is local. Muting the preview keeps the visual comparison running.
+Serve this folder from a checkout and open the local URL printed by the server.
 
-## How it works
+```sh
+cd media/pitches/living-bricks
+npx serve .
+```
 
-The 32 × 32 sprite is prepared from an original front frame. A neutral reconstruction is checked pixel for pixel. Both eyes are painted onto the body before a single transform moves the entire sprite. The shadow stays on the ground. A magnifier, book and pencil replace the corresponding emoji in motion. The static fallback keeps the current cues. Ordinary work and a happy result have separate triggers. No tool completion is treated as proof of success.
+For an offline copy, run `node standalone.mjs > Living-Bricks.html` here and open the resulting `Living-Bricks.html` in a browser. It embeds the portraits, scripts and audio and uses system fonts. Opening the checkout’s `index.html` directly can block pixel reads in Chromium. If you see “Proposed preview unavailable: serve this folder”, use one of the two options above.
 
-The opening timeline and local conversation rules are fixtures. User input stays in memory. This example never requests a camera or microphone, calls a provider, changes real files, or sends messages. An implementation would consume authorized nearby events and explicit moods. No inference from private conversations or unrelated tabs. A vendor experiment remains separate in [#138](https://github.com/BAWES-Universe/universe-ux/issues/138).
+1. Choose **Compare**, **Cover chat** and **Silent test**. Watch one ten-turn exchange muted. Before uncovering the conversation, mark where Brick works, answers, hits trouble or needs your OK. Replay with the transcript visible to check.
+2. Repeat in **Phone strip**. Check the Woka bot and the person with their camera off against Today. Both keep their portraits. The small Brick hops without tilt or particles.
+3. Back on desktop, type “We did it!”, “We did it! Find the brief” and “We did it! Open the locked file”. Expect a hop, then confetti, then concern. Ask to move the launch to Thursday and leave the card open, then confirm or cancel.
+4. In **Customize**, try another colour and a Woka outfit. Check the device’s reduced motion preference separately. It keeps the still picture and current cues. The product has no motion picker.
+5. Try **Voice** last. The speaking pose holds steady. A pause releases it, and **Interrupt** cuts it immediately. The recording drives no audio-level effects.
 
-**Review** whether the outcome is readable without sound, whether a long conversation gets tiring, and whether the props stay clear at small sizes. Verify reduced motion and the static Woka fallback. Approval, live event wiring, physical device tests and production performance are open.
+## What to look for
 
-Run `node verify.mjs` for deterministic dialogue and pose checks. This is an isolated pitch in the style of [#109](https://github.com/BAWES-Universe/universe-ux/pull/109). It does not alter the viewer, approved records or release settings.
+| Moment, in priority order | Proposed |
+| --- | --- |
+| Searching, reading, writing | Eyes lead the magnifier, book and pencil. The body stays grounded. |
+| Failed or unknown step, stopped reply or stream error | Concerned eyes. A failure rules out play for the rest of that reply. |
+| Waiting for approval | Eyes look up and hold until the state changes. |
+| 😕 😟 😒 😠 | A small eye change only. |
+| 🙂 or no mood | One look up on the final answer, then rest. |
+| 😏, 👋 or 😄 on a reply without work | One whole-body hop. |
+| 😄 with every step complete | One hop with confetti on desktop. The next consecutive celebration gets the hop alone. |
 
-## Credits
+The mood emoji stays beside Brick. A moving prop can replace the work emoji. The eyes are drawn into the original 32 × 32 body before it moves as one piece. The shadow stays grounded. At rest, the source pixels return exactly. A rare blink is staggered per Brick. Drawing stops between changes and pauses offscreen or when hidden.
 
-[Universe game resources](https://github.com/BAWES-Universe/workadventure-universe/tree/8b371e62131f55f06bddc27f719c90d984d73cfd/play/public/resources) supply the native Brick frames and two portraits assembled from builder layers. Branding and fonts come from Universe UX. The local synthetic voice sample was generated with Flite SLT. The silent movie is a rendered illustration of the same animation functions. All conversations, people and launch details are invented.
+## Integration
+
+A later Game PR can use the existing nearby stream. All references below are pinned to [`universe-develop` at e612c0b3](https://github.com/BAWES-Universe/workadventure-universe/commit/e612c0b38594d523eb6033849ed20595eb8a9661). This pitch changes no Game code and needs no new server field, event or model tool.
+
+- **Current gap.** [ProximityChatRoom.ts 1084–1101](https://github.com/BAWES-Universe/workadventure-universe/blob/e612c0b38594d523eb6033849ed20595eb8a9661/play/src/front/Chat/Connection/Proximity/ProximityChatRoom.ts#L1084-L1101) passes only [`workKindOf` 105–108](https://github.com/BAWES-Universe/workadventure-universe/blob/e612c0b38594d523eb6033849ed20595eb8a9661/play/src/front/Chat/Bots/BotSteps.ts#L105-L108) to `setBotWork`. [Mood arrives separately](https://github.com/BAWES-Universe/workadventure-universe/blob/e612c0b38594d523eb6033849ed20595eb8a9661/play/src/front/Chat/Connection/Proximity/ProximityChatRoom.ts#L1140-L1145). [BotFeeling 30–65](https://github.com/BAWES-Universe/workadventure-universe/blob/e612c0b38594d523eb6033849ed20595eb8a9661/play/src/front/Chat/Bots/BotMood.ts#L30-L65) keeps `work`, `mood` and `moodSeq` and drops entries without work or mood. The tile misses step states and errors.
+- **Small client change.** At that same call, retain three flags per bot for the current reply, even without a mood. From [the step states](https://github.com/BAWES-Universe/workadventure-universe/blob/e612c0b38594d523eb6033849ed20595eb8a9661/play/src/front/Chat/Bots/BotSteps.ts#L7-L48), latch `failed` on any failed or unknown step, stopped envelope or `stream.isError` ([existing stream](https://github.com/BAWES-Universe/workadventure-universe/blob/e612c0b38594d523eb6033849ed20595eb8a9661/play/src/front/Chat/Connection/Proximity/ProximityChatRoom.ts#L2132-L2146) or [first chunk](https://github.com/BAWES-Universe/workadventure-universe/blob/e612c0b38594d523eb6033849ed20595eb8a9661/play/src/front/Chat/Connection/Proximity/ProximityChatRoom.ts#L2174-L2185)). Set `waiting` while any step waits. Require a done envelope, at least one step, every step done and no failure for `allOk`. A real running step wins. The fallback “write” must never hide a failure or wait.
+- **Match the reply.** [Steps have their own ID](https://github.com/BAWES-Universe/workadventure-universe/blob/e612c0b38594d523eb6033849ed20595eb8a9661/bots/behaviors/NearbySteps.ts#L10-L31) and [text IDs can rotate](https://github.com/BAWES-Universe/workadventure-universe/blob/e612c0b38594d523eb6033849ed20595eb8a9661/bots/behaviors/BaseBehavior.ts#L1926-L1938). Track them separately within the current nearby turn. Use the [final answer or wave](https://github.com/BAWES-Universe/workadventure-universe/blob/e612c0b38594d523eb6033849ed20595eb8a9661/play/src/front/Chat/Connection/Proximity/ProximityChatRoom.ts#L2099-L2117) as a one-shot cue even when `moodSeq` did not change. If work started, wait for its terminal state before allowing play. Keep it calm if overlapping streams make the match uncertain. Discard stale updates. Clear reply flags on completion or replacement. Retain only the previous confetti decision per bot across turns and clear it on [departure](https://github.com/BAWES-Universe/workadventure-universe/blob/e612c0b38594d523eb6033849ed20595eb8a9661/play/src/front/Chat/Connection/Proximity/ProximityChatRoom.ts#L865-L868) or [room exit](https://github.com/BAWES-Universe/workadventure-universe/blob/e612c0b38594d523eb6033849ed20595eb8a9661/play/src/front/Chat/Connection/Proximity/ProximityChatRoom.ts#L2535-L2543).
+- **Render locally.** Pass the flags through `BotFeeling` to [VideoMediaBox with audio](https://github.com/BAWES-Universe/workadventure-universe/blob/e612c0b38594d523eb6033849ed20595eb8a9661/play/src/front/Components/Video/VideoMediaBox.svelte#L206-L218) and [the portrait-only branch](https://github.com/BAWES-Universe/workadventure-universe/blob/e612c0b38594d523eb6033849ed20595eb8a9661/play/src/front/Components/Video/VideoMediaBox.svelte#L281-L293). Keep [BotMoodEmoji’s labels and timing](https://github.com/BAWES-Universe/workadventure-universe/blob/e612c0b38594d523eb6033849ed20595eb8a9661/play/src/front/Components/Video/BotMoodEmoji.svelte#L12-L47). Route [`stoppedBySpeech`](https://github.com/BAWES-Universe/workadventure-universe/blob/e612c0b38594d523eb6033849ed20595eb8a9661/play/src/front/Chat/Connection/Proximity/ProximityChatRoom.ts#L2081-L2098) to the matching speaking pose immediately.
+- **Privacy.** Consume only nearby events delivered to this viewer. [The pusher restricts `onlyFor` to its recipient](https://github.com/BAWES-Universe/workadventure-universe/blob/e612c0b38594d523eb6033849ed20595eb8a9661/play/src/pusher/models/SpaceToFrontDispatcher.ts#L400-L408). Never broadcast a reaction, reuse another viewer’s state or subscribe to [direct messages](https://github.com/BAWES-Universe/workadventure-universe/blob/e612c0b38594d523eb6033849ed20595eb8a9661/play/src/front/Chat/Bots/BotMood.ts#L4-L8).
+- **Signal limits.** [`moodOf` 133–150](https://github.com/BAWES-Universe/workadventure-universe/blob/e612c0b38594d523eb6033849ed20595eb8a9661/bots/ai/EmotionParser.ts#L133-L150) reflects how the person treats Brick. 😄 can also mean joking. Completed steps alone say nothing about enthusiasm. Hidden steps cannot qualify for confetti. The demo uses local examples keyed only to the person’s message. Game should use the supplied mood directly.
+
+## Review and credits
+
+Run `node verify.mjs` here. It also builds an offline copy in memory and checks it for external dependencies. On desktop, the two consecutive happy searches should show confetti only once. Can someone distinguish a locked file from a request for approval without reading? Live event pairing, device performance and independent review remain open.
+
+All chat, permissions and outcomes are simulated in memory. No camera, microphone or provider is used. [Game resources](https://github.com/BAWES-Universe/workadventure-universe/tree/8b371e62131f55f06bddc27f719c90d984d73cfd/play/public/resources) supply Brick frames and builder layers. Branding and fonts come from Universe UX. The synthetic voice is Flite SLT.

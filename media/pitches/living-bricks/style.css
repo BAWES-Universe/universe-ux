@@ -121,18 +121,14 @@ dialog .heading h3{margin:0}
 #docBody{color:var(--purple)}
 #docText{white-space:pre-line;line-height:1.62}
 #portraitDemo{height:154px;position:relative;border-radius:14px;background:radial-gradient(ellipse closest-side at 50% 55%,#483765,#211c33 125%);margin:12px auto;display:grid;place-items:center;overflow:hidden}
-#portraitDemo canvas{height:100%;width:100%;position:absolute;inset:0}
 #look{position:absolute;bottom:5px;right:10px;font-size:.8rem;color:var(--muted)}
-#palette,#expressions{display:flex;gap:5px;width:100%;justify-content:space-between}
+#palette{display:flex;gap:5px;width:100%;justify-content:space-between}
 #palette button{width:8%;aspect-ratio:1;border-radius:50%;position:relative}
 #palette button:before{content:'';background:var(--colour);width:74%;aspect-ratio:1;border-radius:50%}
 #palette button[aria-pressed=true]{box-shadow:inset 0 0 0 2px white}
-#expressions button{font-size:1.35rem;flex:1;height:40px;background:#2d283f;border-radius:9px}
-#expressions button[aria-pressed=true]{box-shadow:inset 0 0 0 1px #ad8ae7;background:#483761}
 .switch{border-radius:18px;background:#484256;width:45px;height:26px;justify-content:flex-start;padding:3px}
 .switch:before{content:'';border-radius:50%;background:white;width:20px;height:20px}
 .switch[aria-checked=true]{background:#9369eb;justify-content:flex-end}
-#activity button{flex:1}
 @media(max-width:1000px){.wrap{width:calc(100% - 40px)}.workspace{gap:12px}.moments button{font-size:.76rem}.moments{gap:4px}.timeline,.voice{padding:9px 11px 13px}}
 @media(max-width:830px){
  .wrap{width:min(660px,calc(100% - 26px))}
@@ -170,8 +166,7 @@ dialog .heading h3{margin:0}
  .moments button{font-size:.735rem;min-height:54px}.moments{gap:4px}
  .compare .caption{font-size:.755rem}.tag{font-size:.74rem}
  #palette{gap:3px}#palette button{width:8.33%}
- #settings{padding:14px 16px}#expressions button{font-size:1.2rem}
- #activity button{padding:0 6px}
+ #settings{padding:14px 16px}
  #scenes{display:grid;grid-template-columns:repeat(2,1fr)}#scenes button{justify-content:flex-start}
  #portraitDemo{height:142px}.voice .seg button{padding:0 8px}
  .strip .chat{height:clamp(364px,calc(100svh - 333px),476px)}
@@ -196,7 +191,7 @@ dialog .heading h3{margin:0}
  .strip.compare .chat{height:clamp(310px,calc(100svh - 444px),410px)}
  .strip:not(.compare) .chat{height:clamp(342px,calc(100svh - 336px),440px)}
  #messages{scrollbar-width:none}
- .voice{order:1}.voice .heading{display:none}.voice .options{margin:0}
+ .voice{order:1}.voice .heading{margin:0}
  #suggestions{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;mask-image:linear-gradient(90deg,black 96%,transparent)}
  #suggestions button{white-space:nowrap;flex-shrink:0}
  .bar .seg button{white-space:nowrap}
@@ -205,7 +200,7 @@ dialog .heading h3{margin:0}
 @media(max-width:365px){
   .bar button{padding-inline:6px}.bar .seg button svg{display:none}
   .compare .caption{font-size:.685rem;left:6px;gap:4px}
-  #activity button{padding:0 4px}#interrupt{padding:0 6px}.voice .seg button{padding:0 6px}
+  #interrupt{padding:0 6px}.voice .seg button{padding:0 6px}
   #scenes button{font-size:.78rem;padding-left:9px}
 }
 #counter{white-space:nowrap;min-width:83px;text-align:center}
@@ -213,3 +208,98 @@ dialog .heading h3{margin:0}
 #replay[hidden]{display:inline-flex!important;visibility:hidden}
 @media(max-width:500px){#replay[hidden]{display:none!important}#counter{font-size:.76rem}}
 @media(max-width:365px){#player{gap:4px;padding-inline:8px}#counter{min-width:75px}}
+#swatch{height:128px;image-rendering:pixelated;transform:translateY(-20px)}
+#silent{color:#dacbff;border-color:#685486}
+#fallback{padding:9px 12px;background:#432d37;color:#ffdac3;text-align:center;font-size:.88rem}
+#cover{font-size:.83rem;margin-left:auto;color:var(--purple)}
+#blind{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px;flex:1;color:var(--muted)}
+#blind i{background:#342a4b;border-radius:50%;padding:16px;color:var(--purple)}
+#blind i svg{width:26px;height:26px}
+#turnNumber{font-variant-numeric:tabular-nums;font-size:.91rem}
+.covered :is(#messages,#suggestions,#composer,.tag,#demos){display:none}
+.covered .chathead #cover{visibility:hidden}
+#clear:disabled{opacity:.35;cursor:default}
+#interrupt:disabled{opacity:.55;cursor:default}
+.moments{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+.moments button{min-height:44px;gap:6px;flex-direction:row;padding:6px 3px}
+.moments small{font-size:.75rem;color:#ad9fc8;font-variant-numeric:tabular-nums}
+.moments [aria-pressed=true] small{color:#dfc9ff}
+.covered .moments span{display:none}
+.covered .moments small{font-size:.92rem}
+#stage{min-height:364px}
+.tile>img{width:var(--portrait);left:50%;top:var(--centre);transform:translate(-50%,-50%);max-width:90%}
+.cue{position:absolute;line-height:1.1;transform:translate(-50%,-50%);font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+.controls{display:flex;position:absolute;right:12px;bottom:12px;gap:6px}
+.controls figure{margin:0;background:#151223bd;border:1px solid #494059;border-radius:9px;display:flex;align-items:center;flex-direction:column;padding:0 6px 3px}
+.controls img{width:44px;height:44px;object-fit:contain;image-rendering:pixelated}
+.controls figcaption{font-size:.72rem;color:var(--muted)}
+.compare .controls figure{padding-inline:4px}.compare .controls img{height:36px;width:36px}
+#scenes button{white-space:normal}
+@media(max-width:1100px){
+ .moments small{display:none}.covered .moments small{display:inline}
+ .compare .controls{right:6px;bottom:7px;gap:3px}
+ .compare .controls img{width:30px;height:30px}
+ .compare .controls figure{padding:0 2px 3px}.compare .controls figcaption{font-size:.66rem}
+ .compare .name{left:12px;right:auto}
+}
+@media(max-width:830px){
+ #stage{min-height:0}
+ .controls{right:7px;bottom:6px}
+ .controls img{width:35px;height:35px}
+ .controls figcaption{font-size:.66rem}
+ .compare .controls img{height:26px;width:26px}
+ .compare .controls figcaption{display:none}
+ .compare .controls figure{padding:2px 3px}
+ .compare .name{font-size:.76rem}
+ #scenes{grid-template-columns:repeat(2,1fr)}
+ .moments button{min-height:41px}
+ .strip .row{width:100%}
+}
+@media(max-width:540px){
+ .bar{gap:4px}
+ .views,.seg{gap:4px}
+ .bar button{font-size:.79rem;padding-inline:8px}
+ #mode button svg,#silent svg{display:none}
+ .bar button#strip{width:33px;padding:0}
+ #mode{gap:0}
+ .moments button{font-size:.715rem}
+ .chat{height:clamp(330px,calc(100svh - 403px),445px)}
+ .compare .caption{left:10px}
+ .compare .name{left:9px}
+ .compare .controls img{width:23px;height:23px}
+ #cover{font-size:.79rem}
+}
+@media(max-width:375px){
+ .bar button{font-size:.75rem;padding-inline:6px}
+ .bar button#strip{width:28px}
+ .moments button{font-size:.68rem}
+ .views{gap:3px}
+}
+@media(max-width:345px){
+ .bar button{font-size:.71rem;padding-inline:4px}
+ .compare .controls img{width:19px;height:19px}
+ .compare .name{font-size:.7rem}
+ .chathead i{display:none}
+}
+/* Make room for a 2× native portrait and its prop in a three-person strip. */
+.strip .tile{height:92px;aspect-ratio:auto}
+.strip .row{width:100%}
+.strip .pane{padding:28px 0 4px;min-height:136px}
+@media(max-width:830px){
+ .strip #tiles{height:136px}
+ .strip.compare #tiles{height:272px}
+ .strip .pane{padding-top:29px}
+ .strip .caption,.strip .tag{top:8px}
+ .strip.compare .chat{height:clamp(298px,calc(100svh - 456px),406px)}
+}
+@media(max-width:540px){
+ #compare svg{display:none}
+ #silent{white-space:nowrap}
+ .bar .views{gap:5px}
+}
+@media(max-width:364px){
+ .bar button{padding-inline:5px}
+ .bar .views{gap:3px}
+ .strip .row{gap:4px;padding-inline:4px}
+}
+.strip .tile canvas,.tile canvas{image-rendering:pixelated}
