@@ -228,3 +228,24 @@ test('a saved GitHub read is published only for what the current board names, ev
     assert.doesNotMatch(JSON.stringify(out), /Not on this board|secret_field/);
   } finally { t.done(); }
 });
+
+test('a saved GitHub read inside the output folder is read before the folder is cleared, and a bad one changes nothing', () => {
+  const t = tempRoot();
+  try {
+    const first = join(t.dir, 'saved-read.json');
+    writeFileSync(first, JSON.stringify({ reader: 3, read_at: '2026-12-20T10:00Z', complete: true, calls: 1, errors: ['marker from the saved read'], repos: {}, prs: {} }));
+    execFileSync('node', [BUILD, '--root', t.dir, '--github', first], { encoding: 'utf8' });
+    const inside = join(t.dir, 'dist', 'data', 'status-github.json');
+    // Rebuild from the previous build's own snapshot, which sits in the folder the build clears.
+    execFileSync('node', [BUILD, '--root', t.dir, '--github', inside], { encoding: 'utf8' });
+    const out = JSON.parse(readFileSync(inside, 'utf8'));
+    assert.equal(out.read_at, '2026-12-20T10:00Z', 'the snapshot was carried into the new build');
+    assert.ok(out.errors.includes('marker from the saved read'));
+    // An unreadable saved read stops the build before anything is cleared.
+    const before = readFileSync(join(t.dir, 'dist', 'index.html'), 'utf8');
+    const r = spawnSync('node', [BUILD, '--root', t.dir, '--github', join(t.dir, 'missing.json')], { encoding: 'utf8' });
+    assert.notEqual(r.status, 0);
+    assert.match(r.stderr, /saved GitHub read could not be read/);
+    assert.equal(readFileSync(join(t.dir, 'dist', 'index.html'), 'utf8'), before, 'the previous build is untouched');
+  } finally { t.done(); }
+});

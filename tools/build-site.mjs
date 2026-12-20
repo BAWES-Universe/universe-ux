@@ -18,6 +18,12 @@ const args = process.argv.slice(2);
 const flag = (n) => { const i = args.indexOf(n); return i === -1 ? null : args[i + 1]; };
 const root = resolve(flag('--root') ?? join(HERE, '..'));
 const out = resolve(flag('--out') ?? join(root, 'dist'));
+// A saved GitHub read is read before anything is cleared: it may sit inside the output folder (a previous build's
+// data/status-github.json), which the build deletes. A file that cannot be read stops the build with nothing changed.
+let savedGithub = null;
+if (flag('--github')) {
+  try { savedGithub = JSON.parse(readFileSync(resolve(flag('--github')), 'utf8')); } catch (e) { console.error(`Not building: the saved GitHub read could not be read (${String(e?.message ?? e).slice(0, 200)}).`); process.exit(1); }
+}
 
 const { loaded, problems } = loadAndCheck(root);
 printProblems(problems.filter((p) => p.level === 'error'));
@@ -45,8 +51,8 @@ for (const [name, text] of Object.entries(files)) writeFileSync(join(out, 'data'
 // GitHub's state for the board's PRs. Never blocks the build: if it cannot be read, the page says so and shows the written states.
 let github = { read_at: null, complete: false, calls: 0, errors: ['not read in this build'], repos: {}, prs: {} };
 const board = view.loaded.board.filter((b) => b.ok);
-if (flag('--github')) {
-  github = JSON.parse(readFileSync(resolve(flag('--github')), 'utf8'));
+if (savedGithub) {
+  github = savedGithub;
 } else if (!args.includes('--no-sync') && process.env.UX_STATUS_SYNC !== 'off' && Object.keys(boardPrNumbers(board)).length) {
   try { github = await readGithubState(board); } catch (e) { github.errors = [String(e?.message ?? e).slice(0, 200)]; }
   console.log(`Status board: GitHub read ${github.complete ? 'complete' : 'INCOMPLETE'} (${github.calls} reads)${github.errors.length ? ': ' + github.errors.join('; ') : ''}`);

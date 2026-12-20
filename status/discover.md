@@ -87,6 +87,7 @@ items:
       - "H-J08"
     prs:
       - "game#2292 open (stacked on the daily publishing branch)"
+      - "game#2340 the Discover window and Share flow as drawn in H-J13 (stacked on the collections branch)"
     waiting_on: "Base PR game#2283 first; then review and his merge."
     next: "Merge after game#2283. GPT (18 Dec): check which version shows on Discover after a change or a withdrawal."
     owner: "GPT built it; Sonnet fixes review findings"
@@ -166,7 +167,7 @@ items:
     title: "Redraw the Discover pictures on this site to the agreed rules"
     asked: "The Discover pictures here (H-J03 to H-J11) are the 2 Dec drawing. The 10 Dec redraw lives only in the ux#60 and ux#61 pitches."
     asked_on: "2026-12-10"
-    state: "in review"
+    state: "merged"
     mocks:
       - "artifact:Y11qxYZU3FQqCtAdw8tsB2"
       - "H-J03"
@@ -182,14 +183,14 @@ items:
       - "ux#60"
       - "ux#108"
     prs:
-      - "game#2340 the Discover window and Share flow as drawn (H-J13), stacked on the collections branch"
+      - "ux#152 the 10 Dec Discover pictures on this site (H-J12, H-J13), merged 19 Dec"
     related:
       - "ux#167 decision 19 Dec: his yes to the five batch 1 pictures"
-      - "ux#152 mock journeys H-J12/H-J13, merged 19 Dec"
+      - "game#2340 the build of these pictures (tracked on SB-006)"
       - "ux#113 issue"
-    waiting_on: "Its base branch (the Discover collections PR) first; then review and his merge."
-    next: "After game#2340 merges: mark H-J03 to H-J11 superseded in pictures.md."
-    owner: "GPT built it; Sonnet fixes review findings"
+    waiting_on: "Nothing for the pictures. The game build is game#2340 on SB-006."
+    next: "Nothing. H-J03 to H-J11 are marked superseded by H-J13 in pictures.md."
+    owner: "Done (19 Dec)"
   - id: "SB-013"
     title: "Card pictures (covers) on Discover cards"
     asked: "Agreed design shows pictures on cards (H-J06)."

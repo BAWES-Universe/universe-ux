@@ -295,7 +295,8 @@ export function scopeToBoard(gh, board) {
     out.complete = false;
     out.errors.push(`made by an older reader: make a fresh read. ${stale.length} merged PR(s) not trusted: ${stale.join(', ')}`.slice(0, 200));
   }
-  if (missing.length && gh?.read_at) {
+  // Any read that claims to be one (a read time, or complete) is incomplete when the board names a PR it lacks.
+  if (missing.length && (gh?.read_at || gh?.complete)) {
     out.complete = false;
     out.errors.push(`not in this read (named on the board after it was made, or not found): ${missing.join(', ')}`.slice(0, 200));
   }

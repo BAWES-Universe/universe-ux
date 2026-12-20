@@ -34,12 +34,12 @@ items:
     title: "Privacy policy written from what the product really stores"
     asked: "Reserved call (legal)."
     asked_on: "2026-11-20"
-    state: "merged"
+    state: "asked"
     mocks: []
-    prs:
-      - "ux#156 the fact list: what Universe stores and what people can manage"
+    prs: []
     related:
-      - "ux#144 issue: inventory result 18 Dec (comment 7844650956); claim released"
+      - "ux#156 the fact list of what Universe stores, merged 18 Dec (docs/what-universe-stores.md); the inventory, not the policy"
+      - "ux#144 issue: inventory result 18 Dec (comment 7844650956)"
     waiting_on: "Khalid: the policy wording. The fact list is on this site (docs/what-universe-stores.md, ux#156 merged 18 Dec)."
     next: "Khalid words the policy from the fact list, keeping the October decisions (saved chats kept, no bot announcements about data handling). Retention and backups per deployment are still unknown."
     owner: "Khalid"

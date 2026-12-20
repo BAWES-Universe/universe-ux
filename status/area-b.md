@@ -76,17 +76,6 @@ items:
     waiting_on: "Builder merges develop in and fixes one red browser test; Opus read (approval = consent); his merge."
     next: "Builder refresh."
     owner: "Dev desk queue"
-  - id: "SB-030"
-    title: "Group replies never reach more people than they were made for (\"Just you\")"
-    asked: "His report 8 Dec."
-    asked_on: "2026-12-08"
-    state: "in review"
-    mocks: []
-    prs:
-      - "game#2217 open"
-    waiting_on: "Opus privacy read and CodeRabbit, then his merge."
-    next: "Reads."
-    owner: "Dev desk queue"
   - id: "SB-031"
     title: "Reply cards (a Brick's shortlist as cards)"
     asked: "\"sure let's build\" (7 Dec, 3:47 AM Kuwait)."

@@ -282,6 +282,15 @@ test('a saved read from an older reader never vouches for what it could not tell
   assert.equal(fresh.complete, true);
 });
 
+test('a saved read without a read time still counts PRs it lacks as missing', () => {
+  const board = [{ id: 's', items: [row({ state: 'in review', prs: ['game#1'] })] }];
+  const out = scopeToBoard({ reader: READER, complete: true, calls: 0, errors: [], repos: {}, prs: {} }, board);
+  assert.equal(out.complete, false);
+  assert.match(out.errors.join(' '), /not in this read.*game#1/);
+  const notRead = scopeToBoard({ read_at: null, complete: false, calls: 0, errors: ['not read in this build'], repos: {}, prs: {} }, board);
+  assert.deepEqual(notRead.errors, ['not read in this build'], 'a build that did not read GitHub says only that');
+});
+
 test('the drift report never claims agreement for a board that fails its checks', () => {
   const board = [{ id: 's', items: [row()] }];
   const gh = { read_at: '2026-12-18T10:00Z', complete: true, calls: 1, errors: [], repos: {}, prs: {} };
