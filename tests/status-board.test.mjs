@@ -7,6 +7,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 import { loadAndCheck } from '../tools/lib/problems.mjs';
+import { baseKind } from '../site/status-lib.mjs';
 import { parsePrRef, parseMockRef, prBoardState, prTracking, autoState, effectiveState, looksLost, isUnclaimed, gatherMocks, countStates } from '../site/status-lib.mjs';
 import { checkNumbering } from '../tools/lib/rules.mjs';
 import { readGithubState, boardPrNumbers, driftRows, driftReport, scopeToBoard, READER } from '../tools/lib/status-github.mjs';
@@ -180,7 +181,7 @@ test('the GitHub reader lists PRs, maps merges to the first version tag, and rep
   };
   const out = await readTagged(board, { fetchImpl, now: new Date('2026-12-18T13:00:00Z') });
   assert.equal(out.read_at, '2026-12-18T13:00Z');
-  assert.deepEqual(out.prs['orbit#5'], { state: 'merged', merged_at: '2026-12-11T00:00:00Z', base: null, head: null, release: 'v0.5.8' });
+  assert.deepEqual(out.prs['orbit#5'], { state: 'merged', merged_at: '2026-12-11T00:00:00Z', target: null, head: null, release: 'v0.5.8' });
   assert.equal(out.prs['orbit#6'].state, 'draft');
   assert.equal(out.prs['orbit#6'].head, 'abcdef1', 'the live head of an open PR is shown');
   assert.equal(out.prs['orbit#5'].head, null);
@@ -655,15 +656,29 @@ test('the published read names a branch only by its kind, and no diagnostic carr
     return reply({}, 500); // every compare fails
   };
   const out = await readTagged(board, { fetchImpl });
-  assert.equal(out.prs['game#2'].base, 'side');
-  assert.equal(out.prs['game#3'].base, 'integration');
+  assert.equal(out.prs['game#2'].target, 'side');
+  assert.equal(out.prs['game#3'].target, 'integration');
+  assert.ok(!('base' in out.prs['game#2']));
   assert.ok(!JSON.stringify(out).includes('text chosen upstream'), 'the raw branch name is not kept');
   assert.ok(!out.errors.join('\n').includes(merge), 'a failed ancestry read names no commit');
   assert.match(out.errors.join('\n'), /compare \(an ancestry check\)/);
   // A saved read from before (raw name, a commit id in a diagnostic) is cleaned the same way when published.
   const saved = { reader: READER, read_at: '2026-12-20T10:00Z', complete: false, calls: 1, errors: [`GitHub answered 500 for /repos/BAWES-Universe/workadventure-universe/compare/${merge}...universe-develop`], repos: {}, prs: { 'game#2': { state: 'merged', base: 'text chosen upstream', release: null }, 'game#3': { state: 'open', base: 'universe-develop' } } };
   const pub = scopeToBoard(saved, board);
-  assert.equal(pub.prs['game#2'].base, 'side');
+  assert.equal(pub.prs['game#2'].target, 'side');
+  assert.ok(!('base' in pub.prs['game#2']), 'an older read\'s raw name is not published');
   assert.ok(!JSON.stringify(pub).includes('text chosen upstream') && !JSON.stringify(pub).includes(merge));
   assert.equal(prBoardState(pub.prs['game#2'], 'game'), undefined, 'a side-branch merge with no ancestry read is never guessed');
+});
+
+test('a side branch that happens to be called "integration" or "production" is still a side branch', () => {
+  assert.equal(baseKind('integration', 'game'), 'side');
+  assert.equal(baseKind('production', 'orbit'), 'side');
+  assert.equal(baseKind('universe-develop', 'game'), 'integration');
+  const raw = { state: 'merged', base: 'integration', on_integration: false, release: null };
+  assert.equal(prBoardState(raw, 'game'), 'building', 'merged into that side branch only: building, not merged');
+  assert.equal(prBoardState({ state: 'merged', target: 'side', on_integration: false, release: null }, 'game'), 'building');
+  assert.equal(prBoardState({ state: 'merged', target: 'integration', release: null }, 'game'), 'merged');
+  const pub = scopeToBoard({ reader: READER, read_at: '2026-12-20T10:00Z', complete: true, calls: 1, errors: [], repos: {}, prs: { 'game#1': raw } }, [{ items: [row({ prs: ['game#1'] })] }]);
+  assert.equal(pub.prs['game#1'].target, 'side', 'a saved raw name is mapped by comparison with the real branches only');
 });

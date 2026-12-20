@@ -4,7 +4,7 @@
 // an hour, which this stays under for a board of this size. Nothing is written to GitHub. Never throws: a failed read is
 // listed under `errors` and the board shows the hand-written state for those rows.
 
-import { REPOS, parsePrRef, baseKind } from '../../site/status-lib.mjs';
+import { REPOS, parsePrRef, baseKind, targetOf } from '../../site/status-lib.mjs';
 
 const API = 'https://api.github.com';
 /**
@@ -247,7 +247,7 @@ export async function readGithubState(board, opts = {}) {
         merged_at: pr.merged_at ?? null,
         // The branch it targets: a PR merged into a side branch has not reached the integration branch yet.
         // Only the kind of branch ('integration', 'production', 'side'), never its name: names are chosen upstream.
-        base: baseKind(String(pr.base?.ref ?? '').slice(0, 100), repo),
+        target: baseKind(pr.base?.ref, repo),
         // The live head of an open or draft PR, so evidence can be compared with the revision it covered.
         head: state === 'open' || state === 'draft' ? String(pr.head?.sha ?? '').slice(0, 7) || null : null,
         release: state === 'merged' && repo !== 'ux' ? releaseLabel(release.get(pr.merge_commit_sha), firstProven) : null,
@@ -282,7 +282,7 @@ function releaseLabel(tag, firstProven) {
   return firstProven || tag.endsWith(' or earlier') ? tag : `${tag} or earlier`;
 }
 
-const PR_FIELDS = ['state', 'issue_state', 'merged_at', 'base', 'on_integration', 'head', 'release', 'release_unknown'];
+const PR_FIELDS = ['state', 'issue_state', 'merged_at', 'target', 'on_integration', 'head', 'release', 'release_unknown'];
 
 /**
  * A GitHub read cut down to what the current board names, field by field, before it is published or trusted.
@@ -313,7 +313,8 @@ export function scopeToBoard(gh, board) {
       const e = gh?.prs?.[key];
       if (!e || typeof e !== 'object' || Array.isArray(e)) { missing.push(key); continue; }
       const entry = Object.fromEntries(PR_FIELDS.filter((f) => f in e).map((f) => [f, e[f]]));
-      if ('base' in entry) entry.base = baseKind(typeof entry.base === 'string' ? entry.base : null, repo); // never a raw name
+      // The kind of branch only: a stored kind is kept, an older read's raw name is mapped, and the name never leaves.
+      if ('target' in e || 'base' in e) entry.target = targetOf(e, repo);
       if (!current && entry.state === 'merged') { entry.release = null; entry.release_unknown = true; stale.push(key); }
       out.prs[key] = entry;
     }
