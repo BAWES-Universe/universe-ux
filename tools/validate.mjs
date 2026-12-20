@@ -3,7 +3,7 @@
 // Usage: node tools/validate.mjs [--root <dir>] [--strict] [--base <dir>]   (--strict also fails on warnings)
 // --base <dir>: a checkout of the pull request's base; status row numbers are checked against it (checkNumbering).
 import { resolve } from 'node:path';
-import { existsSync, statSync } from 'node:fs';
+import { existsSync, statSync, realpathSync } from 'node:fs';
 import { loadAndCheck, printProblems } from './lib/problems.mjs';
 import { loadAll } from './lib/load.mjs';
 import { checkNumbering, checkWatermark, issuedInHistory } from './lib/rules.mjs';
@@ -32,13 +32,14 @@ if (args.includes('--base')) {
     for (const p of bad) problems.push({ ...p, file: `base:${p.file}`, message: `${p.message} (in the base, so row numbers could not be compared)` });
     if (!bad.length) {
       // The base's history (CI checks it out in full) holds every number ever issued there: it is the bound a broken
-      // watermark cannot give. A broken base watermark is only accepted when that history was read.
+      // watermark cannot give, and it is read on every comparison.
       const history = readHistory(baseRoot);
       const broken = checkWatermark(base.board ?? []);
       for (const p of broken) problems.push({ ...p, level: 'warning', file: `base:${p.file}`, message: `${p.message} (in the base: row numbers are compared against the highest number it shows or its history holds)` });
-      const hasBoard = (base.board ?? []).some((sec) => sec.ok);
-      if (history.error && hasBoard) {
-        problems.push({ level: broken.length ? 'error' : 'warning', file: 'base:status/', path: 'history', message: `the base's history could not be read (${history.error})${broken.length ? ', and its next_id is broken, so the last issued number is not known' : ''}` });
+      // Without the history the comparison is blind: a board (or its next_id) that a broken change took away looks the
+      // same as one that never existed. So an unreadable history always stops the check, whatever the base shows.
+      if (history.error) {
+        problems.push({ level: 'error', file: 'base:status/', path: 'history', message: `the base's history could not be read (${history.error}), so the last issued row number is not known` });
       }
       problems.push(...checkNumbering(base.board ?? [], loaded.board ?? [], { issued: history.issued ?? 0 }));
     }
@@ -47,6 +48,9 @@ if (args.includes('--base')) {
 /** The bound read from the base checkout's own git history of status/ (README excluded), or why it could not be read. */
 function readHistory(dir) {
   const git = (...a) => spawnSync('git', ['-C', dir, ...a], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+  // The base must be a checkout of its own: git would otherwise find a parent checkout and read the wrong history.
+  const top = git('rev-parse', '--show-toplevel');
+  if (top.status !== 0 || realpathSync(top.stdout.trim()) !== realpathSync(dir)) return { error: 'not a git checkout' };
   const shallow = git('rev-parse', '--is-shallow-repository');
   if (shallow.status !== 0) return { error: 'not a git checkout' };
   if (shallow.stdout.trim() === 'true') return { error: 'the checkout is shallow; fetch its full history' };

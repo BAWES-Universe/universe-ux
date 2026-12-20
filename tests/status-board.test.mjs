@@ -30,6 +30,12 @@ const withShas = (f) => {
 const readTagged = (board, opts) => readGithubState(board, { ...opts, fetchImpl: withShas(opts.fetchImpl) });
 const errorsOf = (dir) => loadAndCheck(dir).problems.filter((p) => p.level === 'error').map((p) => `${p.file} ${p.path}: ${p.message}`);
 const row = (extra = {}) => ({ id: 'SB-001', title: 'T', asked: 'A', asked_on: '2026-12-01', state: 'asked', waiting_on: 'W', next: 'N', owner: 'none', ...extra });
+// A base checkout with real git history, as CI has it (fetch-depth 0): each call commits the base as it stands.
+const gitBase = (dir) => {
+  const git = (...a) => { const r = spawnSync('git', ['-C', dir, '-c', 'user.name=t', '-c', 'user.email=t@example.invalid', '-c', 'commit.gpgsign=false', ...a], { encoding: 'utf8' }); assert.equal(r.status, 0, r.stderr); return r; };
+  git('init', '-q');
+  return (msg) => { git('add', '-A'); git('commit', '-q', '--allow-empty', '-m', msg); };
+};
 const section = (items, extra = 'next_id: "SB-900"\n') => `---\nid: "test"\ntitle: "Test"\norder: 1\nread_at: "2026-12-18T12:00Z"\n${extra}items:\n${items.map((i) => [
   `  - id: "${i.id}"`, `    title: "${i.title}"`, `    asked: "${i.asked}"`, `    asked_on: "${i.asked_on}"`, `    state: "${i.state}"`,
   `    mocks: [${(i.mocks ?? []).map((m) => `"${m}"`).join(', ')}]`, `    prs: [${(i.prs ?? []).map((m) => `"${m}"`).join(', ')}]`,
@@ -617,7 +623,9 @@ test('row numbers are checked against the base: next_id never goes down, and a n
 test('validate --base reads the base checkout and fails on a reused number', () => {
   const head = tempRoot(); const base = tempRoot();
   try {
+    const commit = gitBase(base.dir);
     put(base.dir, 'status/test.md', section([row({ id: 'SB-001' })], 'next_id: "SB-003"\n'));
+    commit('base');
     put(head.dir, 'status/test.md', section([row({ id: 'SB-001' }), row({ id: 'SB-002' })], 'next_id: "SB-003"\n'));
     const cli = fileURLToPath(new URL('../tools/validate.mjs', import.meta.url));
     const r = spawnSync('node', [cli, '--root', head.dir, '--base', base.dir], { encoding: 'utf8' });
@@ -632,12 +640,31 @@ test('validate --base refuses a missing base and a base whose board fails its ch
   try {
     put(head.dir, 'status/test.md', section([row({ id: 'SB-001' })], 'next_id: "SB-003"\n'));
     const cli = fileURLToPath(new URL('../tools/validate.mjs', import.meta.url));
-    const run = (b) => spawnSync('node', [cli, '--root', head.dir, '--base', b], { encoding: 'utf8' });
+    const run = (b) => spawnSync('node', [cli, '--root', head.dir, '--base', b], { encoding: 'utf8', env: { ...process.env, GITHUB_ACTIONS: '' } });
     const missing = run(join(base.dir, 'nowhere'));
     assert.equal(missing.status, 1);
     assert.match(missing.stdout + missing.stderr, /base checkout does not exist/);
-    assert.equal(run(base.dir).status, 0, 'a base from before the board sets no limit');
+    // No board and no history: a board that a broken change took away looks the same, so it is refused.
+    const blind = run(base.dir);
+    assert.equal(blind.status, 1);
+    assert.match(blind.stdout, /history could not be read \(not a git checkout\)/);
+    // A folder inside some other checkout is not a base checkout either: git must not read the parent's history.
+    const outer = gitBase(base.dir);
+    outer('outer');
+    put(base.dir, 'inner/keep.txt', 'x');
+    const nested = run(join(base.dir, 'inner'));
+    assert.equal(nested.status, 1);
+    assert.match(nested.stdout, /history could not be read \(not a git checkout\)/);
+    rmSync(join(base.dir, 'inner'), { recursive: true, force: true });
+    assert.equal(run(base.dir).status, 0, 'a base from before the board, with its history read, sets no limit');
+    // A board that was there and was taken away entirely: its history still holds the numbers.
+    put(base.dir, 'status/test.md', section([row({ id: 'SB-001' }), row({ id: 'SB-005' })], 'next_id: "SB-006"\n'));
+    outer('board');
+    rmSync(join(base.dir, 'status'), { recursive: true, force: true });
+    outer('board removed');
+    assert.match(run(base.dir).stdout, /went down from SB-006 to SB-003/, 'the removed board still sets the limit');
     put(base.dir, 'status/test.md', section([row({ id: 'SB-001', state: 'shipped' })], 'next_id: "SB-003"\n'));
+    outer('broken file');
     const broken = run(base.dir);
     assert.equal(broken.status, 1);
     assert.match(broken.stdout + broken.stderr, /base:status\/test\.md.*in the base, so row numbers could not be compared/);
@@ -713,13 +740,6 @@ test('a merged PR whose target is not one of the three kinds is never called mer
   assert.equal(prBoardState({ state: 'merged', release: null }, 'game'), undefined, 'no target and no branch name');
 });
 
-// A base checkout with real git history, as CI has it (fetch-depth 0): each call commits the base as it stands.
-const gitBase = (dir) => {
-  const git = (...a) => { const r = spawnSync('git', ['-C', dir, '-c', 'user.name=t', '-c', 'user.email=t@example.invalid', '-c', 'commit.gpgsign=false', ...a], { encoding: 'utf8' }); assert.equal(r.status, 0, r.stderr); return r; };
-  git('init', '-q');
-  return (msg) => { git('add', '-A'); git('commit', '-q', '--allow-empty', '-m', msg); };
-};
-
 test('a base with a broken watermark: warned, compared against the highest number it shows, and a repair goes through', () => {
   const head = tempRoot(); const base = tempRoot();
   try {
@@ -778,7 +798,7 @@ test('a base whose next_id and highest rows were taken away: its history still h
     rmSync(join(base.dir, '.git'), { recursive: true, force: true });
     const blind = run();
     assert.equal(blind.status, 1);
-    assert.match(blind.stdout, /history could not be read \(not a git checkout\), and its next_id is broken/);
+    assert.match(blind.stdout, /history could not be read \(not a git checkout\), so the last issued row number is not known/);
   } finally { head.done(); base.done(); }
 });
 
