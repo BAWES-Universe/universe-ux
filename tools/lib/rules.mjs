@@ -168,7 +168,10 @@ export function checkBoard(board, byId) {
   const holders = board.filter((sec) => sec.ok && sec.data.next_id);
   const rowsAll = board.filter((sec) => sec.ok).flatMap((sec) => (sec.data.items ?? []).map((it) => [sec.file, it.id]));
   for (const extra of holders.slice(1)) out.push(err(extra.file, 'next_id', `only one section holds next_id (also in ${holders[0].file})`));
-  if (rowsAll.length && !holders.length) out.push(err(rowsAll[0][0], 'next_id', 'no board section holds next_id, the number the next new row takes'));
+  // A section that can hold rows (an `items` list, even an empty one) needs the watermark, so removing the last row
+  // cannot remove it too.
+  const rowSections = board.filter((sec) => sec.ok && Array.isArray(sec.data.items));
+  if (rowSections.length && !holders.length) out.push(err(rowSections[0].file, 'next_id', 'no board section holds next_id, the number the next new row takes (it stays even when no row is left)'));
   const watermark = holders.length ? Number(holders[0].data.next_id.slice(3)) : Infinity;
   for (const [f, id] of rowsAll) if (Number(String(id).slice(3)) >= watermark) out.push(err(f, 'id', `${id} is not below next_id (${holders[0].data.next_id}): a new row takes next_id, then raise next_id by one in the same change`));
   for (const sec of board) {
@@ -218,6 +221,8 @@ export function checkNumbering(baseBoard, headBoard) {
   const baseNext = nextOf(baseBoard)?.n ?? Math.max(...base.map((r) => r.n)) + 1;
   const headNext = nextOf(headBoard);
   const sb = (n) => `SB-${String(n).padStart(3, '0')}`;
+  // Taking off the last row, or the whole board, never takes the watermark with it: next_id stays.
+  if (!headNext) out.push(err(headBoard.find((x) => x.ok)?.file ?? 'status/', 'next_id', `was removed; it stays (at ${sb(baseNext)} or higher) even when no row is left, so retired numbers are never free again`));
   if (headNext && headNext.n < baseNext) out.push(err(headNext.file, 'next_id', `went down from ${sb(baseNext)} to ${sb(headNext.n)}: next_id only goes up, also when a row is taken off`));
   const before = new Set(base.map((r) => r.id));
   for (const r of rows(headBoard)) {

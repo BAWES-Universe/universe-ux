@@ -537,6 +537,8 @@ test('row numbers come from one next_id watermark, and no row sits at or above i
     assert.match(errorsOf(t.dir).join('\n'), /SB-005 is not below next_id/, 'a new row must raise next_id in the same change');
     put(t.dir, 'status/test.md', section([row({ id: 'SB-004' })], ''));
     assert.match(errorsOf(t.dir).join('\n'), /no board section holds next_id/);
+    put(t.dir, 'status/test.md', '---\nid: "test"\ntitle: "Test"\norder: 1\nitems: []\n---\n');
+    assert.match(errorsOf(t.dir).join('\n'), /no board section holds next_id/, 'a section emptied of rows still needs it');
     put(t.dir, 'status/test.md', section([row({ id: 'SB-004' })]));
     put(t.dir, 'status/other.md', section([row({ id: 'SB-002' })]).replace('id: "test"', 'id: "other"'));
     assert.match(errorsOf(t.dir).join('\n'), /only one section holds next_id/);
@@ -604,6 +606,9 @@ test('row numbers are checked against the base: next_id never goes down, and a n
   assert.match(checkNumbering(base, [sec([row({ id: 'SB-001' }), row({ id: 'SB-003' }), row({ id: 'SB-004' })], 'SB-005')]).map((p) => p.message).join('\n'), /SB-004 is new in this change but below the base's next_id/, 'a gap number below the watermark is refused');
   assert.match(checkNumbering(base, [sec([row({ id: 'SB-001' }), row({ id: 'SB-002' })], 'SB-005')]).map((p) => p.message).join('\n'), /SB-002 is new/);
   assert.deepEqual(checkNumbering([], [sec([row({ id: 'SB-001' })], 'SB-002')]), [], 'a base with no board yet sets no limit');
+  assert.match(checkNumbering(base, [sec([], null)]).map((p) => p.message).join('\n'), /next_id was removed|was removed/, 'removing every row does not remove the watermark');
+  assert.match(checkNumbering(base, []).map((p) => p.message).join('\n'), /was removed/, 'nor does removing the whole board');
+  assert.deepEqual(checkNumbering(base, [sec([], 'SB-005')]), [], 'no rows left, watermark kept: fine');
   assert.match(checkNumbering([sec([row({ id: 'SB-004' })])], [sec([row({ id: 'SB-002' })], 'SB-009')]).map((p) => p.message).join('\n'), /SB-002 is new.*SB-005/, 'an older base without next_id: one past its highest row');
 });
 
