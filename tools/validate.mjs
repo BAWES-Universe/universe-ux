@@ -3,11 +3,11 @@
 // Usage: node tools/validate.mjs [--root <dir>] [--strict] [--base <dir>]   (--strict also fails on warnings)
 // --base <dir>: a checkout of the pull request's base; status row numbers are checked against it and its history, and
 // the commits the checked-out head brings in are read too (checkNumbering).
-import { resolve } from 'node:path';
-import { existsSync, statSync, realpathSync } from 'node:fs';
+import { resolve, join } from 'node:path';
+import { existsSync, statSync, realpathSync, readFileSync } from 'node:fs';
 import { loadAndCheck, printProblems } from './lib/problems.mjs';
 import { loadAll } from './lib/load.mjs';
-import { checkNumbering, checkWatermark, issuedInFiles } from './lib/rules.mjs';
+import { checkNumbering, checkWatermark, issuedInFiles, boardNamedIn } from './lib/rules.mjs';
 import { spawnSync } from 'node:child_process';
 
 const args = process.argv.slice(2);
@@ -17,25 +17,45 @@ const strict = args.includes('--strict');
 
 const { loaded, problems } = loadAndCheck(root);
 if (args.includes('--base')) {
-  // The base must be readable: a missing checkout, or a base status file that fails its own checks, would otherwise
-  // drop the comparison silently. A base without status/ (from before the board) is fine: it sets no limit.
+  // The base must exist: a missing checkout would otherwise drop the comparison silently. A base without status/ (from
+  // before the board) is fine: it sets no limit, and its history still bounds every number it ever held.
   const baseRoot = flag('--base') ? resolve(flag('--base')) : null;
   if (!baseRoot || !existsSync(baseRoot) || !statSync(baseRoot).isDirectory()) {
     problems.push({ level: 'error', file: String(flag('--base') ?? '--base'), path: 'base', message: 'the base checkout does not exist, so row numbers could not be compared' });
   } else {
     const base = loadAll(baseRoot);
-    // Its status files must load: rows in a file that does not load cannot be counted, so the comparison stops there.
-    // A base with no board yet sets no limit. Only the watermark rules are applied to the base (never the other board
-    // rules, so a change that tightens one is not failed by the old board it replaces). A broken watermark on the base
-    // is reported as a warning, not a stop: checkNumbering then compares against the HIGHEST number the base shows (any
-    // next_id, any row + 1), which refuses every lowering and still lets a repair that sets one correct next_id through.
-    const bad = (base.problems ?? []).filter((p) => p.level === 'error' && String(p.file).startsWith('status/'));
-    for (const p of bad) problems.push({ ...p, file: `base:${p.file}`, message: `${p.message} (in the base, so row numbers could not be compared)` });
-    if (!bad.length) {
+    // A base status file that fails its checks (it does not parse, or breaks the schema, a next_id like "SB-14"
+    // included) is still counted: its rows and next_id are read from the file as the history read reads every version
+    // (boardNamedIn), and the base's history bounds every number it ever held. Its problems are shown as warnings, so a
+    // repair of a broken main goes through, and the push that lands the repair is checked the same way. Only a file
+    // that cannot be read at all stops the comparison. A base with no board yet sets no limit. Only the watermark rules
+    // are applied to the base (never the other board rules, so a change that tightens one is not failed by the old
+    // board it replaces). A broken watermark on the base is a warning too: checkNumbering then compares against the
+    // HIGHEST number the base shows (any next_id, any row + 1) or its history holds, which refuses every lowering and
+    // still lets a repair that sets one correct next_id through.
+    const badFiles = [...new Set((base.problems ?? []).filter((p) => p.level === 'error' && /^status\/[^/]+\.md$/.test(String(p.file))).map((p) => String(p.file)))];
+    const recovered = [];
+    let unreadable = false;
+    for (const file of badFiles) {
+      let text;
+      try { text = readFileSync(join(baseRoot, file), 'utf8'); } catch (e) {
+        unreadable = true;
+        problems.push({ level: 'error', file: `base:${file}`, path: '', message: `cannot be read (${e.code ?? e.message}), so row numbers could not be compared` });
+        continue;
+      }
+      for (const p of base.problems.filter((x) => x.file === file)) {
+        problems.push({ ...p, level: 'warning', file: `base:${p.file}`, message: `${p.message} (in the base: its rows and next_id are read from the file line by line and compared with its history)` });
+      }
+      const named = boardNamedIn(text);
+      const nexts = named.nexts.map((v) => Number(v.slice(3)));
+      recovered.push({ ok: true, file, data: { ...(nexts.length ? { next_id: `SB-${String(Math.max(...nexts)).padStart(3, '0')}` } : {}), items: named.items } });
+    }
+    if (!unreadable) {
+      const baseBoard = [...(base.board ?? []).filter((x) => x.ok && !badFiles.includes(x.file)), ...recovered];
       // The base's history (CI checks it out in full) holds every number ever issued there: it is the bound a broken
       // watermark cannot give, and it is read on every comparison.
       const history = readHistory(baseRoot);
-      const broken = checkWatermark(base.board ?? []);
+      const broken = checkWatermark(baseBoard);
       for (const p of broken) problems.push({ ...p, level: 'warning', file: `base:${p.file}`, message: `${p.message} (in the base: row numbers are compared against the highest number it shows or its history holds)` });
       // Without the history the comparison is blind: a board (or its next_id) that a broken change took away looks the
       // same as one that never existed. So an unreadable history always stops the check, whatever the base shows.
@@ -48,7 +68,7 @@ if (args.includes('--base')) {
       if (admitted.error) {
         problems.push({ level: 'error', file: 'status/', path: 'history', message: `the commits this change brings in could not be read (${admitted.error}), so the numbers they would issue are not known` });
       }
-      problems.push(...checkNumbering(base.board ?? [], loaded.board ?? [], { issued: history.issued ?? 0, admitted: admitted.issued ?? 0 }));
+      problems.push(...checkNumbering(baseBoard, loaded.board ?? [], { issued: history.issued ?? 0, admitted: admitted.issued ?? 0 }));
     }
   }
 }

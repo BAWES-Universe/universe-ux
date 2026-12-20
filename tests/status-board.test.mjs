@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { tempRoot, put } from './helpers.mjs';
 import { spawnSync } from 'node:child_process';
-import { writeFileSync, rmSync } from 'node:fs';
+import { writeFileSync, rmSync, symlinkSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
@@ -732,11 +732,30 @@ test('validate --base refuses a missing base and a base whose board fails its ch
     rmSync(join(base.dir, 'status'), { recursive: true, force: true });
     outer('board removed');
     assert.match(run(base.dir).stdout, /went down from SB-006 to SB-003/, 'the removed board still sets the limit');
+    // A base file that fails its checks is still counted (read as the history read reads it), and shown as a warning,
+    // so the repair of a broken main goes through; only a file that cannot be read stops the comparison.
     put(base.dir, 'status/test.md', section([row({ id: 'SB-001', state: 'shipped' })], 'next_id: "SB-003"\n'));
-    outer('broken file');
+    outer('schema-broken file');
     const broken = run(base.dir);
-    assert.equal(broken.status, 1);
-    assert.match(broken.stdout + broken.stderr, /base:status\/test\.md.*in the base, so row numbers could not be compared/);
+    assert.equal(broken.status, 1, 'next_id SB-003 is still below the SB-006 history holds');
+    assert.match(broken.stdout, /warning base:status\/test\.md.*in the base: its rows and next_id are read from the file/);
+    assert.match(broken.stdout, /went down from SB-006 to SB-003/);
+    put(head.dir, 'status/test.md', section([row({ id: 'SB-001' })], 'next_id: "SB-006"\n'));
+    assert.equal(run(base.dir).status, 0, 'a repair at the bound passes');
+    put(base.dir, 'status/test.md', section([row({ id: 'SB-001' })], 'next_id: "SB-14"\n'));
+    outer('next_id not of the SB-NNN form');
+    const badNext = run(base.dir);
+    assert.equal(badNext.status, 0, badNext.stdout);
+    assert.match(badNext.stdout, /warning base:status\/test\.md/);
+    put(base.dir, 'status/test.md', '---\nid: "test"\nnext_id: "SB-007"\nitems:\n  - id: "SB-001"\n    title: [unclosed\n---\n');
+    outer('unparseable file');
+    assert.match(run(base.dir).stdout, /went down from SB-007 to SB-006/, "an unparseable base file's next_id is read line by line");
+    put(head.dir, 'status/test.md', section([row({ id: 'SB-001' })], 'next_id: "SB-007"\n'));
+    assert.equal(run(base.dir).status, 0, 'its row SB-001 is recovered, so keeping it is not a new row');
+    symlinkSync(join(base.dir, 'nowhere.md'), join(base.dir, 'status', 'gone.md'));
+    const gone = run(base.dir);
+    assert.equal(gone.status, 1);
+    assert.match(gone.stdout, /base:status\/gone\.md.*cannot be read \(ENOENT\), so row numbers could not be compared/);
   } finally { head.done(); base.done(); }
 });
 
@@ -901,6 +920,8 @@ test('a version whose front matter does not parse: only real next_id and items[]
   const indented = '---\n  id: test\n  next_id: "SB-140"\n  items:\n    - id: "SB-139"\n      notes: |\n        id: "SB-990"\n  bad: [unclosed\n---\n';
   assert.throws(() => parseFrontMatter(indented));
   assert.equal(issuedInFiles([indented]), 140, 'an indented root mapping (the loader accepts one) is read at its own column');
+  assert.equal(broken('next_id: "SB-010"\nitems:\n  - {id: "SB-050", notes: {id: "SB-990"}}\nbad: [unclosed'), 51, 'a flow-style entry counts its own id, not a nested one');
+  assert.equal(broken('next_id: "SB-010"\nitems: [{id: "SB-060"}, {title: "x, y", id: SB-061}, "SB-995"]\nbad: [unclosed'), 62, 'a one-line flow list of entries counts each entry id, never a plain string');
   assert.equal(issuedInFiles([indented.replace('  next_id: "SB-140"', '  next_id: "SB-140"\n  other:\n    next_id: "SB-995"')]), 140, 'a next_id under another root key is still not counted');
   assert.equal(broken('next_id: "SB-010"\nitems:\n  -\n    - id: "SB-998"\nbad: [unclosed'), 10, 'a bare dash whose entry is a list holds no row');
   assert.equal(broken('items:\n  - # first\n    title: "T"\n    id: "SB-040"\n    more:\n      id: "SB-997"\n  -\n    id: "SB-041"\nbad: [unclosed'), 42, 'ids of entries opened by a bare dash count at the entry field column');

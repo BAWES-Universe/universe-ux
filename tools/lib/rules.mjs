@@ -258,7 +258,7 @@ export function checkNumbering(baseBoard, headBoard, { issued = 0, admitted = 0 
   for (const s of headBoard.filter((x) => x.ok)) {
     for (const [i, it] of (s.data.items ?? []).entries()) {
       const old = was.get(it.id);
-      if (!old) continue;
+      if (!old || old.asked === undefined || old.asked_on === undefined) continue; // a row recovered by id alone
       const askChanged = old.asked !== it.asked;
       const dayChanged = old.asked_on !== it.asked_on;
       if (askChanged && dayChanged) out.push(err(s.file, `items[${i}].id`, `${it.id} now holds a different ask (both asked and asked_on changed): a number stays with the ask it was issued for, so give the new ask ${sb(baseNext)} or later and keep or retire this one`));
@@ -276,23 +276,36 @@ export function checkNumbering(baseBoard, headBoard, { issued = 0, admitted = 0 
  * hide a number and text inside a value cannot invent one. 0 when none is named.
  */
 export function issuedInFiles(texts) {
-  const SB = /^SB-(\d{3})$/;
   let bound = 0;
-  const take = (v, plus) => { const m = SB.exec(typeof v === 'string' ? v : ''); if (m) bound = Math.max(bound, Number(m[1]) + plus); };
   for (const text of texts) {
-    const t = String(text).replace(/^\ufeff/, '');
-    const block = /^---[ \t]*\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n|$)/.exec(t);
-    if (!block) continue;
-    let data = null;
-    try { data = parseFrontMatter(t).data; } catch { data = null; }
-    if (data) {
-      take(data.next_id, 0);
-      for (const it of Array.isArray(data.items) ? data.items : []) take(it && typeof it === 'object' ? it.id : null, 1);
-      continue;
-    }
-    scanBrokenFrontMatter(block[1], take);
+    const { nexts, items } = boardNamedIn(text);
+    for (const v of nexts) bound = Math.max(bound, Number(v.slice(3)));
+    for (const it of items) bound = Math.max(bound, Number(it.id.slice(3)) + 1);
   }
   return bound;
+}
+
+/**
+ * What one version of a board file names, read as issuedInFiles reads it: `nexts` (every next_id of the SB-NNN form)
+ * and `items` (each row whose id has that form: the parsed row, or `{ id }` when the front matter does not parse and
+ * the line-by-line read found it). Also how a base file that fails its checks is still counted (validate --base).
+ */
+export function boardNamedIn(text) {
+  const SB = /^SB-\d{3}$/;
+  const out = { nexts: [], items: [], parsed: false };
+  const t = String(text).replace(/^\ufeff/, '');
+  const block = /^---[ \t]*\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n|$)/.exec(t);
+  if (!block) return out;
+  let data = null;
+  try { data = parseFrontMatter(t).data; } catch { data = null; }
+  if (data && typeof data === 'object') {
+    out.parsed = true;
+    if (typeof data.next_id === 'string' && SB.test(data.next_id)) out.nexts.push(data.next_id);
+    for (const it of Array.isArray(data.items) ? data.items : []) if (it && typeof it === 'object' && typeof it.id === 'string' && SB.test(it.id)) out.items.push(it);
+    return out;
+  }
+  scanBrokenFrontMatter(block[1], (v, plus) => { if (plus) out.items.push({ id: v }); else out.nexts.push(v); });
+  return out;
 }
 
 /**
@@ -311,6 +324,29 @@ function scanBrokenFrontMatter(body, take) {
     if (q === '"') return /^"(?:[^"\\]|\\.)*"/.test(v) ? null : q;
     if (q === "'") return /^'(?:[^']|'')*'(?!')/.test(v) ? null : q;
     return null;
+  };
+  // The top-level parts of a one-line flow value (`{a: 1, b: {c: 2}}` -> 'a: 1', 'b: {c: 2}'), or null if it does not close.
+  const flowParts = (v) => {
+    const parts = [];
+    let depth = 0; let q = null; let part = '';
+    for (const ch of v) {
+      if (q) { part += ch; if (ch === q) q = null; continue; }
+      if (ch === '"' || ch === "'") { q = ch; part += ch; continue; }
+      if (ch === '{' || ch === '[') { depth++; if (depth > 1) part += ch; continue; }
+      if (ch === '}' || ch === ']') { depth--; if (depth === 0) { parts.push(part.trim()); return parts; } part += ch; continue; }
+      if (ch === ',' && depth === 1) { parts.push(part.trim()); part = ''; continue; }
+      part += ch;
+    }
+    return null;
+  };
+  // Row ids in a flow-style entry (`{id: "SB-050", ...}`) or a one-line flow list of them: only the map's own id key.
+  const flowIds = (v) => {
+    if (v.startsWith('{')) {
+      for (const part of flowParts(v) ?? []) { const m = /^id\s*:\s*["']?(SB-\d{3})["']?$/.exec(part); if (m) return [m[1]]; }
+      return [];
+    }
+    if (v.startsWith('[')) return (flowParts(v) ?? []).filter((x) => x.startsWith('{')).flatMap((x) => flowIds(x));
+    return [];
   };
   const closesQuote = (text, q) => (q === '"' ? /(?:^|[^\\])(?:\\\\)*"/.test(text) : /'/.test(text.replace(/''/g, '')));
   let top = null; // the top-level key the line sits under
@@ -337,7 +373,10 @@ function scanBrokenFrontMatter(body, take) {
       if (indent === root && !item) top = null;
       if (top !== 'items' || !item) continue;
       if (dash === null) dash = indent;
-      if (indent === dash) field = bare ? OPEN : null; // a bare dash opens a map entry; `- text` is no map
+      if (indent === dash) {
+        field = bare ? OPEN : null; // a bare dash opens a map entry; `- text` is no map
+        for (const id of flowIds(rest)) take(id, 1); // `- {id: "SB-050", ...}`
+      }
       else if (field === OPEN) field = null; // the entry is a nested list, not a map
       continue;
     }
@@ -348,6 +387,7 @@ function scanBrokenFrontMatter(body, take) {
     if (indent === root && !m[1]) {
       top = m[2]; dash = null; field = null;
       if (m[2] === 'next_id') { const v = SB_VALUE.exec(value); if (v) take(v[1], 0); }
+      if (m[2] === 'items') for (const id of flowIds(value)) take(id, 1); // `items: [{id: "SB-050"}, ...]`
       continue;
     }
     if (top !== 'items') continue;
