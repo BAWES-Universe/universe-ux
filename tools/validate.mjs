@@ -6,7 +6,8 @@ import { resolve } from 'node:path';
 import { existsSync, statSync } from 'node:fs';
 import { loadAndCheck, printProblems } from './lib/problems.mjs';
 import { loadAll } from './lib/load.mjs';
-import { checkNumbering, checkWatermark } from './lib/rules.mjs';
+import { checkNumbering, checkWatermark, issuedInHistory } from './lib/rules.mjs';
+import { spawnSync } from 'node:child_process';
 
 const args = process.argv.slice(2);
 const flag = (n) => { const i = args.indexOf(n); return i === -1 ? null : args[i + 1]; };
@@ -30,11 +31,30 @@ if (args.includes('--base')) {
     const bad = (base.problems ?? []).filter((p) => p.level === 'error' && String(p.file).startsWith('status/'));
     for (const p of bad) problems.push({ ...p, file: `base:${p.file}`, message: `${p.message} (in the base, so row numbers could not be compared)` });
     if (!bad.length) {
-      for (const p of checkWatermark(base.board ?? [])) problems.push({ ...p, level: 'warning', file: `base:${p.file}`, message: `${p.message} (in the base: row numbers are compared against the highest number it shows)` });
-      problems.push(...checkNumbering(base.board ?? [], loaded.board ?? []));
+      // The base's history (CI checks it out in full) holds every number ever issued there: it is the bound a broken
+      // watermark cannot give. A broken base watermark is only accepted when that history was read.
+      const history = readHistory(baseRoot);
+      const broken = checkWatermark(base.board ?? []);
+      for (const p of broken) problems.push({ ...p, level: 'warning', file: `base:${p.file}`, message: `${p.message} (in the base: row numbers are compared against the highest number it shows or its history holds)` });
+      const hasBoard = (base.board ?? []).some((sec) => sec.ok);
+      if (history.error && hasBoard) {
+        problems.push({ level: broken.length ? 'error' : 'warning', file: 'base:status/', path: 'history', message: `the base's history could not be read (${history.error})${broken.length ? ', and its next_id is broken, so the last issued number is not known' : ''}` });
+      }
+      problems.push(...checkNumbering(base.board ?? [], loaded.board ?? [], { issued: history.issued ?? 0 }));
     }
   }
 }
+/** The bound read from the base checkout's own git history of status/ (README excluded), or why it could not be read. */
+function readHistory(dir) {
+  const git = (...a) => spawnSync('git', ['-C', dir, ...a], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+  const shallow = git('rev-parse', '--is-shallow-repository');
+  if (shallow.status !== 0) return { error: 'not a git checkout' };
+  if (shallow.stdout.trim() === 'true') return { error: 'the checkout is shallow; fetch its full history' };
+  const log = git('log', '--format=', '-p', '--no-ext-diff', '--no-color', '--', 'status/', ':(exclude)status/README.md');
+  if (log.status !== 0) return { error: 'git log failed' };
+  return { issued: issuedInHistory(log.stdout) };
+}
+
 printProblems(problems);
 const errors = problems.filter((p) => p.level === 'error').length;
 const warnings = problems.length - errors;

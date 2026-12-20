@@ -223,16 +223,18 @@ export function checkBoard(board, byId) {
  * and a row that is new in the change must take a number at or above the base's next_id. A base with no board yet
  * (before the board first merges) sets no limit. Returns problems, as checkBoard does.
  */
-export function checkNumbering(baseBoard, headBoard) {
+export function checkNumbering(baseBoard, headBoard, { issued = 0 } = {}) {
   const out = [];
   const rows = (board) => board.filter((s) => s.ok).flatMap((s) => (s.data.items ?? []).map((it) => ({ file: s.file, id: it.id, n: Number(String(it.id).slice(3)) })));
   const nextOf = (board) => { const h = board.find((s) => s.ok && s.data.next_id); return h ? { file: h.file, n: Number(h.data.next_id.slice(3)) } : null; };
   const base = rows(baseBoard);
   const baseHolders = baseBoard.filter((s) => s.ok && s.data.next_id).map((s) => Number(s.data.next_id.slice(3)));
-  if (!base.length && !baseHolders.length) return out;
+  if (!base.length && !baseHolders.length && !issued) return out;
   // The highest number the base shows was issued: every next_id it holds (a broken base may hold two) and one past its
-  // highest row (a row at or above next_id on a broken base). For a sound base that is simply its next_id.
-  const baseNext = Math.max(...baseHolders, ...base.map((r) => r.n + 1));
+  // highest row (a row at or above next_id on a broken base). For a sound base that is simply its next_id. `issued` is
+  // the bound read from the base's history (issuedInHistory): a number that was ever a row or under next_id on the
+  // base branch stays issued, even after a broken change took both the row and next_id away.
+  const baseNext = Math.max(issued, ...baseHolders, ...base.map((r) => r.n + 1));
   const headNext = nextOf(headBoard);
   const sb = (n) => `SB-${String(n).padStart(3, '0')}`;
   // Taking off the last row, or the whole board, never takes the watermark with it: next_id stays.
@@ -243,4 +245,19 @@ export function checkNumbering(baseBoard, headBoard) {
     if (!before.has(r.id) && r.n < baseNext) out.push(err(r.file, 'id', `${r.id} is new in this change but below the base's next_id (${sb(baseNext)}): it may reuse a retired number. Take ${sb(baseNext)} or later`));
   }
   return out;
+}
+
+/**
+ * The lowest number never issued, read from the history of the board files (`git log -p` over status/, README
+ * excluded): one past every row id that ever appeared in it, and every next_id it ever held. 0 when the text names none.
+ */
+export function issuedInHistory(logText) {
+  let bound = 0;
+  for (const line of String(logText).split('\n')) {
+    const next = /^[-+ ]\s*next_id:\s*["']?SB-(\d{3,})["']?\s*$/.exec(line);
+    if (next) { bound = Math.max(bound, Number(next[1])); continue; }
+    const row = /^[-+ ]\s*(?:-\s+)?id:\s*["']?SB-(\d{3,})["']?\s*$/.exec(line);
+    if (row) bound = Math.max(bound, Number(row[1]) + 1);
+  }
+  return bound;
 }

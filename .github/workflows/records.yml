@@ -73,5 +73,7 @@ jobs:
           ref: ${{ github.event.pull_request.base.sha || github.event.before }}
           persist-credentials: false
           path: .base
+          # Full history: every number ever issued on the base is in it, so a broken next_id can be repaired safely.
+          fetch-depth: 0
       - name: Check status row numbers against them
         run: node tools/validate.mjs --base .base

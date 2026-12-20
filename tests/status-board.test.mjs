@@ -9,7 +9,7 @@ import { createHash } from 'node:crypto';
 import { loadAndCheck } from '../tools/lib/problems.mjs';
 import { baseKind } from '../site/status-lib.mjs';
 import { parsePrRef, parseMockRef, prBoardState, prTracking, autoState, effectiveState, looksLost, isUnclaimed, gatherMocks, countStates } from '../site/status-lib.mjs';
-import { checkNumbering } from '../tools/lib/rules.mjs';
+import { checkNumbering, issuedInHistory } from '../tools/lib/rules.mjs';
 import { readGithubState, boardPrNumbers, driftRows, driftReport, scopeToBoard, READER } from '../tools/lib/status-github.mjs';
 
 // GitHub lists every tag with the commit it names. The mocks below route by tag name, so this gives each listed tag a
@@ -713,15 +713,24 @@ test('a merged PR whose target is not one of the three kinds is never called mer
   assert.equal(prBoardState({ state: 'merged', release: null }, 'game'), undefined, 'no target and no branch name');
 });
 
+// A base checkout with real git history, as CI has it (fetch-depth 0): each call commits the base as it stands.
+const gitBase = (dir) => {
+  const git = (...a) => { const r = spawnSync('git', ['-C', dir, '-c', 'user.name=t', '-c', 'user.email=t@example.invalid', '-c', 'commit.gpgsign=false', ...a], { encoding: 'utf8' }); assert.equal(r.status, 0, r.stderr); return r; };
+  git('init', '-q');
+  return (msg) => { git('add', '-A'); git('commit', '-q', '--allow-empty', '-m', msg); };
+};
+
 test('a base with a broken watermark: warned, compared against the highest number it shows, and a repair goes through', () => {
   const head = tempRoot(); const base = tempRoot();
   try {
+    const commit = gitBase(base.dir);
     const cli = fileURLToPath(new URL('../tools/validate.mjs', import.meta.url));
     const run = () => spawnSync('node', [cli, '--root', head.dir, '--base', base.dir], { encoding: 'utf8', env: { ...process.env, GITHUB_ACTIONS: '' } });
     put(head.dir, 'status/test.md', section([row({ id: 'SB-001' })], 'next_id: "SB-004"\n'));
     // Two holders in the base: the first says SB-004, the second SB-009. Head's SB-004 would pass against the first.
     put(base.dir, 'status/test.md', section([row({ id: 'SB-001' })], 'next_id: "SB-004"\n'));
     put(base.dir, 'status/other.md', section([], 'next_id: "SB-009"\n').replace(/^id: .*$/m, 'id: other'));
+    commit('two holders');
     const two = run();
     assert.equal(two.status, 1);
     assert.match(two.stdout + two.stderr, /base:status\/(test|other)\.md.*only one section holds next_id.*compared against the highest number it shows/);
@@ -734,12 +743,48 @@ test('a base with a broken watermark: warned, compared against the highest numbe
     // A base row at or above its own next_id was issued too: the limit is one past it.
     rmSync(join(base.dir, 'status/other.md'));
     put(base.dir, 'status/test.md', section([row({ id: 'SB-001' }), row({ id: 'SB-007' })], 'next_id: "SB-004"\n'));
+    commit('row above next_id');
     put(head.dir, 'status/test.md', section([row({ id: 'SB-001' })], 'next_id: "SB-004"\n'));
     const above = run();
     assert.equal(above.status, 1);
     assert.match(above.stdout + above.stderr, /base:status\/test\.md.*SB-007 is not below next_id/);
-    assert.match(above.stdout + above.stderr, /went down from SB-008 to SB-004/);
-    put(head.dir, 'status/test.md', section([row({ id: 'SB-001' })], 'next_id: "SB-008"\n'));
-    assert.equal(run().status, 0, 'repaired at one past the highest row');
+    // The history still holds the earlier SB-009, so the bound stays there.
+    assert.match(above.stdout + above.stderr, /went down from SB-009 to SB-004/);
+    put(head.dir, 'status/test.md', section([row({ id: 'SB-001' })], 'next_id: "SB-009"\n'));
+    assert.equal(run().status, 0, 'repaired at the highest number the history holds');
   } finally { head.done(); base.done(); }
+});
+
+test('a base whose next_id and highest rows were taken away: its history still holds every issued number', () => {
+  const head = tempRoot(); const base = tempRoot();
+  try {
+    const commit = gitBase(base.dir);
+    const cli = fileURLToPath(new URL('../tools/validate.mjs', import.meta.url));
+    const run = () => spawnSync('node', [cli, '--root', head.dir, '--base', base.dir], { encoding: 'utf8', env: { ...process.env, GITHUB_ACTIONS: '' } });
+    put(base.dir, 'status/test.md', section([row({ id: 'SB-001' }), row({ id: 'SB-007' })], 'next_id: "SB-008"\n'));
+    commit('sound');
+    // A broken change that landed anyway: SB-007 and next_id both gone. The board alone would say SB-002.
+    put(base.dir, 'status/test.md', section([row({ id: 'SB-001' })], '') );
+    commit('next_id removed');
+    put(head.dir, 'status/test.md', section([row({ id: 'SB-001' })], 'next_id: "SB-002"\n'));
+    const low = run();
+    assert.equal(low.status, 1, low.stdout);
+    assert.match(low.stdout, /went down from SB-008 to SB-002/);
+    put(head.dir, 'status/test.md', section([row({ id: 'SB-001' }), row({ id: 'SB-007' })], 'next_id: "SB-008"\n'));
+    assert.match(run().stdout, /SB-007 is new in this change but below the base's next_id \(SB-008\)/, 'a retired number is never given out again');
+    put(head.dir, 'status/test.md', section([row({ id: 'SB-001' })], 'next_id: "SB-008"\n'));
+    assert.equal(run().status, 0, 'the repair restores next_id from history');
+    // Without the history (not a git checkout, or a shallow one) a broken base cannot be repaired blind.
+    rmSync(join(base.dir, '.git'), { recursive: true, force: true });
+    const blind = run();
+    assert.equal(blind.status, 1);
+    assert.match(blind.stdout, /history could not be read \(not a git checkout\), and its next_id is broken/);
+  } finally { head.done(); base.done(); }
+});
+
+test('the issued bound read from history: every row id plus one, every next_id; other text is ignored', () => {
+  const log = ['+next_id: "SB-010"', '-  - id: "SB-012"', ' items:', '+  - id: SB-003', '+title: "SB-900 is just text"', '-next_id: "SB-011"'].join('\n');
+  assert.equal(issuedInHistory(log), 13);
+  assert.equal(issuedInHistory(''), 0);
+  assert.equal(issuedInHistory('+next_id: "SB-140"'), 140);
 });
