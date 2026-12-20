@@ -48,7 +48,7 @@ items:
     title: "Browse Discover, private stars, reports that open a private case, an admin queue and \"Ask for a review\""
     asked: "Consensus 9 Dec (reporters stay anonymous to the maker; a serious case is held, never deleted)."
     asked_on: "2026-12-09"
-    state: "in review"
+    state: "merged"
     mocks:
       - "H-J04"
       - "H-J05"
@@ -56,10 +56,10 @@ items:
       - "H-J11"
       - "ux#61"
     prs:
-      - "orbit#1142 open (renumbered and review fixes pushed 18 Dec)"
-    waiting_on: "CodeRabbit finished on the current head, CI, then his merge."
-    next: "Merge before orbit#1143 and orbit#1145."
-    owner: "GPT built it; Sonnet fixes review findings"
+      - "orbit#1142 merged 20 Dec"
+    waiting_on: "Next Orbit release."
+    next: "Goes out with the next Orbit release."
+    owner: "Dev desk (release)"
   - id: "SB-005"
     title: "Collections, curated rows (for example \"Friday Arcade\") and an opt-in maker page"
     asked: "Agreed in the 8 Dec Discover summary v1.2."

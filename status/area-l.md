@@ -3,7 +3,7 @@ id: "area-l"
 title: "Foundations"
 area: "L"
 order: 13
-read_at: "2026-12-18T17:55Z"
+read_at: "2026-12-20T15:30Z"
 items:
   - id: "SB-126"
     title: "Licence files in every repository"
@@ -34,15 +34,15 @@ items:
     title: "Privacy policy written from what the product really stores"
     asked: "Reserved call (legal)."
     asked_on: "2026-11-20"
-    state: "in review"
+    state: "merged"
     mocks: []
     prs:
       - "ux#156 the fact list: what Universe stores and what people can manage"
     related:
       - "ux#144 issue: inventory result 18 Dec (comment 7844650956); claim released"
-    waiting_on: "An independent read of ux#156 (retention, access and deletion claims against the linked code), then his merge. The policy wording is Khalid's."
-    next: "Independent read of ux#156. Then Khalid words the policy from it, keeping the October decisions (saved chats kept, no bot announcements about data handling). Retention and backups per deployment are still unknown."
-    owner: "Review queue: independent read of ux#156"
+    waiting_on: "Khalid: the policy wording. The fact list is on this site (docs/what-universe-stores.md, ux#156 merged 18 Dec)."
+    next: "Khalid words the policy from the fact list, keeping the October decisions (saved chats kept, no bot announcements about data handling). Retention and backups per deployment are still unknown."
+    owner: "Khalid"
   - id: "SB-129"
     title: "Linting debt (about 280 errors)"
     asked: "Queued, no objection recorded."
