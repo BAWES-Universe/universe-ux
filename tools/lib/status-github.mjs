@@ -223,12 +223,13 @@ export async function readGithubState(board, opts = {}) {
         }
       } catch (e) { fail(e); for (const pr of merged) if (!release.has(pr.merge_commit_sha)) unknown.add(pr.number); }
     }
-    // A PR merged into a side branch counts once git shows its merge on the integration branch (say, after the
-    // parent PR merged), whatever branch it first targeted. One read each; there are rarely any.
+    // A PR merged into a side branch, or straight into production, counts as merged only once git shows its merge on
+    // the integration branch (say, after the parent PR merged, or after production was merged back), whatever branch
+    // it first targeted. One read each; there are rarely any.
     const onIntegration = new Map();
     for (const pr of found.values()) {
       const base = pr.base?.ref;
-      if (pr.is_issue || !pr.merged_at || !pr.merge_commit_sha || !base || base === r.integration || base === r.production) continue;
+      if (pr.is_issue || !pr.merged_at || !pr.merge_commit_sha || !base || base === r.integration) continue;
       if (release.has(pr.merge_commit_sha)) continue; // in a production tag: released either way
       try {
         const cmp = await get(`/repos/${r.full}/compare/${pr.merge_commit_sha}...${encodeURIComponent(r.integration)}?per_page=1`);

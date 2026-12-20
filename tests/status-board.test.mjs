@@ -232,7 +232,11 @@ test('a PR merged into a side branch is building until git shows it on the integ
   assert.equal(prBoardState(gh.prs['game#8'], 'game'), 'merged', 'its parent merged: the merge is on the integration branch');
   assert.equal(prBoardState(gh.prs['game#9'], 'game'), undefined, 'not read: never guessed');
   assert.equal(prBoardState(gh.prs['game#6'], 'game'), 'merged');
-  assert.equal(prBoardState(gh.prs['orbit#7'], 'orbit'), 'merged', 'a release PR into production counts');
+  assert.equal(prBoardState(gh.prs['orbit#7'], 'orbit'), undefined, 'merged straight into production, untagged, integration not read: never guessed');
+  assert.equal(prBoardState({ ...gh.prs['orbit#7'], on_integration: true }, 'orbit'), 'merged', 'git shows it on develop');
+  assert.equal(prBoardState({ ...gh.prs['orbit#7'], on_integration: false }, 'orbit'), undefined, 'on production only: not the merged milestone');
+  assert.equal(prBoardState({ ...gh.prs['orbit#7'], release: 'v0.5.8' }, 'orbit'), 'released');
+  assert.equal(prBoardState({ state: 'merged', base: 'main', release: null }, 'ux'), 'merged', 'ux: main is both branches');
   assert.equal(prBoardState({ ...gh.prs['game#5'], release: 'v0.5.8' }, 'game'), 'released', 'its merge reached a production tag anyway');
   const e = effectiveState(row({ state: 'merged', prs: ['game#5'] }), gh);
   assert.deepEqual([e.state, e.drift], ['building', true]);
@@ -409,6 +413,10 @@ test('production tags older than the window are never assumed: the production br
   const out2 = await readGithubState(board, { fetchImpl: async (url) => (url.includes('/tags') ? reply([{ name: 'v0.5.9' }, { name: 'v0.5.8' }]) : fetchImpl(url)) });
   assert.equal(out2.prs['game#2'].release, null);
   assert.ok(!seen.some((p) => p.includes('...universe?per_page=1') && /compare\/(dev|hot)/.test(p)), 'no production-branch read needed');
+  // Merged straight into production, in no tag: one read decides whether it reached the integration branch.
+  assert.ok(seen.some((p) => p.includes('compare/hot...universe-develop')), 'its integration-branch read was made');
+  assert.equal(out2.prs['game#2'].on_integration, undefined, 'that read failed here (404), so it stays unread');
+  assert.equal(prBoardState(out2.prs['game#2'], 'game'), undefined, 'not shown as merged without that proof');
 });
 
 test('tags off one line never date a merge to a later tag as its first: an older tag may already hold it', async () => {
