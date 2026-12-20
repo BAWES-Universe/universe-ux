@@ -9,7 +9,7 @@ import { createHash } from 'node:crypto';
 import { loadAndCheck } from '../tools/lib/problems.mjs';
 import { baseKind } from '../site/status-lib.mjs';
 import { parsePrRef, parseMockRef, prBoardState, prTracking, autoState, effectiveState, looksLost, isUnclaimed, gatherMocks, countStates } from '../site/status-lib.mjs';
-import { checkNumbering, issuedInHistory } from '../tools/lib/rules.mjs';
+import { checkNumbering, issuedInFiles } from '../tools/lib/rules.mjs';
 import { readGithubState, boardPrNumbers, driftRows, driftReport, scopeToBoard, READER } from '../tools/lib/status-github.mjs';
 
 // GitHub lists every tag with the commit it names. The mocks below route by tag name, so this gives each listed tag a
@@ -802,9 +802,42 @@ test('a base whose next_id and highest rows were taken away: its history still h
   } finally { head.done(); base.done(); }
 });
 
-test('the issued bound read from history: every row id plus one, every next_id; other text is ignored', () => {
-  const log = ['+next_id: "SB-010"', '-  - id: "SB-012"', ' items:', '+  - id: SB-003', '+title: "SB-900 is just text"', '-next_id: "SB-011"'].join('\n');
-  assert.equal(issuedInHistory(log), 13);
-  assert.equal(issuedInHistory(''), 0);
-  assert.equal(issuedInHistory('+next_id: "SB-140"'), 140);
+test('the issued bound read from every version of a board file: front matter only, as the loader reads it', () => {
+  const file = (fm, body = '') => `---\nid: "test"\n${fm}\n---\n${body}`;
+  assert.equal(issuedInFiles([file('next_id: "SB-010"\nitems:\n  - id: "SB-012"\n    title: "T"')]), 13, 'one past a row, the watermark itself');
+  assert.equal(issuedInFiles([file('next_id: "SB-140" # next number\nitems:\n  - id: "SB-139" # row\n    title: "T"')]), 140, 'trailing YAML comments count the same');
+  assert.equal(issuedInFiles([file('next_id: "SB-005"', '```yaml\nid: "SB-999"\nnext_id: "SB-998"\n```\n')]), 5, 'a Markdown example in the body never counts');
+  assert.equal(issuedInFiles([file('next_id: "SB-005"\nitems:\n  - id: "SB-1000"')]), 5, 'only the SB-NNN form the schema allows');
+  assert.equal(issuedInFiles([file('next_id: "SB-007" # c\nitems: [unclosed\n  - id: "SB-009"')]), 10, 'a version that does not parse is read line by line inside its front matter');
+  assert.equal(issuedInFiles(['no front matter\nid: "SB-050"']), 0);
+  assert.equal(issuedInFiles([]), 0);
+});
+
+test('history across merges: a number made only in a merge, or hidden by history simplification, still counts', () => {
+  const base = tempRoot(); const head = tempRoot();
+  try {
+    const dir = base.dir;
+    const git = (...a) => { const r = spawnSync('git', ['-C', dir, '-c', 'user.name=t', '-c', 'user.email=t@example.invalid', '-c', 'commit.gpgsign=false', ...a], { encoding: 'utf8' }); assert.equal(r.status, 0, r.stderr); return r; };
+    git('init', '-q', '-b', 'main');
+    put(dir, 'status/test.md', section([row({ id: 'SB-001' })], 'next_id: "SB-002"\n'));
+    git('add', '-A'); git('commit', '-q', '-m', 'start');
+    git('checkout', '-q', '-b', 'side');
+    put(dir, 'status/test.md', section([row({ id: 'SB-001' }), row({ id: 'SB-002' })], 'next_id: "SB-003"\n'));
+    git('add', '-A'); git('commit', '-q', '-m', 'side adds SB-002');
+    git('checkout', '-q', 'main');
+    put(dir, 'notes.txt', 'x');
+    git('add', '-A'); git('commit', '-q', '-m', 'main moves on');
+    // The merge resolves status/ to a version neither parent had: SB-009 allocated only in the merge.
+    git('merge', '-q', '--no-commit', '--no-ff', 'side');
+    put(dir, 'status/test.md', section([row({ id: 'SB-001' }), row({ id: 'SB-002' }), row({ id: 'SB-009' })], 'next_id: "SB-010"\n'));
+    git('add', '-A'); git('commit', '-q', '-m', 'merge with SB-009');
+    // Then the board is taken away on main.
+    rmSync(join(dir, 'status'), { recursive: true, force: true });
+    git('add', '-A'); git('commit', '-q', '-m', 'board removed');
+    const cli = fileURLToPath(new URL('../tools/validate.mjs', import.meta.url));
+    put(head.dir, 'status/test.md', section([row({ id: 'SB-001' })], 'next_id: "SB-003"\n'));
+    const r = spawnSync('node', [cli, '--root', head.dir, '--base', dir], { encoding: 'utf8', env: { ...process.env, GITHUB_ACTIONS: '' } });
+    assert.equal(r.status, 1, r.stdout);
+    assert.match(r.stdout, /went down from SB-010 to SB-003/);
+  } finally { base.done(); head.done(); }
 });

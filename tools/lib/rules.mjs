@@ -5,6 +5,7 @@
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { parseMockRef, parsePrRef } from '../../site/status-lib.mjs';
+import { parseFrontMatter } from './yaml.mjs';
 
 const err = (file, path, message) => ({ level: 'error', file, path, message });
 const warn = (file, path, message) => ({ level: 'warning', file, path, message });
@@ -248,16 +249,30 @@ export function checkNumbering(baseBoard, headBoard, { issued = 0 } = {}) {
 }
 
 /**
- * The lowest number never issued, read from the history of the board files (`git log -p` over status/, README
- * excluded): one past every row id that ever appeared in it, and every next_id it ever held. 0 when the text names none.
+ * The lowest number never issued, from every version a board file ever had (`texts`: their contents). Only the front
+ * matter counts, read as the loader reads it: one past every `items[].id` and every `next_id` of the SB-NNN form
+ * (examples in the Markdown body never count). A version whose front matter does not parse is read line by line
+ * inside its --- block, trailing comments allowed, so a broken version cannot hide a number. 0 when none is named.
  */
-export function issuedInHistory(logText) {
+export function issuedInFiles(texts) {
+  const SB = /^SB-(\d{3})$/;
   let bound = 0;
-  for (const line of String(logText).split('\n')) {
-    const next = /^[-+ ]\s*next_id:\s*["']?SB-(\d{3,})["']?\s*$/.exec(line);
-    if (next) { bound = Math.max(bound, Number(next[1])); continue; }
-    const row = /^[-+ ]\s*(?:-\s+)?id:\s*["']?SB-(\d{3,})["']?\s*$/.exec(line);
-    if (row) bound = Math.max(bound, Number(row[1]) + 1);
+  const take = (v, plus) => { const m = SB.exec(typeof v === 'string' ? v : ''); if (m) bound = Math.max(bound, Number(m[1]) + plus); };
+  for (const text of texts) {
+    const t = String(text).replace(/^\ufeff/, '');
+    const block = /^---[ \t]*\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n|$)/.exec(t);
+    if (!block) continue;
+    let data = null;
+    try { data = parseFrontMatter(t).data; } catch { data = null; }
+    if (data) {
+      take(data.next_id, 0);
+      for (const it of Array.isArray(data.items) ? data.items : []) take(it && typeof it === 'object' ? it.id : null, 1);
+      continue;
+    }
+    for (const line of block[1].split(/\r?\n/)) {
+      const m = /^\s*(?:-\s+)?(next_id|id):\s*["']?(SB-\d{3})["']?\s*(?:#.*)?$/.exec(line);
+      if (m) take(m[2], m[1] === 'next_id' ? 0 : 1);
+    }
   }
   return bound;
 }

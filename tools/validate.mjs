@@ -6,7 +6,7 @@ import { resolve } from 'node:path';
 import { existsSync, statSync, realpathSync } from 'node:fs';
 import { loadAndCheck, printProblems } from './lib/problems.mjs';
 import { loadAll } from './lib/load.mjs';
-import { checkNumbering, checkWatermark, issuedInHistory } from './lib/rules.mjs';
+import { checkNumbering, checkWatermark, issuedInFiles } from './lib/rules.mjs';
 import { spawnSync } from 'node:child_process';
 
 const args = process.argv.slice(2);
@@ -54,9 +54,31 @@ function readHistory(dir) {
   const shallow = git('rev-parse', '--is-shallow-repository');
   if (shallow.status !== 0) return { error: 'not a git checkout' };
   if (shallow.stdout.trim() === 'true') return { error: 'the checkout is shallow; fetch its full history' };
-  const log = git('log', '--format=', '-p', '--no-ext-diff', '--no-color', '--', 'status/', ':(exclude)status/README.md');
+  // Every version a board file ever had on the base: the new side of every change to status/, merges included (each
+  // merge against each parent, so a version made only while resolving a merge counts), with no history simplification.
+  const log = git('log', '--format=', '--raw', '--no-abbrev', '--no-renames', '--full-history', '-m', '--root', '--', 'status/');
   if (log.status !== 0) return { error: 'git log failed' };
-  return { issued: issuedInHistory(log.stdout) };
+  const blobs = new Set();
+  for (const line of log.stdout.split('\n')) {
+    const m = /^:\d+ \d+ [0-9a-f]+ ([0-9a-f]+) [A-Z]\d*\t(.+)$/.exec(line);
+    // Board files are status/<name>.md, README excluded, as the loader lists them.
+    if (m && !/^0+$/.test(m[1]) && /^status\/[^/]+\.md$/.test(m[2]) && m[2] !== 'status/README.md') blobs.add(m[1]);
+  }
+  if (!blobs.size) return { issued: 0 };
+  const cat = spawnSync('git', ['-C', dir, 'cat-file', '--batch'], { input: [...blobs].join('\n') + '\n', maxBuffer: 256 * 1024 * 1024 });
+  if (cat.status !== 0) return { error: 'git cat-file failed' };
+  const texts = [];
+  const out = cat.stdout;
+  let at = 0;
+  while (at < out.length) {
+    const nl = out.indexOf(10, at);
+    const head = out.subarray(at, nl).toString('utf8').split(' ');
+    if (head[1] !== 'blob') return { error: `a board file version could not be read (${head[1] ?? 'unknown'})` };
+    const size = Number(head[2]);
+    texts.push(out.subarray(nl + 1, nl + 1 + size).toString('utf8'));
+    at = nl + 1 + size + 1;
+  }
+  return { issued: issuedInFiles(texts) };
 }
 
 printProblems(problems);
