@@ -31,7 +31,7 @@ To claim a row: comment on its issue, then in a PR set `owner` to who now drives
 3. `prs` holds the PRs that build the item: their state drives the row. A PR that is only context goes in `related`.
 4. References: `game#2292`, `orbit#1142`, `ux#61` (a word after the number is a note). Pictures: a journey id on this site (`H-J08`), a ux issue or PR (`ux#61`), a GitHub file link inside BAWES-Universe, or `artifact:<id>` for a claude.ai mock (needs the owner's sign-in).
 5. When you are not sure of a fact, write `unverified: "<what is unsure>"` on the row. Never guess a state.
-6. Public-safe only: made-up people, no keys or access details, no unfixed security problems, no money amounts. Work that cannot be described in public is not on the board at all: no placeholder row, no state, no date. It gets a row once it is fixed and live and a maintainer has approved a summary. (SB-132 was such a placeholder and is retired; SB-030 was taken off on 20 Dec while its fix was still in review. Neither number is reused.)
+6. Public-safe only: made-up people, no keys or access details, no unfixed security problems, no money amounts. Work that cannot be described in public is not on the board at all: no placeholder row, no state, no date. It gets a row once it is fixed and live and a maintainer has approved a summary. A row number taken off for this reason is retired and never reused, and nothing on the board says which numbers those are.
 7. When a picture is replaced by newer work, mark the journey in `pictures.md` (`current`, `built`, `outdated`, `on hold`, `superseded`, `unverified`) and name what to look at instead.
 
 ## Checks and the drift report
