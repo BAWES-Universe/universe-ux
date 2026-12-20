@@ -621,6 +621,74 @@ test('row numbers are checked against the base: next_id never goes down, and a n
   assert.match(checkNumbering([sec([row({ id: 'SB-004' })])], [sec([row({ id: 'SB-002' })], 'SB-009')]).map((p) => p.message).join('\n'), /SB-002 is new.*SB-005/, 'an older base without next_id: one past its highest row');
 });
 
+test('the commits a change brings in issue every number they name, and a number stays with its ask', () => {
+  const sec = (items, next) => ({ ok: true, file: 'status/test.md', data: { id: 'test', ...(next ? { next_id: next } : {}), items } });
+  const base = [sec([row({ id: 'SB-001' })], 'SB-002')];
+  const head = [sec([row({ id: 'SB-001' }), row({ id: 'SB-002' })], 'SB-003')];
+  assert.deepEqual(checkNumbering(base, head, { admitted: 3 }), [], 'commits that name nothing past next_id pass');
+  assert.match(checkNumbering(base, head, { admitted: 1000 }).map((p) => p.message).join('\n'), /reaches SB-1000.*next_id must be SB-1000 or higher, or rewrite the branch/, 'a draft row SB-999 in a commit');
+  assert.match(checkNumbering([], head, { admitted: 9 }).map((p) => p.message).join('\n'), /reaches SB-009/, 'checked even when the base has no board yet');
+  const moved = (extra) => checkNumbering(base, [sec([row({ id: 'SB-001', ...extra })], 'SB-002')]);
+  const both = moved({ asked: 'Something else', asked_on: '2026-12-19' });
+  assert.equal(both.length, 1);
+  assert.equal(both[0].level, 'error');
+  assert.match(both[0].message, /SB-001 now holds a different ask.*SB-002 or later/);
+  for (const [extra, field] of [[{ asked: 'A, corrected' }, 'asked'], [{ asked_on: '2026-12-02' }, 'asked_on']]) {
+    const one = moved(extra);
+    assert.equal(one.length, 1, field);
+    assert.equal(one[0].level, 'warning', field);
+    assert.equal(one[0].path, `items[0].${field}`);
+    assert.match(one[0].message, /check it is still the same ask/);
+  }
+  assert.deepEqual(moved({ title: 'Renamed', state: 'mocked' }), [], 'other fields change freely');
+});
+
+test('validate --base reads the commits the head brings in: a number in a draft commit stays issued', () => {
+  const base = tempRoot(); const work = tempRoot();
+  const git = (dir, ...a) => { const r = spawnSync('git', ['-C', dir, '-c', 'user.name=t', '-c', 'user.email=t@example.invalid', '-c', 'commit.gpgsign=false', ...a], { encoding: 'utf8' }); assert.equal(r.status, 0, r.stderr); return r; };
+  try {
+    const commitBase = gitBase(base.dir);
+    put(base.dir, 'status/test.md', section([row({ id: 'SB-001' })], 'next_id: "SB-002"\n'));
+    commitBase('base');
+    const head = join(work.dir, 'head');
+    assert.equal(spawnSync('git', ['clone', '-q', base.dir, head]).status, 0);
+    const commit = (msg) => { git(head, 'add', '-A'); git(head, 'commit', '-q', '-m', msg); };
+    const cli = fileURLToPath(new URL('../tools/validate.mjs', import.meta.url));
+    const run = (b = base.dir) => spawnSync('node', [cli, '--root', head, '--base', b], { encoding: 'utf8', env: { ...process.env, GITHUB_ACTIONS: '' } });
+    // A draft took SB-999, then the branch fixed it: the merge would keep the draft commit.
+    put(head, 'status/test.md', section([row({ id: 'SB-001' }), row({ id: 'SB-999' })], 'next_id: "SB-002"\n'));
+    commit('draft');
+    put(head, 'status/test.md', section([row({ id: 'SB-001' }), row({ id: 'SB-002' })], 'next_id: "SB-003"\n'));
+    commit('fixed');
+    const drafted = run();
+    assert.equal(drafted.status, 1);
+    assert.match(drafted.stdout, /a commit in this change has a board version that reaches SB-1000/);
+    // Rewritten so no commit names it: passes.
+    git(head, 'reset', '-q', '--soft', 'HEAD~2');
+    commit('one commit');
+    assert.equal(run().status, 0, run().stdout);
+    // A draft below the final next_id is covered by it.
+    put(head, 'status/test.md', section([row({ id: 'SB-001' }), row({ id: 'SB-002' }), row({ id: 'SB-004' })], 'next_id: "SB-003"\n'));
+    commit('draft 2');
+    put(head, 'status/test.md', section([row({ id: 'SB-001' }), row({ id: 'SB-002' })], 'next_id: "SB-005"\n'));
+    commit('fixed 2');
+    assert.equal(run().status, 0, 'next_id SB-005 covers the draft row SB-004');
+    // The base commit must be in the head's history, and the head's history must be whole.
+    const other = join(work.dir, 'other');
+    git(work.dir, 'init', '-q', other);
+    put(other, 'status/test.md', section([row({ id: 'SB-001' })], 'next_id: "SB-002"\n'));
+    git(other, 'add', '-A'); git(other, 'commit', '-q', '-m', 'unrelated');
+    const unrelated = spawnSync('node', [cli, '--root', other, '--base', base.dir], { encoding: 'utf8', env: { ...process.env, GITHUB_ACTIONS: '' } });
+    assert.equal(unrelated.status, 1);
+    assert.match(unrelated.stdout, /commits this change brings in could not be read \(the base commit is not in this checkout's history\)/);
+    const shallow = join(work.dir, 'shallow');
+    assert.equal(spawnSync('git', ['clone', '-q', '--depth', '1', `file://${head}`, shallow]).status, 0);
+    const cut = spawnSync('node', [cli, '--root', shallow, '--base', base.dir], { encoding: 'utf8', env: { ...process.env, GITHUB_ACTIONS: '' } });
+    assert.equal(cut.status, 1);
+    assert.match(cut.stdout, /commits this change brings in could not be read \(the checkout is shallow; fetch its full history\)/);
+  } finally { work.done(); base.done(); }
+});
+
 test('validate --base reads the base checkout and fails on a reused number', () => {
   const head = tempRoot(); const base = tempRoot();
   try {
@@ -830,6 +898,10 @@ test('a version whose front matter does not parse: only real next_id and items[]
   assert.equal(broken('items:\n  - title: "T"\n    id: "SB-020"\n  -   id: "SB-021"\nbad: [unclosed'), 22, 'an id at the entry field column counts, however wide the dash');
   assert.equal(broken('items:\n- id: "SB-030"\n  title: "T"\nbad: [unclosed'), 31, 'entries may sit at the column of items itself');
   assert.equal(broken('next_id: "SB-010"\nitems:\n  -\n    notes:\n      - id: "SB-999"\nbad: [unclosed'), 10, 'a bare entry dash: an id in a list nested in the entry is not a row');
+  const indented = '---\n  id: test\n  next_id: "SB-140"\n  items:\n    - id: "SB-139"\n      notes: |\n        id: "SB-990"\n  bad: [unclosed\n---\n';
+  assert.throws(() => parseFrontMatter(indented));
+  assert.equal(issuedInFiles([indented]), 140, 'an indented root mapping (the loader accepts one) is read at its own column');
+  assert.equal(issuedInFiles([indented.replace('  next_id: "SB-140"', '  next_id: "SB-140"\n  other:\n    next_id: "SB-995"')]), 140, 'a next_id under another root key is still not counted');
   assert.equal(broken('next_id: "SB-010"\nitems:\n  -\n    - id: "SB-998"\nbad: [unclosed'), 10, 'a bare dash whose entry is a list holds no row');
   assert.equal(broken('items:\n  - # first\n    title: "T"\n    id: "SB-040"\n    more:\n      id: "SB-997"\n  -\n    id: "SB-041"\nbad: [unclosed'), 42, 'ids of entries opened by a bare dash count at the entry field column');
 });

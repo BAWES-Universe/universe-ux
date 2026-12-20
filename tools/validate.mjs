@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // Checks every record: shape, cross-references, and that each status is backed by evidence.
 // Usage: node tools/validate.mjs [--root <dir>] [--strict] [--base <dir>]   (--strict also fails on warnings)
-// --base <dir>: a checkout of the pull request's base; status row numbers are checked against it (checkNumbering).
+// --base <dir>: a checkout of the pull request's base; status row numbers are checked against it and its history, and
+// the commits the checked-out head brings in are read too (checkNumbering).
 import { resolve } from 'node:path';
 import { existsSync, statSync, realpathSync } from 'node:fs';
 import { loadAndCheck, printProblems } from './lib/problems.mjs';
@@ -41,22 +42,59 @@ if (args.includes('--base')) {
       if (history.error) {
         problems.push({ level: 'error', file: 'base:status/', path: 'history', message: `the base's history could not be read (${history.error}), so the last issued row number is not known` });
       }
-      problems.push(...checkNumbering(base.board ?? [], loaded.board ?? [], { issued: history.issued ?? 0 }));
+      // The commits this change brings in (from the base commit up to the checked-out head) become history once merged,
+      // with every number they name, so they are read too: CI checks out the head in full.
+      const admitted = history.error ? { issued: 0 } : readAdmitted(root, baseRoot);
+      if (admitted.error) {
+        problems.push({ level: 'error', file: 'status/', path: 'history', message: `the commits this change brings in could not be read (${admitted.error}), so the numbers they would issue are not known` });
+      }
+      problems.push(...checkNumbering(base.board ?? [], loaded.board ?? [], { issued: history.issued ?? 0, admitted: admitted.issued ?? 0 }));
     }
   }
 }
+/** A git runner for one folder. */
+function gitIn(dir) {
+  return (...a) => spawnSync('git', ['-C', dir, ...a], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+}
+/** Whether `dir` is the top of a git checkout of its own (git would otherwise find a parent checkout's history). */
+function ownCheckout(dir) {
+  const top = gitIn(dir)('rev-parse', '--show-toplevel');
+  return top.status === 0 && realpathSync(top.stdout.trim()) === realpathSync(dir);
+}
+/** Why a checkout's full history cannot be read (shallow), or null. */
+function shallowProblem(dir) {
+  const shallow = gitIn(dir)('rev-parse', '--is-shallow-repository');
+  if (shallow.status !== 0) return 'not a git checkout';
+  return shallow.stdout.trim() === 'true' ? 'the checkout is shallow; fetch its full history' : null;
+}
 /** The bound read from the base checkout's own git history of status/ (README excluded), or why it could not be read. */
 function readHistory(dir) {
-  const git = (...a) => spawnSync('git', ['-C', dir, ...a], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
-  // The base must be a checkout of its own: git would otherwise find a parent checkout and read the wrong history.
-  const top = git('rev-parse', '--show-toplevel');
-  if (top.status !== 0 || realpathSync(top.stdout.trim()) !== realpathSync(dir)) return { error: 'not a git checkout' };
-  const shallow = git('rev-parse', '--is-shallow-repository');
-  if (shallow.status !== 0) return { error: 'not a git checkout' };
-  if (shallow.stdout.trim() === 'true') return { error: 'the checkout is shallow; fetch its full history' };
-  // Every version a board file ever had on the base: the new side of every change to status/, merges included (each
-  // merge against each parent, so a version made only while resolving a merge counts), with no history simplification.
-  const log = git('log', '--format=', '--raw', '--no-abbrev', '--no-renames', '--full-history', '-m', '--root', '--', 'status/');
+  if (!ownCheckout(dir)) return { error: 'not a git checkout' };
+  const shallow = shallowProblem(dir);
+  if (shallow) return { error: shallow };
+  return readVersions(dir, []);
+}
+/**
+ * The bound read from the versions of the board in the commits the checked-out head adds to the base commit (the
+ * base checkout's HEAD), or why they could not be read. A folder that is not a git checkout of its own has no commits
+ * to bring in: only its files, which checkNumbering compares already.
+ */
+function readAdmitted(dir, baseDir) {
+  if (!ownCheckout(dir)) return { issued: 0 };
+  const shallow = shallowProblem(dir);
+  if (shallow) return { error: shallow };
+  const sha = gitIn(baseDir)('rev-parse', '--verify', 'HEAD^{commit}');
+  if (sha.status !== 0) return { error: 'the base commit is not known' };
+  const base = sha.stdout.trim();
+  if (gitIn(dir)('cat-file', '-e', `${base}^{commit}`).status !== 0) return { error: "the base commit is not in this checkout's history" };
+  return readVersions(dir, [`${base}..HEAD`]);
+}
+/** The bound read from every version of a board file in `range` (all of history when empty), or why it could not be read. */
+function readVersions(dir, range) {
+  const git = gitIn(dir);
+  // Every version a board file had: the new side of every change to status/, merges included (each merge against each
+  // parent, so a version made only while resolving a merge counts), with no history simplification.
+  const log = git('log', '--format=', '--raw', '--no-abbrev', '--no-renames', '--full-history', '-m', '--root', ...range, '--', 'status/');
   if (log.status !== 0) return { error: 'git log failed' };
   const blobs = new Set();
   for (const line of log.stdout.split('\n')) {
