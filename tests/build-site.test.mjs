@@ -244,7 +244,7 @@ test('a saved GitHub read inside the output folder is read before the folder is 
     // An unreadable or misshapen saved read stops the build before anything is cleared, and never falls back to a
     // live read. A file the build would not make itself shows that nothing was cleared or rebuilt.
     writeFileSync(join(t.dir, 'dist', 'sentinel.txt'), 'left by the test');
-    const inventory = (dir) => listAll(dir).sort().map((f) => [f, readFileSync(join(dir, f), 'utf8')]); // manual walk: works on every Node 20
+    const inventory = (dir) => listAll(dir).sort().map((f) => [f, readFileSync(join(dir, f))]); // manual walk (every Node 20), raw bytes
     const before = inventory(join(t.dir, 'dist'));
     const bad = join(t.dir, 'bad.json');
     for (const [label, text] of [['missing', null], ['null', 'null'], ['false', 'false'], ['list', '[]'], ['errors', '{"errors":5,"prs":{},"repos":{}}'], ['prs', '{"errors":[],"prs":[],"repos":{}}'], ['repos', '{"errors":[],"prs":{},"repos":null}']]) {
