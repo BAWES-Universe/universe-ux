@@ -130,7 +130,9 @@ export async function readGithubState(board, opts = {}) {
         const tags = names.filter((n) => SEMVER.test(n))
           .sort((a, b) => { const x = SEMVER.exec(a).slice(1).map(Number), y = SEMVER.exec(b).slice(1).map(Number); return x[0] - y[0] || x[1] - y[1] || x[2] - y[2]; });
         const recent = [];
-        const ref = (tag) => at.get(tag) ?? encodeURIComponent(tag);
+        // A tag listed without its commit cannot be pinned: a move during the read could go unseen, so no release
+        // claim rests on it. The read stops here for this repo and its merges keep their written state.
+        const ref = (tag) => { const sha = at.get(tag); if (!sha) throw new Error(`${repo}: tag ${tag} was listed without its commit, so releases were not read`); return sha; };
         // Production tags older than the window are not read. Only a linear window with nothing left out lets
         // "not in the newest tag" stand for "in no production tag"; otherwise the production branch must say so.
         let unchecked = tags.length;

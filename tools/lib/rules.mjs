@@ -202,3 +202,26 @@ export function checkBoard(board, byId) {
   }
   return out;
 }
+
+/**
+ * Row numbers across a change: the proposed board against the board it replaces (the pull request's base).
+ * One board alone cannot tell an old row from a reused number, so this compares the two: next_id never goes down,
+ * and a row that is new in the change must take a number at or above the base's next_id. A base with no board yet
+ * (before the board first merges) sets no limit. Returns problems, as checkBoard does.
+ */
+export function checkNumbering(baseBoard, headBoard) {
+  const out = [];
+  const rows = (board) => board.filter((s) => s.ok).flatMap((s) => (s.data.items ?? []).map((it) => ({ file: s.file, id: it.id, n: Number(String(it.id).slice(3)) })));
+  const nextOf = (board) => { const h = board.find((s) => s.ok && s.data.next_id); return h ? { file: h.file, n: Number(h.data.next_id.slice(3)) } : null; };
+  const base = rows(baseBoard);
+  if (!base.length && !nextOf(baseBoard)) return out;
+  const baseNext = nextOf(baseBoard)?.n ?? Math.max(...base.map((r) => r.n)) + 1;
+  const headNext = nextOf(headBoard);
+  const sb = (n) => `SB-${String(n).padStart(3, '0')}`;
+  if (headNext && headNext.n < baseNext) out.push(err(headNext.file, 'next_id', `went down from ${sb(baseNext)} to ${sb(headNext.n)}: next_id only goes up, also when a row is taken off`));
+  const before = new Set(base.map((r) => r.id));
+  for (const r of rows(headBoard)) {
+    if (!before.has(r.id) && r.n < baseNext) out.push(err(r.file, 'id', `${r.id} is new in this change but below the base's next_id (${sb(baseNext)}): it may reuse a retired number. Take ${sb(baseNext)} or later`));
+  }
+  return out;
+}

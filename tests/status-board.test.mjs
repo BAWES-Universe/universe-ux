@@ -5,10 +5,28 @@ import { spawnSync } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { createHash } from 'node:crypto';
 import { loadAndCheck } from '../tools/lib/problems.mjs';
 import { parsePrRef, parseMockRef, prBoardState, prTracking, autoState, effectiveState, looksLost, isUnclaimed, gatherMocks, countStates } from '../site/status-lib.mjs';
+import { checkNumbering } from '../tools/lib/rules.mjs';
 import { readGithubState, boardPrNumbers, driftRows, driftReport, scopeToBoard, READER } from '../tools/lib/status-github.mjs';
 
+// GitHub lists every tag with the commit it names. The mocks below route by tag name, so this gives each listed tag a
+// stable commit id and maps that id back to the name in later paths.
+const shaOf = (name) => createHash('sha1').update(String(name)).digest('hex');
+const withShas = (f) => {
+  const back = new Map();
+  return async (url, init) => {
+    let u = url;
+    for (const [sha, name] of back) u = u.split(sha).join(name);
+    const res = await f(u, init);
+    if (!/\/tags\?/.test(url) || !res.ok) return res;
+    const body = await res.json();
+    const list = Array.isArray(body) ? body.map((t) => { if (t.commit || !t.name) return t; back.set(shaOf(t.name), t.name); return { ...t, commit: { sha: shaOf(t.name) } }; }) : body;
+    return { ...res, json: async () => list };
+  };
+};
+const readTagged = (board, opts) => readGithubState(board, { ...opts, fetchImpl: withShas(opts.fetchImpl) });
 const errorsOf = (dir) => loadAndCheck(dir).problems.filter((p) => p.level === 'error').map((p) => `${p.file} ${p.path}: ${p.message}`);
 const row = (extra = {}) => ({ id: 'SB-001', title: 'T', asked: 'A', asked_on: '2026-12-01', state: 'asked', waiting_on: 'W', next: 'N', owner: 'none', ...extra });
 const section = (items, extra = 'next_id: "SB-900"\n') => `---\nid: "test"\ntitle: "Test"\norder: 1\nread_at: "2026-12-18T12:00Z"\n${extra}items:\n${items.map((i) => [
@@ -160,7 +178,7 @@ test('the GitHub reader lists PRs, maps merges to the first version tag, and rep
     if (path.includes('compare/v0.5.8...v0.5.9')) return reply({ commits: [{ sha: 'bbb' }] });
     return reply({}, 403);
   };
-  const out = await readGithubState(board, { fetchImpl, now: new Date('2026-12-18T13:00:00Z') });
+  const out = await readTagged(board, { fetchImpl, now: new Date('2026-12-18T13:00:00Z') });
   assert.equal(out.read_at, '2026-12-18T13:00Z');
   assert.deepEqual(out.prs['orbit#5'], { state: 'merged', merged_at: '2026-12-11T00:00:00Z', base: null, head: null, release: 'v0.5.8' });
   assert.equal(out.prs['orbit#6'].state, 'draft');
@@ -205,7 +223,7 @@ test('releases outside the tags read are still found, and a failed release read 
     if (path.includes('compare/skew...v0.5.8')) return reply({ status: 'ahead' });
     return reply({}, 404);
   };
-  const out = await readGithubState(board, { fetchImpl: ok });
+  const out = await readTagged(board, { fetchImpl: ok });
   assert.equal(out.prs['game#1'].release, 'v0.5.7 or earlier', 'a new tag never turns an old release back into merged');
   assert.equal(out.prs['game#2'].release, null, 'on the integration branch past the newest tag: proven not released');
   assert.equal(out.prs['game#5'].release, 'v0.5.7 or earlier', 'commit times are never trusted over git');
@@ -214,7 +232,7 @@ test('releases outside the tags read are still found, and a failed release read 
   assert.equal(out.complete, true);
 
   const tagsFail = async (url) => (url.includes('/tags') ? reply({}, 403) : ok(url));
-  const out2 = await readGithubState(board, { fetchImpl: tagsFail });
+  const out2 = await readTagged(board, { fetchImpl: tagsFail });
   assert.equal(out2.prs['game#1'].release_unknown, true);
   assert.equal(prBoardState(out2.prs['game#1']), undefined, 'unknown release: the row keeps its written state');
   const e = effectiveState(row({ state: 'released', prs: ['game#1'] }), out2);
@@ -323,7 +341,7 @@ test('a tag range cut short by the page cap never dates a merge to the oldest ta
     if (path.includes('compare/mid...v0.5.7')) return reply({ status: 'diverged' });
     return reply({}, 404);
   };
-  const out = await readGithubState(board, { fetchImpl });
+  const out = await readTagged(board, { fetchImpl });
   assert.equal(out.prs['game#1'].release, 'v0.5.8 or earlier', 'not in the oldest tag: only the newest is proven');
   assert.equal(out.prs['game#2'].release, 'v0.5.7 or earlier', 'the oldest tag holds it, checked by ancestry');
   assert.equal(out.complete, true);
@@ -333,7 +351,7 @@ test('the reader stops at its time budget, says why once, and never claims a ful
   const board = [{ items: [row({ prs: ['game#1', 'game#2', 'game#3'] })] }];
   let now = 0;
   const fetchImpl = async () => { await new Promise((r) => setTimeout(r, 30)); return { ok: true, status: 200, json: async () => [] }; };
-  const out = await readGithubState(board, { fetchImpl, totalMs: 40 });
+  const out = await readTagged(board, { fetchImpl, totalMs: 40 });
   assert.equal(out.complete, false);
   assert.equal(out.errors.filter((e) => /time budget/.test(e)).length, 1, 'listed once');
   assert.ok(out.calls < 6, `stopped early (${out.calls} reads)`);
@@ -356,7 +374,7 @@ test('no production tag, tags off one line and side-branch merges: release and s
     if (path.includes('compare/b2...universe-develop')) return reply({ status: 'ahead' });
     return reply({}, 404);
   };
-  const out = await readGithubState(board, { fetchImpl: noTags });
+  const out = await readTagged(board, { fetchImpl: noTags });
   assert.equal(out.complete, false);
   assert.match(out.errors.join(' '), /no version tag on universe/);
   assert.equal(out.prs['game#1'].release_unknown, true);
@@ -374,7 +392,7 @@ test('no production tag, tags off one line and side-branch merges: release and s
     if (path.includes('compare/b2...v0.5.8')) return reply({ status: 'diverged' });
     return noTags(url);
   };
-  const out2 = await readGithubState(board, { fetchImpl: forked });
+  const out2 = await readTagged(board, { fetchImpl: forked });
   assert.equal(out2.prs['game#1'].release_unknown, true, 'not in the newest tag, but the tags fork: unknown');
   assert.match(out2.errors.join(' '), /do not follow one line/);
 });
@@ -401,7 +419,7 @@ test('production tags older than the window are never assumed: the production br
     if (path.includes('compare/hot...universe?')) return reply({ status: 'ahead' });
     return reply({}, 404);
   };
-  const out = await readGithubState(board, { fetchImpl, maxTags: 1 });
+  const out = await readTagged(board, { fetchImpl, maxTags: 1 });
   assert.ok(!seen.some((p) => p.includes('v0.5.7...')), 'v0.5.7 is outside the window');
   assert.equal(out.prs['game#1'].release, null, 'production does not hold it, so no production tag does');
   assert.ok(!seen.some((p) => p.includes('compare/dev...')), 'the one list of commits production lacks covers it');
@@ -410,7 +428,7 @@ test('production tags older than the window are never assumed: the production br
 
   // Every production tag inside the window and one line: the newest tag alone proves it, no extra read.
   seen.length = 0;
-  const out2 = await readGithubState(board, { fetchImpl: async (url) => (url.includes('/tags') ? reply([{ name: 'v0.5.9' }, { name: 'v0.5.8' }]) : fetchImpl(url)) });
+  const out2 = await readTagged(board, { fetchImpl: async (url) => (url.includes('/tags') ? reply([{ name: 'v0.5.9' }, { name: 'v0.5.8' }]) : fetchImpl(url)) });
   assert.equal(out2.prs['game#2'].release, null);
   assert.ok(!seen.some((p) => p.includes('...universe?per_page=1') && /compare\/(dev|hot)/.test(p)), 'no production-branch read needed');
   // Merged straight into production, in no tag: one read decides whether it reached the integration branch.
@@ -436,7 +454,7 @@ test('tags off one line never date a merge to a later tag as its first: an older
     if (path.includes('compare/v0.5.8...v0.5.9')) return reply({ status: 'diverged', commits: [{ sha: 'x' }] });
     return reply({}, 404);
   };
-  const out = await readGithubState(board, { fetchImpl });
+  const out = await readTagged(board, { fetchImpl });
   assert.equal(out.prs['game#1'].release, 'v0.5.9 or earlier', 'v0.5.7 already held it: v0.5.9 is not proven the first');
   assert.equal(out.prs['game#2'].release, 'v0.5.8 or earlier');
   assert.equal(prBoardState(out.prs['game#1'], 'game'), 'released', 'still released: the newer tag holds it');
@@ -456,11 +474,11 @@ test('a tag is named first only when every production tag was read in one line, 
     if (path.includes('compare/v1.0.1...v1.0.2')) return reply({ status: 'ahead', commits: [{ sha: 'x' }] });
     return reply({}, 404);
   };
-  const all = await readGithubState(board, { fetchImpl: base });
+  const all = await readTagged(board, { fetchImpl: base });
   assert.equal(all.prs['game#1'].release, 'v1.0.2', 'every tag read, one line: v1.0.2 is the first');
 
   // v1.0.0 is outside a window of one: the window is one line, but v1.0.0 may already hold the merge.
-  const windowed = await readGithubState(board, { fetchImpl: base, maxTags: 1 });
+  const windowed = await readTagged(board, { fetchImpl: base, maxTags: 1 });
   assert.equal(windowed.prs['game#1'].release, 'v1.0.2 or earlier');
   assert.equal(prBoardState(windowed.prs['game#1'], 'game'), 'released');
 
@@ -470,7 +488,7 @@ test('a tag is named first only when every production tag was read in one line, 
     if (url.includes('compare/v1.0.0...v1.0.1')) return reply({ status: 'ahead', commits: [{ sha: 'x' }] });
     return base(url);
   };
-  const partial = await readGithubState(board, { fetchImpl: failing });
+  const partial = await readTagged(board, { fetchImpl: failing });
   assert.equal(partial.complete, false);
   assert.equal(partial.prs['game#1'].release, 'v1.0.1 or earlier', 'kept as released, not named the first');
 });
@@ -478,11 +496,11 @@ test('a tag is named first only when every production tag was read in one line, 
 test('a read cut short by the end of the time budget says the budget ran out, not only that it was aborted', async () => {
   const board = [{ items: [row({ prs: ['game#1'] })] }];
   const stall = (url, { signal }) => new Promise((_, reject) => signal.addEventListener('abort', () => reject(Object.assign(new Error('This operation was aborted'), { name: 'AbortError' }))));
-  const out = await readGithubState(board, { fetchImpl: stall, totalMs: 50 });
+  const out = await readTagged(board, { fetchImpl: stall, totalMs: 50 });
   assert.equal(out.complete, false);
   assert.match(out.errors.join(' '), /time budget ran out/);
   assert.doesNotMatch(out.errors.join(' '), /aborted/);
-  const out2 = await readGithubState(board, { fetchImpl: stall, timeoutMs: 30, totalMs: 10000 });
+  const out2 = await readTagged(board, { fetchImpl: stall, timeoutMs: 30, totalMs: 10000 });
   assert.match(out2.errors.join(' '), /did not answer within/, 'a single slow read is named as that, not as the budget');
 });
 
@@ -559,4 +577,45 @@ test('a saved diagnostic about a reference the board dropped is not published ag
   assert.match(out.errors.join('\n'), /not in this read.*game#1/, 'a malformed entry counts as missing');
   assert.deepEqual(out.repos.game.tags_read, []);
   assert.doesNotThrow(() => scopeToBoard({ ...saved, errors: 5 }, board));
+});
+
+test('a tag listed without its commit is never used for a release claim', async () => {
+  const board = [{ items: [row({ prs: ['orbit#5'] })] }];
+  const reply = (body, status = 200) => ({ ok: status === 200, status, json: async () => body });
+  const fetchImpl = async (url) => {
+    const path = url.replace('https://api.github.com', '');
+    if (path.includes('/pulls?')) return reply([{ number: 5, state: 'closed', merged_at: '2026-12-11T00:00:00Z', merge_commit_sha: 'm5' }]);
+    if (path.includes('/tags')) return reply([{ name: 'v0.5.8' }, { name: 'v0.5.7', commit: { sha: 'a'.repeat(40) } }]);
+    return reply({ status: 'ahead', commits: [{ sha: 'm5' }] });
+  };
+  const out = await readGithubState(board, { fetchImpl });
+  assert.equal(out.prs['orbit#5'].release, null);
+  assert.equal(out.prs['orbit#5'].release_unknown, true, 'the row keeps its written state');
+  assert.equal(out.complete, false);
+  assert.match(out.errors.join('\n'), /v0\.5\.8 was listed without its commit/);
+});
+
+test('row numbers are checked against the base: next_id never goes down, and a new row never takes a retired number', () => {
+  const sec = (items, next) => ({ ok: true, file: 'status/test.md', data: { id: 'test', ...(next ? { next_id: next } : {}), items } });
+  const base = [sec([row({ id: 'SB-001' }), row({ id: 'SB-003' })], 'SB-005')];
+  assert.deepEqual(checkNumbering(base, [sec([row({ id: 'SB-001' }), row({ id: 'SB-003' }), row({ id: 'SB-005' })], 'SB-006')]), [], 'a new row takes next_id and raises it');
+  assert.deepEqual(checkNumbering(base, [sec([row({ id: 'SB-001' })], 'SB-005')]), [], 'taking a row off is fine; next_id stays');
+  assert.match(checkNumbering(base, [sec([row({ id: 'SB-001' })], 'SB-004')]).map((p) => p.message).join('\n'), /went down from SB-005 to SB-004/);
+  assert.match(checkNumbering(base, [sec([row({ id: 'SB-001' }), row({ id: 'SB-003' }), row({ id: 'SB-004' })], 'SB-005')]).map((p) => p.message).join('\n'), /SB-004 is new in this change but below the base's next_id/, 'a gap number below the watermark is refused');
+  assert.match(checkNumbering(base, [sec([row({ id: 'SB-001' }), row({ id: 'SB-002' })], 'SB-005')]).map((p) => p.message).join('\n'), /SB-002 is new/);
+  assert.deepEqual(checkNumbering([], [sec([row({ id: 'SB-001' })], 'SB-002')]), [], 'a base with no board yet sets no limit');
+  assert.match(checkNumbering([sec([row({ id: 'SB-004' })])], [sec([row({ id: 'SB-002' })], 'SB-009')]).map((p) => p.message).join('\n'), /SB-002 is new.*SB-005/, 'an older base without next_id: one past its highest row');
+});
+
+test('validate --base reads the base checkout and fails on a reused number', () => {
+  const head = tempRoot(); const base = tempRoot();
+  try {
+    put(base.dir, 'status/test.md', section([row({ id: 'SB-001' })], 'next_id: "SB-003"\n'));
+    put(head.dir, 'status/test.md', section([row({ id: 'SB-001' }), row({ id: 'SB-002' })], 'next_id: "SB-003"\n'));
+    const cli = fileURLToPath(new URL('../tools/validate.mjs', import.meta.url));
+    const r = spawnSync('node', [cli, '--root', head.dir, '--base', base.dir], { encoding: 'utf8' });
+    assert.equal(r.status, 1);
+    assert.match(r.stdout + r.stderr, /SB-002 is new in this change/);
+    assert.equal(spawnSync('node', [cli, '--root', head.dir], { encoding: 'utf8' }).status, 0, 'without the base, one board alone passes');
+  } finally { head.done(); base.done(); }
 });
