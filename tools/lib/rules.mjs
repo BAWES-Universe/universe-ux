@@ -228,8 +228,11 @@ export function checkNumbering(baseBoard, headBoard) {
   const rows = (board) => board.filter((s) => s.ok).flatMap((s) => (s.data.items ?? []).map((it) => ({ file: s.file, id: it.id, n: Number(String(it.id).slice(3)) })));
   const nextOf = (board) => { const h = board.find((s) => s.ok && s.data.next_id); return h ? { file: h.file, n: Number(h.data.next_id.slice(3)) } : null; };
   const base = rows(baseBoard);
-  if (!base.length && !nextOf(baseBoard)) return out;
-  const baseNext = nextOf(baseBoard)?.n ?? Math.max(...base.map((r) => r.n)) + 1;
+  const baseHolders = baseBoard.filter((s) => s.ok && s.data.next_id).map((s) => Number(s.data.next_id.slice(3)));
+  if (!base.length && !baseHolders.length) return out;
+  // The highest number the base shows was issued: every next_id it holds (a broken base may hold two) and one past its
+  // highest row (a row at or above next_id on a broken base). For a sound base that is simply its next_id.
+  const baseNext = Math.max(...baseHolders, ...base.map((r) => r.n + 1));
   const headNext = nextOf(headBoard);
   const sb = (n) => `SB-${String(n).padStart(3, '0')}`;
   // Taking off the last row, or the whole board, never takes the watermark with it: next_id stays.

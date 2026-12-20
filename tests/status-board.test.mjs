@@ -713,22 +713,33 @@ test('a merged PR whose target is not one of the three kinds is never called mer
   assert.equal(prBoardState({ state: 'merged', release: null }, 'game'), undefined, 'no target and no branch name');
 });
 
-test('validate --base refuses a base whose watermark is ambiguous', () => {
+test('a base with a broken watermark: warned, compared against the highest number it shows, and a repair goes through', () => {
   const head = tempRoot(); const base = tempRoot();
   try {
     const cli = fileURLToPath(new URL('../tools/validate.mjs', import.meta.url));
-    put(head.dir, 'status/a.md', section([row({ id: 'SB-001' })], 'next_id: "SB-004"\n'));
+    const run = () => spawnSync('node', [cli, '--root', head.dir, '--base', base.dir], { encoding: 'utf8' });
+    put(head.dir, 'status/test.md', section([row({ id: 'SB-001' })], 'next_id: "SB-004"\n'));
     // Two holders in the base: the first says SB-004, the second SB-009. Head's SB-004 would pass against the first.
-    put(base.dir, 'status/a.md', section([row({ id: 'SB-001' })], 'next_id: "SB-004"\n'));
-    put(base.dir, 'status/b.md', section([], 'next_id: "SB-009"\n').replace(/^id: .*$/m, 'id: other'));
-    const two = spawnSync('node', [cli, '--root', head.dir, '--base', base.dir], { encoding: 'utf8' });
+    put(base.dir, 'status/test.md', section([row({ id: 'SB-001' })], 'next_id: "SB-004"\n'));
+    put(base.dir, 'status/other.md', section([], 'next_id: "SB-009"\n').replace(/^id: .*$/m, 'id: other'));
+    const two = run();
     assert.equal(two.status, 1);
-    assert.match(two.stdout + two.stderr, /base:status\/b\.md.*only one section holds next_id.*in the base, so row numbers could not be compared/);
-    // A base row at or above its own next_id makes the watermark unreliable too.
-    rmSync(join(base.dir, 'status/b.md'));
-    put(base.dir, 'status/a.md', section([row({ id: 'SB-001' }), row({ id: 'SB-007' })], 'next_id: "SB-004"\n'));
-    const above = spawnSync('node', [cli, '--root', head.dir, '--base', base.dir], { encoding: 'utf8' });
+    assert.match(two.stdout + two.stderr, /base:status\/(test|other)\.md.*only one section holds next_id.*compared against the highest number it shows/);
+    assert.match(two.stdout + two.stderr, /went down from SB-009 to SB-004/);
+    // The repair: one next_id at or above the highest number the base shows. Warned about the base, not failed.
+    put(head.dir, 'status/test.md', section([row({ id: 'SB-001' })], 'next_id: "SB-009"\n'));
+    const repaired = run();
+    assert.equal(repaired.status, 0, repaired.stdout + repaired.stderr);
+    assert.match(repaired.stdout, /warning base:status\/(test|other)\.md.*only one section holds next_id/);
+    // A base row at or above its own next_id was issued too: the limit is one past it.
+    rmSync(join(base.dir, 'status/other.md'));
+    put(base.dir, 'status/test.md', section([row({ id: 'SB-001' }), row({ id: 'SB-007' })], 'next_id: "SB-004"\n'));
+    put(head.dir, 'status/test.md', section([row({ id: 'SB-001' })], 'next_id: "SB-004"\n'));
+    const above = run();
     assert.equal(above.status, 1);
-    assert.match(above.stdout + above.stderr, /base:status\/a\.md.*SB-007 is not below next_id/);
+    assert.match(above.stdout + above.stderr, /base:status\/test\.md.*SB-007 is not below next_id/);
+    assert.match(above.stdout + above.stderr, /went down from SB-008 to SB-004/);
+    put(head.dir, 'status/test.md', section([row({ id: 'SB-001' })], 'next_id: "SB-008"\n'));
+    assert.equal(run().status, 0, 'repaired at one past the highest row');
   } finally { head.done(); base.done(); }
 });
