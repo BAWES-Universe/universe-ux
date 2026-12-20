@@ -14,8 +14,8 @@ items:
     prs:
       - "orbit#1156 merged to develop 18 Dec"
       - "game#2325 merged 18 Dec"
-    waiting_on: "The next game and Orbit releases."
-    next: "Goes out with the next releases."
+    waiting_on: "Merged to the development branch; release not yet verified."
+    next: "Check which release carries it once a release candidate is cut."
     owner: "Dev desk (release)"
   - id: "SB-127"
     title: "Logs and errors agents can read"

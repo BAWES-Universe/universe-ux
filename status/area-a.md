@@ -77,8 +77,8 @@ items:
     prs:
       - "orbit#1149 merged to develop 18 Dec"
       - "game#2303 merged to universe-develop 18 Dec"
-    waiting_on: "Next release."
-    next: "Goes out with the next release."
+    waiting_on: "Merged to the development branch; release not yet verified."
+    next: "Check which release carries it once a release candidate is cut."
     owner: "Dev desk (release)"
   - id: "SB-023"
     title: "Sign-in name field: iPhone Chrome stops offering a saved card"
