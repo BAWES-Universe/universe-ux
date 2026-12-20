@@ -118,16 +118,19 @@ export async function readGithubState(board, opts = {}) {
     if (merged.length && repo !== 'ux') {
       try {
         // Every tag page (GitHub does not promise an order), so the newest version tag is never missed.
-        const names = [];
+        // Each tag is compared by the commit it named when the list was read, so a tag moved during the read cannot
+        // pass one check as the old commit and another as the new one. Labels keep the tag's name.
+        const names = []; const at = new Map();
         for (let page = 1; page <= 10; page++) {
           const list = await get(`/repos/${r.full}/tags?per_page=100&page=${page}`);
-          names.push(...list.map((t) => t.name));
+          for (const t of list) { names.push(t.name); if (/^[0-9a-f]{40}$/.test(String(t.commit?.sha ?? ''))) at.set(t.name, t.commit.sha); }
           if (list.length < 100) break;
           if (page === 10) throw new Error(`more than 1000 tags in ${r.full}: release not read`);
         }
         const tags = names.filter((n) => SEMVER.test(n))
           .sort((a, b) => { const x = SEMVER.exec(a).slice(1).map(Number), y = SEMVER.exec(b).slice(1).map(Number); return x[0] - y[0] || x[1] - y[1] || x[2] - y[2]; });
         const recent = [];
+        const ref = (tag) => at.get(tag) ?? encodeURIComponent(tag);
         // Production tags older than the window are not read. Only a linear window with nothing left out lets
         // "not in the newest tag" stand for "in no production tag"; otherwise the production branch must say so.
         let unchecked = tags.length;
@@ -135,7 +138,7 @@ export async function readGithubState(board, opts = {}) {
           if (recent.length > maxTags) break;
           unchecked--;
           // The production branch holds the tag when it is ahead of it or the same commit.
-          const cmp = await get(`/repos/${r.full}/compare/${encodeURIComponent(tag)}...${encodeURIComponent(r.production)}?per_page=1`);
+          const cmp = await get(`/repos/${r.full}/compare/${ref(tag)}...${encodeURIComponent(r.production)}?per_page=1`);
           if (cmp.status === 'ahead' || cmp.status === 'identical') recent.unshift(tag);
           else out.repos[repo].tags_not_on_production.push(tag);
         }
@@ -143,7 +146,7 @@ export async function readGithubState(board, opts = {}) {
         let capped = false; let nonLinear = false;
         for (let i = 1; i < recent.length; i++) {
           for (let page = 1; page <= 10; page++) {
-            const cmp = await get(`/repos/${r.full}/compare/${recent[i - 1]}...${recent[i]}?per_page=100&page=${page}`);
+            const cmp = await get(`/repos/${r.full}/compare/${ref(recent[i - 1])}...${ref(recent[i])}?per_page=100&page=${page}`);
             // Each newer production tag should hold the older one. If not, "not in the newest" proves nothing.
             if (page === 1 && cmp.status && cmp.status !== 'ahead' && cmp.status !== 'identical') nonLinear = true;
             for (const c of cmp.commits ?? []) if (!release.has(c.sha)) release.set(c.sha, recent[i]);
@@ -166,7 +169,7 @@ export async function readGithubState(board, opts = {}) {
         if (newest && rest.length) {
           try {
             for (let page = 1; page <= 10; page++) {
-              const cmp = await get(`/repos/${r.full}/compare/${encodeURIComponent(newest)}...${encodeURIComponent(r.integration)}?per_page=100&page=${page}`);
+              const cmp = await get(`/repos/${r.full}/compare/${ref(newest)}...${encodeURIComponent(r.integration)}?per_page=100&page=${page}`);
               for (const c of cmp.commits ?? []) notInNewest.add(c.sha);
               if ((cmp.commits ?? []).length < 100) break;
             }
@@ -204,7 +207,7 @@ export async function readGithubState(board, opts = {}) {
           if (!newest) { unknown.add(pr.number); continue; }
           if (notInNewest.has(pr.merge_commit_sha)) { await notInAnyTag(pr); continue; }
           try {
-            const cmp = await get(`/repos/${r.full}/compare/${pr.merge_commit_sha}...${encodeURIComponent(newest)}?per_page=1`);
+            const cmp = await get(`/repos/${r.full}/compare/${pr.merge_commit_sha}...${ref(newest)}?per_page=1`);
             if (cmp.status !== 'ahead' && cmp.status !== 'identical') { await notInAnyTag(pr); continue; }
           } catch (e) { fail(e); unknown.add(pr.number); continue; }
           // In the newest tag. Every range was listed in full, so it is in the oldest tag read or an earlier one.
@@ -213,7 +216,7 @@ export async function readGithubState(board, opts = {}) {
           if (!capped) { release.set(pr.merge_commit_sha, `${recent[0]} or earlier`); continue; }
           let inOldest = false;
           try {
-            const old = await get(`/repos/${r.full}/compare/${pr.merge_commit_sha}...${encodeURIComponent(recent[0])}?per_page=1`);
+            const old = await get(`/repos/${r.full}/compare/${pr.merge_commit_sha}...${ref(recent[0])}?per_page=1`);
             inOldest = old.status === 'ahead' || old.status === 'identical';
           } catch (e) { fail(e); }
           release.set(pr.merge_commit_sha, `${inOldest ? recent[0] : newest} or earlier`);
@@ -233,11 +236,11 @@ export async function readGithubState(board, opts = {}) {
       } catch (e) { fail(e); }
     }
     for (const [n, pr] of found) {
-      if (pr.is_issue) { out.prs[`${repo}#${n}`] = { state: 'issue', issue_state: pr.state, title: String(pr.title ?? '').slice(0, 200), merged_at: null, release: null }; continue; }
+      if (pr.is_issue) { out.prs[`${repo}#${n}`] = { state: 'issue', issue_state: pr.state, merged_at: null, release: null }; continue; }
       const state = prState(pr);
       out.prs[`${repo}#${n}`] = {
+        // No title: nothing on the board shows it, and text anyone can edit upstream is not republished unreviewed.
         state,
-        title: String(pr.title ?? '').slice(0, 200),
         merged_at: pr.merged_at ?? null,
         // The branch it targets: a PR merged into a side branch has not reached the integration branch yet.
         base: String(pr.base?.ref ?? '').slice(0, 100) || null,
@@ -252,13 +255,24 @@ export async function readGithubState(board, opts = {}) {
   return out;
 }
 
+/** Every board reference a diagnostic names: `game#12` or a GitHub path such as /repos/<owner>/<repo>/issues/12. */
+function refsIn(msg) {
+  const keys = [];
+  for (const m of msg.matchAll(/\b(game|orbit|ux)#(\d+)/g)) keys.push(`${m[1]}#${Number(m[2])}`);
+  for (const m of msg.matchAll(/\/repos\/([^/\s]+\/[^/\s?]+)\/(?:issues|pulls)\/(\d+)/g)) {
+    const repo = Object.keys(REPOS).find((k) => REPOS[k].full === m[1]);
+    keys.push(repo ? `${repo}#${Number(m[2])}` : `${m[1]}#${m[2]}`);
+  }
+  return keys;
+}
+
 /** The tag as written, or "<tag> or earlier" when that tag is not proven the first to hold the merge. */
 function releaseLabel(tag, firstProven) {
   if (!tag) return null;
   return firstProven || tag.endsWith(' or earlier') ? tag : `${tag} or earlier`;
 }
 
-const PR_FIELDS = ['state', 'issue_state', 'title', 'merged_at', 'base', 'on_integration', 'head', 'release', 'release_unknown'];
+const PR_FIELDS = ['state', 'issue_state', 'merged_at', 'base', 'on_integration', 'head', 'release', 'release_unknown'];
 
 /**
  * A GitHub read cut down to what the current board names, field by field, before it is published or trusted.
@@ -268,22 +282,26 @@ const PR_FIELDS = ['state', 'issue_state', 'title', 'merged_at', 'base', 'on_int
  */
 export function scopeToBoard(gh, board) {
   const wanted = boardPrNumbers(board);
+  // A saved diagnostic that names a reference the board no longer holds is left out, so taking a reference off the
+  // board withdraws it from the next build too. The board's own gaps are worked out again below.
+  const named = new Set(Object.entries(wanted).flatMap(([repo, ns]) => [...ns].map((n) => `${repo}#${n}`)));
   const callsBy = Object.fromEntries(Object.entries(gh?.calls_by ?? {}).filter(([k]) => k in REPOS).map(([k, v]) => [k, Object.fromEntries(Object.entries(v ?? {}).map(([a, b]) => [String(a).slice(0, 20), Number(b) || 0]))]));
   // A saved read from an older reader (or one that names none) cannot tell "not released" from "not checked", nor
   // a side-branch merge from one on the integration branch, and early readers counted tags that were not on the
   // production branch: its merged PRs keep their written state. Open, draft and closed states are still used.
   const current = gh?.reader === READER;
-  const out = { reader: current ? READER : null, read_at: gh?.read_at ?? null, complete: Boolean(gh?.complete), calls: Number(gh?.calls ?? 0), calls_by: callsBy, errors: [...(gh?.errors ?? [])].map((e) => String(e).slice(0, 200)), repos: {}, prs: {} };
+  const out = { reader: current ? READER : null, read_at: gh?.read_at ?? null, complete: Boolean(gh?.complete), calls: Number(gh?.calls ?? 0), calls_by: callsBy, errors: (Array.isArray(gh?.errors) ? gh.errors : []).map((e) => String(e).slice(0, 200)).filter((e) => refsIn(e).every((k) => named.has(k))), repos: {}, prs: {} };
   const missing = []; const stale = [];
   for (const [repo, numbers] of Object.entries(wanted)) {
     if (gh?.repos?.[repo]) {
       const r = gh.repos[repo];
-      out.repos[repo] = { production: REPOS[repo].production, tags_read: [...(r.tags_read ?? [])].map(String), tags_not_on_production: [...(r.tags_not_on_production ?? [])].map(String) };
+      const list = (v) => (Array.isArray(v) ? v : []).map(String); // a malformed saved field never throws
+      out.repos[repo] = { production: REPOS[repo].production, tags_read: list(r.tags_read), tags_not_on_production: list(r.tags_not_on_production) };
     }
     for (const n of numbers) {
       const key = `${repo}#${n}`;
       const e = gh?.prs?.[key];
-      if (!e) { missing.push(key); continue; }
+      if (!e || typeof e !== 'object' || Array.isArray(e)) { missing.push(key); continue; }
       const entry = Object.fromEntries(PR_FIELDS.filter((f) => f in e).map((f) => [f, e[f]]));
       if (!current && entry.state === 'merged') { entry.release = null; entry.release_unknown = true; stale.push(key); }
       out.prs[key] = entry;

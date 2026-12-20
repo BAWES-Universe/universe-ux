@@ -20,9 +20,18 @@ const root = resolve(flag('--root') ?? join(HERE, '..'));
 const out = resolve(flag('--out') ?? join(root, 'dist'));
 // A saved GitHub read is read before anything is cleared: it may sit inside the output folder (a previous build's
 // data/status-github.json), which the build deletes. A file that cannot be read stops the build with nothing changed.
+// A file that parses but is not shaped like a read (null, a list, errors that are not a list, prs or repos that are
+// not objects) stops it the same way. With --github given, the build never falls back to a live read.
+const useSaved = args.includes('--github');
 let savedGithub = null;
-if (flag('--github')) {
-  try { savedGithub = JSON.parse(readFileSync(resolve(flag('--github')), 'utf8')); } catch (e) { console.error(`Not building: the saved GitHub read could not be read (${String(e?.message ?? e).slice(0, 200)}).`); process.exit(1); }
+if (useSaved) {
+  const stop = (why) => { console.error(`Not building: the saved GitHub read could not be read (${String(why).slice(0, 200)}).`); process.exit(1); };
+  if (!flag('--github')) stop('--github needs a file');
+  try { savedGithub = JSON.parse(readFileSync(resolve(flag('--github')), 'utf8')); } catch (e) { stop(e?.message ?? e); }
+  const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+  if (!isObject(savedGithub)) stop('it is not a JSON object');
+  if (!Array.isArray(savedGithub.errors)) stop('`errors` is not a list');
+  for (const k of ['prs', 'repos']) if (!isObject(savedGithub[k])) stop(`\`${k}\` is not an object`);
 }
 
 const { loaded, problems } = loadAndCheck(root);
@@ -51,7 +60,7 @@ for (const [name, text] of Object.entries(files)) writeFileSync(join(out, 'data'
 // GitHub's state for the board's PRs. Never blocks the build: if it cannot be read, the page says so and shows the written states.
 let github = { read_at: null, complete: false, calls: 0, errors: ['not read in this build'], repos: {}, prs: {} };
 const board = view.loaded.board.filter((b) => b.ok);
-if (savedGithub) {
+if (useSaved) {
   github = savedGithub;
 } else if (!args.includes('--no-sync') && process.env.UX_STATUS_SYNC !== 'off' && Object.keys(boardPrNumbers(board)).length) {
   try { github = await readGithubState(board); } catch (e) { github.errors = [String(e?.message ?? e).slice(0, 200)]; }

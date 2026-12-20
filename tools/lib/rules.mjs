@@ -163,6 +163,14 @@ export function checkBoard(board, byId) {
   const sections = new Map();
   const items = new Map();
   const pictured = new Map();
+  // The row-number watermark: one section holds next_id, and every row sits below it. A new row takes next_id and
+  // raises it in the same change; removing a row never lowers it, so a retired number is never free again.
+  const holders = board.filter((sec) => sec.ok && sec.data.next_id);
+  const rowsAll = board.filter((sec) => sec.ok).flatMap((sec) => (sec.data.items ?? []).map((it) => [sec.file, it.id]));
+  for (const extra of holders.slice(1)) out.push(err(extra.file, 'next_id', `only one section holds next_id (also in ${holders[0].file})`));
+  if (rowsAll.length && !holders.length) out.push(err(rowsAll[0][0], 'next_id', 'no board section holds next_id, the number the next new row takes'));
+  const watermark = holders.length ? Number(holders[0].data.next_id.slice(3)) : Infinity;
+  for (const [f, id] of rowsAll) if (Number(String(id).slice(3)) >= watermark) out.push(err(f, 'id', `${id} is not below next_id (${holders[0].data.next_id}): a new row takes next_id, then raise next_id by one in the same change`));
   for (const sec of board) {
     if (!sec.ok) continue;
     const f = sec.file;

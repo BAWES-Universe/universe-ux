@@ -11,7 +11,7 @@ import { readGithubState, boardPrNumbers, driftRows, driftReport, scopeToBoard, 
 
 const errorsOf = (dir) => loadAndCheck(dir).problems.filter((p) => p.level === 'error').map((p) => `${p.file} ${p.path}: ${p.message}`);
 const row = (extra = {}) => ({ id: 'SB-001', title: 'T', asked: 'A', asked_on: '2026-12-01', state: 'asked', waiting_on: 'W', next: 'N', owner: 'none', ...extra });
-const section = (items, extra = '') => `---\nid: "test"\ntitle: "Test"\norder: 1\nread_at: "2026-12-18T12:00Z"\n${extra}items:\n${items.map((i) => [
+const section = (items, extra = 'next_id: "SB-900"\n') => `---\nid: "test"\ntitle: "Test"\norder: 1\nread_at: "2026-12-18T12:00Z"\n${extra}items:\n${items.map((i) => [
   `  - id: "${i.id}"`, `    title: "${i.title}"`, `    asked: "${i.asked}"`, `    asked_on: "${i.asked_on}"`, `    state: "${i.state}"`,
   `    mocks: [${(i.mocks ?? []).map((m) => `"${m}"`).join(', ')}]`, `    prs: [${(i.prs ?? []).map((m) => `"${m}"`).join(', ')}]`,
   `    waiting_on: "${i.waiting_on}"`, `    next: "${i.next}"`, `    owner: "${i.owner}"`].join('\n')).join('\n')}\n---\n`;
@@ -162,7 +162,7 @@ test('the GitHub reader lists PRs, maps merges to the first version tag, and rep
   };
   const out = await readGithubState(board, { fetchImpl, now: new Date('2026-12-18T13:00:00Z') });
   assert.equal(out.read_at, '2026-12-18T13:00Z');
-  assert.deepEqual(out.prs['orbit#5'], { state: 'merged', title: 'Five', merged_at: '2026-12-11T00:00:00Z', base: null, head: null, release: 'v0.5.8' });
+  assert.deepEqual(out.prs['orbit#5'], { state: 'merged', merged_at: '2026-12-11T00:00:00Z', base: null, head: null, release: 'v0.5.8' });
   assert.equal(out.prs['orbit#6'].state, 'draft');
   assert.equal(out.prs['orbit#6'].head, 'abcdef1', 'the live head of an open PR is shown');
   assert.equal(out.prs['orbit#5'].head, null);
@@ -490,7 +490,7 @@ test('the drift CLI leaves a section that fails its checks out of the read and t
   const t = tempRoot();
   try {
     put(t.dir, 'status/test.md', section([row({ state: 'in review', prs: ['game#1'] })]));
-    put(t.dir, 'status/bad.md', section([row({ id: 'SB-002', state: 'merged' })]).replace('id: "test"', 'id: "bad"'));
+    put(t.dir, 'status/bad.md', section([row({ id: 'SB-002', state: 'merged' })], '').replace('id: "test"', 'id: "bad"'));
     const saved = join(t.dir, 'saved.json');
     writeFileSync(saved, JSON.stringify({ read_at: '2026-12-18T10:00Z', complete: true, calls: 1, errors: [], repos: {}, prs: { 'game#1': { state: 'open', title: 'T' } } }));
     const cli = fileURLToPath(new URL('../tools/status-sync.mjs', import.meta.url));
@@ -500,4 +500,55 @@ test('the drift CLI leaves a section that fails its checks out of the read and t
     assert.match(r.stdout, /Rows 1:/, 'the failing section is not counted');
     assert.doesNotMatch(r.stdout, /SB-002/);
   } finally { t.done(); }
+});
+
+test('row numbers come from one next_id watermark, and no row sits at or above it', () => {
+  const t = tempRoot();
+  try {
+    put(t.dir, 'status/test.md', section([row({ id: 'SB-004' })], 'next_id: "SB-005"\n'));
+    assert.deepEqual(errorsOf(t.dir), []);
+    put(t.dir, 'status/test.md', section([row({ id: 'SB-005' })], 'next_id: "SB-005"\n'));
+    assert.match(errorsOf(t.dir).join('\n'), /SB-005 is not below next_id/, 'a new row must raise next_id in the same change');
+    put(t.dir, 'status/test.md', section([row({ id: 'SB-004' })], ''));
+    assert.match(errorsOf(t.dir).join('\n'), /no board section holds next_id/);
+    put(t.dir, 'status/test.md', section([row({ id: 'SB-004' })]));
+    put(t.dir, 'status/other.md', section([row({ id: 'SB-002' })]).replace('id: "test"', 'id: "other"'));
+    assert.match(errorsOf(t.dir).join('\n'), /only one section holds next_id/);
+  } finally { t.done(); }
+});
+
+test('the reader compares tags by the commit each named when listed, and never copies titles', async () => {
+  const board = [{ items: [row({ prs: ['orbit#5'] })] }];
+  const A = 'a'.repeat(40); const B = 'b'.repeat(40);
+  const calls = [];
+  const reply = (body, status = 200) => ({ ok: status === 200, status, json: async () => body });
+  const fetchImpl = async (url) => {
+    const path = url.replace('https://api.github.com', '');
+    calls.push(path);
+    if (path.includes('/pulls?')) return reply([{ number: 5, state: 'closed', merged_at: '2026-12-11T00:00:00Z', merge_commit_sha: 'm5', title: 'Text anyone with access can change' }]);
+    if (path.includes('/tags')) return reply([{ name: 'v0.5.8', commit: { sha: B } }, { name: 'v0.5.7', commit: { sha: A } }]);
+    if (path.includes(`compare/${A}...main`) || path.includes(`compare/${B}...main`)) return reply({ status: 'ahead' });
+    if (path.includes(`compare/${A}...${B}`)) return reply({ status: 'ahead', commits: [{ sha: 'm5' }] });
+    return reply({}, 404);
+  };
+  const out = await readGithubState(board, { fetchImpl, now: new Date('2026-12-20T16:00:00Z') });
+  assert.equal(out.prs['orbit#5'].release, 'v0.5.8', 'every tag read, one line: named first');
+  assert.ok(!calls.some((c) => /compare\/v0\.5/.test(c) || /\.\.\.v0\.5/.test(c)), 'no compare names a tag, only the commit it named');
+  assert.ok(!('title' in out.prs['orbit#5']), 'titles are not read into the snapshot');
+  assert.ok(!JSON.stringify(scopeToBoard(out, board)).includes('Text anyone'), 'nor published');
+});
+
+test('a saved diagnostic about a reference the board dropped is not published again, and malformed fields never throw', () => {
+  const board = [{ items: [row({ prs: ['game#1'] })] }];
+  const saved = { reader: READER, read_at: '2026-12-20T10:00Z', complete: false, calls: 3, errors: [
+    'GitHub answered 404 for /repos/BAWES-Universe/workadventure-universe/issues/77',
+    'not in this read (named on the board after it was made, or not found): orbit#9',
+    'GitHub answered 500 for /repos/BAWES-Universe/workadventure-universe/pulls/1',
+    'GitHub read stopped: its time budget ran out, so the rest was not read'], repos: { game: { tags_read: 5 } }, prs: { 'game#1': 5 } };
+  const out = scopeToBoard(saved, board);
+  assert.deepEqual(out.errors.slice(0, 2), ['GitHub answered 500 for /repos/BAWES-Universe/workadventure-universe/pulls/1', 'GitHub read stopped: its time budget ran out, so the rest was not read']);
+  assert.ok(!out.errors.join('\n').includes('/issues/77') && !out.errors.join('\n').includes('orbit#9'), 'withdrawn references are gone');
+  assert.match(out.errors.join('\n'), /not in this read.*game#1/, 'a malformed entry counts as missing');
+  assert.deepEqual(out.repos.game.tags_read, []);
+  assert.doesNotThrow(() => scopeToBoard({ ...saved, errors: 5 }, board));
 });

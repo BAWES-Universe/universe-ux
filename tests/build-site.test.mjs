@@ -241,11 +241,18 @@ test('a saved GitHub read inside the output folder is read before the folder is 
     const out = JSON.parse(readFileSync(inside, 'utf8'));
     assert.equal(out.read_at, '2026-12-20T10:00Z', 'the snapshot was carried into the new build');
     assert.ok(out.errors.includes('marker from the saved read'));
-    // An unreadable saved read stops the build before anything is cleared.
-    const before = readFileSync(join(t.dir, 'dist', 'index.html'), 'utf8');
-    const r = spawnSync('node', [BUILD, '--root', t.dir, '--github', join(t.dir, 'missing.json')], { encoding: 'utf8' });
-    assert.notEqual(r.status, 0);
-    assert.match(r.stderr, /saved GitHub read could not be read/);
-    assert.equal(readFileSync(join(t.dir, 'dist', 'index.html'), 'utf8'), before, 'the previous build is untouched');
+    // An unreadable or misshapen saved read stops the build before anything is cleared, and never falls back to a
+    // live read. A file the build would not make itself shows that nothing was cleared or rebuilt.
+    writeFileSync(join(t.dir, 'dist', 'sentinel.txt'), 'left by the test');
+    const inventory = (dir) => readdirSync(dir, { recursive: true }).map(String).sort().map((f) => { try { return [f, readFileSync(join(dir, f), 'utf8')]; } catch { return [f, 'folder']; } });
+    const before = inventory(join(t.dir, 'dist'));
+    const bad = join(t.dir, 'bad.json');
+    for (const [label, text] of [['missing', null], ['null', 'null'], ['false', 'false'], ['list', '[]'], ['errors', '{"errors":5,"prs":{},"repos":{}}'], ['prs', '{"errors":[],"prs":[],"repos":{}}'], ['repos', '{"errors":[],"prs":{},"repos":null}']]) {
+      if (text !== null) writeFileSync(bad, text);
+      const r = spawnSync('node', [BUILD, '--root', t.dir, '--github', text === null ? join(t.dir, 'missing.json') : bad], { encoding: 'utf8', env: { ...process.env, UX_STATUS_SYNC: 'on' } });
+      assert.notEqual(r.status, 0, label);
+      assert.match(r.stderr, /saved GitHub read could not be read/, label);
+      assert.deepEqual(inventory(join(t.dir, 'dist')), before, `${label}: the previous build is untouched`);
+    }
   } finally { t.done(); }
 });
