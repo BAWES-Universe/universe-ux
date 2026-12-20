@@ -252,7 +252,8 @@ export function checkNumbering(baseBoard, headBoard, { issued = 0 } = {}) {
  * The lowest number never issued, from every version a board file ever had (`texts`: their contents). Only the front
  * matter counts, read as the loader reads it: one past every `items[].id` and every `next_id` of the SB-NNN form
  * (examples in the Markdown body never count). A version whose front matter does not parse is read line by line
- * inside its --- block, trailing comments allowed, so a broken version cannot hide a number. 0 when none is named.
+ * inside its --- block (scanBrokenFrontMatter), only where the loader would find those keys, so a broken version cannot
+ * hide a number and text inside a value cannot invent one. 0 when none is named.
  */
 export function issuedInFiles(texts) {
   const SB = /^SB-(\d{3})$/;
@@ -269,10 +270,64 @@ export function issuedInFiles(texts) {
       for (const it of Array.isArray(data.items) ? data.items : []) take(it && typeof it === 'object' ? it.id : null, 1);
       continue;
     }
-    for (const line of block[1].split(/\r?\n/)) {
-      const m = /^\s*(?:-\s+)?(next_id|id):\s*["']?(SB-\d{3})["']?\s*(?:#.*)?$/.exec(line);
-      if (m) take(m[2], m[1] === 'next_id' ? 0 : 1);
-    }
+    scanBrokenFrontMatter(block[1], take);
   }
   return bound;
+}
+
+/**
+ * Line-by-line read of a front matter that does not parse. Counts only a top-level `next_id` (column 0) and an `id`
+ * that is a field of an entry of the top-level `items` list (`- id:` at the entries' dash, or `id:` at the entry's
+ * field column). Lines inside a `|` / `>` text block, or inside a quoted value that runs over several lines, are
+ * text, never keys; nested lists and deeper keys never count. `take(value, plus)` gets the SB-NNN value.
+ */
+function scanBrokenFrontMatter(body, take) {
+  const KEY = /^(-\s+)?([A-Za-z_][\w-]*):(?:\s+(.*))?$/;
+  const TEXT_BLOCK = /^[|>][-+0-9]*\s*(?:#.*)?$/;
+  const SB_VALUE = /^["']?(SB-\d{3})["']?\s*(?:#.*)?$/;
+  // A value that opens a quote and does not close it on the same line runs on; returns that quote, or null.
+  const opensQuote = (v) => {
+    const q = v[0];
+    if (q === '"') return /^"(?:[^"\\]|\\.)*"/.test(v) ? null : q;
+    if (q === "'") return /^'(?:[^']|'')*'(?!')/.test(v) ? null : q;
+    return null;
+  };
+  const closesQuote = (text, q) => (q === '"' ? /(?:^|[^\\])(?:\\\\)*"/.test(text) : /'/.test(text.replace(/''/g, '')));
+  let top = null; // the top-level key the line sits under
+  let dash = null; // column of the dash of the top-level items' entries
+  let field = null; // column of the current entry's fields
+  let textAbove = null; // inside a text block: lines indented past this column are text
+  let quote = null; // inside a quoted value that runs on
+  for (const raw of body.split(/\r?\n/)) {
+    const text = raw.trimStart();
+    const indent = raw.length - text.length;
+    if (quote) { if (closesQuote(text, quote)) quote = null; continue; }
+    if (textAbove !== null) { if (text === '' || indent > textAbove) continue; textAbove = null; }
+    if (text === '' || text.startsWith('#')) continue;
+    const m = KEY.exec(text);
+    if (!m) {
+      const item = /^-\s+(.*)$/.exec(text);
+      if (item && TEXT_BLOCK.test(item[1])) textAbove = indent;
+      else if (item) quote = opensQuote(item[1]);
+      if (indent === 0 && !item) top = null;
+      if (top === 'items' && item && dash !== null && indent === dash) field = null;
+      continue;
+    }
+    const col = indent + (m[1] ? m[1].length : 0);
+    const value = (m[3] ?? '').trim();
+    if (TEXT_BLOCK.test(value)) textAbove = col;
+    else quote = opensQuote(value);
+    if (indent === 0 && !m[1]) {
+      top = m[2]; dash = null; field = null;
+      if (m[2] === 'next_id') { const v = SB_VALUE.exec(value); if (v) take(v[1], 0); }
+      continue;
+    }
+    if (top !== 'items') continue;
+    if (m[1]) {
+      if (dash === null) dash = indent;
+      if (indent !== dash) continue;
+      field = col;
+    } else if (col !== field) continue;
+    if (m[2] === 'id') { const v = SB_VALUE.exec(value); if (v) take(v[1], 1); }
+  }
 }

@@ -10,6 +10,7 @@ import { loadAndCheck } from '../tools/lib/problems.mjs';
 import { baseKind } from '../site/status-lib.mjs';
 import { parsePrRef, parseMockRef, prBoardState, prTracking, autoState, effectiveState, looksLost, isUnclaimed, gatherMocks, countStates } from '../site/status-lib.mjs';
 import { checkNumbering, issuedInFiles } from '../tools/lib/rules.mjs';
+import { parseFrontMatter } from '../tools/lib/yaml.mjs';
 import { readGithubState, boardPrNumbers, driftRows, driftReport, scopeToBoard, READER } from '../tools/lib/status-github.mjs';
 
 // GitHub lists every tag with the commit it names. The mocks below route by tag name, so this gives each listed tag a
@@ -811,6 +812,23 @@ test('the issued bound read from every version of a board file: front matter onl
   assert.equal(issuedInFiles([file('next_id: "SB-007" # c\nitems: [unclosed\n  - id: "SB-009"')]), 10, 'a version that does not parse is read line by line inside its front matter');
   assert.equal(issuedInFiles(['no front matter\nid: "SB-050"']), 0);
   assert.equal(issuedInFiles([]), 0);
+});
+
+test('a version whose front matter does not parse: only real next_id and items[].id count, never text inside a value', () => {
+  const file = (fm) => `---\nid: "test"\n${fm}\n---\n`;
+  const broken = (fm) => {
+    assert.throws(() => parseFrontMatter(file(fm)), undefined, `the case must not parse, so the line read is what runs:\n${fm}`);
+    return issuedInFiles([file(fm)]);
+  };
+  assert.equal(broken('next_id: "SB-010"\nintro: |\n  id: "SB-999"\nitems: [unclosed'), 10, 'a key-shaped line inside a | text block is text');
+  assert.equal(broken('intro: >-\n  next_id: "SB-990"\n\n  id: "SB-991"\nnext_id: "SB-004"\nitems: [unclosed'), 4, 'a > text block ends at the next top-level key, which counts again');
+  assert.equal(broken('items:\n  - id: "SB-003"\n    notes: |-\n      id: "SB-900"\n      - id: "SB-901"\n  - id: "SB-005"\nbad: [unclosed'), 6, 'a text block inside an entry is skipped, the next entry counts');
+  assert.equal(broken('intro: "starts here\n  id: SB-950\n  ends here"\nnext_id: "SB-004"\nbad: [unclosed'), 4, 'a quoted value running over lines is text');
+  assert.equal(broken("intro: 'it''s\n  next_id: SB-951'\nnext_id: \"SB-002\"\nbad: [unclosed"), 2, "a single-quoted value with '' inside runs on too");
+  assert.equal(broken('items:\n  - id: "SB-002"\n    prs:\n      - id: "SB-960"\n    more:\n      id: "SB-961"\nnext_id: "SB-003"\nbad: [unclosed'), 3, 'ids of nested lists and maps are not rows');
+  assert.equal(broken('other:\n  id: "SB-970"\n  next_id: "SB-971"\n  - id: "SB-972"\nnext_id: "SB-002"\nbad: [unclosed'), 2, 'keys under another top-level key are not the board\'s');
+  assert.equal(broken('items:\n  - title: "T"\n    id: "SB-020"\n  -   id: "SB-021"\nbad: [unclosed'), 22, 'an id at the entry field column counts, however wide the dash');
+  assert.equal(broken('items:\n- id: "SB-030"\n  title: "T"\nbad: [unclosed'), 31, 'entries may sit at the column of items itself');
 });
 
 test('history across merges: a number made only in a merge, or hidden by history simplification, still counts', () => {
