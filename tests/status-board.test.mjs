@@ -717,7 +717,7 @@ test('a base with a broken watermark: warned, compared against the highest numbe
   const head = tempRoot(); const base = tempRoot();
   try {
     const cli = fileURLToPath(new URL('../tools/validate.mjs', import.meta.url));
-    const run = () => spawnSync('node', [cli, '--root', head.dir, '--base', base.dir], { encoding: 'utf8' });
+    const run = () => spawnSync('node', [cli, '--root', head.dir, '--base', base.dir], { encoding: 'utf8', env: { ...process.env, GITHUB_ACTIONS: '' } });
     put(head.dir, 'status/test.md', section([row({ id: 'SB-001' })], 'next_id: "SB-004"\n'));
     // Two holders in the base: the first says SB-004, the second SB-009. Head's SB-004 would pass against the first.
     put(base.dir, 'status/test.md', section([row({ id: 'SB-001' })], 'next_id: "SB-004"\n'));
