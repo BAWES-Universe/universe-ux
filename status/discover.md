@@ -235,9 +235,9 @@ items:
     mocks: []
     prs:
       - "orbit#1133 merged to develop 17 Dec, not on main"
-    waiting_on: "Merged to develop; not released. Discover and the team Library launch together with daily publishing, kept outside 0.5.8 and 0.5.9 (tracker game#2289); no launch date set. Popular and Trending come after enough data."
-    next: "Ships with that joint launch, not with the next Orbit release. Then Owner Insights and Popular once the measuring has run."
-    owner: "Joint Discover launch (game#2289)"
+    waiting_on: "Merged to develop; release not yet verified. The Orbit 0.5.8 release notes (orbit#1104) planned this measuring for 0.5.9; it is general measuring, not held for the Discover launch. Popular and Trending, and showing anything on Discover, are not verified."
+    next: "Check which release carries orbit#1133 once a release candidate is cut. Owner Insights and Popular come after the measuring has run."
+    owner: "Dev desk (release)"
     unverified: "That orbit#1133 is the agreed measuring piece is taken from its title (\"Measure how people make, open and share Apps\"), not from its diff."
   - id: "SB-017"
     title: "Correct bawes.net where it says Discover and Quests are live"
