@@ -5,7 +5,7 @@ import {
   controlValues, pickFrames, maturityGroup, switchMaturity, statusSegments, parseMarkdown, suggestionDraft, leakWarnings, issueUrl, issueUrlFits, draftAsText,
 } from './lib.mjs';
 import { comparePage } from './compare.js';
-import { BOARD_STATES, STATE_HELP, REPOS, parsePrRef, prUrl, parseMockRef, mergedOffMainLine, mergedIntoSideBranch, effectiveState, looksLost, isUnclaimed, gatherMocks, countStates, sortSections } from './status-lib.mjs';
+import { BOARD_STATES, STATE_HELP, REPOS, parsePrRef, prUrl, parseMockRef, mergedOffMainLine, mergedIntoSideBranch, targetOf, effectiveState, looksLost, isUnclaimed, gatherMocks, countStates, sortSections } from './status-lib.mjs';
 import { COMPARISONS } from './compare-lib.mjs';
 
 const app = document.getElementById('app');
@@ -467,6 +467,7 @@ function ghLabel(p) {
   const g = GITHUB?.prs?.[p.key];
   if (!g) return 'not read';
   if (g.state === 'merged') return g.release ? (g.release.endsWith(' or earlier') ? `released: in ${g.release.replace(/ or earlier$/, '')}, first in it or an earlier tag (deploy not checked)` : `released: first in ${g.release} (deploy not checked)`) : g.release_unknown ? 'merged, release not read'
+    : targetOf(g, p.repo) === 'unknown' ? 'merged, target branch not known (an older read): read again'
     : mergedOffMainLine(g, p.repo) ? `merged into a side branch only, not yet into ${REPOS[p.repo].integration}`
       : mergedIntoSideBranch(g, p.repo) && g.on_integration !== true ? `merged into a side branch; whether it reached ${REPOS[p.repo].integration} was not read`
       : p.repo === 'ux' ? 'merged into main (deploy not checked)' : 'merged, not in a release tag';

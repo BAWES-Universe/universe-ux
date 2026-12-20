@@ -676,9 +676,24 @@ test('a side branch that happens to be called "integration" or "production" is s
   assert.equal(baseKind('production', 'orbit'), 'side');
   assert.equal(baseKind('universe-develop', 'game'), 'integration');
   const raw = { state: 'merged', base: 'integration', on_integration: false, release: null };
-  assert.equal(prBoardState(raw, 'game'), 'building', 'merged into that side branch only: building, not merged');
+  assert.equal(prBoardState(raw, 'game'), undefined, 'in an older read the word is ambiguous: never merged, never guessed');
   assert.equal(prBoardState({ state: 'merged', target: 'side', on_integration: false, release: null }, 'game'), 'building');
   assert.equal(prBoardState({ state: 'merged', target: 'integration', release: null }, 'game'), 'merged');
   const pub = scopeToBoard({ reader: READER, read_at: '2026-12-20T10:00Z', complete: true, calls: 1, errors: [], repos: {}, prs: { 'game#1': raw } }, [{ items: [row({ prs: ['game#1'] })] }]);
-  assert.equal(pub.prs['game#1'].target, 'side', 'a saved raw name is mapped by comparison with the real branches only');
+  assert.equal(pub.prs['game#1'].target, 'unknown', 'an older read\'s kind word is not trusted either way');
+  assert.equal(scopeToBoard({ ...pub, prs: { 'game#1': { ...raw, base: 'feature/x' } } }, [{ items: [row({ prs: ['game#1'] })] }]).prs['game#1'].target, 'side', 'any other raw name is mapped by comparison with the real branches');
+});
+
+test('an older read whose base holds a kind word is never guessed, and its proven release still counts', () => {
+  const board = [{ items: [row({ prs: ['orbit#7', 'orbit#8'] })] }];
+  // The reader at one point stored the kind in `base` under reader 3: 'production' may be that kind or a side branch.
+  const saved = { reader: READER, read_at: '2026-12-20T17:00Z', complete: true, calls: 1, errors: [], repos: {}, prs: {
+    'orbit#7': { state: 'merged', base: 'production', on_integration: false, release: null },
+    'orbit#8': { state: 'merged', base: 'production', release: 'v0.5.8' } } };
+  const pub = scopeToBoard(saved, board);
+  assert.equal(pub.prs['orbit#7'].target, 'unknown');
+  assert.equal(prBoardState(pub.prs['orbit#7'], 'orbit'), undefined, 'neither building nor merged: the written state stands');
+  assert.equal(prBoardState(saved.prs['orbit#7'], 'orbit'), undefined, 'the same before publishing');
+  assert.equal(prBoardState(pub.prs['orbit#8'], 'orbit'), 'released', 'a release proven by a production tag is kept');
+  assert.equal(prBoardState({ state: 'merged', base: 'main', on_integration: true, release: null }, 'orbit'), 'merged', 'a real branch name is still read');
 });

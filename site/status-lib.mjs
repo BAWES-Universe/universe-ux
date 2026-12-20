@@ -71,6 +71,7 @@ export function prBoardState(gh, repo) {
   if (gh.state === 'merged') {
     if (gh.release) return 'released';
     if (gh.release_unknown) return undefined; // unknown release: never guess
+    if (targetOf(gh, repo) === 'unknown') return undefined; // which branch it targeted is not known: never guess
     if (mergedIntoSideBranch(gh, repo) && typeof gh.on_integration !== 'boolean') return undefined; // not read: never guess
     // Merged straight into production and in no production tag: `merged` means it reached the integration branch,
     // so it counts only when git shows it there. Otherwise (not there, or not read) the written state stands.
@@ -99,7 +100,11 @@ export function baseKind(branch, repo) {
  * anyone with access upstream can choose); an older read or a test may still carry the raw name in `base`.
  */
 export function targetOf(gh, repo) {
-  if (TARGETS.includes(gh?.target)) return gh.target;
+  if (TARGETS.includes(gh?.target) || gh?.target === 'unknown') return gh.target;
+  // A read from before `target` existed may hold either a raw name or a kind in `base`. The words of a kind that are
+  // not this repo's real branch names cannot be told apart from a side branch of that name: 'unknown', never a guess.
+  const r = REPOS[repo];
+  if (r && TARGETS.includes(gh?.base) && gh.base !== r.integration && gh.base !== r.production) return 'unknown';
   return baseKind(gh?.base, repo);
 }
 
