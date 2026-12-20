@@ -1,8 +1,8 @@
 # Approvals index (generated)
 
-Generated at 2026-12-18T15:53:37Z by `tools/generate-approvals.mjs` from the issues labelled `decision` in BAWES-Universe/universe-ux. **Do not edit by hand**: run `npm run approvals`. This file is a navigation index only (decision ID, title, issue link). Status, verification, and corrections stay on the decision issue, which is the record (guide section 2 and section 5).
+Generated at 2026-12-20T15:09:39Z by `tools/generate-approvals.mjs` from the issues labelled `decision` in BAWES-Universe/universe-ux. **Do not edit by hand**: run `npm run approvals`. This file is a navigation index only (decision ID, title, issue link). Status, verification, and corrections stay on the decision issue, which is the record (guide section 2 and section 5).
 
-Decisions: 21.
+Decisions: 23.
 
 | Decision ID | What | Issue |
 |---|---|---|
@@ -26,4 +26,6 @@ Decisions: 21.
 | `DEC-2026-12-18-non-dollar-values-are-settings` | percentages and periods get a cited starting value and an Orbit admin setting, not an open question | [#155](https://github.com/BAWES-Universe/universe-ux/issues/155) |
 | `DEC-2026-12-18-owner-questions-get-consensus-recommendations` | the owner's open questions come with a consensus recommendation based on industry practice | [#154](https://github.com/BAWES-Universe/universe-ux/issues/154) |
 | `DEC-2026-12-18-same-experience-for-everyone` | Decision: same generous experience for everyone, no pilot groups (DEC-2026-12-18-same-experience-for-everyone) | [#162](https://github.com/BAWES-Universe/universe-ux/issues/162) |
+| `DEC-2026-12-19-apps-money-rules-yes` | Decision: yes to the Apps money rules, with two conditions (DEC-2026-12-19-apps-money-rules-yes) | [#166](https://github.com/BAWES-Universe/universe-ux/issues/166) |
+| `DEC-2026-12-19-unlost-batch-1-pictures` | Decision: yes to the five unlost batch 1 pictures, option B for the hello (DEC-2026-12-19-unlost-batch-1-pictures) | [#167](https://github.com/BAWES-Universe/universe-ux/issues/167) |
 | `DEC-apps-list-infinite-scroll` | Apps list keeps infinite scroll, items moved above the list | [#56](https://github.com/BAWES-Universe/universe-ux/issues/56) |
