@@ -3,7 +3,7 @@ id: "area-g"
 title: "Voice and video"
 area: "G"
 order: 8
-read_at: "2026-12-18T12:50Z"
+read_at: "2026-12-20T15:30Z"
 items:
   - id: "SB-097"
     title: "A voice bot in a group answers its spoken name (no silent \"Listening to you\")"
@@ -52,6 +52,21 @@ items:
     next: "Spike plan is written; a short test needs a vendor key of his."
     owner: "none"
     queue: "batch 4 of 5: his call. Claim ux#138."
+  - id: "SB-139"
+    title: "Living Bricks: a Brick's own face in the video tile, calm or playful by the moment"
+    asked: "Proposal ux#164 (19 Dec). His words: \"it should know when to be calm and when to be playful\", then \"it does look good\"."
+    asked_on: "2026-12-19"
+    state: "in review"
+    mocks:
+      - "ux#165"
+    prs:
+      - "game#2337 native Bricks get their face in the video tile"
+    related:
+      - "ux#164 issue: the proposal"
+      - "ux#165 PR: the mock (draft, not merged, so not on this site yet)"
+    waiting_on: "Review of game#2337 and his merge. The mock PR ux#165 is still a draft."
+    next: "Ready check on game#2337; mark ux#165 ready and merge it so the pictures show on this site."
+    owner: "Living Bricks build thread"
   - id: "SB-101"
     title: "Meeting recording from upstream"
     asked: "His ask 2 Nov."

@@ -3,7 +3,7 @@ id: "area-a"
 title: "Opening and coming back"
 area: "A"
 order: 2
-read_at: "2026-12-18T12:50Z"
+read_at: "2026-12-20T15:30Z"
 items:
   - id: "SB-018"
     title: "How Universe opens (the R6 opening)"
@@ -28,16 +28,18 @@ items:
     title: "Links to a Brick or a person open the conversation first"
     asked: "Proposal agreed (gpt. AGREE with a proof change, 11 Dec)."
     asked_on: "2026-12-09"
-    state: "agreed"
+    state: "in review"
     mocks:
       - "artifact:6TUSzoUTRtzntNiZwEtzYQ"
       - "ux#41"
-    prs: []
+    prs:
+      - "game#2341 links open the conversation first, map one tap away (A-J26)"
     related:
-      - "ux#152 mock journeys A-J25/A-J26; not to merge before his answer"
-    waiting_on: "Khalid's answer: Should a link to a Brick or a person open the conversation first, with the map one tap away?"
-    next: "After his answer: merge ux#152 for this item, then the build (or a redraw if he wants changes)."
-    owner: "Batch 1 mock thread (pictures done)"
+      - "ux#167 decision 19 Dec: his yes to the five batch 1 pictures"
+      - "ux#152 mock journeys A-J25/A-J26, merged 19 Dec"
+    waiting_on: "Review (CodeRabbit, an independent code read) and his merge."
+    next: "Ready check. Still owed, not blocking: a capture of a real Brick or person link on the current build for the Today side."
+    owner: "GPT built it; Sonnet fixes review findings"
   - id: "SB-020"
     title: "Fast front door: talk to a Brick from a light page before name, avatar or map"
     asked: "Plan 1 Dec, three yes/no questions open."

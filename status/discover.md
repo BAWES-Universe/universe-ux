@@ -3,7 +3,7 @@ id: "discover"
 title: "Discover and the team Library"
 area: "H"
 order: 1
-read_at: "2026-12-18T12:50Z"
+read_at: "2026-12-20T15:30Z"
 intro: "Discover (find, keep and list what people made, checked automatically, no Submit button) and the members-only team Library, with daily publishing, which he wants launched together with them. Consensus closed 9 Dec. He asked why it kept slipping on 10 Dec: no build thread was started after the consensus, and the 7 Dec roadmap had parked it."
 items:
   - id: "SB-001"
@@ -166,7 +166,7 @@ items:
     title: "Redraw the Discover pictures on this site to the agreed rules"
     asked: "The Discover pictures here (H-J03 to H-J11) are the 2 Dec drawing. The 10 Dec redraw lives only in the ux#60 and ux#61 pitches."
     asked_on: "2026-12-10"
-    state: "mocked"
+    state: "in review"
     mocks:
       - "artifact:Y11qxYZU3FQqCtAdw8tsB2"
       - "H-J03"
@@ -181,13 +181,15 @@ items:
       - "ux#61"
       - "ux#60"
       - "ux#108"
-    prs: []
+    prs:
+      - "game#2340 the Discover window and Share flow as drawn (H-J13), stacked on the collections branch"
     related:
-      - "ux#152 mock journeys H-J12/H-J13; not to merge before his answer"
-      - "ux#113 issue: claim here"
-    waiting_on: "Khalid's answer: Are the 10 Dec Discover pictures what you want built?"
-    next: "After his yes: merge ux#152, which puts the 10 Dec pictures on this site as Proposed; mark H-J03 to H-J11 superseded in pictures.md."
-    owner: "Batch 1 mock thread (pictures done)"
+      - "ux#167 decision 19 Dec: his yes to the five batch 1 pictures"
+      - "ux#152 mock journeys H-J12/H-J13, merged 19 Dec"
+      - "ux#113 issue"
+    waiting_on: "Its base branch (the Discover collections PR) first; then review and his merge."
+    next: "After game#2340 merges: mark H-J03 to H-J11 superseded in pictures.md."
+    owner: "GPT built it; Sonnet fixes review findings"
   - id: "SB-013"
     title: "Card pictures (covers) on Discover cards"
     asked: "Agreed design shows pictures on cards (H-J06)."
