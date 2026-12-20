@@ -33,17 +33,19 @@ jobs:
         run: npm run generate
       - name: Build the viewer
         run: npm run build
-      # Row numbers are checked against the board the pull request replaces: next_id never goes down, and a new row
-      # never takes a number below the base's next_id. The base is only read as data here (records, no code runs).
-      - name: Check out the base branch's records
-        if: github.event_name == 'pull_request'
+      # Row numbers are checked against the board being replaced: next_id never goes down, and a new row never takes a
+      # number below the base's next_id. On a pull request the base is the base branch; on a push to main it is main
+      # as it was just before, so two pull requests checked against the same older main cannot both land unnoticed.
+      # The base is only read as data here (records, no code runs).
+      - name: Check out the records being replaced
+        if: github.event_name == 'pull_request' || (github.event_name == 'push' && github.event.before != '0000000000000000000000000000000000000000')
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
-          ref: ${{ github.event.pull_request.base.sha }}
+          ref: ${{ github.event.pull_request.base.sha || github.event.before }}
           persist-credentials: false
           path: .base
-      - name: Check status row numbers against the base
-        if: github.event_name == 'pull_request'
+      - name: Check status row numbers against them
+        if: github.event_name == 'pull_request' || (github.event_name == 'push' && github.event.before != '0000000000000000000000000000000000000000')
         run: node tools/validate.mjs --base .base
       - name: Show coverage
         run: |

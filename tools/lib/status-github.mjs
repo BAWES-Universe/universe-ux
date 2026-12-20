@@ -4,7 +4,7 @@
 // an hour, which this stays under for a board of this size. Nothing is written to GitHub. Never throws: a failed read is
 // listed under `errors` and the board shows the hand-written state for those rows.
 
-import { REPOS, parsePrRef } from '../../site/status-lib.mjs';
+import { REPOS, parsePrRef, baseKind } from '../../site/status-lib.mjs';
 
 const API = 'https://api.github.com';
 /**
@@ -65,11 +65,11 @@ export async function readGithubState(board, opts = {}) {
     const timer = setTimeout(() => ctrl.abort(), Math.min(timeoutMs, left));
     try {
       const res = await fetchImpl(`${API}${path}`, { signal: ctrl.signal, headers: { accept: 'application/vnd.github+json', 'x-github-api-version': '2022-11-28', 'user-agent': 'universe-ux-status-board', ...(token ? { authorization: `Bearer ${token}` } : {}) } });
-      if (!res.ok) throw new Error(`GitHub answered ${res.status} for ${path.split('?')[0]}`);
+      if (!res.ok) throw new Error(`GitHub answered ${res.status} for ${shown(path)}`);
       return await res.json();
     } catch (e) {
       if (!ctrl.signal.aborted) throw e;
-      throw new Error(byBudget ? OUT_OF_TIME : `GitHub did not answer within ${Math.round(timeoutMs / 1000)} s for ${path.split('?')[0]}`);
+      throw new Error(byBudget ? OUT_OF_TIME : `GitHub did not answer within ${Math.round(timeoutMs / 1000)} s for ${shown(path)}`);
     } finally { clearTimeout(timer); }
   };
   const fail = (e) => {
@@ -246,7 +246,8 @@ export async function readGithubState(board, opts = {}) {
         state,
         merged_at: pr.merged_at ?? null,
         // The branch it targets: a PR merged into a side branch has not reached the integration branch yet.
-        base: String(pr.base?.ref ?? '').slice(0, 100) || null,
+        // Only the kind of branch ('integration', 'production', 'side'), never its name: names are chosen upstream.
+        base: baseKind(String(pr.base?.ref ?? '').slice(0, 100), repo),
         // The live head of an open or draft PR, so evidence can be compared with the revision it covered.
         head: state === 'open' || state === 'draft' ? String(pr.head?.sha ?? '').slice(0, 7) || null : null,
         release: state === 'merged' && repo !== 'ux' ? releaseLabel(release.get(pr.merge_commit_sha), firstProven) : null,
@@ -256,6 +257,12 @@ export async function readGithubState(board, opts = {}) {
     }
   }
   return out;
+}
+
+/** A request path as a diagnostic shows it: a compare names no commit or branch, only that it was an ancestry check. */
+function shown(path) {
+  const p = path.split('?')[0];
+  return p.replace(/\/compare\/.*$/, '/compare (an ancestry check)');
 }
 
 /** Every board reference a diagnostic names: `game#12` or a GitHub path such as /repos/<owner>/<repo>/issues/12. */
@@ -293,7 +300,7 @@ export function scopeToBoard(gh, board) {
   // a side-branch merge from one on the integration branch, and early readers counted tags that were not on the
   // production branch: its merged PRs keep their written state. Open, draft and closed states are still used.
   const current = gh?.reader === READER;
-  const out = { reader: current ? READER : null, read_at: gh?.read_at ?? null, complete: Boolean(gh?.complete), calls: Number(gh?.calls ?? 0), calls_by: callsBy, errors: (Array.isArray(gh?.errors) ? gh.errors : []).map((e) => String(e).slice(0, 200)).filter((e) => refsIn(e).every((k) => named.has(k))), repos: {}, prs: {} };
+  const out = { reader: current ? READER : null, read_at: gh?.read_at ?? null, complete: Boolean(gh?.complete), calls: Number(gh?.calls ?? 0), calls_by: callsBy, errors: (Array.isArray(gh?.errors) ? gh.errors : []).map((e) => String(e).slice(0, 200)).filter((e) => refsIn(e).every((k) => named.has(k)) && !/\b[0-9a-f]{40}\b/.test(e)), repos: {}, prs: {} };
   const missing = []; const stale = [];
   for (const [repo, numbers] of Object.entries(wanted)) {
     if (gh?.repos?.[repo]) {
@@ -306,6 +313,7 @@ export function scopeToBoard(gh, board) {
       const e = gh?.prs?.[key];
       if (!e || typeof e !== 'object' || Array.isArray(e)) { missing.push(key); continue; }
       const entry = Object.fromEntries(PR_FIELDS.filter((f) => f in e).map((f) => [f, e[f]]));
+      if ('base' in entry) entry.base = baseKind(typeof entry.base === 'string' ? entry.base : null, repo); // never a raw name
       if (!current && entry.state === 'merged') { entry.release = null; entry.release_unknown = true; stale.push(key); }
       out.prs[key] = entry;
     }

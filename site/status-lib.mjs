@@ -80,16 +80,29 @@ export function prBoardState(gh, repo) {
   return null; // closed without merging, or an issue rather than a PR: says nothing about the row
 }
 
+/**
+ * The kind of branch a PR targeted: 'integration', 'production' or 'side' (null when not known). The published read
+ * keeps only this kind, never the branch's own name, which anyone with access upstream can choose. A raw name (an
+ * older saved read, a test) is mapped the same way.
+ */
+export function baseKind(base, repo) {
+  const r = REPOS[repo];
+  if (!r || !base) return null;
+  if (base === 'integration' || base === 'production' || base === 'side') return base;
+  if (base === r.integration) return 'integration'; // ux: main is both, and counts as integration
+  if (base === r.production) return 'production';
+  return 'side';
+}
+
 /** True when a merged PR targeted a branch that is neither the repo's integration branch nor its production branch. */
 export function mergedIntoSideBranch(gh, repo) {
-  const r = REPOS[repo];
-  return Boolean(r && gh?.state === 'merged' && gh.base && gh.base !== r.integration && gh.base !== r.production);
+  return Boolean(REPOS[repo] && gh?.state === 'merged' && baseKind(gh.base, repo) === 'side');
 }
 
 /** True when a merged PR targeted the production branch of a repo whose production and integration branches differ. */
 export function mergedIntoProduction(gh, repo) {
   const r = REPOS[repo];
-  return Boolean(r && r.production !== r.integration && gh?.state === 'merged' && gh.base === r.production);
+  return Boolean(r && r.production !== r.integration && gh?.state === 'merged' && baseKind(gh.base, repo) === 'production');
 }
 
 /** True when git shows that a side-branch merge has not reached the integration branch (still building). */

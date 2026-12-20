@@ -624,3 +624,46 @@ test('validate --base reads the base checkout and fails on a reused number', () 
     assert.equal(spawnSync('node', [cli, '--root', head.dir], { encoding: 'utf8' }).status, 0, 'without the base, one board alone passes');
   } finally { head.done(); base.done(); }
 });
+
+test('validate --base refuses a missing base and a base whose board fails its checks; a base without a board is fine', () => {
+  const head = tempRoot(); const base = tempRoot();
+  try {
+    put(head.dir, 'status/test.md', section([row({ id: 'SB-001' })], 'next_id: "SB-003"\n'));
+    const cli = fileURLToPath(new URL('../tools/validate.mjs', import.meta.url));
+    const run = (b) => spawnSync('node', [cli, '--root', head.dir, '--base', b], { encoding: 'utf8' });
+    const missing = run(join(base.dir, 'nowhere'));
+    assert.equal(missing.status, 1);
+    assert.match(missing.stdout + missing.stderr, /base checkout does not exist/);
+    assert.equal(run(base.dir).status, 0, 'a base from before the board sets no limit');
+    put(base.dir, 'status/test.md', section([row({ id: 'SB-001', state: 'shipped' })], 'next_id: "SB-003"\n'));
+    const broken = run(base.dir);
+    assert.equal(broken.status, 1);
+    assert.match(broken.stdout + broken.stderr, /base:status\/test\.md.*in the base, so row numbers could not be compared/);
+  } finally { head.done(); base.done(); }
+});
+
+test('the published read names a branch only by its kind, and no diagnostic carries a commit id', async () => {
+  const board = [{ items: [row({ prs: ['game#2', 'game#3'] })] }];
+  const reply = (body, status = 200) => ({ ok: status === 200, status, json: async () => body });
+  const merge = 'c'.repeat(40);
+  const fetchImpl = async (url) => {
+    const path = url.replace('https://api.github.com', '');
+    if (path.includes('/pulls?')) return reply([
+      { number: 2, state: 'closed', merged_at: '2026-12-10T00:00:00Z', merge_commit_sha: merge, base: { ref: 'text chosen upstream' } },
+      { number: 3, state: 'open', base: { ref: 'universe-develop' }, head: { sha: 'abcdef1234' } }]);
+    if (path.includes('/tags')) return reply([]);
+    return reply({}, 500); // every compare fails
+  };
+  const out = await readTagged(board, { fetchImpl });
+  assert.equal(out.prs['game#2'].base, 'side');
+  assert.equal(out.prs['game#3'].base, 'integration');
+  assert.ok(!JSON.stringify(out).includes('text chosen upstream'), 'the raw branch name is not kept');
+  assert.ok(!out.errors.join('\n').includes(merge), 'a failed ancestry read names no commit');
+  assert.match(out.errors.join('\n'), /compare \(an ancestry check\)/);
+  // A saved read from before (raw name, a commit id in a diagnostic) is cleaned the same way when published.
+  const saved = { reader: READER, read_at: '2026-12-20T10:00Z', complete: false, calls: 1, errors: [`GitHub answered 500 for /repos/BAWES-Universe/workadventure-universe/compare/${merge}...universe-develop`], repos: {}, prs: { 'game#2': { state: 'merged', base: 'text chosen upstream', release: null }, 'game#3': { state: 'open', base: 'universe-develop' } } };
+  const pub = scopeToBoard(saved, board);
+  assert.equal(pub.prs['game#2'].base, 'side');
+  assert.ok(!JSON.stringify(pub).includes('text chosen upstream') && !JSON.stringify(pub).includes(merge));
+  assert.equal(prBoardState(pub.prs['game#2'], 'game'), undefined, 'a side-branch merge with no ancestry read is never guessed');
+});
