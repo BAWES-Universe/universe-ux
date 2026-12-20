@@ -296,6 +296,7 @@ function scanBrokenFrontMatter(body, take) {
   let top = null; // the top-level key the line sits under
   let dash = null; // column of the dash of the top-level items' entries
   let field = null; // column of the current entry's fields
+  const OPEN = -1; // field value after a bare `-` entry line: the entry's first key line sets the column
   let textAbove = null; // inside a text block: lines indented past this column are text
   let quote = null; // inside a quoted value that runs on
   for (const raw of body.split(/\r?\n/)) {
@@ -306,11 +307,16 @@ function scanBrokenFrontMatter(body, take) {
     if (text === '' || text.startsWith('#')) continue;
     const m = KEY.exec(text);
     if (!m) {
-      const item = /^-\s+(.*)$/.exec(text);
-      if (item && TEXT_BLOCK.test(item[1])) textAbove = indent;
-      else if (item) quote = opensQuote(item[1]);
+      const item = /^-(?:\s+(.*))?$/.exec(text);
+      const rest = item ? (item[1] ?? '').trim() : '';
+      const bare = Boolean(item) && (rest === '' || rest.startsWith('#'));
+      if (item && !bare && TEXT_BLOCK.test(rest)) textAbove = indent;
+      else if (item && !bare) quote = opensQuote(rest);
       if (indent === 0 && !item) top = null;
-      if (top === 'items' && item && dash !== null && indent === dash) field = null;
+      if (top !== 'items' || !item) continue;
+      if (dash === null) dash = indent;
+      if (indent === dash) field = bare ? OPEN : null; // a bare dash opens a map entry; `- text` is no map
+      else if (field === OPEN) field = null; // the entry is a nested list, not a map
       continue;
     }
     const col = indent + (m[1] ? m[1].length : 0);
@@ -325,9 +331,12 @@ function scanBrokenFrontMatter(body, take) {
     if (top !== 'items') continue;
     if (m[1]) {
       if (dash === null) dash = indent;
-      if (indent !== dash) continue;
+      if (indent !== dash) { if (field === OPEN) field = null; continue; } // a list nested in the entry
       field = col;
-    } else if (col !== field) continue;
+    } else {
+      if (field === OPEN && dash !== null && indent > dash) field = indent;
+      if (col !== field) continue;
+    }
     if (m[2] === 'id') { const v = SB_VALUE.exec(value); if (v) take(v[1], 1); }
   }
 }

@@ -829,6 +829,9 @@ test('a version whose front matter does not parse: only real next_id and items[]
   assert.equal(broken('other:\n  id: "SB-970"\n  next_id: "SB-971"\n  - id: "SB-972"\nnext_id: "SB-002"\nbad: [unclosed'), 2, 'keys under another top-level key are not the board\'s');
   assert.equal(broken('items:\n  - title: "T"\n    id: "SB-020"\n  -   id: "SB-021"\nbad: [unclosed'), 22, 'an id at the entry field column counts, however wide the dash');
   assert.equal(broken('items:\n- id: "SB-030"\n  title: "T"\nbad: [unclosed'), 31, 'entries may sit at the column of items itself');
+  assert.equal(broken('next_id: "SB-010"\nitems:\n  -\n    notes:\n      - id: "SB-999"\nbad: [unclosed'), 10, 'a bare entry dash: an id in a list nested in the entry is not a row');
+  assert.equal(broken('next_id: "SB-010"\nitems:\n  -\n    - id: "SB-998"\nbad: [unclosed'), 10, 'a bare dash whose entry is a list holds no row');
+  assert.equal(broken('items:\n  - # first\n    title: "T"\n    id: "SB-040"\n    more:\n      id: "SB-997"\n  -\n    id: "SB-041"\nbad: [unclosed'), 42, 'ids of entries opened by a bare dash count at the entry field column');
 });
 
 test('history across merges: a number made only in a merge, or hidden by history simplification, still counts', () => {
