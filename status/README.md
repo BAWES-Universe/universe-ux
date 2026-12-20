@@ -15,7 +15,7 @@ The board at [`#/status`](https://ux.bawes.net/#/status) lists every item Khalid
 | agreed | He (or the agreed consensus) said yes. Nobody is building it. |
 | building | A draft PR exists. |
 | in review | An open PR exists. |
-| merged | Merged into the integration branch (game `universe-develop`, Orbit `develop`). Not on the live product yet. A PR merged into another branch (a side branch, or straight into production) counts only once git shows its merge on the integration branch; until then the row keeps its written state (a side-branch merge git shows elsewhere reads as building). |
+| merged | Merged into the integration branch (game `universe-develop`, Orbit `develop`). Not on the live product yet. A PR merged into another branch (a side branch, or straight into production) counts only once git shows its merge on the integration branch; until then the row keeps its written state (a side-branch merge git shows elsewhere reads as building). The same holds when the read does not say which branch it targeted. |
 | released | Inside a version tag that is on the production branch (game `universe`, Orbit `main`). This checks the code, not the deployment. ux PRs never show released. |
 | parked | He said not now. Kept with his words and date. |
 | dropped | He said no. Kept with his words and date. |

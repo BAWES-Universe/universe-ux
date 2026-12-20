@@ -10,9 +10,12 @@ on:
 permissions:
   contents: read
 
+# A pull request's older run is cancelled by its newer one. A push to main never is: each push gets its own group,
+# because only its run compares it with the main it replaced (the row-number check below), and a later push compares
+# only with its own predecessor.
 concurrency:
-  group: records-${{ github.ref }}
-  cancel-in-progress: true
+  group: records-${{ github.event_name == 'push' && github.sha || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   records:

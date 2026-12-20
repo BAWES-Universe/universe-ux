@@ -71,7 +71,9 @@ export function prBoardState(gh, repo) {
   if (gh.state === 'merged') {
     if (gh.release) return 'released';
     if (gh.release_unknown) return undefined; // unknown release: never guess
-    if (targetOf(gh, repo) === 'unknown') return undefined; // which branch it targeted is not known: never guess
+    // Which branch it targeted is not known (an older read's ambiguous word, or no branch at all): never guess. Only git
+    // showing the merge on the integration branch still proves `merged`, whatever the target was.
+    if (!TARGETS.includes(targetOf(gh, repo))) return gh.on_integration === true ? 'merged' : undefined;
     if (mergedIntoSideBranch(gh, repo) && typeof gh.on_integration !== 'boolean') return undefined; // not read: never guess
     // Merged straight into production and in no production tag: `merged` means it reached the integration branch,
     // so it counts only when git shows it there. Otherwise (not there, or not read) the written state stands.

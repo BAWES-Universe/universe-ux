@@ -157,14 +157,13 @@ export function checkModel(model, root) {
   return out;
 }
 
-/** The status board: ids never repeat, every picture or record it names exists, and every PR reference is well formed. */
-export function checkBoard(board, byId) {
+/**
+ * The row-number watermark alone: one section holds next_id, a board with rows has it, and every row sits below it.
+ * checkBoard runs it on the proposed board; validate --base runs it on the base too, so the comparison never rests on an
+ * ambiguous base watermark.
+ */
+export function checkWatermark(board) {
   const out = [];
-  const sections = new Map();
-  const items = new Map();
-  const pictured = new Map();
-  // The row-number watermark: one section holds next_id, and every row sits below it. A new row takes next_id and
-  // raises it in the same change; removing a row never lowers it, so a retired number is never free again.
   const holders = board.filter((sec) => sec.ok && sec.data.next_id);
   const rowsAll = board.filter((sec) => sec.ok).flatMap((sec) => (sec.data.items ?? []).map((it) => [sec.file, it.id]));
   for (const extra of holders.slice(1)) out.push(err(extra.file, 'next_id', `only one section holds next_id (also in ${holders[0].file})`));
@@ -174,6 +173,18 @@ export function checkBoard(board, byId) {
   if (rowSections.length && !holders.length) out.push(err(rowSections[0].file, 'next_id', 'no board section holds next_id, the number the next new row takes (it stays even when no row is left)'));
   const watermark = holders.length ? Number(holders[0].data.next_id.slice(3)) : Infinity;
   for (const [f, id] of rowsAll) if (Number(String(id).slice(3)) >= watermark) out.push(err(f, 'id', `${id} is not below next_id (${holders[0].data.next_id}): a new row takes next_id, then raise next_id by one in the same change`));
+  return out;
+}
+
+/** The status board: ids never repeat, every picture or record it names exists, and every PR reference is well formed. */
+export function checkBoard(board, byId) {
+  const out = [];
+  const sections = new Map();
+  const items = new Map();
+  const pictured = new Map();
+  // The row-number watermark: one section holds next_id, and every row sits below it. A new row takes next_id and
+  // raises it in the same change; removing a row never lowers it, so a retired number is never free again.
+  out.push(...checkWatermark(board));
   for (const sec of board) {
     if (!sec.ok) continue;
     const f = sec.file;

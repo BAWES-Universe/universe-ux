@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { tempRoot, put } from './helpers.mjs';
 import { spawnSync } from 'node:child_process';
-import { writeFileSync } from 'node:fs';
+import { writeFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
@@ -55,7 +55,8 @@ test('mock references point at a record, a ux issue, another repo, a claude.ai m
 test('GitHub states map to board states; a merged PR is released only inside a version tag', () => {
   assert.equal(prBoardState({ state: 'draft' }), 'building');
   assert.equal(prBoardState({ state: 'open' }), 'in review');
-  assert.equal(prBoardState({ state: 'merged', release: null }), 'merged');
+  assert.equal(prBoardState({ state: 'merged', target: 'integration', release: null }, 'game'), 'merged');
+  assert.equal(prBoardState({ state: 'merged', release: null }), undefined, 'merged, but into which branch is not known: never guessed');
   assert.equal(prBoardState({ state: 'merged', release: 'v0.5.8' }), 'released');
   assert.equal(prBoardState({ state: 'closed' }), null);
   assert.equal(prBoardState(undefined), undefined);
@@ -71,7 +72,7 @@ test('a row with several PRs takes the least advanced one, ignores closed ones, 
 });
 
 test('the page shows GitHub\'s state and flags drift; parked and dropped rows stay as written', () => {
-  const gh = { prs: { 'orbit#1': { state: 'merged', release: null } } };
+  const gh = { prs: { 'orbit#1': { state: 'merged', target: 'integration', release: null } } };
   const pick = (e) => ({ state: e.state, source: e.source, drift: e.drift, handState: e.handState });
   assert.deepEqual(pick(effectiveState(row({ state: 'in review', prs: ['orbit#1'] }), gh)), { state: 'merged', source: 'github', drift: true, handState: 'in review' });
   assert.equal(effectiveState(row({ state: 'merged', prs: ['orbit#1'] }), gh).drift, false);
@@ -121,7 +122,7 @@ test('a partial GitHub read never says every row agrees', () => {
   assert.match(text, /Agreement could not be verified/);
   const full = { ...partial, complete: true, errors: [], prs: { ...partial.prs, 'game#3': { state: 'open' } } };
   assert.match(driftReport(board, full, effectiveState, countStates).join('\n'), /Every row with a PR agrees with GitHub/);
-  const drifted = { ...partial, prs: { 'game#2': { state: 'merged', release: null } } };
+  const drifted = { ...partial, prs: { 'game#2': { state: 'merged', target: 'integration', release: null } } };
   const t2 = driftReport(board, drifted, effectiveState, countStates).join('\n');
   assert.match(t2, /SB-001/); assert.match(t2, /may be more/);
 });
@@ -168,7 +169,7 @@ test('the GitHub reader lists PRs, maps merges to the first version tag, and rep
       { number: 5, state: 'closed', merged_at: '2026-12-11T00:00:00Z', merge_commit_sha: 'aaa', title: 'Five' },
       { number: 6, state: 'open', draft: true, title: 'Six', head: { sha: 'abcdef1234567' } },
       { number: 8, state: 'closed', merged_at: '2026-12-17T00:00:00Z', merge_commit_sha: 'bbb', title: 'Eight' }]);
-    if (path.includes('universe-ux/pulls?')) return reply([{ number: 12, state: 'closed', merged_at: '2026-12-17T00:00:00Z', merge_commit_sha: 'ccc', title: 'Twelve' }]);
+    if (path.includes('universe-ux/pulls?')) return reply([{ number: 12, state: 'closed', merged_at: '2026-12-17T00:00:00Z', merge_commit_sha: 'ccc', title: 'Twelve', base: { ref: 'main' } }]);
     if (path.includes('universe-ux/issues?')) return reply([{ number: 12, pull_request: {} }, { number: 13, state: 'open', title: 'Claim here' }]);
     if (path.includes('workadventure-universe-admin/tags')) return reply([{ name: 'v0.5.9' }, { name: 'v0.5.8' }, { name: 'v0.5.7' }, { name: 'not-a-version' }]);
     // v0.5.9 was cut on a side branch: main does not hold it, so it must never make anything released.
@@ -189,7 +190,7 @@ test('the GitHub reader lists PRs, maps merges to the first version tag, and rep
   assert.deepEqual(out.repos.orbit.tags_not_on_production, ['v0.5.9']);
   assert.deepEqual(out.repos.orbit.tags_read, ['v0.5.8']);
   assert.deepEqual([out.prs['ux#12'].state, out.prs['ux#12'].release], ['merged', null], 'a ux merge is not proof of a deploy');
-  assert.equal(prBoardState(out.prs['ux#12']), 'merged');
+  assert.equal(prBoardState(out.prs['ux#12'], 'ux'), 'merged');
   assert.deepEqual([out.prs['ux#13'].state, out.prs['ux#13'].issue_state], ['issue', 'open'], 'an issue in related is read from the issue list, not as a missing PR');
   assert.equal(prBoardState(out.prs['ux#13']), null);
   assert.equal(out.prs['game#7'], undefined);
@@ -696,4 +697,38 @@ test('an older read whose base holds a kind word is never guessed, and its prove
   assert.equal(prBoardState(saved.prs['orbit#7'], 'orbit'), undefined, 'the same before publishing');
   assert.equal(prBoardState(pub.prs['orbit#8'], 'orbit'), 'released', 'a release proven by a production tag is kept');
   assert.equal(prBoardState({ state: 'merged', base: 'main', on_integration: true, release: null }, 'orbit'), 'merged', 'a real branch name is still read');
+  // Git showing the merge on the integration branch settles it, whatever the branch it targeted.
+  const proven = scopeToBoard({ ...saved, prs: { 'orbit#7': { ...saved.prs['orbit#7'], on_integration: true } } }, board);
+  assert.equal(proven.prs['orbit#7'].target, 'unknown');
+  assert.equal(prBoardState(proven.prs['orbit#7'], 'orbit'), 'merged', 'proven on develop: merged');
+});
+
+test('a merged PR whose target is not one of the three kinds is never called merged without proof', () => {
+  for (const target of [null, 'elsewhere', 'unknown']) {
+    assert.equal(prBoardState({ state: 'merged', target, release: null }, 'game'), undefined, `target ${target}: the written state stands`);
+    assert.equal(prBoardState({ state: 'merged', target, on_integration: false, release: null }, 'game'), undefined);
+    assert.equal(prBoardState({ state: 'merged', target, on_integration: true, release: null }, 'game'), 'merged', 'git shows it on the integration branch');
+    assert.equal(prBoardState({ state: 'merged', target, release: 'v0.5.8' }, 'game'), 'released');
+  }
+  assert.equal(prBoardState({ state: 'merged', release: null }, 'game'), undefined, 'no target and no branch name');
+});
+
+test('validate --base refuses a base whose watermark is ambiguous', () => {
+  const head = tempRoot(); const base = tempRoot();
+  try {
+    const cli = fileURLToPath(new URL('../tools/validate.mjs', import.meta.url));
+    put(head.dir, 'status/a.md', section([row({ id: 'SB-001' })], 'next_id: "SB-004"\n'));
+    // Two holders in the base: the first says SB-004, the second SB-009. Head's SB-004 would pass against the first.
+    put(base.dir, 'status/a.md', section([row({ id: 'SB-001' })], 'next_id: "SB-004"\n'));
+    put(base.dir, 'status/b.md', section([], 'next_id: "SB-009"\n').replace(/^id: .*$/m, 'id: other'));
+    const two = spawnSync('node', [cli, '--root', head.dir, '--base', base.dir], { encoding: 'utf8' });
+    assert.equal(two.status, 1);
+    assert.match(two.stdout + two.stderr, /base:status\/b\.md.*only one section holds next_id.*in the base, so row numbers could not be compared/);
+    // A base row at or above its own next_id makes the watermark unreliable too.
+    rmSync(join(base.dir, 'status/b.md'));
+    put(base.dir, 'status/a.md', section([row({ id: 'SB-001' }), row({ id: 'SB-007' })], 'next_id: "SB-004"\n'));
+    const above = spawnSync('node', [cli, '--root', head.dir, '--base', base.dir], { encoding: 'utf8' });
+    assert.equal(above.status, 1);
+    assert.match(above.stdout + above.stderr, /base:status\/a\.md.*SB-007 is not below next_id/);
+  } finally { head.done(); base.done(); }
 });
