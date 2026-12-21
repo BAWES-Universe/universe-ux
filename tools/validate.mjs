@@ -55,15 +55,16 @@ if (args.includes('--base')) {
       const nexts = named.nexts.map((v) => Number(v.slice(3)));
       if (!named.parsed) {
         unparsed.push(file);
-        // A file that does not parse cannot say which rows it still holds (a lost closing --- hides them all). Its rows
-        // are not taken as retired: every row of its last readable version on the base branch is still bound to its
-        // ask, so a repair that restores them unchanged passes. A row counts as retired only once a readable version
-        // of the base branch no longer holds it.
-        // Only the number is carried over: what the row holds is compared with the newest version of it on the base
-        // branch (`known`), which may sit in another file it moved to. A file the base branch deleted since has no
-        // last readable version: its rows stay retired even if a broken file comes back at that path.
+        // A file that does not parse cannot say which rows it still holds (a lost closing --- hides them all). Its
+        // rows are the ones its text still names plus those of its last readable version on the base branch, but only
+        // the number is carried over: what a row holds is compared with the newest version of it on the base branch
+        // (`known`), which may sit in another file it moved to. A number the base branch's readable history last saw
+        // dropped (taken off a readable file, or its file deleted) stays retired: the damaged text or an older snapshot
+        // never brings it back as a continuing row. Its number still counts as issued (the history bound holds it).
         const good = history.lastGood?.get(file);
-        for (const it of good?.items ?? []) if (!rows.some((r) => r.id === it.id)) rows.push({ id: it.id });
+        const named2 = [...rows.map((r) => r.id), ...(good?.items ?? []).map((it) => it.id)];
+        rows.length = 0;
+        for (const id of new Set(named2)) if (!history.retired?.has(id)) rows.push({ id });
         for (const v of good?.nexts ?? []) nexts.push(Number(v.slice(3)));
       }
       recovered.push({ ok: true, file, data: { ...(nexts.length ? { next_id: `SB-${String(Math.max(...nexts)).padStart(3, '0')}` } : {}), items: rows } });
@@ -74,10 +75,11 @@ if (args.includes('--base')) {
       for (const p of broken) problems.push({ ...p, level: 'warning', file: `base:${p.file}`, message: `${p.message} (in the base: row numbers are compared against the highest number it shows or its history holds)` });
       // Without the history the comparison is blind: a board (or its next_id) that a broken change took away looks the
       // same as one that never existed. So an unreadable history always stops the check, whatever the base shows.
-      // Recovery that leaves no bound at all is not trusted: a base file that does not parse, no next_id read anywhere
-      // on the base, and no number in its history means the line read may have missed the watermark itself.
-      if (unparsed.length && !baseBoard.some((x) => x.data?.next_id) && !history.error && !(history.issued > 0)) {
-        problems.push({ level: 'error', file: `base:${unparsed[0]}`, path: 'next_id', message: 'does not parse, and no next_id could be read from it, from any other base file or from the history, so the last issued row number is not known' });
+      // Recovery that never read a watermark is not trusted: a base file that does not parse, and no next_id read
+      // anywhere on the base or in any version of its history, means the line read may have missed the watermark itself
+      // (a bound from rows alone is not a watermark).
+      if (unparsed.length && !baseBoard.some((x) => x.data?.next_id) && !history.error && !history.watermarkSeen) {
+        problems.push({ level: 'error', file: `base:${unparsed[0]}`, path: 'next_id', message: 'does not parse, and no next_id could be read from it, from any other base file or from any version in the history (rows alone never prove the watermark), so the last issued row number is not known' });
       }
       if (history.error) {
         problems.push({ level: 'error', file: 'base:status/', path: 'history', message: `the base's history could not be read (${history.error}), so the last issued row number is not known` });
@@ -134,7 +136,29 @@ function readHistory(dir) {
     if (!lastGood.has(path)) lastGood.set(path, named);
     for (const it of named.items) if (!known.has(it.id) && it.asked !== undefined && it.asked_on !== undefined) known.set(it.id, { asked: it.asked, asked_on: it.asked_on, correction: it.correction });
   }
-  return { issued: read.issued, known, lastGood };
+  // What the readable history last saw of each number, file by file in commit order (oldest first): held, or dropped
+  // (a readable version of the file without it, or the file deleted). A version that does not parse says nothing.
+  // A number whose newest such event is a drop is retired; in one commit a hold wins (a row moved between files).
+  const last = new Map(); // id -> { at, held }
+  const see = (id, at, held) => { const e = last.get(id); if (!e || at < e.at || (at === e.at && held)) last.set(id, { at, held }); };
+  const byPath = new Map();
+  for (const v of main.versions) { if (!byPath.has(v.path)) byPath.set(v.path, []); byPath.get(v.path).push(v); }
+  for (const list of byPath.values()) {
+    let before = new Set();
+    for (const v of [...list].reverse()) {
+      if (v.deleted) { for (const id of before) see(id, v.at, false); before = new Set(); continue; }
+      const named = boardNamedIn(v.text);
+      if (!named.parsed) continue;
+      const now = new Set(named.items.map((it) => it.id));
+      for (const id of now) see(id, v.at, true);
+      for (const id of before) if (!now.has(id)) see(id, v.at, false);
+      before = now;
+    }
+  }
+  const retired = new Set([...last].filter(([, e]) => !e.held).map(([id]) => id));
+  // Whether any version anywhere in the history held a readable next_id (rows alone never prove the watermark).
+  const watermarkSeen = read.texts.some((t) => boardNamedIn(t).nexts.length > 0);
+  return { issued: read.issued, known, lastGood, retired, watermarkSeen };
 }
 /**
  * The bound read from the versions of the board in the commits the checked-out head adds to the base commit (the
@@ -153,7 +177,8 @@ function readAdmitted(dir, baseDir) {
 }
 /**
  * Every version of a board file in `range` (all of history when empty) with the bound they name, or why they could
- * not be read. `versions` lists { path, text } (or { path, deleted } for a deletion) newest first. With `firstParent`, only the base branch's own line is
+ * not be read. `versions` lists { path, at, text } (or { path, at, deleted } for a deletion) newest first; `at` counts
+ * commits from the newest (0). With `firstParent`, only the base branch's own line is
  * read, each merge against its first parent (the state the branch held after it).
  */
 function readVersions(dir, range, { firstParent = false } = {}) {
@@ -162,25 +187,23 @@ function readVersions(dir, range, { firstParent = false } = {}) {
   // parent, so a version made only while resolving a merge counts), with no history simplification.
   // -z: paths come NUL-separated and unquoted, so a board file whose name git would quote (non-ASCII) is still read.
   const walk = firstParent ? ['--first-parent', '--diff-merges=first-parent'] : ['--full-history', '-m'];
-  const log = git('log', '-z', '--format=', '--raw', '--no-abbrev', '--no-renames', ...walk, '--root', ...range, '--', 'status/');
+  const log = git('log', '-z', '--format=commit %H', '--raw', '--no-abbrev', '--no-renames', ...walk, '--root', ...range, '--', 'status/');
   if (log.status !== 0) return { error: 'git log failed' };
   const order = [];
-  const seen = new Set();
+  let commit = -1; // the commit a version belongs to: 0 is the newest
   const fields = log.stdout.split('\0');
   for (let i = 0; i < fields.length; i++) {
+    if (/^\n*commit [0-9a-f]+$/.test(fields[i])) { commit++; continue; }
     const m = /^\n*:\d+ \d+ [0-9a-f]+ ([0-9a-f]+) [A-Z]\d*$/.exec(fields[i]);
     if (!m) continue;
     const path = fields[++i] ?? '';
     // Board files are status/<name>.md, README excluded, as the loader lists them.
     if (!/^status\/[^/]+\.md$/.test(path) || path === 'status/README.md') continue;
     // A deletion (no new blob) names no number, but it is kept in `versions`: it ends a file's line for recovery.
-    if (/^0+$/.test(m[1])) { order.push({ blob: null, path }); continue; }
-    if (seen.has(`${m[1]} ${path}`)) continue;
-    seen.add(`${m[1]} ${path}`);
-    order.push({ blob: m[1], path });
+    order.push({ blob: /^0+$/.test(m[1]) ? null : m[1], path, at: commit });
   }
   const blobs = [...new Set(order.filter((v) => v.blob).map((v) => v.blob))];
-  if (!blobs.length) return { issued: 0, texts: [], versions: order.map((v) => ({ path: v.path, deleted: true })) };
+  if (!blobs.length) return { issued: 0, texts: [], versions: order.map((v) => ({ path: v.path, at: v.at, deleted: true })) };
   const cat = spawnSync('git', ['-C', dir, 'cat-file', '--batch'], { input: blobs.join('\n') + '\n', maxBuffer: 256 * 1024 * 1024 });
   if (cat.status !== 0) return { error: 'git cat-file failed' };
   const byBlob = new Map();
@@ -196,7 +219,7 @@ function readVersions(dir, range, { firstParent = false } = {}) {
     at = nl + 1 + size + 1;
   }
   const texts = blobs.map((b) => byBlob.get(b));
-  return { issued: issuedInFiles(texts), texts, versions: order.map((v) => (v.blob ? { path: v.path, text: byBlob.get(v.blob) } : { path: v.path, deleted: true })) };
+  return { issued: issuedInFiles(texts), texts, versions: order.map((v) => (v.blob ? { path: v.path, at: v.at, text: byBlob.get(v.blob) } : { path: v.path, at: v.at, deleted: true })) };
 }
 
 printProblems(problems);

@@ -12,7 +12,7 @@
     "area": { "$ref": "common.schema.json#/$defs/areaLetter" },
     "order": { "type": "integer" },
     "intro": { "$ref": "common.schema.json#/$defs/longText" },
-    "next_id": { "type": "string", "pattern": "^SB-(?:\\d{3}|[1-9]\\d{3,})$", "description": "the number the next new row takes. Exactly one section holds it; it only goes up, also when a row is taken off, so a retired number is never handed out again" },
+    "next_id": { "type": "string", "pattern": "^SB-(?:\\d{3}|[1-9]\\d{3,5})$", "description": "the number the next new row takes. Exactly one section holds it; it only goes up, also when a row is taken off, so a retired number is never handed out again" },
     "read_at": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}Z$", "description": "when a person or agent last read the sources by hand, YYYY-MM-DDTHH:MMZ" },
     "items": {
       "type": "array",
@@ -21,7 +21,7 @@
         "additionalProperties": false,
         "required": ["id", "title", "asked", "asked_on", "state", "waiting_on", "next", "owner"],
         "properties": {
-          "id": { "type": "string", "pattern": "^SB-(?:\\d{3}|[1-9]\\d{3,})$", "description": "SB- and three digits (more digits only past SB-999, never a leading zero there), never reused" },
+          "id": { "type": "string", "pattern": "^SB-(?:\\d{3}|[1-9]\\d{3,5})$", "description": "SB- and three digits (more digits only past SB-999, up to six, never a leading zero there), never reused" },
           "title": { "$ref": "common.schema.json#/$defs/shortText" },
           "asked": { "type": "string", "minLength": 1, "maxLength": 600, "description": "his words in quotes where the notes hold them, else a plain summary; when it was asked" },
           "asked_on": { "$ref": "common.schema.json#/$defs/date" },

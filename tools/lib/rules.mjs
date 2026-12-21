@@ -5,7 +5,11 @@
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { parseMockRef, parsePrRef } from '../../site/status-lib.mjs';
-import { parseFrontMatter } from './yaml.mjs';
+import { parseFrontMatter, parseYaml } from './yaml.mjs';
+
+// A row number: SB- and three digits, more only past SB-999 (never a leading zero there), at most six so every number
+// compares exactly. Shared by the bound, the line read and the schema (schema/status.schema.json).
+const SB_ID = /^SB-(?:\d{3}|[1-9]\d{3,5})$/;
 
 const err = (file, path, message) => ({ level: 'error', file, path, message });
 const warn = (file, path, message) => ({ level: 'warning', file, path, message });
@@ -301,7 +305,7 @@ export function issuedInFiles(texts) {
  * the line-by-line read found it). Also how a base file that fails its checks is still counted (validate --base).
  */
 export function boardNamedIn(text) {
-  const SB = /^SB-(?:\d{3}|[1-9]\d{3,})$/;
+  const SB = SB_ID;
   const out = { nexts: [], items: [], parsed: false };
   const t = String(text).replace(/^\ufeff/, '');
   const block = /^---[ \t]*\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n|$)/.exec(t);
@@ -345,7 +349,9 @@ function scanBrokenFrontMatter(body, take) {
       }
       if (i >= s.length) return null;
       const raw = s.slice(1, i);
-      name = q === '"' ? raw.replace(/\\(.)/g, '$1') : raw.replace(/''/g, "'");
+      let decoded = null;
+      try { const d = parseYaml(`${s.slice(0, i + 1)}: 1`); decoded = d && typeof d === 'object' ? Object.keys(d)[0] ?? null : null; } catch { decoded = null; }
+      name = decoded ?? (q === '"' ? raw.replace(/\\(.)/g, '$1') : raw.replace(/''/g, "'"));
       i++;
       if (s[i] !== ':' || !(i + 1 === s.length || s[i + 1] === ' ')) return null;
     } else {
@@ -357,7 +363,16 @@ function scanBrokenFrontMatter(body, take) {
     return [text, dash ? dash[0] : undefined, name, s.slice(i + 1).trim() || undefined];
   } };
   const TEXT_BLOCK = /^[|>][-+0-9]*\s*(?:#.*)?$/;
-  const SB_VALUE = /^["']?(SB-(?:\d{3}|[1-9]\d{3,}))["']?\s*(?:#.*)?$/;
+  // A value as the loader reads it: a quoted scalar is decoded by the loader itself (escapes such as \u0053 included),
+  // a plain one ends at a ` #` comment. Returns [, id] for a row number, like a regex match, or null.
+  const SB_VALUE = { exec(v) {
+    const raw = String(v).trim();
+    let val;
+    if (raw[0] === '"' || raw[0] === "'") {
+      try { const d = parseYaml(`k: ${raw}`); val = d && typeof d.k === 'string' ? d.k : null; } catch { val = null; }
+    } else val = raw.replace(/\s+#.*$/, '');
+    return val !== null && SB_ID.test(val) ? [raw, val] : null;
+  } };
   // A value that opens a quote and does not close it on the same line runs on; returns that quote, or null.
   const opensQuote = (v) => {
     const q = v[0];
