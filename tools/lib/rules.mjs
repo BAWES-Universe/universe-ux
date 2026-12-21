@@ -234,6 +234,7 @@ export function checkNumbering(baseBoard, headBoard, { issued = 0, admitted = 0 
   // even one corrected before the merge; so the change's own next_id must already cover them, or the next change would
   // meet a bound it cannot reach (SB-999 in a dropped draft would ask for SB-1000). Checked even before the first board.
   const ownNext = nextOf(headBoard);
+  if (!ownNext && admitted > 0) out.push(err(headBoard.find((x) => x.ok)?.file ?? 'status/', 'next_id', `is missing, but a commit in this change has a board version that reaches ${sb(admitted)}; a merge keeps that commit and every number it names stays issued, so keep a next_id at ${sb(admitted)} or higher (also when the board is taken away), or rewrite the branch so no commit names those numbers`));
   if (ownNext && admitted > ownNext.n) out.push(err(ownNext.file, 'next_id', `a commit in this change has a board version that reaches ${sb(admitted)} (a next_id, or one past a row); a merge keeps that commit and every number it names stays issued, so next_id must be ${sb(admitted)} or higher, or rewrite the branch so no commit names those numbers`));
   const base = rows(baseBoard);
   const baseHolders = baseBoard.filter((s) => s.ok && s.data.next_id).map((s) => Number(s.data.next_id.slice(3)));
@@ -315,7 +316,31 @@ export function boardNamedIn(text) {
  * text, never keys; nested lists and deeper keys never count. `take(value, plus)` gets the SB-NNN value.
  */
 function scanBrokenFrontMatter(body, take) {
-  const KEY = /^(-\s+)?([A-Za-z_][\w-]*):(?:\s+(.*))?$/;
+  // A `key: value` line, read by the loader's key rule (findKeyColon in yaml.mjs): a quoted key ("next_id" or
+  // 'items', escapes undone) or plain text up to the first `: `. Returns [dash, name, value] like a regex match, or null.
+  const KEY = { exec(text) {
+    const dash = /^-\s+/.exec(text);
+    const s = dash ? text.slice(dash[0].length) : text;
+    let name; let i;
+    if (s[0] === '"' || s[0] === "'") {
+      const q = s[0];
+      for (i = 1; i < s.length; i++) {
+        if (q === '"' && s[i] === '\\') { i++; continue; }
+        if (s[i] === q) { if (q === "'" && s[i + 1] === "'") { i++; continue; } break; }
+      }
+      if (i >= s.length) return null;
+      const raw = s.slice(1, i);
+      name = q === '"' ? raw.replace(/\\(.)/g, '$1') : raw.replace(/''/g, "'");
+      i++;
+      if (s[i] !== ':' || !(i + 1 === s.length || s[i + 1] === ' ')) return null;
+    } else {
+      if (s[0] === '[' || s[0] === '{') return null;
+      i = s.search(/:(?: |$)/);
+      if (i <= 0) return null;
+      name = s.slice(0, i).trim();
+    }
+    return [text, dash ? dash[0] : undefined, name, s.slice(i + 1).trim() || undefined];
+  } };
   const TEXT_BLOCK = /^[|>][-+0-9]*\s*(?:#.*)?$/;
   const SB_VALUE = /^["']?(SB-\d{3})["']?\s*(?:#.*)?$/;
   // A value that opens a quote and does not close it on the same line runs on; returns that quote, or null.
@@ -329,8 +354,14 @@ function scanBrokenFrontMatter(body, take) {
   const flowParts = (v) => {
     const parts = [];
     let depth = 0; let q = null; let part = '';
-    for (const ch of v) {
-      if (q) { part += ch; if (ch === q) q = null; continue; }
+    for (let i = 0; i < v.length; i++) {
+      const ch = v[i];
+      if (q) {
+        part += ch;
+        if (q === '"' && ch === '\\' && i + 1 < v.length) { part += v[++i]; continue; } // an escaped character stays text
+        if (ch === q) q = null;
+        continue;
+      }
       if (ch === '"' || ch === "'") { q = ch; part += ch; continue; }
       if (ch === '{' || ch === '[') { depth++; if (depth > 1) part += ch; continue; }
       if (ch === '}' || ch === ']') { depth--; if (depth === 0) { parts.push(part.trim()); return parts; } part += ch; continue; }
@@ -342,7 +373,11 @@ function scanBrokenFrontMatter(body, take) {
   // Row ids in a flow-style entry (`{id: "SB-050", ...}`) or a one-line flow list of them: only the map's own id key.
   const flowIds = (v) => {
     if (v.startsWith('{')) {
-      for (const part of flowParts(v) ?? []) { const m = /^id\s*:\s*["']?(SB-\d{3})["']?$/.exec(part); if (m) return [m[1]]; }
+      for (const part of flowParts(v) ?? []) {
+        const k = KEY.exec(part);
+        const m = k && k[2] === 'id' ? SB_VALUE.exec(k[3] ?? '') : null;
+        if (m) return [m[1]];
+      }
       return [];
     }
     if (v.startsWith('[')) return (flowParts(v) ?? []).filter((x) => x.startsWith('{')).flatMap((x) => flowIds(x));

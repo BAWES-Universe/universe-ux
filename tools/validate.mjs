@@ -35,6 +35,7 @@ if (args.includes('--base')) {
     // still lets a repair that sets one correct next_id through.
     const badFiles = [...new Set((base.problems ?? []).filter((p) => p.level === 'error' && /^status\/[^/]+\.md$/.test(String(p.file))).map((p) => String(p.file)))];
     const recovered = [];
+    const unparsed = [];
     let unreadable = false;
     for (const file of badFiles) {
       let text;
@@ -48,6 +49,7 @@ if (args.includes('--base')) {
       }
       const named = boardNamedIn(text);
       const nexts = named.nexts.map((v) => Number(v.slice(3)));
+      if (!named.parsed) unparsed.push(file);
       recovered.push({ ok: true, file, data: { ...(nexts.length ? { next_id: `SB-${String(Math.max(...nexts)).padStart(3, '0')}` } : {}), items: named.items } });
     }
     if (!unreadable) {
@@ -59,6 +61,11 @@ if (args.includes('--base')) {
       for (const p of broken) problems.push({ ...p, level: 'warning', file: `base:${p.file}`, message: `${p.message} (in the base: row numbers are compared against the highest number it shows or its history holds)` });
       // Without the history the comparison is blind: a board (or its next_id) that a broken change took away looks the
       // same as one that never existed. So an unreadable history always stops the check, whatever the base shows.
+      // Recovery that leaves no bound at all is not trusted: a base file that does not parse, no next_id read anywhere
+      // on the base, and no number in its history means the line read may have missed the watermark itself.
+      if (unparsed.length && !baseBoard.some((x) => x.data?.next_id) && !history.error && !(history.issued > 0)) {
+        problems.push({ level: 'error', file: `base:${unparsed[0]}`, path: 'next_id', message: 'does not parse, and no next_id could be read from it, from any other base file or from the history, so the last issued row number is not known' });
+      }
       if (history.error) {
         problems.push({ level: 'error', file: 'base:status/', path: 'history', message: `the base's history could not be read (${history.error}), so the last issued row number is not known` });
       }
@@ -114,13 +121,17 @@ function readVersions(dir, range) {
   const git = gitIn(dir);
   // Every version a board file had: the new side of every change to status/, merges included (each merge against each
   // parent, so a version made only while resolving a merge counts), with no history simplification.
-  const log = git('log', '--format=', '--raw', '--no-abbrev', '--no-renames', '--full-history', '-m', '--root', ...range, '--', 'status/');
+  // -z: paths come NUL-separated and unquoted, so a board file whose name git would quote (non-ASCII) is still read.
+  const log = git('log', '-z', '--format=', '--raw', '--no-abbrev', '--no-renames', '--full-history', '-m', '--root', ...range, '--', 'status/');
   if (log.status !== 0) return { error: 'git log failed' };
   const blobs = new Set();
-  for (const line of log.stdout.split('\n')) {
-    const m = /^:\d+ \d+ [0-9a-f]+ ([0-9a-f]+) [A-Z]\d*\t(.+)$/.exec(line);
+  const fields = log.stdout.split('\0');
+  for (let i = 0; i < fields.length; i++) {
+    const m = /^\n*:\d+ \d+ [0-9a-f]+ ([0-9a-f]+) [A-Z]\d*$/.exec(fields[i]);
+    if (!m) continue;
+    const path = fields[++i] ?? '';
     // Board files are status/<name>.md, README excluded, as the loader lists them.
-    if (m && !/^0+$/.test(m[1]) && /^status\/[^/]+\.md$/.test(m[2]) && m[2] !== 'status/README.md') blobs.add(m[1]);
+    if (!/^0+$/.test(m[1]) && /^status\/[^/]+\.md$/.test(path) && path !== 'status/README.md') blobs.add(m[1]);
   }
   if (!blobs.size) return { issued: 0 };
   const cat = spawnSync('git', ['-C', dir, 'cat-file', '--batch'], { input: [...blobs].join('\n') + '\n', maxBuffer: 256 * 1024 * 1024 });

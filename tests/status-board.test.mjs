@@ -628,6 +628,8 @@ test('the commits a change brings in issue every number they name, and a number 
   assert.deepEqual(checkNumbering(base, head, { admitted: 3 }), [], 'commits that name nothing past next_id pass');
   assert.match(checkNumbering(base, head, { admitted: 1000 }).map((p) => p.message).join('\n'), /reaches SB-1000.*next_id must be SB-1000 or higher, or rewrite the branch/, 'a draft row SB-999 in a commit');
   assert.match(checkNumbering([], head, { admitted: 9 }).map((p) => p.message).join('\n'), /reaches SB-009/, 'checked even when the base has no board yet');
+  assert.match(checkNumbering([], [], { admitted: 1000 }).map((p) => p.message).join('\n'), /is missing, but a commit in this change has a board version that reaches SB-1000/, 'a board taken away again after a commit named a number');
+  assert.deepEqual(checkNumbering([], [], {}), [], 'no board and nothing named anywhere: fine');
   const moved = (extra) => checkNumbering(base, [sec([row({ id: 'SB-001', ...extra })], 'SB-002')]);
   const both = moved({ asked: 'Something else', asked_on: '2026-12-19' });
   assert.equal(both.length, 1);
@@ -686,6 +688,44 @@ test('validate --base reads the commits the head brings in: a number in a draft 
     const cut = spawnSync('node', [cli, '--root', shallow, '--base', base.dir], { encoding: 'utf8', env: { ...process.env, GITHUB_ACTIONS: '' } });
     assert.equal(cut.status, 1);
     assert.match(cut.stdout, /commits this change brings in could not be read \(the checkout is shallow; fetch its full history\)/);
+  } finally { work.done(); base.done(); }
+});
+
+test('validate --base: a board taken away after a commit named a number, a history file name git quotes, a base whose watermark cannot be read', () => {
+  const base = tempRoot(); const work = tempRoot();
+  const git = (dir, ...a) => { const r = spawnSync('git', ['-C', dir, '-c', 'user.name=t', '-c', 'user.email=t@example.invalid', '-c', 'commit.gpgsign=false', ...a], { encoding: 'utf8' }); assert.equal(r.status, 0, r.stderr); return r; };
+  const cli = fileURLToPath(new URL('../tools/validate.mjs', import.meta.url));
+  const run = (root, b) => spawnSync('node', [cli, '--root', root, '--base', b], { encoding: 'utf8', env: { ...process.env, GITHUB_ACTIONS: '' } });
+  try {
+    // 1. The base has no board. The change commits SB-999, then removes the board again: the merge keeps that commit.
+    const commitBase = gitBase(base.dir);
+    commitBase('before the board');
+    const head = join(work.dir, 'head');
+    assert.equal(spawnSync('git', ['clone', '-q', base.dir, head]).status, 0);
+    put(head, 'status/test.md', section([row({ id: 'SB-999' })], 'next_id: "SB-002"\n'));
+    git(head, 'add', '-A'); git(head, 'commit', '-q', '-m', 'draft');
+    rmSync(join(head, 'status'), { recursive: true, force: true });
+    git(head, 'add', '-A'); git(head, 'commit', '-q', '-m', 'taken away');
+    const gone = run(head, base.dir);
+    assert.equal(gone.status, 1);
+    assert.match(gone.stdout, /is missing, but a commit in this change has a board version that reaches SB-1000/);
+    // 2. A board file whose name git quotes (non-ASCII) held SB-050 in history only: its number stays issued.
+    put(base.dir, 'status/test.md', section([row({ id: 'SB-001' })], 'next_id: "SB-002"\n'));
+    put(base.dir, 'status/café.md', section([row({ id: 'SB-050' })], ''));
+    commitBase('a quoted name');
+    rmSync(join(base.dir, 'status', 'café.md'));
+    commitBase('removed');
+    const plain = join(work.dir, 'plain');
+    put(plain, 'status/test.md', section([row({ id: 'SB-001' })], 'next_id: "SB-002"\n'));
+    assert.match(run(plain, base.dir).stdout, /went down from SB-051 to SB-002/);
+    // 3. A base file that does not parse, with a next_id the line read cannot take, and nothing in history: refused.
+    const blind = join(work.dir, 'blind');
+    put(blind, 'status/test.md', '---\nid: "test"\nnext_id: [SB-140\n---\n');
+    const commitBlind = gitBase(blind);
+    commitBlind('broken from the start');
+    const unknown = run(plain, blind);
+    assert.equal(unknown.status, 1);
+    assert.match(unknown.stdout, /base:status\/test\.md → next_id: does not parse, and no next_id could be read from it/);
   } finally { work.done(); base.done(); }
 });
 
@@ -921,6 +961,9 @@ test('a version whose front matter does not parse: only real next_id and items[]
   assert.throws(() => parseFrontMatter(indented));
   assert.equal(issuedInFiles([indented]), 140, 'an indented root mapping (the loader accepts one) is read at its own column');
   assert.equal(broken('next_id: "SB-010"\nitems:\n  - {id: "SB-050", notes: {id: "SB-990"}}\nbad: [unclosed'), 51, 'a flow-style entry counts its own id, not a nested one');
+  assert.equal(broken('next_id: SB-051\nitems:\n  - {title: "x\\", id: SB-999, tail: \\"x", id: SB-050}\nbad: [unclosed'), 51, 'an escaped quote inside a flow string keeps the text inside the string');
+  assert.equal(broken('"next_id": SB-140\n"items":\n  - id: SB-139\nbad: [unclosed'), 140, 'quoted keys are read as the loader reads them');
+  assert.equal(broken("'next_id': SB-010\nitems:\n  - 'id': SB-141\n  - {\"id\": SB-142}\n  - \"title: x\"\nbad: [unclosed"), 143, 'single- and double-quoted id keys count; a quoted plain string is no key');
   assert.equal(broken('next_id: "SB-010"\nitems: [{id: "SB-060"}, {title: "x, y", id: SB-061}, "SB-995"]\nbad: [unclosed'), 62, 'a one-line flow list of entries counts each entry id, never a plain string');
   assert.equal(issuedInFiles([indented.replace('  next_id: "SB-140"', '  next_id: "SB-140"\n  other:\n    next_id: "SB-995"')]), 140, 'a next_id under another root key is still not counted');
   assert.equal(broken('next_id: "SB-010"\nitems:\n  -\n    - id: "SB-998"\nbad: [unclosed'), 10, 'a bare dash whose entry is a list holds no row');
