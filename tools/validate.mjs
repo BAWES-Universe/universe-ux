@@ -75,7 +75,7 @@ if (args.includes('--base')) {
       if (admitted.error) {
         problems.push({ level: 'error', file: 'status/', path: 'history', message: `the commits this change brings in could not be read (${admitted.error}), so the numbers they would issue are not known` });
       }
-      problems.push(...checkNumbering(baseBoard, loaded.board ?? [], { issued: history.issued ?? 0, admitted: admitted.issued ?? 0 }));
+      problems.push(...checkNumbering(baseBoard, loaded.board ?? [], { issued: history.issued ?? 0, admitted: admitted.issued ?? 0, known: history.known }));
     }
   }
 }
@@ -99,7 +99,17 @@ function readHistory(dir) {
   if (!ownCheckout(dir)) return { error: 'not a git checkout' };
   const shallow = shallowProblem(dir);
   if (shallow) return { error: shallow };
-  return readVersions(dir, []);
+  const read = readVersions(dir, []);
+  if (read.error) return read;
+  // The newest version of each row that the history holds with its fields (git log lists newest first), so a row of a
+  // base file that does not parse is still compared with the ask it was issued for.
+  const known = new Map();
+  for (const text of read.texts) {
+    const named = boardNamedIn(text);
+    if (!named.parsed) continue;
+    for (const it of named.items) if (!known.has(it.id) && it.asked !== undefined && it.asked_on !== undefined) known.set(it.id, { asked: it.asked, asked_on: it.asked_on, correction: it.correction });
+  }
+  return { issued: read.issued, known };
 }
 /**
  * The bound read from the versions of the board in the commits the checked-out head adds to the base commit (the
@@ -133,7 +143,7 @@ function readVersions(dir, range) {
     // Board files are status/<name>.md, README excluded, as the loader lists them.
     if (!/^0+$/.test(m[1]) && /^status\/[^/]+\.md$/.test(path) && path !== 'status/README.md') blobs.add(m[1]);
   }
-  if (!blobs.size) return { issued: 0 };
+  if (!blobs.size) return { issued: 0, texts: [] };
   const cat = spawnSync('git', ['-C', dir, 'cat-file', '--batch'], { input: [...blobs].join('\n') + '\n', maxBuffer: 256 * 1024 * 1024 });
   if (cat.status !== 0) return { error: 'git cat-file failed' };
   const texts = [];
@@ -147,7 +157,7 @@ function readVersions(dir, range) {
     texts.push(out.subarray(nl + 1, nl + 1 + size).toString('utf8'));
     at = nl + 1 + size + 1;
   }
-  return { issued: issuedInFiles(texts) };
+  return { issued: issuedInFiles(texts), texts };
 }
 
 printProblems(problems);

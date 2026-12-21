@@ -224,7 +224,7 @@ export function checkBoard(board, byId) {
  * and a row that is new in the change must take a number at or above the base's next_id. A base with no board yet
  * (before the board first merges) sets no limit. Returns problems, as checkBoard does.
  */
-export function checkNumbering(baseBoard, headBoard, { issued = 0, admitted = 0 } = {}) {
+export function checkNumbering(baseBoard, headBoard, { issued = 0, admitted = 0, known = new Map() } = {}) {
   const out = [];
   const rows = (board) => board.filter((s) => s.ok).flatMap((s) => (s.data.items ?? []).map((it) => ({ file: s.file, id: it.id, n: Number(String(it.id).slice(3)) })));
   const nextOf = (board) => { const h = board.find((s) => s.ok && s.data.next_id); return h ? { file: h.file, n: Number(h.data.next_id.slice(3)) } : null; };
@@ -253,17 +253,24 @@ export function checkNumbering(baseBoard, headBoard, { issued = 0, admitted = 0 
     if (!before.has(r.id) && r.n < baseNext) out.push(err(r.file, 'id', `${r.id} is new in this change but below the base's next_id (${sb(baseNext)}): it may reuse a retired number. Take ${sb(baseNext)} or later`));
   }
   // A number stays with the ask it was issued for: the ask (asked) and the day it was asked (asked_on) are its identity.
-  // A row that keeps its number while both change now holds different work, which no duplicate check can see; one of
-  // them changing may be a correction, so it is shown for review instead of refused.
+  // A row that keeps its number while both change now holds different work, which no duplicate check can see, so it is
+  // refused. Changing one of them is allowed only as an explicit, recorded correction: the same change sets or
+  // rewrites the row's `correction` note saying why. A base row recovered by id alone (its file does not parse) is
+  // compared with the newest version of that row the base's history holds (`known`).
   const was = new Map(baseBoard.filter((s) => s.ok).flatMap((s) => (s.data.items ?? []).map((it) => [it.id, it])));
   for (const s of headBoard.filter((x) => x.ok)) {
     for (const [i, it] of (s.data.items ?? []).entries()) {
-      const old = was.get(it.id);
-      if (!old || old.asked === undefined || old.asked_on === undefined) continue; // a row recovered by id alone
+      const seen = was.get(it.id);
+      if (!seen) continue;
+      const old = seen.asked !== undefined && seen.asked_on !== undefined ? seen : known.get(it.id);
+      if (!old) continue; // never read with its fields anywhere: nothing to compare
       const askChanged = old.asked !== it.asked;
       const dayChanged = old.asked_on !== it.asked_on;
       if (askChanged && dayChanged) out.push(err(s.file, `items[${i}].id`, `${it.id} now holds a different ask (both asked and asked_on changed): a number stays with the ask it was issued for, so give the new ask ${sb(baseNext)} or later and keep or retire this one`));
-      else if (askChanged || dayChanged) out.push(warn(s.file, `items[${i}].${askChanged ? 'asked' : 'asked_on'}`, `${it.id}: ${askChanged ? 'asked' : 'asked_on'} changed; check it is still the same ask (a different ask takes a new number)`));
+      else if ((askChanged || dayChanged) && !(it.correction && it.correction !== old.correction)) {
+        const field = askChanged ? 'asked' : 'asked_on';
+        out.push(err(s.file, `items[${i}].${field}`, `${it.id}: ${field} changed. If this corrects the same ask, say why in the row's \`correction\` (set or rewrite it in this change); different work takes a new number (${sb(baseNext)} or later)`));
+      }
     }
   }
   return out;
@@ -390,11 +397,17 @@ function scanBrokenFrontMatter(body, take) {
   const OPEN = -1; // field value after a bare `-` entry line: the entry's first key line sets the column
   let textAbove = null; // inside a text block: lines indented past this column are text
   let quote = null; // inside a quoted value that runs on
+  let quoteAt = 0; // its continuation lines sit past this column; a line at or left of it ends an unclosed quote
   let root = null; // column of the root mapping's keys: the first key line (the loader accepts an indented root)
   for (const raw of body.split(/\r?\n/)) {
     const text = raw.trimStart();
     const indent = raw.length - text.length;
-    if (quote) { if (closesQuote(text, quote)) quote = null; continue; }
+    if (quote) {
+      // A quoted value runs on only over lines indented past its key: a line at or left of the key's column is the next
+      // key, so a quote left unterminated in a broken file does not hide the rows after it.
+      if (text === '' || indent > quoteAt) { if (closesQuote(text, quote)) quote = null; continue; }
+      quote = null;
+    }
     if (textAbove !== null) { if (text === '' || indent > textAbove) continue; textAbove = null; }
     if (text === '' || text.startsWith('#')) continue;
     if (root === null || indent < root) root = indent; // a broken file may dedent later: that line is read as a root key
@@ -404,7 +417,7 @@ function scanBrokenFrontMatter(body, take) {
       const rest = item ? (item[1] ?? '').trim() : '';
       const bare = Boolean(item) && (rest === '' || rest.startsWith('#'));
       if (item && !bare && TEXT_BLOCK.test(rest)) textAbove = indent;
-      else if (item && !bare) quote = opensQuote(rest);
+      else if (item && !bare) { quote = opensQuote(rest); quoteAt = indent; }
       if (indent === root && !item) top = null;
       if (top !== 'items' || !item) continue;
       if (dash === null) dash = indent;
@@ -418,7 +431,7 @@ function scanBrokenFrontMatter(body, take) {
     const col = indent + (m[1] ? m[1].length : 0);
     const value = (m[3] ?? '').trim();
     if (TEXT_BLOCK.test(value)) textAbove = col;
-    else quote = opensQuote(value);
+    else { quote = opensQuote(value); quoteAt = col; }
     if (indent === root && !m[1]) {
       top = m[2]; dash = null; field = null;
       if (m[2] === 'next_id') { const v = SB_VALUE.exec(value); if (v) take(v[1], 0); }

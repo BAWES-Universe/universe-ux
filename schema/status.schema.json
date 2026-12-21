@@ -34,7 +34,8 @@
           "owner": { "type": "string", "minLength": 1, "maxLength": 120, "description": "who drives it now; none when nobody does" },
           "shipped": { "type": "string", "minLength": 1, "maxLength": 200, "description": "for a released row with no PR on the board (work that shipped before the board tracked PRs): the version, date and where it was checked" },
           "queue": { "type": "string", "minLength": 1, "maxLength": 160, "description": "queued but not claimed: the batch, the kind of work needed and the issue to claim. Owner stays none until someone accepts it" },
-          "unverified": { "type": "string", "minLength": 1, "maxLength": 400, "description": "what in this row was not checked, in words" }
+          "unverified": { "type": "string", "minLength": 1, "maxLength": 400, "description": "what in this row was not checked, in words" },
+          "correction": { "type": "string", "minLength": 1, "maxLength": 300, "description": "why asked or asked_on was changed after the row was issued (a correction of the same ask, never different work); the change that edits either one sets or rewrites this note" }
         }
       }
     },

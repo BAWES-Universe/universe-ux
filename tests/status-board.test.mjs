@@ -638,10 +638,18 @@ test('the commits a change brings in issue every number they name, and a number 
   for (const [extra, field] of [[{ asked: 'A, corrected' }, 'asked'], [{ asked_on: '2026-12-02' }, 'asked_on']]) {
     const one = moved(extra);
     assert.equal(one.length, 1, field);
-    assert.equal(one[0].level, 'warning', field);
+    assert.equal(one[0].level, 'error', field);
     assert.equal(one[0].path, `items[0].${field}`);
-    assert.match(one[0].message, /check it is still the same ask/);
+    assert.match(one[0].message, /say why in the row's `correction`.*different work takes a new number \(SB-002 or later\)/);
+    assert.deepEqual(moved({ ...extra, correction: 'Typo in the quote, same ask' }), [], `${field}: a recorded correction passes`);
   }
+  const noted = [sec([row({ id: 'SB-001', correction: 'Earlier fix' })], 'SB-002')];
+  assert.equal(checkNumbering(noted, [sec([row({ id: 'SB-001', asked: 'B', correction: 'Earlier fix' })], 'SB-002')]).length, 1, 'an old note does not cover a new change');
+  // A base row recovered by id alone is compared with the newest version of it the history holds.
+  const recovered = [sec([{ id: 'SB-001' }], 'SB-002')];
+  const known = new Map([['SB-001', { asked: 'A', asked_on: '2026-12-01' }]]);
+  assert.match(checkNumbering(recovered, [sec([row({ id: 'SB-001', asked: 'Other', asked_on: '2026-12-19' })], 'SB-002')], { known }).map((p) => p.message).join('\n'), /now holds a different ask/);
+  assert.deepEqual(checkNumbering(recovered, [sec([row({ id: 'SB-001' })], 'SB-002')], { known }), [], 'unchanged: fine');
   assert.deepEqual(moved({ title: 'Renamed', state: 'mocked' }), [], 'other fields change freely');
 });
 
@@ -726,6 +734,22 @@ test('validate --base: a board taken away after a commit named a number, a histo
     const unknown = run(plain, blind);
     assert.equal(unknown.status, 1);
     assert.match(unknown.stdout, /base:status\/test\.md → next_id: does not parse, and no next_id could be read from it/);
+    // 4. A base file that does not parse: its rows keep the ask the history last saw them with.
+    const hist = join(work.dir, 'hist');
+    put(hist, 'status/test.md', section([row({ id: 'SB-001' })], 'next_id: "SB-002"\n'));
+    const commitHist = gitBase(hist);
+    commitHist('sound');
+    put(hist, 'status/test.md', section([row({ id: 'SB-001' })], 'next_id: "SB-002"\nbad: [unclosed\n'));
+    commitHist('broken');
+    put(work.dir, 'status/test.md', section([row({ id: 'SB-001', asked: 'Other work', asked_on: '2026-12-19' })], 'next_id: "SB-002"\n'));
+    const swapped = run(work.dir, hist);
+    assert.equal(swapped.status, 1);
+    assert.match(swapped.stdout, /SB-001 now holds a different ask/);
+    put(work.dir, 'status/test.md', section([row({ id: 'SB-001' })], 'next_id: "SB-002"\n'));
+    const same = run(work.dir, hist);
+    assert.equal(same.status, 0, `the same row, unchanged: the repair passes\n${same.stdout}`);
+    put(work.dir, 'status/test.md', section([row({ id: 'SB-001', asked: 'A, fixed' })], 'next_id: "SB-002"\n'));
+    assert.match(run(work.dir, hist).stdout, /SB-001: asked changed\. If this corrects the same ask/);
   } finally { work.done(); base.done(); }
 });
 
@@ -963,6 +987,8 @@ test('a version whose front matter does not parse: only real next_id and items[]
   assert.equal(broken('next_id: "SB-010"\nitems:\n  - {id: "SB-050", notes: {id: "SB-990"}}\nbad: [unclosed'), 51, 'a flow-style entry counts its own id, not a nested one');
   assert.equal(broken('next_id: SB-051\nitems:\n  - {title: "x\\", id: SB-999, tail: \\"x", id: SB-050}\nbad: [unclosed'), 51, 'an escaped quote inside a flow string keeps the text inside the string');
   assert.equal(broken('"next_id": SB-140\n"items":\n  - id: SB-139\nbad: [unclosed'), 140, 'quoted keys are read as the loader reads them');
+  assert.equal(broken('next_id: "SB-140\nitems:\n  - id: SB-139\n    title: "T\n  - id: SB-150\nbad: [unclosed'), 151, 'an unterminated quote ends at the next key at or left of its own: the rows after it count');
+  assert.equal(broken('intro: "starts\n  id: SB-950\n  next_id: SB-951\n  ends"\nnext_id: SB-004\nbad: [unclosed'), 4, 'a quote running over lines indented past its key is still text');
   assert.equal(broken("'next_id': SB-010\nitems:\n  - 'id': SB-141\n  - {\"id\": SB-142}\n  - \"title: x\"\nbad: [unclosed"), 143, 'single- and double-quoted id keys count; a quoted plain string is no key');
   assert.equal(broken('next_id: "SB-010"\nitems: [{id: "SB-060"}, {title: "x, y", id: SB-061}, "SB-995"]\nbad: [unclosed'), 62, 'a one-line flow list of entries counts each entry id, never a plain string');
   assert.equal(issuedInFiles([indented.replace('  next_id: "SB-140"', '  next_id: "SB-140"\n  other:\n    next_id: "SB-995"')]), 140, 'a next_id under another root key is still not counted');
