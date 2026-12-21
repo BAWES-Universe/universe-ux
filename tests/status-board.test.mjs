@@ -157,6 +157,8 @@ test('board files are checked: bad state, unknown picture, built without a PR', 
     assert.match(errorsOf(t.dir).join('\n'), /shipped/);
     put(t.dir, 'status/test.md', section([row({ state: 'released' })]).replace('    owner: "none"', '    owner: "none"\n    shipped: "0.5.0, 24 Nov, read on production"'));
     assert.deepEqual(errorsOf(t.dir), [], 'released work that predates the board may name where it shipped instead of a PR');
+    put(t.dir, 'status/test.md', section([row()]).replace('    owner: "none"', '    owner: "none"\n    correction: "   "'));
+    assert.match(errorsOf(t.dir).join('\n'), /correction/, 'a correction note needs words');
     put(t.dir, 'status/test.md', section([row(), row()]));
     assert.match(errorsOf(t.dir).join('\n'), /SB-001/);
     put(t.dir, 'status/other.md', section([row({ id: 'SB-009' })]));
@@ -645,6 +647,8 @@ test('the commits a change brings in issue every number they name, and a number 
   }
   const noted = [sec([row({ id: 'SB-001', correction: 'Earlier fix' })], 'SB-002')];
   assert.equal(checkNumbering(noted, [sec([row({ id: 'SB-001', asked: 'B', correction: 'Earlier fix' })], 'SB-002')]).length, 1, 'an old note does not cover a new change');
+  assert.equal(checkNumbering(noted, [sec([row({ id: 'SB-001', asked: 'B', correction: ' Earlier  fix ' })], 'SB-002')]).length, 1, 'respacing an old note is not a new reason');
+  for (const blank of [' ', '\t \n']) assert.equal(checkNumbering([sec([row({ id: 'SB-001' })], 'SB-002')], [sec([row({ id: 'SB-001', asked: 'B', correction: blank })], 'SB-002')]).length, 1, 'a blank note is no reason');
   // A base row recovered by id alone is compared with the newest version of it the history holds.
   const recovered = [sec([{ id: 'SB-001' }], 'SB-002')];
   const known = new Map([['SB-001', { asked: 'A', asked_on: '2026-12-01' }]]);

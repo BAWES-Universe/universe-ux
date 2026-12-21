@@ -264,10 +264,12 @@ export function checkNumbering(baseBoard, headBoard, { issued = 0, admitted = 0,
       if (!seen) continue;
       const old = seen.asked !== undefined && seen.asked_on !== undefined ? seen : known.get(it.id);
       if (!old) continue; // never read with its fields anywhere: nothing to compare
+      // A note counts only with words in it, and only if its words changed (spaces alone are no reason).
+      const note = (x) => (typeof x === 'string' ? x.trim().replace(/\s+/g, ' ') : '');
       const askChanged = old.asked !== it.asked;
       const dayChanged = old.asked_on !== it.asked_on;
       if (askChanged && dayChanged) out.push(err(s.file, `items[${i}].id`, `${it.id} now holds a different ask (both asked and asked_on changed): a number stays with the ask it was issued for, so give the new ask ${sb(baseNext)} or later and keep or retire this one`));
-      else if ((askChanged || dayChanged) && !(it.correction && it.correction !== old.correction)) {
+      else if ((askChanged || dayChanged) && !(note(it.correction) && note(it.correction) !== note(old.correction))) {
         const field = askChanged ? 'asked' : 'asked_on';
         out.push(err(s.file, `items[${i}].${field}`, `${it.id}: ${field} changed. If this corrects the same ask, say why in the row's \`correction\` (set or rewrite it in this change); different work takes a new number (${sb(baseNext)} or later)`));
       }
