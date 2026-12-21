@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { tempRoot, put } from './helpers.mjs';
 import { spawnSync } from 'node:child_process';
-import { writeFileSync, rmSync, symlinkSync } from 'node:fs';
+import { writeFileSync, rmSync, symlinkSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
@@ -753,6 +753,72 @@ test('validate --base: a board taken away after a commit named a number, a histo
   } finally { work.done(); base.done(); }
 });
 
+test('validate --base: a broken merge keeps the identity its own branch gave a row; a section that lost its closing --- keeps its rows', () => {
+  const work = tempRoot();
+  const cli = fileURLToPath(new URL('../tools/validate.mjs', import.meta.url));
+  const run = (root, b) => spawnSync('node', [cli, '--root', root, '--base', b], { encoding: 'utf8', env: { ...process.env, GITHUB_ACTIONS: '' } });
+  let clock = Date.parse('2026-12-01T00:00:00Z');
+  const gitAt = (dir, when, ...a) => {
+    const date = new Date(when).toISOString();
+    const r = spawnSync('git', ['-C', dir, '-c', 'user.name=t', '-c', 'user.email=t@example.invalid', '-c', 'commit.gpgsign=false', ...a], { encoding: 'utf8', env: { ...process.env, GIT_AUTHOR_DATE: date, GIT_COMMITTER_DATE: date } });
+    assert.equal(r.status, 0, r.stderr); return r;
+  };
+  // A row with an optional correction note (after asked_on, so it never touches the lines another branch edits).
+  const board = (r, note) => {
+    const text = section([row(r)], 'next_id: "SB-002"\n');
+    return note ? text.replace(`    asked_on: "${r.asked_on ?? '2026-12-01'}"\n`, (l) => `${l}    correction: "${note}"\n`) : text;
+  };
+  try {
+    // 1. The base branch corrects SB-001 twice (asked, then asked_on, each with its note). A side branch from before the
+    // corrections, with LATER dates, drafts SB-001 as other work in another file, drops it, and changes only the owner.
+    // The merge keeps the corrected row, but leaves a broken field. Repairing only that field passes.
+    const mg = join(work.dir, 'mg');
+    put(mg, 'status/test.md', board({}));
+    gitAt(mg, clock, 'init', '-q', '-b', 'main'); gitAt(mg, clock, 'add', '-A'); gitAt(mg, clock, 'commit', '-q', '-m', 'sound');
+    gitAt(mg, clock, 'branch', 'side');
+    put(mg, 'status/test.md', board({ asked: 'A, fixed' }, 'typo in the ask'));
+    gitAt(mg, clock += 60000, 'commit', '-qam', 'correct asked');
+    put(mg, 'status/test.md', board({ asked: 'A, fixed', asked_on: '2026-12-02' }, 'asked a day later'));
+    gitAt(mg, clock += 60000, 'commit', '-qam', 'correct asked_on');
+    gitAt(mg, clock, 'checkout', '-q', 'side');
+    put(mg, 'status/draft.md', section([row({ asked: 'Other work', asked_on: '2026-12-20' })], ''));
+    gitAt(mg, clock += 3600000, 'add', '-A'); gitAt(mg, clock, 'commit', '-q', '-m', 'draft reuses SB-001');
+    rmSync(join(mg, 'status', 'draft.md'));
+    gitAt(mg, clock += 60000, 'add', '-A'); gitAt(mg, clock, 'commit', '-q', '-m', 'draft dropped');
+    put(mg, 'status/test.md', board({ owner: 'Sam' }));
+    gitAt(mg, clock += 60000, 'commit', '-qam', 'owner');
+    gitAt(mg, clock, 'checkout', '-q', 'main');
+    gitAt(mg, clock += 60000, 'merge', '-q', '--no-ff', '--no-commit', 'side');
+    const merged = readFileSync(join(mg, 'status', 'test.md'), 'utf8');
+    assert.match(merged, /asked: "A, fixed"[\s\S]*owner: "Sam"/, 'the merge keeps both sides');
+    put(mg, 'status/test.md', merged.replace('next_id: "SB-002"\n', 'next_id: "SB-002"\nbad: [unclosed\n'));
+    gitAt(mg, clock, 'add', '-A'); gitAt(mg, clock, 'commit', '-q', '-m', 'merge side');
+    const repair = work.dir; // a head with the demo records
+    put(repair, 'status/test.md', merged);
+    const fixed = run(repair, mg);
+    assert.equal(fixed.status, 0, `only the broken field changed: the repair passes\n${fixed.stdout}`);
+    put(repair, 'status/test.md', board({ asked: 'Other work', asked_on: '2026-12-20', owner: 'Sam' }, 'asked a day later'));
+    assert.match(run(repair, mg).stdout, /SB-001 now holds a different ask/, 'the draft in the side branch never decides what SB-001 holds');
+    // 2. A section that lost its closing ---: no row can be read from it, but its rows are not retired. Restoring them
+    // unchanged passes; changing what one holds, or adding a row below the watermark, is still refused.
+    const cut = join(work.dir, 'cut');
+    const two = section([row({ id: 'SB-001' }), row({ id: 'SB-002', title: 'U' })], 'next_id: "SB-003"\n');
+    put(cut, 'status/test.md', two);
+    const commitCut = gitBase(cut);
+    commitCut('sound');
+    put(cut, 'status/test.md', two.replace(/---\n$/, ''));
+    commitCut('closing --- lost');
+    const back = work.dir;
+    put(back, 'status/test.md', two);
+    const restored = run(back, cut);
+    assert.equal(restored.status, 0, `the same rows, restored: the repair passes\n${restored.stdout}`);
+    put(back, 'status/test.md', section([row({ id: 'SB-001' }), row({ id: 'SB-002', title: 'U', asked: 'Other work', asked_on: '2026-12-20' })], 'next_id: "SB-003"\n'));
+    assert.match(run(back, cut).stdout, /SB-002 now holds a different ask/);
+    put(back, 'status/test.md', section([row({ id: 'SB-001' }), row({ id: 'SB-002', title: 'U' }), row({ id: 'SB-000', title: 'V' })], 'next_id: "SB-003"\n'));
+    assert.match(run(back, cut).stdout, /SB-000 is new in this change but below the base's next_id \(SB-003\)/);
+  } finally { work.done(); }
+});
+
 test('validate --base reads the base checkout and fails on a reused number', () => {
   const head = tempRoot(); const base = tempRoot();
   try {
@@ -991,6 +1057,8 @@ test('a version whose front matter does not parse: only real next_id and items[]
   assert.equal(broken('intro: "starts\n  id: SB-950\n  next_id: SB-951\n  ends"\nnext_id: SB-004\nbad: [unclosed'), 4, 'a quote running over lines indented past its key is still text');
   assert.equal(broken("'next_id': SB-010\nitems:\n  - 'id': SB-141\n  - {\"id\": SB-142}\n  - \"title: x\"\nbad: [unclosed"), 143, 'single- and double-quoted id keys count; a quoted plain string is no key');
   assert.equal(broken('next_id: "SB-010"\nitems: [{id: "SB-060"}, {title: "x, y", id: SB-061}, "SB-995"]\nbad: [unclosed'), 62, 'a one-line flow list of entries counts each entry id, never a plain string');
+  assert.equal(broken('next_id: "SB-010"\nitems: [{- id: SB-999, id: SB-009}]\nbad: [unclosed'), 10, 'a list dash inside a flow map is not an id key');
+  assert.equal(broken('next_id: "SB-010"\nitems:\n  - {- id: SB-999}\nbad: [unclosed'), 10, 'nor in a flow-style entry');
   assert.equal(issuedInFiles([indented.replace('  next_id: "SB-140"', '  next_id: "SB-140"\n  other:\n    next_id: "SB-995"')]), 140, 'a next_id under another root key is still not counted');
   assert.equal(broken('next_id: "SB-010"\nitems:\n  -\n    - id: "SB-998"\nbad: [unclosed'), 10, 'a bare dash whose entry is a list holds no row');
   assert.equal(broken('items:\n  - # first\n    title: "T"\n    id: "SB-040"\n    more:\n      id: "SB-997"\n  -\n    id: "SB-041"\nbad: [unclosed'), 42, 'ids of entries opened by a bare dash count at the entry field column');

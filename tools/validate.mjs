@@ -33,6 +33,9 @@ if (args.includes('--base')) {
     // board it replaces). A broken watermark on the base is a warning too: checkNumbering then compares against the
     // HIGHEST number the base shows (any next_id, any row + 1) or its history holds, which refuses every lowering and
     // still lets a repair that sets one correct next_id through.
+    // The base's history (CI checks it out in full) holds every number ever issued there: it is the bound a broken
+    // watermark cannot give, and it is read on every comparison.
+    const history = readHistory(baseRoot);
     const badFiles = [...new Set((base.problems ?? []).filter((p) => p.level === 'error' && /^status\/[^/]+\.md$/.test(String(p.file))).map((p) => String(p.file)))];
     const recovered = [];
     const unparsed = [];
@@ -48,15 +51,22 @@ if (args.includes('--base')) {
         problems.push({ ...p, level: 'warning', file: `base:${p.file}`, message: `${p.message} (in the base: its rows and next_id are read from the file line by line and compared with its history)` });
       }
       const named = boardNamedIn(text);
+      const rows = [...named.items];
       const nexts = named.nexts.map((v) => Number(v.slice(3)));
-      if (!named.parsed) unparsed.push(file);
-      recovered.push({ ok: true, file, data: { ...(nexts.length ? { next_id: `SB-${String(Math.max(...nexts)).padStart(3, '0')}` } : {}), items: named.items } });
+      if (!named.parsed) {
+        unparsed.push(file);
+        // A file that does not parse cannot say which rows it still holds (a lost closing --- hides them all). Its rows
+        // are not taken as retired: every row of its last readable version on the base branch is still bound to its
+        // ask, so a repair that restores them unchanged passes. A row counts as retired only once a readable version
+        // of the base branch no longer holds it.
+        const good = history.lastGood?.get(file);
+        for (const it of good?.items ?? []) if (!rows.some((r) => r.id === it.id)) rows.push(it);
+        for (const v of good?.nexts ?? []) nexts.push(Number(v.slice(3)));
+      }
+      recovered.push({ ok: true, file, data: { ...(nexts.length ? { next_id: `SB-${String(Math.max(...nexts)).padStart(3, '0')}` } : {}), items: rows } });
     }
     if (!unreadable) {
       const baseBoard = [...(base.board ?? []).filter((x) => x.ok && !badFiles.includes(x.file)), ...recovered];
-      // The base's history (CI checks it out in full) holds every number ever issued there: it is the bound a broken
-      // watermark cannot give, and it is read on every comparison.
-      const history = readHistory(baseRoot);
       const broken = checkWatermark(baseBoard);
       for (const p of broken) problems.push({ ...p, level: 'warning', file: `base:${p.file}`, message: `${p.message} (in the base: row numbers are compared against the highest number it shows or its history holds)` });
       // Without the history the comparison is blind: a board (or its next_id) that a broken change took away looks the
@@ -94,22 +104,32 @@ function shallowProblem(dir) {
   if (shallow.status !== 0) return 'not a git checkout';
   return shallow.stdout.trim() === 'true' ? 'the checkout is shallow; fetch its full history' : null;
 }
-/** The bound read from the base checkout's own git history of status/ (README excluded), or why it could not be read. */
+/**
+ * The bound read from the base checkout's own git history of status/ (README excluded), or why it could not be read.
+ * The bound comes from every version on every branch the base ever merged (`issued`). What a row was issued for
+ * (`known`: its newest asked / asked_on / correction) and the last readable version of each board file (`lastGood`:
+ * path -> what it names) come only from the base branch's own snapshots: the first-parent line, where each version is
+ * the state the base branch itself held. A side branch's older copy of a row, or a draft that reused a number in another
+ * file, never decides what a row holds, whatever order git lists them in.
+ */
 function readHistory(dir) {
   if (!ownCheckout(dir)) return { error: 'not a git checkout' };
   const shallow = shallowProblem(dir);
   if (shallow) return { error: shallow };
   const read = readVersions(dir, []);
   if (read.error) return read;
-  // The newest version of each row that the history holds with its fields (git log lists newest first), so a row of a
-  // base file that does not parse is still compared with the ask it was issued for.
+  const main = readVersions(dir, [], { firstParent: true });
+  if (main.error) return main;
   const known = new Map();
-  for (const text of read.texts) {
+  const lastGood = new Map();
+  // Newest first along the first-parent line: the first readable version of a file is its last good snapshot.
+  for (const { path, text } of main.versions) {
     const named = boardNamedIn(text);
     if (!named.parsed) continue;
+    if (!lastGood.has(path)) lastGood.set(path, named);
     for (const it of named.items) if (!known.has(it.id) && it.asked !== undefined && it.asked_on !== undefined) known.set(it.id, { asked: it.asked, asked_on: it.asked_on, correction: it.correction });
   }
-  return { issued: read.issued, known };
+  return { issued: read.issued, known, lastGood };
 }
 /**
  * The bound read from the versions of the board in the commits the checked-out head adds to the base commit (the
@@ -126,38 +146,50 @@ function readAdmitted(dir, baseDir) {
   if (gitIn(dir)('cat-file', '-e', `${base}^{commit}`).status !== 0) return { error: "the base commit is not in this checkout's history" };
   return readVersions(dir, [`${base}..HEAD`]);
 }
-/** The bound read from every version of a board file in `range` (all of history when empty), or why it could not be read. */
-function readVersions(dir, range) {
+/**
+ * Every version of a board file in `range` (all of history when empty) with the bound they name, or why they could
+ * not be read. `versions` lists { path, text } newest first. With `firstParent`, only the base branch's own line is
+ * read, each merge against its first parent (the state the branch held after it).
+ */
+function readVersions(dir, range, { firstParent = false } = {}) {
   const git = gitIn(dir);
   // Every version a board file had: the new side of every change to status/, merges included (each merge against each
   // parent, so a version made only while resolving a merge counts), with no history simplification.
   // -z: paths come NUL-separated and unquoted, so a board file whose name git would quote (non-ASCII) is still read.
-  const log = git('log', '-z', '--format=', '--raw', '--no-abbrev', '--no-renames', '--full-history', '-m', '--root', ...range, '--', 'status/');
+  const walk = firstParent ? ['--first-parent', '--diff-merges=first-parent'] : ['--full-history', '-m'];
+  const log = git('log', '-z', '--format=', '--raw', '--no-abbrev', '--no-renames', ...walk, '--root', ...range, '--', 'status/');
   if (log.status !== 0) return { error: 'git log failed' };
-  const blobs = new Set();
+  const order = [];
+  const seen = new Set();
   const fields = log.stdout.split('\0');
   for (let i = 0; i < fields.length; i++) {
     const m = /^\n*:\d+ \d+ [0-9a-f]+ ([0-9a-f]+) [A-Z]\d*$/.exec(fields[i]);
     if (!m) continue;
     const path = fields[++i] ?? '';
     // Board files are status/<name>.md, README excluded, as the loader lists them.
-    if (!/^0+$/.test(m[1]) && /^status\/[^/]+\.md$/.test(path) && path !== 'status/README.md') blobs.add(m[1]);
+    if (/^0+$/.test(m[1]) || !/^status\/[^/]+\.md$/.test(path) || path === 'status/README.md') continue;
+    if (seen.has(`${m[1]} ${path}`)) continue;
+    seen.add(`${m[1]} ${path}`);
+    order.push({ blob: m[1], path });
   }
-  if (!blobs.size) return { issued: 0, texts: [] };
-  const cat = spawnSync('git', ['-C', dir, 'cat-file', '--batch'], { input: [...blobs].join('\n') + '\n', maxBuffer: 256 * 1024 * 1024 });
+  if (!order.length) return { issued: 0, texts: [], versions: [] };
+  const blobs = [...new Set(order.map((v) => v.blob))];
+  const cat = spawnSync('git', ['-C', dir, 'cat-file', '--batch'], { input: blobs.join('\n') + '\n', maxBuffer: 256 * 1024 * 1024 });
   if (cat.status !== 0) return { error: 'git cat-file failed' };
-  const texts = [];
+  const byBlob = new Map();
   const out = cat.stdout;
   let at = 0;
-  while (at < out.length) {
+  for (const blob of blobs) {
+    if (at >= out.length) return { error: 'a board file version could not be read (missing)' };
     const nl = out.indexOf(10, at);
     const head = out.subarray(at, nl).toString('utf8').split(' ');
     if (head[1] !== 'blob') return { error: `a board file version could not be read (${head[1] ?? 'unknown'})` };
     const size = Number(head[2]);
-    texts.push(out.subarray(nl + 1, nl + 1 + size).toString('utf8'));
+    byBlob.set(blob, out.subarray(nl + 1, nl + 1 + size).toString('utf8'));
     at = nl + 1 + size + 1;
   }
-  return { issued: issuedInFiles(texts), texts };
+  const texts = blobs.map((b) => byBlob.get(b));
+  return { issued: issuedInFiles(texts), texts, versions: order.map((v) => ({ path: v.path, text: byBlob.get(v.blob) })) };
 }
 
 printProblems(problems);

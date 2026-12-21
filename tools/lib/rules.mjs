@@ -382,7 +382,8 @@ function scanBrokenFrontMatter(body, take) {
     if (v.startsWith('{')) {
       for (const part of flowParts(v) ?? []) {
         const k = KEY.exec(part);
-        const m = k && k[2] === 'id' ? SB_VALUE.exec(k[3] ?? '') : null;
+        // A flow map's keys carry no list dash: `{- id: SB-999}` is not an id field (KEY would strip the dash).
+        const m = k && k[1] === undefined && k[2] === 'id' ? SB_VALUE.exec(k[3] ?? '') : null;
         if (m) return [m[1]];
       }
       return [];
