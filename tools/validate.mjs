@@ -59,8 +59,11 @@ if (args.includes('--base')) {
         // are not taken as retired: every row of its last readable version on the base branch is still bound to its
         // ask, so a repair that restores them unchanged passes. A row counts as retired only once a readable version
         // of the base branch no longer holds it.
+        // Only the number is carried over: what the row holds is compared with the newest version of it on the base
+        // branch (`known`), which may sit in another file it moved to. A file the base branch deleted since has no
+        // last readable version: its rows stay retired even if a broken file comes back at that path.
         const good = history.lastGood?.get(file);
-        for (const it of good?.items ?? []) if (!rows.some((r) => r.id === it.id)) rows.push(it);
+        for (const it of good?.items ?? []) if (!rows.some((r) => r.id === it.id)) rows.push({ id: it.id });
         for (const v of good?.nexts ?? []) nexts.push(Number(v.slice(3)));
       }
       recovered.push({ ok: true, file, data: { ...(nexts.length ? { next_id: `SB-${String(Math.max(...nexts)).padStart(3, '0')}` } : {}), items: rows } });
@@ -123,7 +126,9 @@ function readHistory(dir) {
   const known = new Map();
   const lastGood = new Map();
   // Newest first along the first-parent line: the first readable version of a file is its last good snapshot.
-  for (const { path, text } of main.versions) {
+  // A deletion newer than any readable version ends the file's line: nothing behind it comes back (null).
+  for (const { path, text, deleted } of main.versions) {
+    if (deleted) { if (!lastGood.has(path)) lastGood.set(path, null); continue; }
     const named = boardNamedIn(text);
     if (!named.parsed) continue;
     if (!lastGood.has(path)) lastGood.set(path, named);
@@ -148,7 +153,7 @@ function readAdmitted(dir, baseDir) {
 }
 /**
  * Every version of a board file in `range` (all of history when empty) with the bound they name, or why they could
- * not be read. `versions` lists { path, text } newest first. With `firstParent`, only the base branch's own line is
+ * not be read. `versions` lists { path, text } (or { path, deleted } for a deletion) newest first. With `firstParent`, only the base branch's own line is
  * read, each merge against its first parent (the state the branch held after it).
  */
 function readVersions(dir, range, { firstParent = false } = {}) {
@@ -167,13 +172,15 @@ function readVersions(dir, range, { firstParent = false } = {}) {
     if (!m) continue;
     const path = fields[++i] ?? '';
     // Board files are status/<name>.md, README excluded, as the loader lists them.
-    if (/^0+$/.test(m[1]) || !/^status\/[^/]+\.md$/.test(path) || path === 'status/README.md') continue;
+    if (!/^status\/[^/]+\.md$/.test(path) || path === 'status/README.md') continue;
+    // A deletion (no new blob) names no number, but it is kept in `versions`: it ends a file's line for recovery.
+    if (/^0+$/.test(m[1])) { order.push({ blob: null, path }); continue; }
     if (seen.has(`${m[1]} ${path}`)) continue;
     seen.add(`${m[1]} ${path}`);
     order.push({ blob: m[1], path });
   }
-  if (!order.length) return { issued: 0, texts: [], versions: [] };
-  const blobs = [...new Set(order.map((v) => v.blob))];
+  const blobs = [...new Set(order.filter((v) => v.blob).map((v) => v.blob))];
+  if (!blobs.length) return { issued: 0, texts: [], versions: order.map((v) => ({ path: v.path, deleted: true })) };
   const cat = spawnSync('git', ['-C', dir, 'cat-file', '--batch'], { input: blobs.join('\n') + '\n', maxBuffer: 256 * 1024 * 1024 });
   if (cat.status !== 0) return { error: 'git cat-file failed' };
   const byBlob = new Map();
@@ -189,7 +196,7 @@ function readVersions(dir, range, { firstParent = false } = {}) {
     at = nl + 1 + size + 1;
   }
   const texts = blobs.map((b) => byBlob.get(b));
-  return { issued: issuedInFiles(texts), texts, versions: order.map((v) => ({ path: v.path, text: byBlob.get(v.blob) })) };
+  return { issued: issuedInFiles(texts), texts, versions: order.map((v) => (v.blob ? { path: v.path, text: byBlob.get(v.blob) } : { path: v.path, deleted: true })) };
 }
 
 printProblems(problems);

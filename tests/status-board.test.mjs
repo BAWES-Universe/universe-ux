@@ -159,6 +159,10 @@ test('board files are checked: bad state, unknown picture, built without a PR', 
     assert.deepEqual(errorsOf(t.dir), [], 'released work that predates the board may name where it shipped instead of a PR');
     put(t.dir, 'status/test.md', section([row()]).replace('    owner: "none"', '    owner: "none"\n    correction: "   "'));
     assert.match(errorsOf(t.dir).join('\n'), /correction/, 'a correction note needs words');
+    put(t.dir, 'status/test.md', section([row({ id: 'SB-1000' })], 'next_id: "SB-1001"\n'));
+    assert.deepEqual(errorsOf(t.dir), [], 'past SB-999 a number takes a fourth digit');
+    put(t.dir, 'status/test.md', section([row({ id: 'SB-0100' })], 'next_id: "SB-1001"\n'));
+    assert.match(errorsOf(t.dir).join('\n'), /SB-0100/, 'never a leading zero past three digits');
     put(t.dir, 'status/test.md', section([row(), row()]));
     assert.match(errorsOf(t.dir).join('\n'), /SB-001/);
     put(t.dir, 'status/other.md', section([row({ id: 'SB-009' })]));
@@ -823,6 +827,71 @@ test('validate --base: a broken merge keeps the identity its own branch gave a r
   } finally { work.done(); }
 });
 
+test('validate --base: a deleted section stays retired, a moved row keeps its newest ask, a draft without its closing --- still issues its number', () => {
+  const work = tempRoot();
+  const cli = fileURLToPath(new URL('../tools/validate.mjs', import.meta.url));
+  const run = (root, b) => spawnSync('node', [cli, '--root', root, '--base', b], { encoding: 'utf8', env: { ...process.env, GITHUB_ACTIONS: '' } });
+  const git = (dir, ...a) => { const r = spawnSync('git', ['-C', dir, '-c', 'user.name=t', '-c', 'user.email=t@example.invalid', '-c', 'commit.gpgsign=false', ...a], { encoding: 'utf8' }); assert.equal(r.status, 0, r.stderr); return r; };
+  const head = (front) => `---\nid: "${front}"\ntitle: "T"\norder: 2\nread_at: "2026-12-18T12:00Z"\n`;
+  const keep = section([], 'next_id: "SB-002"\n').replace('id: "test"', 'id: "keep"').replace('items:\n\n', 'items: []\n');
+  const one = (r = {}) => section([row(r)], '');
+  try {
+    // 1. A section the base branch deleted, then brought back broken: its old row is not continuing.
+    const del = join(work.dir, 'del');
+    put(del, 'status/keep.md', keep);
+    put(del, 'status/test.md', one());
+    const commitDel = gitBase(del);
+    commitDel('sound');
+    rmSync(join(del, 'status', 'test.md'));
+    commitDel('section deleted');
+    put(del, 'status/test.md', `${head('test')}items: []\n`);
+    commitDel('broken section back at that path');
+    rmSync(join(work.dir, 'status'), { recursive: true, force: true });
+    put(work.dir, 'status/keep.md', keep);
+    put(work.dir, 'status/test.md', one());
+    const back = run(work.dir, del);
+    assert.equal(back.status, 1, back.stdout);
+    assert.match(back.stdout, /SB-001 is new in this change but below the base's next_id \(SB-002\)/);
+    put(work.dir, 'status/test.md', `${head('test')}items: []\n---\n`);
+    const repaired = run(work.dir, del);
+    assert.equal(repaired.status, 0, `the repair that keeps the section empty passes\n${repaired.stdout}`);
+    // 2. A row moves to another section while its old section breaks (its rows cannot be read); then it is corrected
+    // twice. Repairing the broken section to empty, with the moved row unchanged, passes.
+    const mv = join(work.dir, 'mv');
+    put(mv, 'status/keep.md', keep);
+    put(mv, 'status/a.md', one().replace('id: "test"', 'id: "a"'));
+    const commitMv = gitBase(mv);
+    commitMv('sound');
+    put(mv, 'status/a.md', `${head('a')}items: [{id: "SB-001", title: "T"\n`);
+    put(mv, 'status/b.md', one().replace('id: "test"', 'id: "b"'));
+    commitMv('moved, a breaks');
+    const corrected = (r, note) => section([row(r)], '').replace('id: "test"', 'id: "b"').replace(`    asked_on: "${r.asked_on ?? '2026-12-01'}"\n`, (l) => `${l}    correction: "${note}"\n`);
+    put(mv, 'status/b.md', corrected({ asked: 'A, fixed' }, 'typo'));
+    commitMv('asked corrected');
+    const latest = corrected({ asked: 'A, fixed', asked_on: '2026-12-02' }, 'a day later');
+    put(mv, 'status/b.md', latest);
+    commitMv('asked_on corrected');
+    rmSync(join(work.dir, 'status'), { recursive: true, force: true });
+    put(work.dir, 'status/keep.md', keep);
+    put(work.dir, 'status/a.md', `${head('a')}items: []\n---\n`);
+    put(work.dir, 'status/b.md', latest);
+    const moved = run(work.dir, mv);
+    assert.equal(moved.status, 0, `the moved row keeps its newest ask: the repair passes\n${moved.stdout}`);
+    // 3. A draft commit that lost its closing --- names SB-005; a later commit drops it. The merge keeps the draft.
+    const base = join(work.dir, 'base');
+    put(base, 'status/keep.md', keep);
+    put(base, 'status/test.md', one());
+    gitBase(base)('sound');
+    const clone = join(work.dir, 'clone');
+    assert.equal(spawnSync('git', ['clone', '-q', base, clone]).status, 0);
+    put(clone, 'status/test.md', section([row(), row({ id: 'SB-005', title: 'U' })], '').replace(/---\n$/, ''));
+    git(clone, 'add', '-A'); git(clone, 'commit', '-q', '-m', 'draft, closing --- lost');
+    put(clone, 'status/test.md', one());
+    git(clone, 'add', '-A'); git(clone, 'commit', '-q', '-m', 'draft dropped');
+    assert.match(run(clone, base).stdout, /a commit in this change has a board version that reaches SB-006/);
+  } finally { work.done(); }
+});
+
 test('validate --base reads the base checkout and fails on a reused number', () => {
   const head = tempRoot(); const base = tempRoot();
   try {
@@ -1029,7 +1098,8 @@ test('the issued bound read from every version of a board file: front matter onl
   assert.equal(issuedInFiles([file('next_id: "SB-010"\nitems:\n  - id: "SB-012"\n    title: "T"')]), 13, 'one past a row, the watermark itself');
   assert.equal(issuedInFiles([file('next_id: "SB-140" # next number\nitems:\n  - id: "SB-139" # row\n    title: "T"')]), 140, 'trailing YAML comments count the same');
   assert.equal(issuedInFiles([file('next_id: "SB-005"', '```yaml\nid: "SB-999"\nnext_id: "SB-998"\n```\n')]), 5, 'a Markdown example in the body never counts');
-  assert.equal(issuedInFiles([file('next_id: "SB-005"\nitems:\n  - id: "SB-1000"')]), 5, 'only the SB-NNN form the schema allows');
+  assert.equal(issuedInFiles([file('next_id: "SB-005"\nitems:\n  - id: "SB-0100"\n  - id: "SB-14"')]), 5, 'only the form the schema allows');
+  assert.equal(issuedInFiles([file('next_id: "SB-1001"\nitems:\n  - id: "SB-1000"')]), 1001, 'past SB-999 a number takes a fourth digit');
   assert.equal(issuedInFiles([file('next_id: "SB-007" # c\nitems: [unclosed\n  - id: "SB-009"')]), 10, 'a version that does not parse is read line by line inside its front matter');
   assert.equal(issuedInFiles(['no front matter\nid: "SB-050"']), 0);
   assert.equal(issuedInFiles([]), 0);
@@ -1062,6 +1132,8 @@ test('a version whose front matter does not parse: only real next_id and items[]
   assert.equal(broken("'next_id': SB-010\nitems:\n  - 'id': SB-141\n  - {\"id\": SB-142}\n  - \"title: x\"\nbad: [unclosed"), 143, 'single- and double-quoted id keys count; a quoted plain string is no key');
   assert.equal(broken('next_id: "SB-010"\nitems: [{id: "SB-060"}, {title: "x, y", id: SB-061}, "SB-995"]\nbad: [unclosed'), 62, 'a one-line flow list of entries counts each entry id, never a plain string');
   assert.equal(broken('next_id: "SB-010"\nitems: [{- id: SB-999, id: SB-009}]\nbad: [unclosed'), 10, 'a list dash inside a flow map is not an id key');
+  assert.equal(issuedInFiles(['---\nnext_id: "SB-004"\nitems:\n  - id: "SB-007"\n    title: "T"\n']), 8, 'a front matter that lost its closing --- is read to the end of the file');
+  assert.equal(issuedInFiles(['no front matter\n---\nnext_id: "SB-050"\n']), 0, 'only an opening --- on the first line starts a front matter');
   assert.equal(broken('next_id: "SB-010"\nitems:\n  - {- id: SB-999}\nbad: [unclosed'), 10, 'nor in a flow-style entry');
   assert.equal(issuedInFiles([indented.replace('  next_id: "SB-140"', '  next_id: "SB-140"\n  other:\n    next_id: "SB-995"')]), 140, 'a next_id under another root key is still not counted');
   assert.equal(broken('next_id: "SB-010"\nitems:\n  -\n    - id: "SB-998"\nbad: [unclosed'), 10, 'a bare dash whose entry is a list holds no row');

@@ -301,11 +301,17 @@ export function issuedInFiles(texts) {
  * the line-by-line read found it). Also how a base file that fails its checks is still counted (validate --base).
  */
 export function boardNamedIn(text) {
-  const SB = /^SB-\d{3}$/;
+  const SB = /^SB-(?:\d{3}|[1-9]\d{3,})$/;
   const out = { nexts: [], items: [], parsed: false };
   const t = String(text).replace(/^\ufeff/, '');
   const block = /^---[ \t]*\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n|$)/.exec(t);
-  if (!block) return out;
+  if (!block) {
+    // An opening --- that is never closed: the loader refuses the file, so everything after it is front matter that
+    // lost its end, never a body. It is read line by line to its end, so a lost closing --- hides no row and no number.
+    const open = /^---[ \t]*\r?\n/.exec(t);
+    if (open) scanBrokenFrontMatter(t.slice(open[0].length), (v, plus) => { if (plus) out.items.push({ id: v }); else out.nexts.push(v); });
+    return out;
+  }
   let data = null;
   try { data = parseFrontMatter(t).data; } catch { data = null; }
   if (data && typeof data === 'object') {
@@ -351,7 +357,7 @@ function scanBrokenFrontMatter(body, take) {
     return [text, dash ? dash[0] : undefined, name, s.slice(i + 1).trim() || undefined];
   } };
   const TEXT_BLOCK = /^[|>][-+0-9]*\s*(?:#.*)?$/;
-  const SB_VALUE = /^["']?(SB-\d{3})["']?\s*(?:#.*)?$/;
+  const SB_VALUE = /^["']?(SB-(?:\d{3}|[1-9]\d{3,}))["']?\s*(?:#.*)?$/;
   // A value that opens a quote and does not close it on the same line runs on; returns that quote, or null.
   const opensQuote = (v) => {
     const q = v[0];
