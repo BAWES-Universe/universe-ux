@@ -50,15 +50,15 @@ items:
     title: "Fix the outdated hand-over test that expects the old answer"
     asked: "Found in the 18 Dec GitHub check of SB-107 (ux#128): 26 of 27 cases pass; the one at line 313 expects success after the owner changed, where the route rightly refuses (409)."
     asked_on: "2026-12-18"
-    state: "agreed"
+    state: "building"
     mocks: []
-    prs: []
+    prs:
+      - "orbit#1161 open (reported to fix this test; not checked here)"
     related:
       - "ux#128 issue: claim here (test run, comment 7845282711)"
-    waiting_on: "A thread to claim ux#128 (batch 3 of 5)."
+    waiting_on: "Review and his merge of orbit#1161."
     next: "Change the outdated assertion to expect the refusal; keep the route's protection unchanged. One small Orbit PR."
-    owner: "none"
-    queue: "batch 3 of 5: build (one test). Claim ux#128."
+    owner: "Dev desk"
   - id: "SB-108"
     title: "Roles and memberships redesign (departments, end dates)"
     asked: "His words 5 Oct: on hold, revisit later."

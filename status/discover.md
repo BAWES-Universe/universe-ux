@@ -197,14 +197,16 @@ items:
     title: "Card pictures (covers) on Discover cards"
     asked: "Agreed design shows pictures on cards (H-J06)."
     asked_on: "2026-12-08"
-    state: "agreed"
+    state: "building"
     mocks:
-      - "H-J06"
-    prs: []
+      - "H-J13"
+    prs:
+      - "orbit#1199 open (game#2355 is stacked on it)"
+      - "game#2355 open"
     related:
       - "ux#114 issue: claim here"
-    waiting_on: "Being built in the lost items thread since 22 Dec; the state moves to building when its pull request opens. Depends on: Orbit #1145 merged and an AI chosen for checks on the Decisions screen."
-    next: "Write the build brief for card pictures. H-J06 is outdated as a whole (pictures.md says why), so take only its card-with-a-picture layout, and first check that it still fits the 10 Dec redraw in the ux#60 and ux#61 pitches. Cards keep the plain kind picture until a picture check exists."
+    waiting_on: "Review and his merge. Depends on: Orbit #1145 merged and an AI chosen for checks on the Decisions screen."
+    next: "Review the two stacked pull requests against H-J13 (H-J06 is outdated as a whole); cards keep the plain kind picture until a picture check exists."
     owner: "Assigned 22 Dec: Build the lost items and website Brick fixes thread"
   - id: "SB-014"
     title: "Paid side-by-side test of the check AI"
@@ -217,8 +219,7 @@ items:
       - "ux#132 issue: claim here"
     waiting_on: "Khalid: the spending limit for the test (his number; none is suggested here)."
     next: "The paid check test runs after he types the spending limit (no number suggested)."
-    owner: "none"
-    queue: "batch 4 of 5: his call. Claim ux#132."
+    owner: "Assigned 22 Dec: Build the lost items and website Brick fixes thread"
   - id: "SB-015"
     title: "A named backup person for urgent Discover alerts"
     asked: "Asked of him 10 Dec (optional). Until then alerts go to him alone and repeat until acknowledged."
@@ -252,6 +253,5 @@ items:
       - "ux#125 issue: claim here"
     waiting_on: "A thread to claim ux#125 (batch 3 of 5). Depends on: Discover on production."
     next: "Re-read the bawes.net pages that say Discover and Quests are live; correct them when Discover ships."
-    owner: "none"
-    queue: "batch 3 of 5: GitHub check. Claim ux#125."
+    owner: "Assigned 22 Dec: Build the lost items and website Brick fixes thread"
 ---

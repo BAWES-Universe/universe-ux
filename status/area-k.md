@@ -99,17 +99,17 @@ items:
     title: "Arabic pass on every journey"
     asked: "His word: Arabic is the next role, never a blocker."
     asked_on: "2026-12-05"
-    state: "agreed"
+    state: "building"
     mocks:
       - "ux#32"
-    prs: []
+    prs:
+      - "ux#172 open"
     related:
       - "ux#32 issue: phone pass 18 Dec (comment 7844766517): 105 journeys, 297 steps; only 1 of 140 proposed steps has an Arabic picture"
       - "ux#158 finding: elapsed time reads like a start time (E-J11)"
       - "ux#159 finding: the typing footer leaves who is typing unclear (E-J11)"
       - "ux#160 finding: Arabic stays selected while an English picture shows (K-J04)"
-    waiting_on: "A thread to claim the three findings and the missing Arabic pictures (batch 3 of 5)."
+    waiting_on: "Review and his merge."
     next: "Fix ux#158, ux#159 and ux#160; then add Arabic pictures for the proposed steps, starting with the journeys Khalid reviews next. Records and pictures are unchanged so far."
-    owner: "none"
-    queue: "batch 3 of 5: picture (Arabic frames) and three fixes. Claim ux#32."
+    owner: "Assigned 22 Dec: Build the lost items and website Brick fixes thread"
 ---

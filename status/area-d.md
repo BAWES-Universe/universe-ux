@@ -123,23 +123,25 @@ items:
     title: "Spreadsheet Check by code, and the parser compiled once"
     asked: "Agreed by reviewers 6 Dec (game issue #2200 steps 3)."
     asked_on: "2026-12-06"
-    state: "in review"
-    mocks: []
-    prs:
-      - "game#2284 open"
-    waiting_on: "Review; his yes on the Brick's sentences before merge."
-    next: "Ready check."
-    owner: "GPT built it; Sonnet fixes review findings"
-  - id: "SB-049"
-    title: "Spreadsheet Copy and split, and Edit a copy, by code"
-    asked: "Agreed by reviewers 6 Dec (game issue #2200 steps 4-5)."
-    asked_on: "2026-12-06"
     state: "agreed"
     mocks: []
     prs: []
     related:
+      - "game#2284 open: the parser compiled once only; the Check tool is not in it"
+    waiting_on: "Being built in the lost items thread since 22 Dec: the Check tool does not exist yet. The state moves to building when its pull request opens."
+    next: "Build the Check tool on top of game#2284; his yes on the Brick's sentences before merge."
+    owner: "Assigned 22 Dec: Build the lost items and website Brick fixes thread"
+  - id: "SB-049"
+    title: "Spreadsheet Copy and split, and Edit a copy, by code"
+    asked: "Agreed by reviewers 6 Dec (game issue #2200 steps 4-5)."
+    asked_on: "2026-12-06"
+    state: "building"
+    mocks: []
+    prs:
+      - "game#2365 open"
+    related:
       - "ux#117 issue: claim here"
-    waiting_on: "Being built in the lost items thread since 22 Dec; the state moves to building when its pull request opens. Depends on: game #2284 (step 3)."
+    waiting_on: "Khalid: yes on the wording, then review and his merge. Depends on: game #2284 (step 3)."
     next: "Check game issue #2200 steps 4-5 against the 17 Dec GPT prompt; open the build PR (Copy and split, Edit a copy, by code)."
     owner: "Assigned 22 Dec: Build the lost items and website Brick fixes thread"
     unverified: "A GPT prompt for it was written 17 Dec; no PR was found."

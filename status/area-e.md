@@ -150,13 +150,15 @@ items:
     title: "Usage lines and the activity heading for paused computer jobs, and a check on a real computer"
     asked: "Part of the agreed 23 Nov steering plan (SB-078): \"Paused · so far\" and \"Ran in N parts\" on Usage, and the real-computer checks the plan required."
     asked_on: "2026-11-23"
-    state: "agreed"
+    state: "building"
     mocks:
       - "artifact:QpheiJANyQuSQKZNCwbAxp"
-    prs: []
+    prs:
+      - "orbit#1203 open"
+      - "game#2359 open"
     related:
       - "ux#118 issue: claim here"
-    waiting_on: "Being built in the lost items thread since 22 Dec; the state moves to building when its pull request opens."
+    waiting_on: "Review and his merge."
     next: "Confirm on production that the two Usage lines are really absent, then a small build (also the activity heading \"Paused · 11 minutes so far · nothing of yours has reached the site\", mock picture 22); run the real-computer check (sign-ins come back, conversation survives a resting computer)."
     owner: "Assigned 22 Dec: Build the lost items and website Brick fixes thread"
   - id: "SB-079"
@@ -253,8 +255,7 @@ items:
       - "ux#161 PR: the agreed App connecting design (SB-137), separate from this comparison"
     waiting_on: "Separate authorization for the matched read-only runs in the ux#78 runbook (test accounts, no live route change)."
     next: "Confirm each route and account first, so both runs don't use one connection. Then run the matched read-only comparison on Linear, PostHog and Sentry and an independent repeat by a different reviewer. No winner until then."
-    owner: "none"
-    queue: "batch 3 of 5: read-only test runs, after authorization. Claim ux#78."
+    owner: "Assigned 22 Dec: Build the lost items and website Brick fixes thread"
   - id: "SB-086"
     title: "Keys for Apps (owner's own payment or API keys for Bricks and pages)"
     asked: "\"keys to apps mock approved\" (13 Nov)."
@@ -395,23 +396,27 @@ items:
     title: "File review cards: Found, Read here and Reviewed; a live \"6 of 10 reviewed\" with Stop; the finished card links each problem to its page"
     asked: "\"Build this\" (6 Dec, 2:42 PM Kuwait), on the file handoff mock (pictures 1, 3, 4 and 6)."
     asked_on: "2026-12-06"
-    state: "agreed"
+    state: "building"
     mocks:
       - "artifact:F1F7Mivbw9Z4NcWA4fddNX"
-    prs: []
-    waiting_on: "Being built in the lost items thread since 22 Dec; the state moves to building when its pull request opens."
+    prs:
+      - "orbit#1209 open"
+      - "game#2362 open"
+    waiting_on: "Review and his merge."
     next: "Build the three cards as drawn; the rest of the file steps is released (SB-087)."
     owner: "Assigned 22 Dec: Build the lost items and website Brick fixes thread"
   - id: "SB-145"
     title: "The Brick computer's Home page in the person's language (Arabic, right to left)"
     asked: "Approved 5 Dec, 9:40 PM Kuwait, on the Home page mock (section 3)."
     asked_on: "2026-12-05"
-    state: "agreed"
+    state: "building"
     mocks:
       - "artifact:C89WXxHSAkieG7cyEmEdQj"
       - "E-J10"
-    prs: []
-    waiting_on: "Being built in the lost items thread since 22 Dec; the state moves to building when its pull request opens."
+    prs:
+      - "orbit#1208 open"
+      - "game#2363 open"
+    waiting_on: "Review and his merge."
     next: "Send the person's language from Orbit and give the computer an Arabic font."
     owner: "Assigned 22 Dec: Build the lost items and website Brick fixes thread"
   - id: "SB-146"
