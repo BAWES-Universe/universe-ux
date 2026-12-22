@@ -7,7 +7,7 @@
 //   imports/IMP-nn.md               one import ledger entry per pack
 //   status/<section>.md             one status board section (see status/README.md)
 
-import { readdirSync, readFileSync, statSync, existsSync } from 'node:fs';
+import { readdirSync, readFileSync, statSync, lstatSync, existsSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { parseFrontMatter, YamlError } from './yaml.mjs';
 import { validate } from './schema.mjs';
@@ -18,6 +18,15 @@ const ID_RE = /^([A-L])-(J|S|ST|TR)(\d{2,3})$/;
 function listMd(dir) {
   if (!existsSync(dir)) return [];
   return readdirSync(dir).filter((f) => f.endsWith('.md') && f !== 'README.md').sort().map((f) => join(dir, f));
+}
+
+/** Why a path is not a regular file to read (a link, or a pipe or device), or null. A folder is left to the reader. */
+export function notRegular(abs) {
+  let st;
+  try { st = lstatSync(abs); } catch { return null; }
+  if (st.isSymbolicLink()) return 'a link';
+  if (!st.isFile() && !st.isDirectory()) return 'a special file';
+  return null;
 }
 
 function readOne(root, abs, schemaFile, problems) {
@@ -94,6 +103,10 @@ export function loadAll(root) {
     imports.push(r);
   }
   for (const abs of listMd(join(root, 'status'))) {
+    // A board section is a regular file, as history keeps it: a link (or a pipe or device) is never followed, so the
+    // site never publishes rows the numbering check cannot read back from history.
+    const kind = notRegular(abs);
+    if (kind) { problems.push({ level: 'error', file: relative(root, abs).split('\\').join('/'), path: '', message: `is ${kind}, not a regular file: a board section must be a regular file` }); continue; }
     const r = readOne(root, abs, 'status.schema.json', problems);
     if (!r) continue;
     if (r.data.id !== abs.split(/[\\/]/).pop().replace(/\.md$/, '')) problems.push({ level: 'error', file: r.file, path: 'id', message: 'must match the file name' });

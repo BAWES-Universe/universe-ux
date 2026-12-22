@@ -1265,3 +1265,37 @@ test('history across merges: a number made only in a merge, or hidden by history
     assert.match(r.stdout, /went down from SB-010 to SB-003/);
   } finally { base.done(); head.done(); }
 });
+
+test('a board section is a regular file: a link is never followed, by the loader, the base reader or the history bound', () => {
+  const env = { ...process.env, GITHUB_ACTIONS: '' };
+  const work = tempRoot();
+  const base = tempRoot();
+  try {
+    // The proposed board: a section that links to a sound section elsewhere is refused, so the site never publishes it.
+    put(work.dir, 'status/test.md', section([row()], 'next_id: "SB-003"\n'));
+    put(work.dir, 'elsewhere/board.md', section([row({ id: 'SB-002', title: 'U' })], '').replace('id: "test"', 'id: "linked"'));
+    symlinkSync('../elsewhere/board.md', join(work.dir, 'status', 'linked.md'));
+    const plain = spawnSync('node', [VALIDATE, '--root', work.dir], { encoding: 'utf8', env });
+    assert.equal(plain.status, 1, plain.stdout);
+    assert.match(plain.stdout, /status\/linked\.md.*is a link, not a regular file/);
+    rmSync(join(work.dir, 'status', 'linked.md'));
+    // History: a committed link's blob is its target's path; text shaped like a board there names no number.
+    put(base.dir, 'status/test.md', section([row()], 'next_id: "SB-002"\n'));
+    const commit = gitBase(base.dir);
+    commit('sound');
+    symlinkSync('---\nid: "x"\nnext_id: "SB-500"\n---\n', join(base.dir, 'status', 'x.md'));
+    commit('a link whose target reads like a board');
+    rmSync(join(base.dir, 'status', 'x.md'));
+    commit('link removed');
+    put(work.dir, 'status/test.md', section([row()], 'next_id: "SB-003"\n'));
+    const bound = validateBase(work.dir, base.dir);
+    assert.equal(bound.status, 0, bound.stdout);
+    assert.doesNotMatch(bound.stdout, /SB-500/);
+    // A pipe on the base checkout is never opened (reading it would wait for ever): it is damage, and the check ends.
+    const pipe = join(base.dir, 'status', 'pipe.md');
+    assert.equal(spawnSync('mkfifo', [pipe]).status, 0);
+    const piped = spawnSync('node', [VALIDATE, '--root', join(work.dir), '--base', base.dir], { encoding: 'utf8', env, timeout: 30000 });
+    assert.equal(piped.signal, null, 'validate ended by itself');
+    assert.match(piped.stdout, /base:status\/pipe\.md: cannot be read \(a special file, not a regular file\)/, piped.stdout);
+  } finally { work.done(); base.done(); }
+});

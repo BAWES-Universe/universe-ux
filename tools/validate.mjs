@@ -4,10 +4,10 @@
 // --base <dir>: a checkout of the pull request's base; status row numbers are checked against it and its history, and
 // the commits the checked-out head brings in are read too (checkNumbering).
 import { resolve, join } from 'node:path';
-import { existsSync, statSync, lstatSync, realpathSync, readFileSync, readdirSync, mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
+import { existsSync, statSync, realpathSync, readFileSync, readdirSync, mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { loadAndCheck, printProblems } from './lib/problems.mjs';
-import { loadAll } from './lib/load.mjs';
+import { loadAll, notRegular } from './lib/load.mjs';
 import { checkNumbering, checkWatermark, issuedInFiles, boardNamedIn } from './lib/rules.mjs';
 import { parseFrontMatter } from './lib/yaml.mjs';
 import { validate } from './lib/schema.mjs';
@@ -99,7 +99,8 @@ function judgeTip(dir) {
     let text;
     // Read as history reads it: a link is not a regular file (git keeps it as mode 120000, which no version can count
     // as sound), so the checkout's link is never followed, wherever it points.
-    try { if (lstatSync(join(dir, file)).isSymbolicLink()) { damage.push({ file, path: '', message: 'cannot be read (a link, not a regular file)' }); continue; } } catch (e) { damage.push({ file, path: '', message: `cannot be read (${e.code ?? e.message})` }); continue; }
+    const kind = notRegular(join(dir, file));
+    if (kind) { damage.push({ file, path: '', message: `cannot be read (${kind}, not a regular file)` }); continue; }
     try { text = readFileSync(join(dir, file), 'utf8'); } catch (e) { damage.push({ file, path: '', message: `cannot be read (${e.code ?? e.message})` }); continue; }
     const why = baseDamage(text, ownSchema);
     if (why.damaged) damage.push({ file, path: why.path, message: why.message });
@@ -252,11 +253,12 @@ function readVersions(dir, range) {
   const blobs = new Set();
   const fields = log.stdout.split('\0');
   for (let i = 0; i < fields.length; i++) {
-    const m = /^\n*:\d+ \d+ [0-9a-f]+ ([0-9a-f]+) [A-Z]\d*$/.exec(fields[i]);
+    const m = /^\n*:\d+ (\d+) [0-9a-f]+ ([0-9a-f]+) [A-Z]\d*$/.exec(fields[i]);
     if (!m) continue;
     const path = fields[++i] ?? '';
-    // Board files are status/<name>.md, README excluded, as the loader lists them.
-    if (!/^0+$/.test(m[1]) && BOARD_FILE(path)) blobs.add(m[1]);
+    // Board files are status/<name>.md, README excluded, as the loader lists them, and only as regular files (100644 or
+    // 100755): a link's blob holds its target's path, never a board, so it names no number.
+    if (!/^0+$/.test(m[2]) && /^100(?:644|755)$/.test(m[1]) && BOARD_FILE(path)) blobs.add(m[2]);
   }
   const read = catBlobs(dir, [...blobs]);
   if (read.error) return read;
