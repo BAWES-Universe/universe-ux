@@ -2,7 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { tempRoot, put } from './helpers.mjs';
 import { spawnSync } from 'node:child_process';
-import { writeFileSync, rmSync, symlinkSync, readFileSync } from 'node:fs';
+import { writeFileSync, rmSync, symlinkSync, readFileSync, realpathSync, mkdtempSync, mkdirSync, readdirSync, cpSync, existsSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
@@ -36,6 +37,26 @@ const gitBase = (dir) => {
   const git = (...a) => { const r = spawnSync('git', ['-C', dir, '-c', 'user.name=t', '-c', 'user.email=t@example.invalid', '-c', 'commit.gpgsign=false', ...a], { encoding: 'utf8' }); assert.equal(r.status, 0, r.stderr); return r; };
   git('init', '-q');
   return (msg) => { git('add', '-A'); git('commit', '-q', '--allow-empty', '-m', msg); };
+};
+const VALIDATE = fileURLToPath(new URL('../tools/validate.mjs', import.meta.url));
+const ownTop = (dir) => { const r = spawnSync('git', ['-C', dir, 'rev-parse', '--show-toplevel'], { encoding: 'utf8' }); return r.status === 0 && realpathSync(r.stdout.trim()) === realpathSync(dir); };
+// validate --base as CI runs it: the head is the top of a git checkout that holds the base commit. A plain folder head
+// is checked as one: a clone of the base (a fresh repository when the base is no checkout) with the folder's files
+// committed on top.
+const validateBase = (root, base) => {
+  const env = { ...process.env, GITHUB_ACTIONS: '' };
+  if (ownTop(root)) return spawnSync('node', [VALIDATE, '--root', root, '--base', base], { encoding: 'utf8', env });
+  const tmp = mkdtempSync(join(tmpdir(), 'ux-head-'));
+  const head = join(tmp, 'head');
+  try {
+    const g = (...a) => { const r = spawnSync('git', ['-C', head, '-c', 'user.name=t', '-c', 'user.email=t@example.invalid', '-c', 'commit.gpgsign=false', ...a], { encoding: 'utf8' }); assert.equal(r.status, 0, r.stderr); };
+    const cloned = existsSync(base) && ownTop(base) && spawnSync('git', ['-C', base, 'rev-parse', '--verify', '-q', 'HEAD']).status === 0 && spawnSync('git', ['clone', '-q', base, head]).status === 0;
+    if (!cloned) { mkdirSync(head); g('init', '-q'); }
+    for (const f of readdirSync(head)) if (f !== '.git') rmSync(join(head, f), { recursive: true, force: true });
+    cpSync(root, head, { recursive: true, filter: (src) => !/(?:^|[\\/])\.git(?:[\\/]|$)/.test(src.slice(root.length)) });
+    g('add', '-A'); g('commit', '-q', '--allow-empty', '-m', 'head');
+    return spawnSync('node', [VALIDATE, '--root', head, '--base', base], { encoding: 'utf8', env });
+  } finally { rmSync(tmp, { recursive: true, force: true }); }
 };
 const section = (items, extra = 'next_id: "SB-900"\n') => `---\nid: "test"\ntitle: "Test"\norder: 1\nread_at: "2026-12-18T12:00Z"\n${extra}items:\n${items.map((i) => [
   `  - id: "${i.id}"`, `    title: "${i.title}"`, `    asked: "${i.asked}"`, `    asked_on: "${i.asked_on}"`, `    state: "${i.state}"`,
@@ -658,6 +679,9 @@ test('the commits a change brings in issue every number they name, and a number 
   assert.equal(checkNumbering(noted, [sec([row({ id: 'SB-001', asked: 'B', correction: ' Earlier  fix ' })], 'SB-002')]).length, 1, 'respacing an old note is not a new reason');
   for (const blank of [' ', '\t \n']) assert.equal(checkNumbering([sec([row({ id: 'SB-001' })], 'SB-002')], [sec([row({ id: 'SB-001', asked: 'B', correction: blank })], 'SB-002')]).length, 1, 'a blank note is no reason');
   assert.deepEqual(moved({ title: 'Renamed', state: 'mocked' }), [], 'other fields change freely');
+  const unasked = [sec([{ id: 'SB-001', title: 'T' }], 'SB-002')];
+  assert.deepEqual(checkNumbering(unasked, head.slice(0, 1).map((x) => ({ ...x, data: { ...x.data, items: [row({ id: 'SB-001' })], next_id: 'SB-002' } }))), [], 'a base row without asked or asked_on (an older schema allowed it) may gain them');
+  assert.match(checkNumbering([sec([{ id: 'SB-001', title: 'T', asked: 'A' }], 'SB-002')], [sec([row({ id: 'SB-001', asked: 'B' })], 'SB-002')]).map((p) => p.message).join('\n'), /SB-001: asked changed/, 'what the base established is still compared');
 });
 
 test('validate --base reads the commits the head brings in: a number in a draft commit stays issued', () => {
@@ -698,6 +722,12 @@ test('validate --base reads the commits the head brings in: a number in a draft 
     const unrelated = spawnSync('node', [cli, '--root', other, '--base', base.dir], { encoding: 'utf8', env: { ...process.env, GITHUB_ACTIONS: '' } });
     assert.equal(unrelated.status, 1);
     assert.match(unrelated.stdout, /commits this change brings in could not be read \(the base commit is not in this checkout's history\)/);
+    // A head that is not the top of a checkout of its own cannot show the commits it brings in: the check stops.
+    const plainHead = join(work.dir, 'plain');
+    put(plainHead, 'status/test.md', section([row({ id: 'SB-001' })], 'next_id: "SB-002"\n'));
+    const loose = spawnSync('node', [cli, '--root', plainHead, '--base', base.dir], { encoding: 'utf8', env: { ...process.env, GITHUB_ACTIONS: '' } });
+    assert.equal(loose.status, 1, loose.stdout);
+    assert.match(loose.stdout, /commits this change brings in could not be read \(the head is not the top of a git checkout of its own\)/);
     const shallow = join(work.dir, 'shallow');
     assert.equal(spawnSync('git', ['clone', '-q', '--depth', '1', `file://${head}`, shallow]).status, 0);
     const cut = spawnSync('node', [cli, '--root', shallow, '--base', base.dir], { encoding: 'utf8', env: { ...process.env, GITHUB_ACTIONS: '' } });
@@ -710,7 +740,7 @@ test('validate --base: a board taken away after a commit named a number, a histo
   const base = tempRoot(); const work = tempRoot();
   const git = (dir, ...a) => { const r = spawnSync('git', ['-C', dir, '-c', 'user.name=t', '-c', 'user.email=t@example.invalid', '-c', 'commit.gpgsign=false', ...a], { encoding: 'utf8' }); assert.equal(r.status, 0, r.stderr); return r; };
   const cli = fileURLToPath(new URL('../tools/validate.mjs', import.meta.url));
-  const run = (root, b) => spawnSync('node', [cli, '--root', root, '--base', b], { encoding: 'utf8', env: { ...process.env, GITHUB_ACTIONS: '' } });
+  const run = (root, b) => validateBase(root, b);
   try {
     // 1. The base has no board. The change commits SB-999, then removes the board again: the merge keeps that commit.
     const commitBase = gitBase(base.dir);
@@ -733,65 +763,127 @@ test('validate --base: a board taken away after a commit named a number, a histo
     const plain = join(work.dir, 'plain');
     put(plain, 'status/test.md', section([row({ id: 'SB-001' })], 'next_id: "SB-002"\n'));
     assert.match(run(plain, base.dir).stdout, /went down from SB-051 to SB-002/);
-    // 3. A base file that does not parse stops the comparison: its rows cannot be trusted (manual exception).
+    // 3. A base file that does not parse, with no sound version on the base's line to compare against: the check
+    // stops (manual exception).
     const blind = join(work.dir, 'blind');
     put(blind, 'status/test.md', '---\nid: "test"\nnext_id: [SB-140\n---\n');
     gitBase(blind)('broken from the start');
     const unknown = run(plain, blind);
     assert.equal(unknown.status, 1);
-    assert.match(unknown.stdout, /base:status\/test\.md.*does not parse.*repair main under the manual exception/);
+    assert.match(unknown.stdout, /warning base:status\/test\.md.*does not parse.*nothing is taken from its board/);
+    assert.match(unknown.stdout, /the base is damaged and no version on its first-parent line has a sound board.*manual exception/);
   } finally { work.done(); base.done(); }
 });
 
-test('validate --base stops on a base board file damaged by the base\'s own rules; one that breaks only a rule this change adds is read as it is', () => {
+test('a base board file damaged by the base\'s own rules: compared against the newest sound version; one that breaks only a rule this change adds is read as it is', () => {
   const work = tempRoot();
-  const cli = fileURLToPath(new URL('../tools/validate.mjs', import.meta.url));
-  const run = (root, b) => spawnSync('node', [cli, '--root', root, '--base', b], { encoding: 'utf8', env: { ...process.env, GITHUB_ACTIONS: '' } });
+  const run = (root, b) => validateBase(root, b);
   const sound = section([row()], 'next_id: "SB-002"\n');
   const noted = section([row()], 'next_id: "SB-002"\n').replace('    owner: "none"', '    owner: "none"\n    correction: "   "');
   // The base's own schema: today's, but without the rule that a correction note needs words.
   const own = readFileSync(fileURLToPath(new URL('../schema/status.schema.json', import.meta.url)), 'utf8').replace('"pattern": "\\\\S", ', '');
   assert.ok(!own.includes('"pattern": "\\\\S"'), 'the base schema drops the rule');
   const common = readFileSync(fileURLToPath(new URL('../schema/common.schema.json', import.meta.url)), 'utf8');
+  const withOwn = (dir) => { put(dir, 'schema/status.schema.json', own); put(dir, 'schema/common.schema.json', common); };
   try {
     put(work.dir, 'status/test.md', sound);
+    // Each damaged version lands on top of a sound one; a damaged board also adds SB-002 (its ask only it shows).
+    const two = section([row(), row({ id: 'SB-002', title: 'U' })], 'next_id: "SB-003"\n');
     const cases = [
-      ['closing --- lost', sound.replace(/---\n$/, ''), /does not parse/],
-      ['a value that does not parse', sound.replace('title: "T"', 'title: [unclosed'), /does not parse/],
-      ['a state the base itself refuses', sound.replace('state: "asked"', 'state: "shipped"'), /must be one of/],
+      ['closing --- lost', two.replace(/---\n$/, ''), /does not parse/],
+      ['a value that does not parse', two.replace('title: "U"', 'title: [unclosed'), /does not parse/],
+      ['a state the base itself refuses', two.replace(/state: "asked"/g, 'state: "shipped"'), /must be one of/],
+      ['a board file that is a link', null, /cannot be read/],
+      ['a board file that is a folder', 'folder', /cannot be read \(EISDIR\)/],
     ];
     for (const [name, text, why] of cases) {
       const dir = join(work.dir, name.replace(/\W+/g, '-'));
-      put(dir, 'status/test.md', text);
-      put(dir, 'schema/status.schema.json', own);
-      put(dir, 'schema/common.schema.json', common);
-      gitBase(dir)(name);
+      put(dir, 'status/test.md', sound);
+      withOwn(dir);
+      const commit = gitBase(dir);
+      commit('sound');
+      if (text === null) { put(dir, 'status/test.md', two); symlinkSync(join(dir, 'nowhere.md'), join(dir, 'status', 'gone.md')); commit(name); }
+      else if (text === 'folder') { put(dir, 'status/test.md', two); put(dir, 'status/gone.md/inside.txt', 'x'); commit(name); }
+      else { put(dir, 'status/test.md', text); commit(name); }
+      // The head keeps the sound version's row, and the watermark covers every number any version named.
+      put(work.dir, 'status/test.md', section([row()], 'next_id: "SB-003"\n'));
       const out = run(work.dir, dir);
-      assert.equal(out.status, 1, name);
+      assert.equal(out.status, 0, `${name}\n${out.stdout}`);
       assert.ok(why.test(out.stdout), `${name}\n${out.stdout}`);
-      assert.match(out.stdout, /by the base's own rules, so its rows cannot be trusted.*manual exception/, name);
+      assert.match(out.stdout, /warning base:status\/(test|gone)\.md.*by the base's own rules, so nothing is taken from its board: row numbers are compared against the newest sound version of the base \(1 commit\(s\) back/, name);
+      // A row only the damaged version shows never continues: the repair gives it a new number.
+      put(work.dir, 'status/test.md', section([row(), row({ id: 'SB-002', title: 'U' })], 'next_id: "SB-003"\n'));
+      assert.match(run(work.dir, dir).stdout, /SB-002 is new in this change but below the base's next_id \(SB-003\)/, name);
+      put(work.dir, 'status/test.md', section([row(), row({ id: 'SB-003', title: 'U' })], 'next_id: "SB-004"\n'));
+      assert.equal(run(work.dir, dir).status, 0, `${name}: the same ask under a new number`);
+      // A row the sound version holds keeps its identity.
+      put(work.dir, 'status/test.md', section([row({ asked: 'Else', asked_on: '2026-12-09' })], 'next_id: "SB-003"\n'));
+      assert.match(run(work.dir, dir).stdout, /SB-001 now holds a different ask/, name);
+      // And the bound covers what the damaged version named.
+      put(work.dir, 'status/test.md', section([row()], 'next_id: "SB-002"\n'));
+      assert.match(run(work.dir, dir).stdout, /went down from SB-003 to SB-002/, name);
     }
+    // A number the sound version had already dropped stays retired through a repair.
+    const retired = join(work.dir, 'retired');
+    put(retired, 'status/test.md', section([row(), row({ id: 'SB-002', title: 'U' })], 'next_id: "SB-003"\n'));
+    const commitRetired = gitBase(retired);
+    commitRetired('two rows');
+    put(retired, 'status/test.md', section([row()], 'next_id: "SB-003"\n'));
+    commitRetired('SB-002 retired');
+    put(retired, 'status/test.md', section([row(), row({ id: 'SB-002', title: 'U' })], 'next_id: "SB-003"\n').replace('title: "U"', 'title: [unclosed'));
+    commitRetired('damaged, SB-002 back');
+    put(work.dir, 'status/test.md', section([row(), row({ id: 'SB-002', title: 'U' })], 'next_id: "SB-003"\n'));
+    assert.match(run(work.dir, retired).stdout, /SB-002 is new in this change but below/, 'the retired number is not revived');
+    // A version is sound by its own rules: one that only today's rules refuse (a blank correction note under an older
+    // schema) still counts as the newest sound version.
+    const ownRules = join(work.dir, 'ownrules');
+    put(ownRules, 'status/test.md', sound);
+    withOwn(ownRules);
+    const commitOwn = gitBase(ownRules);
+    commitOwn('sound');
+    put(ownRules, 'status/test.md', section([row(), row({ id: 'SB-002', title: 'U' })], 'next_id: "SB-003"\n').replace('    owner: "none"', '    owner: "none"\n    correction: "   "'));
+    commitOwn('SB-002 added, sound by its own rules');
+    put(ownRules, 'status/test.md', '---\nid: "test"\nnext_id: [SB-003\n---\n');
+    commitOwn('damaged');
+    put(work.dir, 'status/test.md', section([row(), row({ id: 'SB-002', title: 'U' })], 'next_id: "SB-003"\n'));
+    const byOwn = run(work.dir, ownRules);
+    assert.equal(byOwn.status, 0, byOwn.stdout);
+    assert.match(byOwn.stdout, /newest sound version of the base \(1 commit\(s\) back/);
     // A blank correction note breaks a rule this change adds, not one the base has: read as it is, warned, passes.
+    put(work.dir, 'status/test.md', sound);
     const older = join(work.dir, 'older');
     put(older, 'status/test.md', noted);
-    put(older, 'schema/status.schema.json', own);
-    put(older, 'schema/common.schema.json', common);
+    withOwn(older);
     gitBase(older)('older rules');
     const ok = run(work.dir, older);
     assert.equal(ok.status, 0, ok.stdout);
     assert.match(ok.stdout, /warning base:status\/test\.md.*a rule this change adds/);
+    assert.doesNotMatch(ok.stdout, /nothing is taken from its board/);
     // The same file on a base whose own schema has the rule is damaged.
     const same = join(work.dir, 'same');
     put(same, 'status/test.md', noted);
     gitBase(same)('own rules broken');
-    assert.match(run(work.dir, same).stdout, /base:status\/test\.md.*manual exception/);
+    assert.match(run(work.dir, same).stdout, /base:status\/test\.md.*nothing is taken from its board/);
+    // Every base file is judged by the base's own schema, also one today's schema accepts: an older base schema that
+    // knows no full board refuses next_id SB-1000000.
+    const full = join(work.dir, 'full');
+    put(full, 'status/test.md', sound);
+    withOwn(full);
+    put(full, 'schema/status.schema.json', own.replace('|1000000)$', ')$'));
+    const commitFull = gitBase(full);
+    commitFull('sound');
+    put(full, 'status/test.md', section([row()], 'next_id: "SB-1000000"\n'));
+    commitFull('full by today\'s rules only');
+    put(work.dir, 'status/test.md', section([row()], 'next_id: "SB-1000000"\n'));
+    const judged = run(work.dir, full);
+    assert.match(judged.stdout, /warning base:status\/test\.md.*by the base's own rules, so nothing is taken from its board/, judged.stdout);
   } finally { work.done(); }
 });
 
 test('validate --base: a draft without its closing --- still issues its number; rows alone never prove the watermark', () => {
   const work = tempRoot();
   const cli = fileURLToPath(new URL('../tools/validate.mjs', import.meta.url));
-  const run = (root, b) => spawnSync('node', [cli, '--root', root, '--base', b], { encoding: 'utf8', env: { ...process.env, GITHUB_ACTIONS: '' } });
+  const run = (root, b) => validateBase(root, b);
   const git = (dir, ...a) => { const r = spawnSync('git', ['-C', dir, '-c', 'user.name=t', '-c', 'user.email=t@example.invalid', '-c', 'commit.gpgsign=false', ...a], { encoding: 'utf8' }); assert.equal(r.status, 0, r.stderr); return r; };
   const keep = section([], 'next_id: "SB-002"\n').replace('id: "test"', 'id: "keep"').replace('items:\n\n', 'items: []\n');
   const one = (r = {}) => section([row(r)], '');
@@ -834,19 +926,19 @@ test('validate --base reads the base checkout and fails on a reused number', () 
     commit('base');
     put(head.dir, 'status/test.md', section([row({ id: 'SB-001' }), row({ id: 'SB-002' })], 'next_id: "SB-003"\n'));
     const cli = fileURLToPath(new URL('../tools/validate.mjs', import.meta.url));
-    const r = spawnSync('node', [cli, '--root', head.dir, '--base', base.dir], { encoding: 'utf8' });
+    const r = validateBase(head.dir, base.dir);
     assert.equal(r.status, 1);
     assert.match(r.stdout + r.stderr, /SB-002 is new in this change/);
     assert.equal(spawnSync('node', [cli, '--root', head.dir], { encoding: 'utf8' }).status, 0, 'without the base, one board alone passes');
   } finally { head.done(); base.done(); }
 });
 
-test('validate --base refuses a missing base and a base whose board fails its checks; a base without a board is fine', () => {
+test('validate --base refuses a missing base; a damaged base board is compared by its newest sound version; a base without a board is fine', () => {
   const head = tempRoot(); const base = tempRoot();
   try {
     put(head.dir, 'status/test.md', section([row({ id: 'SB-001' })], 'next_id: "SB-003"\n'));
     const cli = fileURLToPath(new URL('../tools/validate.mjs', import.meta.url));
-    const run = (b) => spawnSync('node', [cli, '--root', head.dir, '--base', b], { encoding: 'utf8', env: { ...process.env, GITHUB_ACTIONS: '' } });
+    const run = (b) => validateBase(head.dir, b);
     const missing = run(join(base.dir, 'nowhere'));
     assert.equal(missing.status, 1);
     assert.match(missing.stdout + missing.stderr, /base checkout does not exist/);
@@ -869,8 +961,8 @@ test('validate --base refuses a missing base and a base whose board fails its ch
     rmSync(join(base.dir, 'status'), { recursive: true, force: true });
     outer('board removed');
     assert.match(run(base.dir).stdout, /went down from SB-006 to SB-003/, 'the removed board still sets the limit');
-    // A base file that fails its own checks (this base has no schema of its own, so today's is used) stops the
-    // comparison: its rows cannot be trusted, and main is repaired under the manual exception.
+    // A base file that fails its own checks (this base has no schema of its own, so today's is used): nothing is taken
+    // from that board. The newest sound version is the one with the board removed, so SB-001 is new below the bound.
     for (const [name, text] of [
       ['schema-broken file', section([row({ id: 'SB-001', state: 'shipped' })], 'next_id: "SB-003"\n')],
       ['next_id not of the SB-NNN form', section([row({ id: 'SB-001' })], 'next_id: "SB-14"\n')],
@@ -880,14 +972,17 @@ test('validate --base refuses a missing base and a base whose board fails its ch
       outer(name);
       const out = run(base.dir);
       assert.equal(out.status, 1, name);
-      assert.match(out.stdout, /base:status\/test\.md.*so its rows cannot be trusted and row numbers cannot be compared: repair main under the manual exception/, name);
+      assert.match(out.stdout, /warning base:status\/test\.md.*so nothing is taken from its board: row numbers are compared against the newest sound version of the base \(\d+ commit\(s\) back/, name);
+      assert.match(out.stdout, /SB-001 is new in this change but below/, name);
     }
-    put(base.dir, 'status/test.md', section([row({ id: 'SB-001' })], 'next_id: "SB-006"\n'));
+    put(base.dir, 'status/test.md', section([row({ id: 'SB-001' })], 'next_id: "SB-007"\n'));
     outer('repaired');
+    put(head.dir, 'status/test.md', section([row({ id: 'SB-001' })], 'next_id: "SB-007"\n'));
+    assert.equal(run(base.dir).status, 0, 'against the repaired base');
     symlinkSync(join(base.dir, 'nowhere.md'), join(base.dir, 'status', 'gone.md'));
     const gone = run(base.dir);
-    assert.equal(gone.status, 1);
-    assert.match(gone.stdout, /base:status\/gone\.md.*cannot be read \(ENOENT\), so row numbers could not be compared/);
+    assert.equal(gone.status, 0, gone.stdout);
+    assert.match(gone.stdout, /warning base:status\/gone\.md.*cannot be read \(ENOENT\) on the base.*0 commit\(s\) back/);
   } finally { head.done(); base.done(); }
 });
 
@@ -965,7 +1060,7 @@ test('a base with a broken watermark: warned, compared against the highest numbe
   try {
     const commit = gitBase(base.dir);
     const cli = fileURLToPath(new URL('../tools/validate.mjs', import.meta.url));
-    const run = () => spawnSync('node', [cli, '--root', head.dir, '--base', base.dir], { encoding: 'utf8', env: { ...process.env, GITHUB_ACTIONS: '' } });
+    const run = () => validateBase(head.dir, base.dir);
     put(head.dir, 'status/test.md', section([row({ id: 'SB-001' })], 'next_id: "SB-004"\n'));
     // Two holders in the base: the first says SB-004, the second SB-009. Head's SB-004 would pass against the first.
     put(base.dir, 'status/test.md', section([row({ id: 'SB-001' })], 'next_id: "SB-004"\n'));
@@ -1000,7 +1095,7 @@ test('a base whose next_id and highest rows were taken away: its history still h
   try {
     const commit = gitBase(base.dir);
     const cli = fileURLToPath(new URL('../tools/validate.mjs', import.meta.url));
-    const run = () => spawnSync('node', [cli, '--root', head.dir, '--base', base.dir], { encoding: 'utf8', env: { ...process.env, GITHUB_ACTIONS: '' } });
+    const run = () => validateBase(head.dir, base.dir);
     put(base.dir, 'status/test.md', section([row({ id: 'SB-001' }), row({ id: 'SB-007' })], 'next_id: "SB-008"\n'));
     commit('sound');
     // A broken change that landed anyway: SB-007 and next_id both gone. The board alone would say SB-002.
@@ -1072,6 +1167,13 @@ test('a version whose front matter does not parse: only real next_id and items[]
   assert.equal(broken('next_id: "SB-010"\nitems:\n  - {- id: SB-999}\nbad: [unclosed'), 10, 'nor in a flow-style entry');
   assert.equal(issuedInFiles([indented.replace('  next_id: "SB-140"', '  next_id: "SB-140"\n  other:\n    next_id: "SB-995"')]), 140, 'a next_id under another root key is still not counted');
   assert.equal(broken('next_id: "SB-010"\nitems:\n  -\n    - id: "SB-998"\nbad: [unclosed'), 10, 'a bare dash whose entry is a list holds no row');
+  assert.equal(broken('next_id: "SB-010"\nitems: [{id: "SB-050"}, {id: "SB-051"}\nbad: x'), 52, 'a flow list that never closes still counts its entries');
+  assert.equal(broken('next_id: "SB-010"\nitems: [{id: "SB-050"}, {id: "SB-051", notes: {id: "SB-990"\nbad: x'), 52, 'and its cut-off last entry, never a nested id');
+  assert.equal(broken('next_id: "SB-010"\nitems:\n  - {id: "SB-055", title: x\nbad: [unclosed'), 56, 'a flow entry that never closes counts its id');
+  assert.equal(issuedInFiles(['---\nnext_id: "SB-004"\nitems:\n  - id: |-\n      SB-050\n    title: "T"\n']), 51, 'a row id given as a |- block, as the loader reads it');
+  assert.equal(issuedInFiles(['---\nnext_id: >-\n  SB-060\nitems:\n  - id: "SB-001"\n']), 60, 'a next_id given as a >- block');
+  assert.equal(issuedInFiles(['---\nnext_id: "SB-004"\nitems:\n  - id: |\n      SB-050\n']), 4, 'a | block keeps its line break, which the loader never reads as an id');
+  assert.equal(issuedInFiles(['---\nnext_id: "SB-004"\nnotes: |-\n  SB-070\nitems:\n  - id: "SB-001"\n']), 4, 'a block under another key is text');
   assert.equal(broken('items:\n  - # first\n    title: "T"\n    id: "SB-040"\n    more:\n      id: "SB-997"\n  -\n    id: "SB-041"\nbad: [unclosed'), 42, 'ids of entries opened by a bare dash count at the entry field column');
 });
 
@@ -1098,7 +1200,7 @@ test('history across merges: a number made only in a merge, or hidden by history
     git('add', '-A'); git('commit', '-q', '-m', 'board removed');
     const cli = fileURLToPath(new URL('../tools/validate.mjs', import.meta.url));
     put(head.dir, 'status/test.md', section([row({ id: 'SB-001' })], 'next_id: "SB-003"\n'));
-    const r = spawnSync('node', [cli, '--root', head.dir, '--base', dir], { encoding: 'utf8', env: { ...process.env, GITHUB_ACTIONS: '' } });
+    const r = validateBase(head.dir, dir);
     assert.equal(r.status, 1, r.stdout);
     assert.match(r.stdout, /went down from SB-010 to SB-003/);
   } finally { base.done(); head.done(); }

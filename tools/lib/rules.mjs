@@ -270,8 +270,11 @@ export function checkNumbering(baseBoard, headBoard, { issued = 0, admitted = 0 
       const old = seen;
       // A note counts only with words in it, and only if its words changed (spaces alone are no reason).
       const note = (x) => (typeof x === 'string' ? x.trim().replace(/\s+/g, ' ') : '');
-      const askChanged = old.asked !== it.asked;
-      const dayChanged = old.asked_on !== it.asked_on;
+      // Only what the base established is compared: a base row without an asked (or asked_on), which an older schema
+      // allowed, gains one without changing its identity.
+      const known = (v) => v !== undefined && v !== null;
+      const askChanged = known(old.asked) && old.asked !== it.asked;
+      const dayChanged = known(old.asked_on) && old.asked_on !== it.asked_on;
       if (askChanged && dayChanged) out.push(err(s.file, `items[${i}].id`, `${it.id} now holds a different ask (both asked and asked_on changed): a number stays with the ask it was issued for, so give the new ask ${sb(baseNext)} or later and keep or retire this one`));
       else if ((askChanged || dayChanged) && !(note(it.correction) && note(it.correction) !== note(old.correction))) {
         const field = askChanged ? 'asked' : 'asked_on';
@@ -380,7 +383,9 @@ function scanBrokenFrontMatter(body, take) {
     if (q === "'") return /^'(?:[^']|'')*'(?!')/.test(v) ? null : q;
     return null;
   };
-  // The top-level parts of a one-line flow value (`{a: 1, b: {c: 2}}` -> 'a: 1', 'b: {c: 2}'), or null if it does not close.
+  // The top-level parts of a one-line flow value (`{a: 1, b: {c: 2}}` -> 'a: 1', 'b: {c: 2}'). A value that never
+  // closes (a broken version lost its `]` or `}`) gives the parts it has, the cut-off last one included, so its rows
+  // still count; only parts at the top level are split, so a nested id never does.
   const flowParts = (v) => {
     const parts = [];
     let depth = 0; let q = null; let part = '';
@@ -398,7 +403,8 @@ function scanBrokenFrontMatter(body, take) {
       if (ch === ',' && depth === 1) { parts.push(part.trim()); part = ''; continue; }
       part += ch;
     }
-    return null;
+    if (depth >= 1 && part.trim()) parts.push(part.trim());
+    return depth >= 1 ? parts : null;
   };
   // Row ids in a flow-style entry (`{id: "SB-050", ...}`) or a one-line flow list of them: only the map's own id key.
   const flowIds = (v) => {
@@ -431,6 +437,17 @@ function scanBrokenFrontMatter(body, take) {
   let quote = null; // inside a quoted value that runs on
   let quoteAt = 0; // its continuation lines sit past this column; a line at or left of it ends an unclosed quote
   let root = null; // column of the root mapping's keys: the first key line (the loader accepts an indented root)
+  // A next_id or row id given as a `|` / `>` block (`id: |-` with SB-050 on the next line, which the loader reads as
+  // SB-050): its lines are gathered and decoded by the loader when the block ends.
+  let block = null;
+  const endBlock = () => {
+    if (!block) return;
+    const { head, lines, col, plus } = block;
+    block = null;
+    let val;
+    try { val = parseYaml(`k: ${head}\n${lines.map((l) => (l.trim() === '' ? '' : l.slice(col))).join('\n')}`)?.k; } catch { val = undefined; }
+    if (typeof val === 'string' && (plus ? SB_ID : SB_NEXT).test(val)) take(val, plus);
+  };
   for (const raw of body.split(/\r?\n/)) {
     const text = raw.trimStart();
     const indent = raw.length - text.length;
@@ -440,7 +457,10 @@ function scanBrokenFrontMatter(body, take) {
       if (text === '' || indent > quoteAt) { if (closesQuote(text, quote)) quote = null; continue; }
       quote = null;
     }
-    if (textAbove !== null) { if (text === '' || indent > textAbove) continue; textAbove = null; }
+    if (textAbove !== null) {
+      if (text === '' || indent > textAbove) { if (block) block.lines.push(raw); continue; }
+      textAbove = null; endBlock();
+    }
     if (text === '' || text.startsWith('#')) continue;
     if (root === null || indent < root) root = indent; // a broken file may dedent later: that line is read as a root key
     const m = KEY.exec(text);
@@ -466,7 +486,10 @@ function scanBrokenFrontMatter(body, take) {
     else { quote = opensQuote(value); quoteAt = col; }
     if (indent === root && !m[1]) {
       top = m[2]; dash = null; field = null;
-      if (m[2] === 'next_id') { const v = SB_VALUE.exec(value, SB_NEXT); if (v) take(v[1], 0); }
+      if (m[2] === 'next_id') {
+        if (TEXT_BLOCK.test(value)) block = { head: value, lines: [], col, plus: 0 };
+        else { const v = SB_VALUE.exec(value, SB_NEXT); if (v) take(v[1], 0); }
+      }
       if (m[2] === 'items') for (const id of flowIds(value)) take(id, 1); // `items: [{id: "SB-050"}, ...]`
       continue;
     }
@@ -479,6 +502,10 @@ function scanBrokenFrontMatter(body, take) {
       if (field === OPEN && dash !== null && indent > dash) field = indent;
       if (col !== field) continue;
     }
-    if (m[2] === 'id') { const v = SB_VALUE.exec(value); if (v) take(v[1], 1); }
+    if (m[2] === 'id') {
+      if (TEXT_BLOCK.test(value)) block = { head: value, lines: [], col, plus: 1 };
+      else { const v = SB_VALUE.exec(value); if (v) take(v[1], 1); }
+    }
   }
+  endBlock();
 }

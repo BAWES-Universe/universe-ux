@@ -4,7 +4,8 @@
 // --base <dir>: a checkout of the pull request's base; status row numbers are checked against it and its history, and
 // the commits the checked-out head brings in are read too (checkNumbering).
 import { resolve, join } from 'node:path';
-import { existsSync, statSync, realpathSync, readFileSync } from 'node:fs';
+import { existsSync, statSync, realpathSync, readFileSync, readdirSync, mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { loadAndCheck, printProblems } from './lib/problems.mjs';
 import { loadAll } from './lib/load.mjs';
 import { checkNumbering, checkWatermark, issuedInFiles, boardNamedIn } from './lib/rules.mjs';
@@ -26,38 +27,35 @@ if (args.includes('--base')) {
     problems.push({ level: 'error', file: String(flag('--base') ?? '--base'), path: 'base', message: 'the base checkout does not exist, so row numbers could not be compared' });
   } else {
     const base = loadAll(baseRoot);
-    // A base status file that breaks its checks is judged by the base's own rules (its own schema/status.schema.json):
+    // Every base status file is judged by the base's own rules (its own schema/status.schema.json; today's when it has
+    // none, or one this checker cannot read):
     // - it breaks a rule only this change adds (a tightened schema): its rows are read as parsed, shown as a warning,
     //   so a change that tightens a rule is never failed by the older board it replaces;
-    // - it does not parse, or breaks the base's own rules: the base is damaged. Its rows cannot be trusted (a damaged
-    //   file can hide a row, revive a retired one or carry an unchecked ask), so the comparison stops rather than guess:
-    //   main is repaired under the manual exception in status/README.md rule 1.
+    // - it cannot be read, does not parse, or breaks the base's own rules: the base is damaged. Nothing is taken from
+    //   a damaged board (it can hide a row, revive a retired one or carry an unchecked ask). The comparison uses the
+    //   newest version on the base's first-parent line whose every board file is sound by that version's own rules
+    //   (status/README.md rule 1): its rows keep their identity, and any other row below the history bound is new.
     // Only the watermark rules are applied to the base (never the other board rules). A broken watermark on a sound
     // base is a warning: checkNumbering then compares against the HIGHEST number the base shows or its history holds.
-    const badFiles = [...new Set((base.problems ?? []).filter((p) => p.level === 'error' && /^status\/[^/]+\.md$/.test(String(p.file))).map((p) => String(p.file)))];
-    const ownSchema = join(baseRoot, 'schema', 'status.schema.json');
-    const recovered = [];
-    let damaged = false;
-    for (const file of badFiles) {
-      let text;
-      try { text = readFileSync(join(baseRoot, file), 'utf8'); } catch (e) {
-        damaged = true;
-        problems.push({ level: 'error', file: `base:${file}`, path: '', message: `cannot be read (${e.code ?? e.message}), so row numbers could not be compared` });
-        continue;
+    const tip = judgeTip(baseRoot);
+    let baseBoard = tip.board;
+    let blocked = false;
+    if (tip.damage.length) {
+      const sound = lastSound(baseRoot);
+      for (const d of tip.damage) {
+        problems.push({ level: 'warning', file: `base:${d.file}`, path: d.path, message: `${d.message} on the base, by the base's own rules, so nothing is taken from its board: row numbers are compared against ${sound.board ? `the newest sound version of the base (${sound.back} commit(s) back on its first-parent line)` : 'no version (see the error)'} and the base's history` });
       }
-      const why = baseDamage(text, ownSchema);
-      if (why.damaged) {
-        damaged = true;
-        problems.push({ level: 'error', file: `base:${file}`, path: why.path, message: `${why.message} on the base, by the base's own rules, so its rows cannot be trusted and row numbers cannot be compared: repair main under the manual exception (status/README.md rule 1)` });
-        continue;
-      }
-      for (const p of base.problems.filter((x) => x.file === file)) {
+      if (sound.error) {
+        blocked = true;
+        problems.push({ level: 'error', file: 'base:status/', path: 'history', message: `the base is damaged and ${sound.error}, so row numbers cannot be compared: repair main under the manual exception (status/README.md rule 1)` });
+      } else baseBoard = sound.board;
+    } else {
+      const badFiles = new Set((base.problems ?? []).filter((p) => p.level === 'error' && /^status\/[^/]+\.md$/.test(String(p.file))).map((p) => String(p.file)));
+      for (const p of (base.problems ?? []).filter((x) => badFiles.has(String(x.file)))) {
         problems.push({ ...p, level: 'warning', file: `base:${p.file}`, message: `${p.message} (in the base: a rule this change adds; the base's own rules accept it, so its rows are read as they are)` });
       }
-      recovered.push({ ok: true, file, data: why.data });
     }
-    if (!damaged) {
-      const baseBoard = [...(base.board ?? []).filter((x) => x.ok && !badFiles.includes(x.file)), ...recovered];
+    if (!blocked) {
       // The base's history (CI checks it out in full) holds every number ever issued there: it is the bound a broken
       // watermark cannot give, and it is read on every comparison.
       const history = readHistory(baseRoot);
@@ -77,14 +75,93 @@ if (args.includes('--base')) {
         }
       }
       // The commits this change brings in (from the base commit up to the checked-out head) become history once merged,
-      // with every number they name, so they are read too: CI checks out the head in full.
-      const admitted = history.error ? { issued: 0 } : readAdmitted(root, baseRoot);
-      if (admitted.error) {
+      // with every number they name, so they are read too: CI checks out the head in full, at the top of its own checkout.
+      const admitted = history.error ? null : readAdmitted(root, baseRoot);
+      if (admitted?.error) {
         problems.push({ level: 'error', file: 'status/', path: 'history', message: `the commits this change brings in could not be read (${admitted.error}), so the numbers they would issue are not known` });
       }
-      problems.push(...checkNumbering(baseBoard, loaded.board ?? [], { issued: history.issued ?? 0, admitted: admitted.issued ?? 0 }));
+      problems.push(...checkNumbering(baseBoard, loaded.board ?? [], { issued: history.issued ?? 0, admitted: admitted?.issued ?? 0 }));
     }
   }
+}
+/** The board file names a folder or commit holds, as the loader lists them: status/<name>.md, README excluded. */
+function BOARD_FILE(path) { return /^status\/[^/]+\.md$/.test(path) && path !== 'status/README.md'; }
+/**
+ * The base checkout's board as it stands, each file judged by the base's own schema: `board` (sound files, parsed) and
+ * `damage` (files that cannot be read, do not parse, or break those rules).
+ */
+function judgeTip(dir) {
+  const ownSchema = join(dir, 'schema', 'status.schema.json');
+  const names = existsSync(join(dir, 'status')) ? readdirSync(join(dir, 'status')).filter((f) => f.endsWith('.md') && f !== 'README.md').sort() : [];
+  const board = []; const damage = [];
+  for (const name of names) {
+    const file = `status/${name}`;
+    let text;
+    try { text = readFileSync(join(dir, file), 'utf8'); } catch (e) { damage.push({ file, path: '', message: `cannot be read (${e.code ?? e.message})` }); continue; }
+    const why = baseDamage(text, ownSchema);
+    if (why.damaged) damage.push({ file, path: why.path, message: why.message });
+    else board.push({ ok: true, file, data: why.data });
+  }
+  return { board, damage };
+}
+/**
+ * The newest version on the base checkout's first-parent line (its own line of main, merges entered from their
+ * first parent) whose every board file is sound by that version's own schema: `board` and how many commits `back`
+ * it is, or why there is none.
+ */
+function lastSound(dir) {
+  if (!ownCheckout(dir)) return { error: 'its history could not be read (not a git checkout)' };
+  const shallow = shallowProblem(dir);
+  if (shallow) return { error: `its history could not be read (${shallow})` };
+  const git = gitIn(dir);
+  const line = git('rev-list', '--first-parent', 'HEAD');
+  if (line.status !== 0) return { error: 'its history could not be read (git rev-list failed)' };
+  const work = mkdtempSync(join(tmpdir(), 'ux-sound-'));
+  try {
+    const commits = line.stdout.split('\n').filter(Boolean);
+    for (const [back, commit] of commits.entries()) {
+      const tree = git('ls-tree', '-z', '--full-tree', commit, '--', 'status/', 'schema/');
+      if (tree.status !== 0) return { error: 'its history could not be read (git ls-tree failed)' };
+      const entries = tree.stdout.split('\0').filter(Boolean).map((e) => { const [meta, path] = e.split('\t'); const [mode, type, blob] = meta.split(' '); return { mode, type, blob, path }; });
+      const files = entries.filter((e) => BOARD_FILE(e.path));
+      const schemas = entries.filter((e) => /^schema\/[^/]+\.json$/.test(e.path) && e.type === 'blob');
+      // A board file that is not a plain file in this version (a link, a folder) cannot be read: not sound.
+      if (files.some((e) => e.type !== 'blob' || !/^1006[0-7]{2}$/.test(e.mode))) continue;
+      const texts = catBlobs(dir, [...files, ...schemas].map((e) => e.blob));
+      if (texts.error) return { error: `its history could not be read (${texts.error})` };
+      const at = join(work, String(back));
+      mkdirSync(join(at, 'schema'), { recursive: true });
+      schemas.forEach((e, i) => writeFileSync(join(at, e.path), texts.list[files.length + i]));
+      const board = [];
+      let sound = true;
+      for (const [i, e] of files.entries()) {
+        const why = baseDamage(texts.list[i], join(at, 'schema', 'status.schema.json'));
+        if (why.damaged) { sound = false; break; }
+        board.push({ ok: true, file: e.path, data: why.data });
+      }
+      if (sound) return { board, back };
+    }
+    return { error: 'no version on its first-parent line has a sound board' };
+  } finally { rmSync(work, { recursive: true, force: true }); }
+}
+/** The contents of git blobs, in order, or why they could not be read. */
+function catBlobs(dir, blobs) {
+  if (!blobs.length) return { list: [] };
+  const cat = spawnSync('git', ['-C', dir, 'cat-file', '--batch'], { input: blobs.join('\n') + '\n', maxBuffer: 256 * 1024 * 1024 });
+  if (cat.status !== 0) return { error: 'git cat-file failed' };
+  const list = [];
+  const out = cat.stdout;
+  let at = 0;
+  for (let n = 0; n < blobs.length; n++) {
+    if (at >= out.length) return { error: 'a board file version could not be read (missing)' };
+    const nl = out.indexOf(10, at);
+    const head = out.subarray(at, nl).toString('utf8').split(' ');
+    if (head[1] !== 'blob') return { error: `a board file version could not be read (${head[1] ?? 'unknown'})` };
+    const size = Number(head[2]);
+    list.push(out.subarray(nl + 1, nl + 1 + size).toString('utf8'));
+    at = nl + 1 + size + 1;
+  }
+  return { list };
 }
 /**
  * Whether a base board file is damaged by the base's own rules: it does not parse, or breaks the base's own status
@@ -130,11 +207,12 @@ function readHistory(dir) {
 }
 /**
  * The bound read from the versions of the board in the commits the checked-out head adds to the base commit (the
- * base checkout's HEAD), or why they could not be read. A folder that is not a git checkout of its own has no commits
- * to bring in: only its files, which checkNumbering compares already.
+ * base checkout's HEAD), or why they could not be read. The head must be the top of a git checkout of its own, as CI
+ * checks it out: a plain folder (or one inside another checkout) cannot show the commits it would bring in, so the
+ * check stops rather than count none.
  */
 function readAdmitted(dir, baseDir) {
-  if (!ownCheckout(dir)) return { issued: 0 };
+  if (!ownCheckout(dir)) return { error: 'the head is not the top of a git checkout of its own' };
   const shallow = shallowProblem(dir);
   if (shallow) return { error: shallow };
   const sha = gitIn(baseDir)('rev-parse', '--verify', 'HEAD^{commit}');
@@ -158,23 +236,11 @@ function readVersions(dir, range) {
     if (!m) continue;
     const path = fields[++i] ?? '';
     // Board files are status/<name>.md, README excluded, as the loader lists them.
-    if (!/^0+$/.test(m[1]) && /^status\/[^/]+\.md$/.test(path) && path !== 'status/README.md') blobs.add(m[1]);
+    if (!/^0+$/.test(m[1]) && BOARD_FILE(path)) blobs.add(m[1]);
   }
-  if (!blobs.size) return { issued: 0, texts: [] };
-  const cat = spawnSync('git', ['-C', dir, 'cat-file', '--batch'], { input: [...blobs].join('\n') + '\n', maxBuffer: 256 * 1024 * 1024 });
-  if (cat.status !== 0) return { error: 'git cat-file failed' };
-  const texts = [];
-  const out = cat.stdout;
-  let at = 0;
-  for (let n = 0; n < blobs.size; n++) {
-    if (at >= out.length) return { error: 'a board file version could not be read (missing)' };
-    const nl = out.indexOf(10, at);
-    const head = out.subarray(at, nl).toString('utf8').split(' ');
-    if (head[1] !== 'blob') return { error: `a board file version could not be read (${head[1] ?? 'unknown'})` };
-    const size = Number(head[2]);
-    texts.push(out.subarray(nl + 1, nl + 1 + size).toString('utf8'));
-    at = nl + 1 + size + 1;
-  }
+  const read = catBlobs(dir, [...blobs]);
+  if (read.error) return read;
+  const texts = read.list;
   return { issued: issuedInFiles(texts), texts };
 }
 
