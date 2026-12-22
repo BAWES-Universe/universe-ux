@@ -187,7 +187,7 @@ function calendar(team = false) {
       const mark = ended
         ? `<span class="blank earned" role="img" aria-label="${t('Day earned', 'يوم مكتمل')}"></span>`
         : has
-        ? cover(0, true, i === 1)
+        ? cover(0, true, i === 1 && improved())
         : '<span class="blank"></span>';
       const inside = `<small>${d}</small>` + mark;
       return has
@@ -527,7 +527,7 @@ function action(s) {
       return modal(days()[1], t('Day earned · No accessible work', 'يوم مكتمل · لا أعمال متاحة'));
     return modal(
       days()[Number(id)],
-      cover(0, false, id === '1') +
+      cover(0, false, id === '1' && improved()) +
         '<p>' +
         t('Published that day', 'نُشر في هذا اليوم') +
         '</p>' +

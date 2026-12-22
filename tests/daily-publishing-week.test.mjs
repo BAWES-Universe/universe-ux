@@ -82,3 +82,19 @@ test('a private copy made after the membership ended still appears in Yours, bes
     assert.equal(await focused(tab), 'play-3');
   });
 });
+
+test('the team copy shows Monday\u2019s artwork until it is improved', { skip: !chromium }, async () => {
+  await open(async (tab) => {
+    const sky = (from) => tab.locator(from + ' .cover stop').first().getAttribute('stop-color');
+    const team = '.week [data-do="teamday-1"]';
+    await tab.selectOption('#jump', '3');
+    if (!(await tab.locator(team).count())) await tab.click('[data-do="tab-library"]');
+    const before = await sky(team);
+    await tab.click(team);
+    assert.equal(await sky('dialog'), before, 'the dialog matches the tile');
+    await tab.keyboard.press('Escape');
+    await tab.selectOption('#jump', '4');
+    if (!(await tab.locator(team).count())) await tab.click('[data-do="tab-library"]');
+    assert.notEqual(await sky(team), before, 'the artwork changes once it is improved');
+  });
+});
