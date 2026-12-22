@@ -7,8 +7,8 @@ import { resolve, join } from 'node:path';
 import { existsSync, statSync, realpathSync, readFileSync, readdirSync, mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { loadAndCheck, printProblems } from './lib/problems.mjs';
-import { loadAll, notRegular } from './lib/load.mjs';
-import { checkNumbering, checkWatermark, issuedInFiles, boardNamedIn } from './lib/rules.mjs';
+import { loadAll, notRegular, boardRootProblem } from './lib/load.mjs';
+import { checkNumbering, checkWatermark, checkHistoryIdentity, issuedInFiles, boardNamedIn } from './lib/rules.mjs';
 import { parseFrontMatter } from './lib/yaml.mjs';
 import { validate } from './lib/schema.mjs';
 import { spawnSync } from 'node:child_process';
@@ -81,6 +81,8 @@ if (args.includes('--base')) {
         problems.push({ level: 'error', file: 'status/', path: 'history', message: `the commits this change brings in could not be read (${admitted.error}), so the numbers they would issue are not known` });
       }
       problems.push(...checkNumbering(baseBoard, loaded.board ?? [], { issued: history.issued ?? 0, admitted: admitted?.issued ?? 0 }));
+      // A merge keeps every version the change's commits hold, so a number must name one ask across all of them too.
+      if (admitted?.texts) problems.push(...checkHistoryIdentity(baseBoard, loaded.board ?? [], admitted.texts));
     }
   }
 }
@@ -92,6 +94,9 @@ function BOARD_FILE(path) { return /^status\/[^/]+\.md$/.test(path) && path !== 
  */
 function judgeTip(dir) {
   const ownSchema = join(dir, 'schema', 'status.schema.json');
+  // The board root itself must be a folder, as history keeps it: a linked status/ is never followed.
+  const rootKind = boardRootProblem(dir);
+  if (rootKind) return { board: [], damage: [{ file: 'status/', path: '', message: `cannot be read (${rootKind}, not a folder)` }] };
   const names = existsSync(join(dir, 'status')) ? readdirSync(join(dir, 'status')).filter((f) => f.endsWith('.md') && f !== 'README.md').sort() : [];
   const board = []; const damage = [];
   for (const name of names) {
@@ -139,6 +144,10 @@ function lastSound(dir) {
   try {
     const commits = line.stdout.split('\n').filter(Boolean);
     for (const [back, commit] of commits.entries()) {
+      // A version whose status is not a folder (a link, a file) keeps no board file git can show: not sound.
+      const top = git('ls-tree', '-z', '--full-tree', commit, '--', 'status');
+      if (top.status !== 0) return { error: 'its history could not be read (git ls-tree failed)' };
+      if (top.stdout.split('\0').filter(Boolean).some((e) => e.slice(e.indexOf('\t') + 1) === 'status' && e.split(' ')[1] !== 'tree')) continue;
       const tree = git('ls-tree', '-z', '--full-tree', commit, '--', 'status/', 'schema/');
       if (tree.status !== 0) return { error: 'its history could not be read (git ls-tree failed)' };
       const entries = tree.stdout.split('\0').filter(Boolean).map((e) => { const cut = e.indexOf('\t'); const [mode, type, blob] = e.slice(0, cut).split(' '); return { mode, type, blob, path: e.slice(cut + 1) }; });
@@ -240,6 +249,16 @@ function readAdmitted(dir, baseDir) {
   if (sha.status !== 0) return { error: 'the base commit is not known' };
   const base = sha.stdout.trim();
   if (gitIn(dir)('cat-file', '-e', `${base}^{commit}`).status !== 0) return { error: "the base commit is not in this checkout's history" };
+  // A commit kept by the merge whose status is a link or a file holds a board git cannot show (its rows sit wherever
+  // the link points), so the numbers it names cannot be read: the change is refused until no commit has one.
+  const top = gitIn(dir)('log', '-z', '--format=', '--raw', '--no-abbrev', '--no-renames', '--full-history', '-m', `${base}..HEAD`, '--', 'status');
+  if (top.status !== 0) return { error: 'git log failed' };
+  const fields = top.stdout.split('\0');
+  for (let i = 0; i < fields.length; i++) {
+    const m = /^\n*:\d+ (\d+) [0-9a-f]+ [0-9a-f]+ [A-Z]\d*$/.exec(fields[i]);
+    if (!m) continue;
+    if ((fields[++i] ?? '') === 'status' && !/^0+$/.test(m[1])) return { error: 'a commit in this change makes status a link or a file, not a folder; rewrite the branch so every commit keeps status/ a real folder' };
+  }
   return readVersions(dir, [`${base}..HEAD`]);
 }
 /** The bound read from every version of a board file in `range` (all of history when empty), or why it could not be read. */

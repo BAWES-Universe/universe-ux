@@ -29,6 +29,20 @@ export function notRegular(abs) {
   return null;
 }
 
+/**
+ * Why the board root (`status` under `root`) is not a folder of its own (a link, a file, or a pipe or device), or null
+ * when it is one or is absent. Git keeps only a real folder's files as status/<name>.md, so rows reached through a
+ * linked folder would be published and compared without ever being in the history the numbering check reads.
+ */
+export function boardRootProblem(root) {
+  let st;
+  try { st = lstatSync(join(root, 'status')); } catch { return null; }
+  if (st.isSymbolicLink()) return 'a link';
+  if (st.isFile()) return 'a file';
+  if (!st.isDirectory()) return 'a special file';
+  return null;
+}
+
 function readOne(root, abs, schemaFile, problems) {
   const rel = relative(root, abs).split('\\').join('/');
   let text;
@@ -102,7 +116,9 @@ export function loadAll(root) {
     if (r.data.id !== abs.split(/[\\/]/).pop().replace(/\.md$/, '')) problems.push({ level: 'error', file: r.file, path: 'id', message: 'must match the file name' });
     imports.push(r);
   }
-  for (const abs of listMd(join(root, 'status'))) {
+  const rootKind = boardRootProblem(root);
+  if (rootKind) problems.push({ level: 'error', file: 'status/', path: '', message: `is ${rootKind}, not a folder: the board must be a real folder (its files are read only there, as history keeps them)` });
+  for (const abs of rootKind ? [] : listMd(join(root, 'status'))) {
     // A board section is a regular file, as history keeps it: a link (or a pipe or device) is never followed, so the
     // site never publishes rows the numbering check cannot read back from history.
     const kind = notRegular(abs);

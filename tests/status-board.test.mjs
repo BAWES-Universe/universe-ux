@@ -10,7 +10,7 @@ import { createHash } from 'node:crypto';
 import { loadAndCheck } from '../tools/lib/problems.mjs';
 import { baseKind } from '../site/status-lib.mjs';
 import { parsePrRef, parseMockRef, prBoardState, prTracking, autoState, effectiveState, looksLost, isUnclaimed, gatherMocks, countStates } from '../site/status-lib.mjs';
-import { checkNumbering, issuedInFiles } from '../tools/lib/rules.mjs';
+import { checkNumbering, checkHistoryIdentity, issuedInFiles } from '../tools/lib/rules.mjs';
 import { parseFrontMatter } from '../tools/lib/yaml.mjs';
 import { readGithubState, boardPrNumbers, driftRows, driftReport, scopeToBoard, READER } from '../tools/lib/status-github.mjs';
 
@@ -43,9 +43,9 @@ const ownTop = (dir) => { const r = spawnSync('git', ['-C', dir, 'rev-parse', '-
 // validate --base as CI runs it: the head is the top of a git checkout that holds the base commit. A plain folder head
 // is checked as one: a clone of the base (a fresh repository when the base is no checkout) with the folder's files
 // committed on top.
-const validateBase = (root, base) => {
+const validateBase = (root, base, timeout = undefined) => {
   const env = { ...process.env, GITHUB_ACTIONS: '' };
-  if (ownTop(root)) return spawnSync('node', [VALIDATE, '--root', root, '--base', base], { encoding: 'utf8', env });
+  if (ownTop(root)) return spawnSync('node', [VALIDATE, '--root', root, '--base', base], { encoding: 'utf8', env, timeout });
   const tmp = mkdtempSync(join(tmpdir(), 'ux-head-'));
   const head = join(tmp, 'head');
   try {
@@ -55,7 +55,7 @@ const validateBase = (root, base) => {
     for (const f of readdirSync(head)) if (f !== '.git') rmSync(join(head, f), { recursive: true, force: true });
     cpSync(root, head, { recursive: true, filter: (src) => !/(?:^|[\\/])\.git(?:[\\/]|$)/.test(src.slice(root.length)) });
     g('add', '-A'); g('commit', '-q', '--allow-empty', '-m', 'head');
-    return spawnSync('node', [VALIDATE, '--root', head, '--base', base], { encoding: 'utf8', env });
+    return spawnSync('node', [VALIDATE, '--root', head, '--base', base], { encoding: 'utf8', env, timeout });
   } finally { rmSync(tmp, { recursive: true, force: true }); }
 };
 const section = (items, extra = 'next_id: "SB-900"\n') => `---\nid: "test"\ntitle: "Test"\norder: 1\nread_at: "2026-12-18T12:00Z"\n${extra}items:\n${items.map((i) => [
@@ -1296,8 +1296,109 @@ test('a board section is a regular file: a link is never followed, by the loader
     // A pipe on the base checkout is never opened (reading it would wait for ever): it is damage, and the check ends.
     const pipe = join(base.dir, 'status', 'pipe.md');
     assert.equal(spawnSync('mkfifo', [pipe]).status, 0);
-    const piped = spawnSync('node', [VALIDATE, '--root', join(work.dir), '--base', base.dir], { encoding: 'utf8', env, timeout: 30000 });
+    const piped = validateBase(work.dir, base.dir, 30000);
     assert.equal(piped.signal, null, 'validate ended by itself');
-    assert.match(piped.stdout, /base:status\/pipe\.md: cannot be read \(a special file, not a regular file\)/, piped.stdout);
+    assert.equal(piped.status, 0, piped.stdout);
+    assert.match(piped.stdout, /^warning\s+base:status\/pipe\.md.*cannot be read \(a special file, not a regular file\)/m, piped.stdout);
   } finally { work.done(); base.done(); }
+});
+
+test('the board root is a real folder: a linked status/ is refused by the loader, the base reader and the commits a change brings in', () => {
+  const env = { ...process.env, GITHUB_ACTIONS: '' };
+  const work = tempRoot(); const base = tempRoot(); const tmp = tempRoot();
+  const git = (dir, ...a) => { const r = spawnSync('git', ['-C', dir, '-c', 'user.name=t', '-c', 'user.email=t@example.invalid', '-c', 'commit.gpgsign=false', ...a], { encoding: 'utf8' }); assert.equal(r.status, 0, r.stderr); return r; };
+  try {
+    // The proposed board: status/ linked to a folder of sound sections is refused, and none of its rows is read.
+    put(work.dir, 'elsewhere/test.md', section([row()], 'next_id: "SB-002"\n'));
+    rmSync(join(work.dir, 'status'), { recursive: true, force: true });
+    symlinkSync('elsewhere', join(work.dir, 'status'));
+    const plain = spawnSync('node', [VALIDATE, '--root', work.dir], { encoding: 'utf8', env });
+    assert.equal(plain.status, 1, plain.stdout);
+    assert.match(plain.stdout, /status\/.*is a link, not a folder/);
+    assert.equal(loadAndCheck(work.dir).loaded.board.length, 0, 'no row is read through the link');
+    // The base: a sound board, then status/ replaced by a link to a folder that names SB-500. The tip is damaged and
+    // the comparison uses the sound version before it; the link version is never sound.
+    const commit = gitBase(base.dir);
+    put(base.dir, 'status/test.md', section([row()], 'next_id: "SB-002"\n'));
+    commit('sound');
+    put(base.dir, 'aside/test.md', section([row(), row({ id: 'SB-002', title: 'U' })], 'next_id: "SB-500"\n'));
+    rmSync(join(base.dir, 'status'), { recursive: true, force: true });
+    symlinkSync('aside', join(base.dir, 'status'));
+    commit('status linked');
+    rmSync(join(work.dir, 'status'));
+    put(work.dir, 'status/test.md', section([row()], 'next_id: "SB-003"\n'));
+    const tip = validateBase(work.dir, base.dir);
+    assert.equal(tip.status, 0, tip.stdout);
+    assert.match(tip.stdout, /^warning\s+base:status\/.*cannot be read \(a link, not a folder\).*1 commit\(s\) back/m, tip.stdout);
+    // A change whose own commits make status/ a link (then a folder again) is refused: the merge would keep them.
+    const sound = tempRoot();
+    try {
+      const c2 = gitBase(sound.dir);
+      put(sound.dir, 'status/test.md', section([row()], 'next_id: "SB-002"\n'));
+      c2('base');
+      const head = join(tmp.dir, 'head');
+      assert.equal(spawnSync('git', ['clone', '-q', sound.dir, head]).status, 0);
+      const hc = (msg) => { git(head, 'add', '-A'); git(head, 'commit', '-q', '-m', msg); };
+      put(head, 'aside/test.md', section([row(), row({ id: 'SB-007', title: 'U' })], 'next_id: "SB-002"\n'));
+      rmSync(join(head, 'status'), { recursive: true, force: true });
+      symlinkSync('aside', join(head, 'status'));
+      hc('linked');
+      rmSync(join(head, 'status'));
+      put(head, 'status/test.md', section([row(), row({ id: 'SB-002', title: 'V' })], 'next_id: "SB-003"\n'));
+      hc('folder again');
+      const run = spawnSync('node', [VALIDATE, '--root', head, '--base', sound.dir], { encoding: 'utf8', env });
+      assert.equal(run.status, 1, run.stdout);
+      assert.match(run.stdout, /commits this change brings in could not be read \(a commit in this change makes status a link or a file, not a folder/);
+      // Rewritten without the link commit: passes.
+      git(head, 'reset', '-q', '--soft', 'HEAD~2');
+      hc('one commit');
+      const clean = spawnSync('node', [VALIDATE, '--root', head, '--base', sound.dir], { encoding: 'utf8', env });
+      assert.equal(clean.status, 0, clean.stdout);
+    } finally { sound.done(); }
+  } finally { work.done(); base.done(); tmp.done(); }
+});
+
+test('a number names one ask across every commit a change brings in', () => {
+  const v = (rows) => section(rows, 'next_id: "SB-010"\n');
+  const b = (rows) => [{ ok: true, file: 'status/test.md', data: { next_id: 'SB-010', items: rows } }];
+  const base = b([row({ id: 'SB-001' })]);
+  const head = b([row({ id: 'SB-001' }), row({ id: 'SB-002', asked: 'Second', asked_on: '2026-12-05' })]);
+  assert.deepEqual(checkHistoryIdentity(base, head, [v([row({ id: 'SB-001' }), row({ id: 'SB-002', asked: 'Second', asked_on: '2026-12-05' })])]), [], 'one ask throughout');
+  assert.deepEqual(checkHistoryIdentity(base, head, [v([row({ id: 'SB-001' }), row({ id: 'SB-002', asked: 'Second draft', asked_on: '2026-12-05' })])]), [], 'a wording fix between drafts is the same ask');
+  const reassigned = checkHistoryIdentity(base, head, [v([row({ id: 'SB-001' }), row({ id: 'SB-002', asked: 'Other work', asked_on: '2026-12-02' })])]);
+  assert.equal(reassigned.length, 1);
+  assert.equal(reassigned[0].path, 'items[1].id');
+  assert.match(reassigned[0].message, /SB-002 holds two different asks in this change's commits/);
+  // A base row that a draft gave other work, then put back: the merge would keep the draft.
+  assert.match(checkHistoryIdentity(base, head, [v([row({ id: 'SB-001', asked: 'Other', asked_on: '2026-11-01' })])]).map((p) => p.message).join('\n'), /SB-001 holds two different asks/);
+  // A number only drafts named (dropped before the merge) with two asks.
+  const dropped = checkHistoryIdentity(base, head, [v([row({ id: 'SB-005', asked: 'X', asked_on: '2026-12-01' })]), v([row({ id: 'SB-005', asked: 'Y', asked_on: '2026-12-03' })])]);
+  assert.equal(dropped.length, 1);
+  assert.equal(dropped[0].file, 'status/');
+  // A version that does not parse shows no ask.
+  assert.deepEqual(checkHistoryIdentity(base, head, ['---\nitems: [\n---\n']), []);
+});
+
+test('validate --base refuses a number given a different ask in a commit the change brings in', () => {
+  const base = tempRoot(); const work = tempRoot();
+  const git = (dir, ...a) => { const r = spawnSync('git', ['-C', dir, '-c', 'user.name=t', '-c', 'user.email=t@example.invalid', '-c', 'commit.gpgsign=false', ...a], { encoding: 'utf8' }); assert.equal(r.status, 0, r.stderr); return r; };
+  try {
+    const c = gitBase(base.dir);
+    put(base.dir, 'status/test.md', section([row({ id: 'SB-001' })], 'next_id: "SB-002"\n'));
+    c('base');
+    const head = join(work.dir, 'head');
+    assert.equal(spawnSync('git', ['clone', '-q', base.dir, head]).status, 0);
+    const commit = (msg) => { git(head, 'add', '-A'); git(head, 'commit', '-q', '-m', msg); };
+    const run = () => spawnSync('node', [VALIDATE, '--root', head, '--base', base.dir], { encoding: 'utf8', env: { ...process.env, GITHUB_ACTIONS: '' } });
+    put(head, 'status/test.md', section([row({ id: 'SB-001' }), row({ id: 'SB-002', asked: 'First ask', asked_on: '2026-12-02' })], 'next_id: "SB-003"\n'));
+    commit('draft');
+    put(head, 'status/test.md', section([row({ id: 'SB-001' }), row({ id: 'SB-002', asked: 'First ask, worded better', asked_on: '2026-12-02' })], 'next_id: "SB-003"\n'));
+    commit('wording');
+    assert.equal(run().status, 0, run().stdout);
+    put(head, 'status/test.md', section([row({ id: 'SB-001' }), row({ id: 'SB-002', asked: 'Different work', asked_on: '2026-12-09' })], 'next_id: "SB-003"\n'));
+    commit('reassigned');
+    const r = run();
+    assert.equal(r.status, 1, r.stdout);
+    assert.match(r.stdout, /SB-002 holds two different asks in this change's commits/);
+  } finally { base.done(); work.done(); }
 });

@@ -286,6 +286,44 @@ export function checkNumbering(baseBoard, headBoard, { issued = 0, admitted = 0 
 }
 
 /**
+ * Every ask a number holds across the versions a merge keeps: the base board, each version of a board file in the
+ * commits the change brings in (`texts`, as readAdmitted reads them) and the head board. A number that one of those
+ * commits gives a different ask (both asked and asked_on differ from another version of the same number) would leave
+ * the merged history with two asks under one number, while the site shows only the last: refused. Changing one of the
+ * two between drafts is a correction of the same ask and is left to the head-against-base check. Only conflicts that
+ * a commit of the change shows are reported here: head against base is checkNumbering's. A version whose front
+ * matter does not parse shows no ask (its numbers still count toward the bound).
+ */
+export function checkHistoryIdentity(baseBoard, headBoard, texts) {
+  const out = [];
+  const known = (v) => v !== undefined && v !== null;
+  const identity = (it) => (it && typeof it === 'object' && typeof it.id === 'string' ? { id: it.id, asked: it.asked, asked_on: it.asked_on } : null);
+  const differ = (a, b) => known(a.asked) && known(b.asked) && known(a.asked_on) && known(b.asked_on) && a.asked !== b.asked && a.asked_on !== b.asked_on;
+  const drafts = new Map();
+  for (const text of texts) {
+    let data;
+    try { data = parseFrontMatter(text).data; } catch { continue; }
+    for (const it of Array.isArray(data?.items) ? data.items : []) {
+      const x = identity(it);
+      if (!x) continue;
+      if (!drafts.has(x.id)) drafts.set(x.id, []);
+      drafts.get(x.id).push(x);
+    }
+  }
+  const side = (board) => new Map(board.filter((s) => s.ok).flatMap((s) => (s.data.items ?? []).map((it, i) => [it.id, { ...identity(it), file: s.file, i }])));
+  const base = side(baseBoard);
+  const head = side(headBoard);
+  for (const [id, list] of [...drafts.entries()].sort(([a], [b]) => a.localeCompare(b))) {
+    const others = [base.get(id), head.get(id)].filter(Boolean);
+    const clash = list.some((d) => others.some((o) => differ(d, o)) || list.some((e) => differ(d, e)));
+    if (!clash) continue;
+    const at = head.get(id);
+    out.push(err(at?.file ?? 'status/', at ? `items[${at.i}].id` : 'items', `${id} holds two different asks in this change's commits (both asked and asked_on differ between versions); a merge keeps every commit, so one number would name two asks. Rewrite the branch so ${id} names one ask in every commit, or give the other ask a new number`));
+  }
+  return out;
+}
+
+/**
  * The lowest number never issued, from every version a board file ever had (`texts`: their contents). Only the front
  * matter counts, read as the loader reads it: one past every `items[].id` and every `next_id` of the SB-NNN form
  * (examples in the Markdown body never count). A version whose front matter does not parse is read line by line
