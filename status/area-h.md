@@ -43,4 +43,53 @@ items:
     next: "Write the design for payments inside what people make."
     owner: "none"
     queue: "batch 5 of 5: GitHub check. Claim ux#150."
+  - id: "SB-174"
+    title: "Songs a bot makes are also saved in Your artifacts"
+    asked: "30 Oct iPhone test: \"I don't see the generated music as artifacts to load the media player\"."
+    asked_on: "2026-10-30"
+    state: "asked"
+    mocks: []
+    prs: []
+    related:
+      - "game#1643 issue: untouched since 30 Oct"
+    waiting_on: "The assigned thread to start; nothing of it is built yet."
+    next: "Save made songs as artifacts so the media player can load them."
+    owner: "Assigned 22 Dec: Voice build thread"
+  - id: "SB-175"
+    title: "Ask the bot to change the page you are looking at, with a small card saying what it is changing"
+    asked: "Approved 26 Oct, 11:45 AM Kuwait: \"live artifacts mock approved\"."
+    asked_on: "2026-10-26"
+    state: "agreed"
+    mocks:
+      - "artifact:7FQqvnF7p2Nr6cpxSLt3XT"
+    prs: []
+    waiting_on: "The assigned thread to start; nothing of it is built yet."
+    next: "Refresh the picture, then build."
+    owner: "Assigned 22 Dec: Finish half-built artifact and profile features thread"
+  - id: "SB-176"
+    title: "\"Make a copy\" in the artifact window's More menu (yours to change with any bot)"
+    asked: "Approved 26 Oct, 11:45 AM Kuwait: \"live artifacts mock approved\"."
+    asked_on: "2026-10-26"
+    state: "agreed"
+    mocks:
+      - "artifact:7FQqvnF7p2Nr6cpxSLt3XT"
+    prs: []
+    related:
+      - "game#2340 open: adds \"Make my copy\" on Discover only"
+    waiting_on: "The assigned thread to start. Orbit can already copy; the game has no button."
+    next: "Check what game#2340 adds first, then add the item to the artifact window itself."
+    owner: "Assigned 22 Dec: Finish half-built artifact and profile features thread"
+  - id: "SB-177"
+    title: "The visitor's \"the owner took this page back\" screen, and what you typed stays when a page updates"
+    asked: "Approved 8 and 9 Dec (Publishing: before and after)."
+    asked_on: "2026-12-08"
+    state: "agreed"
+    mocks:
+      - "artifact:AdRoSDL7onqBp1vLVw3Jsj"
+    prs: []
+    related:
+      - "orbit#1108 merged: took the screen out"
+    waiting_on: "A redesign first. The screen was built once and then taken out; its words are still in the code but never show."
+    next: "Redesign the two missing parts, show him once, then build."
+    owner: "Assigned 22 Dec: Finish half-built artifact and profile features thread"
 ---

@@ -120,4 +120,61 @@ items:
     next: "Write the pitch for bot compute tiers; the money part is his."
     owner: "none"
     queue: "batch 4 of 5: GitHub check, then his call. Claim ux#141."
+  - id: "SB-184"
+    title: "Research Apps extras: a \"running low\" card, \"about N searches\" on Usage, \"on for all your Bricks\" with Use my own on each row, more search Apps"
+    asked: "26 Nov: \"I'm willing to fund whatever works\"; no yes on each picture found."
+    asked_on: "2026-11-26"
+    state: "mocked"
+    mocks:
+      - "artifact:VTTP3yGQKigo9wVzR63Sc9"
+    prs: []
+    related:
+      - "game#2318 open: Use my own account"
+      - "orbit#1157 open"
+    waiting_on: "The assigned thread to start; nothing of it is built yet."
+    next: "Build the parts not in game#2318: the running-low card, the searches count and the all-Bricks section."
+    owner: "Assigned 22 Dec: Lift the Brick's monthly App limit thread"
+  - id: "SB-185"
+    title: "Budget page: warnings before money runs out, one-tap Raise, balances at each paid service, who asked for more, why something paused"
+    asked: "Drawn 18 Nov; it waited for his look and no yes was recorded."
+    asked_on: "2026-11-18"
+    state: "mocked"
+    mocks:
+      - "artifact:8x4FkxgbdoKjuBfVSv9wot"
+    prs: []
+    related:
+      - "orbit#998 draft"
+      - "orbit#1005 draft"
+      - "orbit#1006 draft"
+      - "game#2095 draft"
+      - "game#2096 draft"
+    waiting_on: "A check against the 4 Dec money plan. The drafts are untouched since 18 Nov."
+    next: "Compare it with the 4 Dec money plan, which replaced part of it, before anyone redraws."
+    owner: "Assigned 22 Dec: Lift the Brick's monthly App limit thread"
+  - id: "SB-186"
+    title: "Ask for more, for everything, in one place: \"Want to use more?\", one sheet, \"Request sent\", a \"Brick is waiting\" banner; in Orbit, People and limits with Waiting, Requests, Exceptions, Give more, Decline, Reply"
+    asked: "\"mocks look fine\", \"build it\" (11 Dec), held until after the release."
+    asked_on: "2026-12-11"
+    state: "agreed"
+    mocks:
+      - "ux#71"
+    prs: []
+    related:
+      - "orbit#1141 merged: Ask for more"
+      - "game#2320 open: spent, held and left amounts"
+      - "orbit#1150 open: spent, held and left amounts"
+    waiting_on: "The assigned thread to start; nothing of it is built yet."
+    next: "Build the banner and the Orbit People and limits page; the amounts work in game#2320 and orbit#1150 does not cover them."
+    owner: "Assigned 22 Dec: Lift the Brick's monthly App limit thread"
+  - id: "SB-187"
+    title: "When credit runs out: the choices (use another App you connected, connect another, ask for more, wait), the most a costly job can cost while it runs, and \"Checking whether it was made\""
+    asked: "Approved 15 Nov: \"if it's how we got consensus sure\" (Paying mock)."
+    asked_on: "2026-11-15"
+    state: "agreed"
+    mocks:
+      - "artifact:4GrUHrUiHxepTBNs7bWDHQ"
+    prs: []
+    waiting_on: "Today only two choices show. His 19 Dec yes on the run-out wording covers most choices, still in drafts; the other two lines have nobody."
+    next: "Finish the run-out choices with the 19 Dec wording, and build the two missing lines."
+    owner: "Assigned 22 Dec: Lift the Brick's monthly App limit thread"
 ---

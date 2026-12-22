@@ -158,4 +158,39 @@ items:
     waiting_on: "Khalid."
     next: "His call on ux#44."
     owner: "Khalid"
+  - id: "SB-153"
+    title: "Reply cards beyond the shortlist: Compare, steps, facts, colours and room cards"
+    asked: "\"BUILD AS SHOWN\" (10 Dec) on the reply cards mock."
+    asked_on: "2026-12-10"
+    state: "agreed"
+    mocks:
+      - "artifact:Q8F2SK6qwbTVWokgkE3sga"
+      - "ux#53"
+    prs: []
+    waiting_on: "The assigned thread to start; nothing of it is built yet."
+    next: "Build the remaining cards; the shortlist card is already merged (SB-031)."
+    owner: "Assigned 22 Dec: Restore lost chat and goals details thread"
+  - id: "SB-154"
+    title: "Resize and move the chat and Orbit windows"
+    asked: "Filed 2 Oct as game#603."
+    asked_on: "2026-10-02"
+    state: "asked"
+    mocks: []
+    prs: []
+    related:
+      - "game#603 issue"
+    waiting_on: "The assigned thread to start; nothing of it is built yet."
+    next: "Draw it once (no mock exists), show him, then build."
+    owner: "Assigned 22 Dec: Finish half-built artifact and profile features thread"
+  - id: "SB-155"
+    title: "Video length on link cards"
+    asked: "Set aside to ask him later during the link preview work; never asked."
+    asked_on: "2026-10-09"
+    state: "asked"
+    mocks: []
+    prs: []
+    waiting_on: "The assigned thread to start; nothing of it is built yet."
+    next: "Ask him once, with a before and after picture."
+    owner: "Assigned 22 Dec: Finish half-built artifact and profile features thread"
+    unverified: "The day it was set aside is not known; 9 Oct is the week of the link preview mocks."
 ---

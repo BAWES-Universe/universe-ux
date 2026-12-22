@@ -14,7 +14,7 @@ items:
       - "ux#84"
     prs:
       - "game#2319 open"
-    waiting_on: "Review and his merge."
+    waiting_on: "Review and his merge. He approved hiding the places list on 22 Dec, 5:28 PM Kuwait."
     next: "Ready check."
     owner: "GPT built it; Sonnet fixes review findings"
   - id: "SB-092"
@@ -80,4 +80,16 @@ items:
     next: "Write the \"kick for game hosts\" pitch."
     owner: "none"
     queue: "batch 5 of 5: picture (mock). Claim ux#148."
+  - id: "SB-152"
+    title: "Change your name, avatar or companion without leaving the room"
+    asked: "Filed 2 Oct as game#601."
+    asked_on: "2026-10-02"
+    state: "asked"
+    mocks: []
+    prs: []
+    related:
+      - "game#601 issue"
+    waiting_on: "The assigned thread to start; nothing of it is built yet."
+    next: "Draw it once (no mock exists), show him, then build."
+    owner: "Assigned 22 Dec: Finish half-built artifact and profile features thread"
 ---

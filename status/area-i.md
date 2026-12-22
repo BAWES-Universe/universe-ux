@@ -70,4 +70,81 @@ items:
     waiting_on: "Khalid lifts the hold."
     next: "Nothing."
     owner: "Khalid"
+  - id: "SB-178"
+    title: "Roles: \"Who can\", per place (which roles may enter a room or a world)"
+    asked: "\"Keep\" (18 Oct) on the roles plan; the mock was to be reworked and sent to him."
+    asked_on: "2026-10-18"
+    state: "mocked"
+    mocks:
+      - "artifact:HUYCB1uyZkyadgK3Y5SxvW"
+      - "artifact:63Z19kfniX7WNFkwTik2AF"
+    prs: []
+    related:
+      - "orbit#314 issue"
+    waiting_on: "The rework, never sent. A room still offers only public or members only."
+    next: "Rework the mock and show him once."
+    owner: "Assigned 22 Dec: Finish Team Library and lost Orbit screens thread"
+  - id: "SB-179"
+    title: "Roles: an access checker, \"Why can't I?\" explanations, and kick from a room"
+    asked: "Part of the roles plan he kept, 18 Oct; the screens were not approved by themselves."
+    asked_on: "2026-10-18"
+    state: "mocked"
+    mocks:
+      - "artifact:HUYCB1uyZkyadgK3Y5SxvW"
+      - "artifact:63Z19kfniX7WNFkwTik2AF"
+    prs: []
+    waiting_on: "The assigned thread to start; nothing of it is built yet."
+    next: "After the \"Who can\" rework: first check whether the kick permission has a working button on the map."
+    owner: "Assigned 22 Dec: Finish Team Library and lost Orbit screens thread"
+  - id: "SB-180"
+    title: "Who is here now, on the cards in Space"
+    asked: "He likes the idea (his note on orbit#477, filed 20 Oct)."
+    asked_on: "2026-10-20"
+    state: "asked"
+    mocks: []
+    prs: []
+    related:
+      - "orbit#477 issue"
+    waiting_on: "The assigned thread to start; nothing of it is built yet."
+    next: "Draw one before and after, show him, then build."
+    owner: "Assigned 22 Dec: Finish Team Library and lost Orbit screens thread"
+  - id: "SB-181"
+    title: "Orbit top bar: the Super admin badge moves into the You card, a pull-down handle for the menu, a visible Ctrl/⌘ K"
+    asked: "His idea, 2 Oct (orbit#242)."
+    asked_on: "2026-10-02"
+    state: "asked"
+    mocks: []
+    prs: []
+    related:
+      - "orbit#242 issue"
+    waiting_on: "The assigned thread to start; nothing of it is built yet."
+    next: "Draw one before and after, show him, then build."
+    owner: "Assigned 22 Dec: Finish Team Library and lost Orbit screens thread"
+  - id: "SB-182"
+    title: "Recent visitors on world and universe pages say who is a member, with Invite as member on tap"
+    asked: "Yes for rooms on the Tap a visitor mock; asked for worlds and universes in orbit#317 (10 Oct)."
+    asked_on: "2026-10-10"
+    state: "agreed"
+    mocks:
+      - "artifact:2LP23wo7pGwKCYd1EJktNC"
+    prs: []
+    related:
+      - "orbit#317 issue"
+    waiting_on: "The assigned thread to start; nothing of it is built yet."
+    next: "Copy the room page behaviour to world and universe pages."
+    owner: "Assigned 22 Dec: Finish Team Library and lost Orbit screens thread"
+  - id: "SB-183"
+    title: "Brick reports inbox: weekly sort, \"Needs you\", Lessons, told once when it is fixed, test chats"
+    asked: "Drawn 26 Nov; he said yes to the 22 Dec redraw (5:17 PM Kuwait)."
+    asked_on: "2026-11-26"
+    state: "agreed"
+    mocks:
+      - "artifact:WzNusKgfYPEupRMcG4jWC8"
+    prs: []
+    related:
+      - "orbit#1152 open"
+      - "game#2322 open"
+    waiting_on: "The assigned thread to start; nothing of it is built yet."
+    next: "Add these five parts to the reports work; sending, What was sent, Take it back and the New, Working, Fixed page are live."
+    owner: "Assigned 22 Dec: Revive the Sentry-like Brick reports page thread"
 ---

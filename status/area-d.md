@@ -106,7 +106,7 @@ items:
     prs:
       - "game#2317 open"
     waiting_on: "Review and his merge."
-    next: "Ready check."
+    next: "Ready check. The other details of the 13 Nov goals mock (grouped by day, open the chat at that moment, Late, amber Didn't work) are SB-162."
     owner: "GPT built it; Sonnet fixes review findings"
   - id: "SB-047"
     title: "Tool line says who paid and why there were two searches; no App names inside the answer"
@@ -254,13 +254,15 @@ items:
     asked: "Design notes 19 Nov."
     asked_on: "2026-11-19"
     state: "in review"
-    mocks: []
+    mocks:
+      - "artifact:GHRGpUrRscxA3ddzrCEMSn"
+      - "artifact:BEuMWJ15TdxWLqdasy1Qyb"
     prs:
       - "orbit#1023 open"
       - "game#2112 open"
     waiting_on: "Orbit half merges first; CodeRabbit. Untouched since 20 Nov."
     next: "Ready check."
-    owner: "Dev desk queue"
+    owner: "Assigned 22 Dec: Ship open pull requests faster thread"
     unverified: "Not in the open-PR list read on 18 Dec for Orbit since 1 Dec; state taken from the 17 Dec Dev desk queue."
   - id: "SB-059"
     title: "Short, plain Brick answers; reports say a number and that it was sent; Kuwaiti Arabic voice heard right"
@@ -281,29 +283,29 @@ items:
     title: "A Brick asks \"Start a new job?\" before a paid start when your words only hint at one"
     asked: "Mock 17 Dec."
     asked_on: "2026-12-17"
-    state: "mocked"
-    mocks: []
-    prs: []
+    state: "released"
+    mocks:
+      - "artifact:9gkVvAGwsiGSdaXGmp1A6P"
+    prs:
+      - "game#2269 merged; the 22 Dec mock check found it live in 0.5.8, English and Arabic"
     related:
       - "ux#133 issue: claim here"
-    waiting_on: "Khalid: yes on the mock."
-    next: "His yes on the 17 Dec \"Start a new job?\" mock, then build."
-    owner: "none"
-    queue: "batch 4 of 5: his call. Claim ux#133."
+    waiting_on: "Nothing. It shipped inside game#2269 without a recorded yes on the mock."
+    next: "Close ux#133; stop asking for it as unbuilt."
+    owner: "Done"
   - id: "SB-061"
     title: "\"This model can't use tools\" line"
     asked: "Wording card 16 Dec."
     asked_on: "2026-12-16"
-    state: "mocked"
+    state: "released"
     mocks: []
-    prs: []
+    prs:
+      - "game#2275 merged; the 22 Dec mock check found it live in 0.5.8"
     related:
-      - "ux#134 issue: claim here"
-      - "game#2275 merged: the refusal handling itself"
-    waiting_on: "Khalid: pick of the wording."
-    next: "His pick of the \"This model can't use tools\" wording (16 Dec card), then change the words."
-    owner: "none"
-    queue: "batch 4 of 5: his call. Claim ux#134."
+      - "ux#134 issue: close it"
+    waiting_on: "Nothing. He decided 16 Dec."
+    next: "Close ux#134."
+    owner: "Done"
   - id: "SB-062"
     title: "Brick on its owner's own key says why a reply failed; a key that keeps refusing shows \"Refusing\""
     asked: "Tester reports 8 Dec; his 9 Dec rule: real issues are fixed now."
@@ -383,4 +385,145 @@ items:
     waiting_on: "Khalid raises it."
     next: "Nothing."
     owner: "Khalid"
+  - id: "SB-156"
+    title: "\"Brick\" is the word for every bot people see, in the game and in Orbit"
+    asked: "Approved 6 Nov (relayed by the coordinator) on the wording mock."
+    asked_on: "2026-11-06"
+    state: "agreed"
+    mocks:
+      - "artifact:C54UeBYZezeHkTxLCxXgkn"
+    prs: []
+    waiting_on: "The assigned thread to start. Personal Brick screens say Brick; about 110 English lines in the game (Bots panel, bot page, the \"Bots\" chat filter, counts, voice and nearby notes) and some Orbit lines still say bot."
+    next: "Change the remaining English lines in the game and Orbit, then the other languages."
+    owner: "Assigned 22 Dec: Restore lost chat and goals details thread"
+  - id: "SB-157"
+    title: "A room's Brick visits another place: bring it along, what it won't use there, Add what it knows, ask it to draft; reception stays at home"
+    asked: "General yes on One simple Brick v10: \"in general most of what you sent me looks good\" (11 Nov, 9:03 AM Kuwait). Not asked about by itself."
+    asked_on: "2026-11-11"
+    state: "mocked"
+    mocks:
+      - "artifact:A3Yipi3tw9iBoJiwNCUBKS"
+    prs: []
+    waiting_on: "The assigned thread to start; nothing of it is built yet."
+    next: "Build the visit flow as drawn; today only your own Brick can come along."
+    owner: "Assigned 22 Dec: Restore lost chat and goals details thread"
+  - id: "SB-158"
+    title: "A visiting Brick's card shows its best work and First thing to try"
+    asked: "Drawn in the 6 Nov path mock; no yes found."
+    asked_on: "2026-11-06"
+    state: "mocked"
+    mocks:
+      - "artifact:3vnbgUAGEKibsaWcuWK4qL"
+    prs: []
+    waiting_on: "His yes on the card (none on record). Today the card has only the name, who made it and Message."
+    next: "Show him the card once, then build it."
+    owner: "Assigned 22 Dec: Restore lost chat and goals details thread"
+  - id: "SB-159"
+    title: "Template maker's setup example (\"Open the example\" beside Add your own App)"
+    asked: "General yes on One simple Brick v10: \"in general most of what you sent me looks good\" (11 Nov, 9:03 AM Kuwait). Drawn in part 20."
+    asked_on: "2026-11-11"
+    state: "mocked"
+    mocks:
+      - "artifact:A3Yipi3tw9iBoJiwNCUBKS"
+    prs: []
+    waiting_on: "The assigned thread to start; nothing of it is built yet."
+    next: "Add the example button beside Add your own App."
+    owner: "Assigned 22 Dec: Restore lost chat and goals details thread"
+  - id: "SB-160"
+    title: "Tap a step to open the file it made, and the page or sheet name on the step"
+    asked: "Tool steps approved 28 Oct; the App step changes approved 16 Nov."
+    asked_on: "2026-10-28"
+    state: "agreed"
+    mocks: []
+    prs: []
+    waiting_on: "The assigned thread to start. Steps show, but tapping one does not open its file."
+    next: "Make each step open its file, and name the page or sheet on it."
+    owner: "Assigned 22 Dec: Restore lost chat and goals details thread"
+  - id: "SB-161"
+    title: "Checks run only between hours you pick, are counted per run rather than per step, and the Brick knows it is paused"
+    asked: "Drawn in the 5 Dec goal pause mock, not approved; the 19 Dec version he approved left these out."
+    asked_on: "2026-12-05"
+    state: "mocked"
+    mocks:
+      - "artifact:A6QZXM4wsZtgBuL9uaDYDu"
+    prs: []
+    waiting_on: "A decision with the goal pause work; not in game#2342 or game#2343."
+    next: "Put the three points to him once, beside the goal pause pull requests (SB-044)."
+    owner: "Assigned 22 Dec: Restore lost chat and goals details thread"
+  - id: "SB-162"
+    title: "Everything Brick did: rows grouped by day, tap a row to open the chat at that moment, \"Late (due 8:00)\", amber \"Didn't work\" instead of red"
+    asked: "Goals screens sent 13 Nov; no yes on record, but they were built without these details."
+    asked_on: "2026-11-13"
+    state: "mocked"
+    mocks: []
+    prs: []
+    related:
+      - "game#2317 open: fixes the overlapping titles only"
+    waiting_on: "The assigned thread to start; nothing of it is built yet."
+    next: "Add the four missing details on top of game#2317, which fixes only the overlap (SB-046)."
+    owner: "Assigned 22 Dec: Restore lost chat and goals details thread"
+  - id: "SB-163"
+    title: "Not sure a goal is done: a question card in chat (Close it, Keep going, Change it) and an amber \"Needs you\" on the goals page"
+    asked: "Goals screens sent 13 Nov; no yes on record, but they were built without these details."
+    asked_on: "2026-11-13"
+    state: "mocked"
+    mocks: []
+    prs: []
+    waiting_on: "The assigned thread to start; nothing of it is built yet."
+    next: "Replace the plain message with the card, and show what it asked with three buttons and \"1 goal · needs you\" on the page."
+    owner: "Assigned 22 Dec: Restore lost chat and goals details thread"
+  - id: "SB-164"
+    title: "Change on a goal writes the start of the message for you and sends nothing"
+    asked: "Goals screens sent 13 Nov; no yes on record, but they were built without these details."
+    asked_on: "2026-11-13"
+    state: "mocked"
+    mocks: []
+    prs: []
+    waiting_on: "The assigned thread to start. Today Change sends at once."
+    next: "Make Change fill in the message instead of sending at once."
+    owner: "Assigned 22 Dec: Restore lost chat and goals details thread"
+  - id: "SB-165"
+    title: "A goal waiting for usage shows when it carries on, on the goal, on each check and at the top"
+    asked: "Goals screens sent 13 Nov; no yes on record, but they were built without these details."
+    asked_on: "2026-11-13"
+    state: "mocked"
+    mocks: []
+    prs: []
+    related:
+      - "game#2342 open: changes only the chat message"
+      - "game#2343 open: changes only the chat message"
+    waiting_on: "The assigned thread to start; nothing of it is built yet."
+    next: "Show the carry-on time in the three places."
+    owner: "Assigned 22 Dec: Restore lost chat and goals details thread"
+  - id: "SB-166"
+    title: "A paused goal says \"nothing runs until you resume\", its checks say \"Paused with its goal\", and the top counts paused goals"
+    asked: "Goals screens sent 13 Nov; no yes on record, but they were built without these details."
+    asked_on: "2026-11-13"
+    state: "mocked"
+    mocks: []
+    prs: []
+    waiting_on: "The assigned thread to start; nothing of it is built yet."
+    next: "Add the three pause lines."
+    owner: "Assigned 22 Dec: Restore lost chat and goals details thread"
+  - id: "SB-167"
+    title: "A watch that is met says when, with the value now, and the top says \"1 watch met\""
+    asked: "Goals screens sent 13 Nov; no yes on record, but they were built without these details."
+    asked_on: "2026-11-13"
+    state: "mocked"
+    mocks: []
+    prs: []
+    waiting_on: "The assigned thread to start; nothing of it is built yet."
+    next: "Replace \"Done\" and \"1 done\" with the met wording."
+    owner: "Assigned 22 Dec: Restore lost chat and goals details thread"
+  - id: "SB-168"
+    title: "First ideas on a new Brick include doing a form or a booking for you"
+    asked: "General yes on One simple Brick v10: \"in general most of what you sent me looks good\" (11 Nov, 9:03 AM Kuwait)."
+    asked_on: "2026-11-11"
+    state: "mocked"
+    mocks:
+      - "artifact:A3Yipi3tw9iBoJiwNCUBKS"
+    prs: []
+    waiting_on: "The assigned thread to start; nothing of it is built yet."
+    next: "Add the form or booking idea to the first ideas; today bookings show only in the Apps offer."
+    owner: "Assigned 22 Dec: Restore lost chat and goals details thread"
 ---

@@ -147,7 +147,7 @@ items:
     shipped: "0.5.0, 24 Nov: tell, ask, pause, resume, do this next, cancel, stop all, job list (read on production 18 Dec, ux#118)"
     unverified: "Two Usage-page lines (\"Paused · so far\", \"Ran in N parts\") were not found; sign-ins put away with a paused job, and the conversation surviving a resting computer, were not checked on a real computer."
   - id: "SB-136"
-    title: "Usage lines for paused computer jobs, and a check on a real computer"
+    title: "Usage lines and the activity heading for paused computer jobs, and a check on a real computer"
     asked: "Part of the agreed 23 Nov steering plan (SB-078): \"Paused · so far\" and \"Ran in N parts\" on Usage, and the real-computer checks the plan required."
     asked_on: "2026-11-23"
     state: "agreed"
@@ -157,7 +157,7 @@ items:
     related:
       - "ux#118 issue: claim here"
     waiting_on: "A thread to claim ux#118 (batch 1 of 5)."
-    next: "Confirm on production that the two Usage lines are really absent, then a small build; run the real-computer check (sign-ins come back, conversation survives a resting computer)."
+    next: "Confirm on production that the two Usage lines are really absent, then a small build (also the activity heading \"Paused · 11 minutes so far · nothing of yours has reached the site\", mock picture 22); run the real-computer check (sign-ins come back, conversation survives a resting computer)."
     owner: "none"
     queue: "batch 1 of 5: GitHub check, then build. Claim ux#118."
   - id: "SB-079"
@@ -328,9 +328,14 @@ items:
     title: "Guided App connecting and who pays (consensus)"
     asked: "Consensus recorded 18 Dec: how people and their Bricks connect Apps (P1 to P14, agreed by four reviewers) and who pays for each App use, with the owner's questions and recommendations (ux#161)."
     asked_on: "2026-12-18"
-    state: "agreed"
-    mocks: []
-    prs: []
+    state: "building"
+    mocks:
+      - "artifact:EZFp6hJ6kw1LvJn8wfz35U"
+    prs:
+      - "orbit#1184 draft (stopped 19 Dec)"
+      - "orbit#1185 draft (stopped 19 Dec)"
+      - "game#2338 draft (stopped 19 Dec)"
+      - "game#2339 draft (stopped 19 Dec)"
     related:
       - "ux#78 issue: the earlier comparison question (SB-085)"
       - "ux#153 decision: no trusted list of App addresses"
@@ -341,4 +346,86 @@ items:
     waiting_on: "Khalid's yes. All four reviewers agreed every line (ux#161, second revision)."
     next: "Build brief ready: the build notes in ux#161. After his yes: merge ux#161 and hand the brief to a builder."
     owner: "Apps connecting thread"
+  - id: "SB-140"
+    title: "Browse and download a Brick computer's files: folders, Download per file, Download this folder, and Download when the computer is off"
+    asked: "General yes on One simple Brick v10: \"in general most of what you sent me looks good\" (11 Nov, 9:03 AM Kuwait). Drawn in part 21 (pictures 3 and 4) and part 3 (picture 3)."
+    asked_on: "2026-11-11"
+    state: "mocked"
+    mocks:
+      - "artifact:A3Yipi3tw9iBoJiwNCUBKS"
+    prs: []
+    waiting_on: "The assigned thread to start. The Browse row is written in the code but no screen turns it on, and the folder page behind it does not exist; one zip of all files works."
+    next: "Connect the Browse row, build the folder page with Download per file and Download this folder, and add Download to \"Its files\" and \"Last saved copy\"."
+    owner: "Assigned 22 Dec: Build the lost items and website Brick fixes thread"
+  - id: "SB-141"
+    title: "Goals and scheduled checks can use the Brick's computer; a check that comes due while you hold the screen waits and says it was late"
+    asked: "General yes on One simple Brick v10: \"in general most of what you sent me looks good\" (11 Nov, 9:03 AM Kuwait). Drawn in part 12 (picture 5); also Journey 4 (6 Nov), which was not approved."
+    asked_on: "2026-11-11"
+    state: "mocked"
+    mocks:
+      - "artifact:A3Yipi3tw9iBoJiwNCUBKS"
+      - "artifact:AqfiaiXPB5w4hZPN5r4bkS"
+    prs: []
+    waiting_on: "The assigned thread to start. Today a check is told it cannot use a computer, and the Computer page wrongly says the computer wakes when a goal needs it."
+    next: "First correct the Computer page line so it no longer promises goals; then let checks use the computer, wait while the owner holds it, and say \"Waited while you had control\"."
+    owner: "Assigned 22 Dec: Build the lost items and website Brick fixes thread"
+  - id: "SB-142"
+    title: "\"Most of this month's computer time is used\", said once in chat with See usage"
+    asked: "General yes on One simple Brick v10: \"in general most of what you sent me looks good\" (11 Nov, 9:03 AM Kuwait). Drawn in part 6 (picture 4)."
+    asked_on: "2026-11-11"
+    state: "mocked"
+    mocks:
+      - "artifact:A3Yipi3tw9iBoJiwNCUBKS"
+    prs: []
+    waiting_on: "Khalid: a later rule tells Brick never to say how much is left, so this line needs his call before anyone builds it."
+    next: "Ask him once whether Brick may say this line, then build or drop it."
+    owner: "Assigned 22 Dec: Build the lost items and website Brick fixes thread"
+  - id: "SB-143"
+    title: "\"Wait until the month resets, I'll remind you that morning\" beside Ask for more, when computer time runs out"
+    asked: "General yes on One simple Brick v10: \"in general most of what you sent me looks good\" (11 Nov, 9:03 AM Kuwait). Drawn in part 6 (picture 5)."
+    asked_on: "2026-11-11"
+    state: "mocked"
+    mocks:
+      - "artifact:A3Yipi3tw9iBoJiwNCUBKS"
+    prs: []
+    related:
+      - "game#2286 open: adds asking in chat, not the reminder"
+    waiting_on: "The assigned thread to start. Today out of time shows the line and Ask for more only."
+    next: "Add the wait choice and the morning reminder to the out-of-time line."
+    owner: "Assigned 22 Dec: Build the lost items and website Brick fixes thread"
+  - id: "SB-144"
+    title: "File review cards: Found, Read here and Reviewed; a live \"6 of 10 reviewed\" with Stop; the finished card links each problem to its page"
+    asked: "\"Build this\" (6 Dec, 2:42 PM Kuwait), on the file handoff mock (pictures 1, 3, 4 and 6)."
+    asked_on: "2026-12-06"
+    state: "agreed"
+    mocks:
+      - "artifact:F1F7Mivbw9Z4NcWA4fddNX"
+    prs: []
+    waiting_on: "The assigned thread to start. Today Brick says these things in plain sentences; only \"not finished\" has a card."
+    next: "Build the three cards as drawn; the rest of the file steps is released (SB-087)."
+    owner: "Assigned 22 Dec: Build the lost items and website Brick fixes thread"
+  - id: "SB-145"
+    title: "The Brick computer's Home page in the person's language (Arabic, right to left)"
+    asked: "Approved 5 Dec, 9:40 PM Kuwait, on the Home page mock (section 3)."
+    asked_on: "2026-12-05"
+    state: "agreed"
+    mocks:
+      - "artifact:C89WXxHSAkieG7cyEmEdQj"
+      - "E-J10"
+    prs: []
+    waiting_on: "The assigned thread to start. The Arabic page is in the code, but Orbit never sends the language and the computer has no Arabic font."
+    next: "Send the person's language from Orbit and give the computer an Arabic font."
+    owner: "Assigned 22 Dec: Build the lost items and website Brick fixes thread"
+  - id: "SB-146"
+    title: "GitHub \"Ask the owner\" card when an organization has not allowed Universe's GitHub App"
+    asked: "Approved 14 Nov on the Connect GitHub mock."
+    asked_on: "2026-11-14"
+    state: "in review"
+    mocks:
+      - "artifact:LntkC7LH6rCtVPC7E5pHDu"
+    prs:
+      - "game#2093 open, has conflicts"
+    waiting_on: "Built in game#2093, which was never reviewed and now has conflicts."
+    next: "Bring game#2093 up to date with the development branch, get it reviewed, then his merge."
+    owner: "Assigned 22 Dec: Fix app connecting and Brick settings thread"
 ---

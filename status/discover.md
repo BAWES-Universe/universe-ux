@@ -3,7 +3,7 @@ id: "discover"
 title: "Discover and the team Library"
 area: "H"
 order: 1
-next_id: "SB-140"
+next_id: "SB-188"
 read_at: "2026-12-20T15:30Z"
 intro: "Discover (find, keep and list what people made, checked automatically, no Submit button) and the members-only team Library, with daily publishing, which he wants launched together with them. Consensus closed 9 Dec. He asked why it kept slipping on 10 Dec: no build thread was started after the consensus, and the 7 Dec roadmap had parked it."
 items:
@@ -125,18 +125,19 @@ items:
     title: "Library tab in the game and \"Add team copy\" in Share"
     asked: "Same 10 Dec ask: first-class, in the same release as Discover."
     asked_on: "2026-12-10"
-    state: "in review"
+    state: "mocked"
     mocks:
       - "ux#60"
       - "https://github.com/BAWES-Universe/universe-ux/blob/770d5dc9f2ce25731085e18c69a525eeb4ce2523/pitches/2026-12-10-library-discover/library/a02-home-p-en.webp"
       - "https://github.com/BAWES-Universe/universe-ux/blob/770d5dc9f2ce25731085e18c69a525eeb4ce2523/pitches/2026-12-10-library-discover/library/a17-ali-tabs-p-en.webp"
-    prs:
-      - "game#2283 open"
-      - "game#2300 open (Library tab only for confirmed team members)"
-    waiting_on: "The gallery is not finished (GPT, 18 Dec). Then review and his merge."
-    next: "Finish the Library gallery; check that losing membership clears the tab; test Add and Update against the exact team copy."
-    owner: "GPT built it; Sonnet fixes review findings"
-    unverified: "Which open PR holds the Share \"Add team copy\" step was not read in the code."
+    prs: []
+    related:
+      - "game#2283 open: adds only the empty Library slot"
+      - "game#2300 open: decides who sees the tab"
+      - "orbit#1099 merged: the Library server (SB-008)"
+    waiting_on: "A build in the game. The 22 Dec mock check found the Library screens were never started: the open PRs add only an empty tab and who sees it, and no PR fills it or calls the Library server (the builder stopped before pushing, 17 Dec). Without it Discover ships with an empty Library tab."
+    next: "Build the Library tab (team switcher, Start here, Collections, Recently added, empty state, search), Add team copy and Update team copy in Share, About this copy, removing, and the refusal pages, on top of game#2300."
+    owner: "Assigned 22 Dec: Finish Team Library and lost Orbit screens thread"
   - id: "SB-010"
     title: "Daily publishing: personal and team days, Yours, a private calendar and team activity, launched together with Discover and the Library"
     asked: "His 16-17 Dec answers: any publish counts, no checking, no cash-out, launch together with Discover and the Library."
