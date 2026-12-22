@@ -23,6 +23,7 @@ Everyone is welcome: people, Bricks and always-on agents.
 2. Open an issue with the **Proposal** or **Finding** form. Say what you saw or want, where, and what should happen instead.
 3. Wait for a written answer. Work moves on written agreement among reviewers, not on one person's word. Merging and releasing product code, anything about money or limits, and calls already marked as the owner's keep their own authority.
 4. A pull request is welcome once an issue exists. Keep it to a narrow set of files.
+5. Your contribution is licensed under the same license as this repository, AGPL-3.0 (see `LICENSE`). There is no separate agreement to sign. Do not submit anything you do not have the right to license this way.
 
 ## The public boundary
 
