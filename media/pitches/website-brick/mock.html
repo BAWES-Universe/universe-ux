@@ -123,15 +123,23 @@ body{position:relative;overflow:hidden;background:#f6f5f2;color:#1d1b22}
 .sec{font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#8b8b96;margin:8px 2px 0}
 .lead{color:#a1a1aa;font-size:12.5px;line-height:1.4}
 .kv{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:13px;padding:7px 2px;border-top:1px solid #23222a}
-.kv span:last-child{color:#a1a1aa;text-align:right}
+.kv>span:last-child{color:#a1a1aa;text-align:right}
 .dom{display:flex;align-items:center;gap:8px;background:#1d1c24;border:1px solid #2a2932;border-radius:10px;padding:7px 10px;font-size:12.5px}
 .dom .st{margin-left:auto;font-size:11.5px;color:#86efac}
 .dom .st.w{color:#fcd34d}
 .code{font-family:"DejaVu Sans Mono",ui-monospace,monospace;font-size:11px;background:#07070a;border:1px solid #26262e;border-radius:10px;padding:10px;color:#c4b5fd;line-height:1.5;white-space:pre}
-.yours{display:inline-block;font-size:11px;font-weight:700;color:#fcd34d;background:#2b2210;border:1px solid #6b4c16;border-radius:6px;padding:1px 6px}
-.open{display:inline-block;font-size:11px;font-weight:700;color:#93c5fd;background:#172238;border:1px solid #1e3a6b;border-radius:6px;padding:1px 6px}
+.kv small{display:block;color:#8b8b96;font-size:12px;margin-top:1px}
+.num{display:inline-block;min-width:44px;text-align:center;font-size:13px;font-weight:600;color:#fff;background:#0f0e14;border:1px solid #4a4955;border-radius:8px;padding:4px 9px;margin:0 3px}
+.sw{position:relative;display:inline-block;width:38px;height:22px;border-radius:11px;background:#6d4aff;flex:none}
+.sw:after{content:"";position:absolute;top:3px;right:3px;width:16px;height:16px;border-radius:50%;background:#fff}
+.sw.off{background:#3a3942}.sw.off:after{right:auto;left:3px;background:#c4c4cc}
+.swl{display:flex;align-items:center;gap:8px}
+.mail{display:flex;align-items:center;gap:10px;background:#1d1c24;border:1px solid #2a2932;border-radius:10px;padding:8px 10px;font-size:13px}
+.mail .btn{margin-left:auto;height:32px;padding:0 13px;font-size:13px}
+.lab{font-size:13px;color:#a1a1aa;margin-top:10px}
 .radio{display:flex;align-items:flex-start;gap:10px;font-size:13px;padding:8px 10px;border:1px solid #2a2932;border-radius:10px;background:#1a1920}
 .radio i{width:18px;height:18px;border-radius:50%;border:1.5px solid #6b6b76;flex:none;margin-top:1px}
+.radio.on{border-color:#6d4aff;background:#231d3d}.radio.on i{border:5px solid #6d4aff;background:#fff}
 .radio small{display:block;color:#8b8b96;font-size:12px;margin-top:1px}
 .vrow{display:flex;gap:10px;align-items:flex-start;padding:10px;border-radius:12px;background:#1d1c24;font-size:13px}
 .vrow.sel{background:#262036;border:1px solid #4c3a8f}
@@ -159,7 +167,8 @@ const SITE = `
 const TOP = (opts = {}) => `
 <div class="ph-top"><div class="av"></div><div class="t"><b>${ar ? 'لومن' : 'Lumen'}<span class="tag">${ar ? 'ذكاء اصطناعي' : 'AI BRICK'}</span></b><small>${ar ? 'تديره Lumen Tutors' : 'Run by Lumen Tutors on Universe'}</small></div>${opts.menu === false ? '' : '<div class="ib">⋯</div>'}<div class="ib">${opts.full ? '✕' : '–'}</div></div>`;
 
-const COMP = (files = true) => `<div class="comp">${files ? '<div class="ib">📎</div>' : ''}<div class="in">${ar ? 'اكتب رسالة' : 'Write a message'}</div><div class="send">➤</div></div>`;
+// Files from visitors are off to start with, so the paperclip shows only in the "files on" frames.
+const COMP = (files = false) => `<div class="comp">${files ? '<div class="ib">📎</div>' : ''}<div class="in">${ar ? 'اكتب رسالة' : 'Write a message'}</div><div class="send">➤</div></div>`;
 
 const CONSENT = (full) => `
 <div class="panel${full ? ' full' : ''}">${TOP({ full, menu: false })}
@@ -174,36 +183,54 @@ const CONSENT = (full) => `
     <div class="row"><span class="btn pr w">Start chatting</span></div>
   </div>
 </div>
-<div class="fine">Nothing is saved until you start. <u>Lumen Tutors' privacy notice</u> · <u>How Bricks work</u></div>
+<div class="fine" style="font-size:12px;line-height:1.4;color:#b4b4bd"><b style="color:#fff">Universe's note:</b> nothing is saved until you start. Then Universe keeps this chat for up to 12 months.<br><u>Lumen Tutors' privacy notice</u> · <u>How Bricks work</u></div>
 </div>`;
 
-const CHAT = (full) => `
+const FILE_IN_CHAT = `<div class="file"><i></i><div>school-report.pdf<small>PDF · in this chat, not with the team</small></div></div>`;
+
+const CHAT = (full, files = false) => `
 <div class="panel${full ? ' full' : ''}">${TOP({ full })}
 <div class="pb">
   <div class="sys">Today · AI Brick · <u style="color:#a9b8ff;text-decoration:none">Talk to a person</u></div>
   <div class="msg">Hi, I'm Lumen, the AI helper for Lumen Tutors. I can answer questions about lessons, tutors and booking.</div>
   <div class="msg me">Do you have a chemistry tutor for year 11, Tuesday evenings?</div>
   <div class="msg">Yes. Two chemistry tutors teach year 11 and have Tuesday evening slots this term. Want the booking page?</div>
-  <div class="file"><i></i><div>school-report.pdf<small>PDF · sent to Lumen Tutors</small></div></div>
-  <div class="msg">I can't judge levels from a report. I can pass it to the team with your question.</div>
+  ${files ? FILE_IN_CHAT + `<div class="msg">I can't judge levels from a report. I can pass it to the team with your question.</div>` : `<div class="msg me">Which level is right for my daughter?</div>
+  <div class="msg">I can't judge levels. I can pass your question to the team.</div>`}
   <div class="chips"><span class="chip">Open the booking page</span><span class="chip">Talk to a person</span></div>
-</div>${COMP(true)}
+</div>${COMP(files)}
 <div class="fine">AI can make mistakes. <u>Delete this chat</u></div>
 </div>`;
 
-const PERSON = (full) => `
+const PERSON_CARD = (files) => `<div class="cardx"><h3>Check what goes to the team</h3>
+    <div class="kv2"><span>To</span><b>Lumen Tutors team, in their chat in Universe</b></div>
+    <div class="lab">Your question</div>
+    <div class="field f" style="margin-top:4px">Chemistry tutor, year 11, Tuesday evenings. Which level?</div>
+    <div class="tick on"><i></i>This chat (5 messages)</div>
+    ${files ? '<div class="tick on"><i></i>school-report.pdf</div>' : ''}
+    <div class="lab">Your email, so the team can reply (optional)</div>
+    <div class="field" style="margin-top:4px">name@mail.example</div>
+    <p style="margin-top:10px">Nothing goes until you tap Send.</p>
+    <div class="row"><span class="btn pr">Send to the team</span><span class="btn">Not now</span></div>
+  </div>`;
+
+const PERSON = (full, files = false) => `
 <div class="panel${full ? ' full' : ''}">${TOP({ full })}
 <div class="pb">
   <div class="msg me">Talk to a person</div>
-  <div class="cardx"><h3>Check what goes to the team</h3>
-    <div class="kv2"><span>To</span><b>Lumen Tutors team</b></div>
-    <div class="kv2"><span>Your question</span></div>
-    <div class="field f" style="margin-top:4px">Chemistry tutor, year 11, Tuesday evenings.</div>
-    <div class="tick on"><i></i>This chat (5 messages)</div>
-    <div class="tick on"><i></i>school-report.pdf</div>
-    <p style="margin-top:10px">Nothing goes until you tap Send.</p>
-    <div class="row"><span class="btn pr">Send to the team</span><span class="btn">Not now</span></div>
-  </div>
+  ${PERSON_CARD(files)}
+</div>${COMP(files)}
+<div class="fine">AI can make mistakes. <u>Delete this chat</u></div>
+</div>`;
+
+// Phone only: the file in the chat and the check before Send, on one sheet.
+const FILES_ON = `
+<div class="panel full">${TOP({ full: true })}
+<div class="pb">
+  ${FILE_IN_CHAT}
+  <div class="msg">I can't judge levels from a report. I can pass it to the team with your question.</div>
+  <div class="msg me">Talk to a person</div>
+  ${PERSON_CARD(true)}
 </div>${COMP(true)}
 <div class="fine">AI can make mistakes. <u>Delete this chat</u></div>
 </div>`;
@@ -212,9 +239,9 @@ const SENT = (full) => `
 <div class="panel${full ? ' full' : ''}">${TOP({ full })}
 <div class="pb">
   <div class="msg me">Talk to a person</div>
-  <div class="sys">Sent to Lumen Tutors team: your question, this chat, school-report.pdf</div>
+  <div class="sys">Sent to the Lumen Tutors team's chat in Universe: your question, this chat</div>
   <div class="ok"><b>Received by Lumen Tutors</b>The team has your question.</div>
-</div>${COMP(true)}
+</div>${COMP()}
 <div class="fine">AI can make mistakes. <u>Delete this chat</u></div>
 </div>`;
 
@@ -222,9 +249,9 @@ const FAILED = (full) => `
 <div class="panel${full ? ' full' : ''}">${TOP({ full })}
 <div class="pb">
   <div class="msg me">Talk to a person</div>
-  <div class="bad"><b>Couldn't send to the team</b>Lumen Tutors' side turned it down, so your question, this chat and school-report.pdf did not go. Nothing was sent.</div>
+  <div class="bad"><b>Couldn't send to the team</b>Lumen Tutors' side turned it down, so your question and this chat did not go. Nothing was sent.</div>
   <div class="row" style="display:flex;gap:8px"><span class="btn pr">Try again</span><span class="btn">Not now</span></div>
-</div>${COMP(true)}
+</div>${COMP()}
 <div class="fine">AI can make mistakes. <u>Delete this chat</u></div>
 </div>`;
 
@@ -235,7 +262,7 @@ const UNSURE = (full) => `
   <div class="limit"><b>Not sure it reached the team yet</b>The connection dropped after you tapped Send. Checking that same request, so nothing goes twice.</div>
   <div class="sys">Checking with Lumen Tutors…</div>
   <div class="row" style="display:flex;gap:8px"><span class="btn">Check again</span><span class="btn">Not now</span></div>
-</div>${COMP(true)}
+</div>${COMP()}
 <div class="fine">AI can make mistakes. <u>Delete this chat</u></div>
 </div>`;
 
@@ -243,8 +270,8 @@ const DELETE = (full) => `
 <div class="panel${full ? ' full' : ''}">${TOP({ full })}
 <div class="pb" style="justify-content:flex-end">
   <div class="cardx"><h3>Delete this chat?</h3>
-    <p>This deletes the chat you see in this bubble.</p>
-    <p style="margin-top:8px">You sent a copy to the Lumen Tutors team today, and deleting here does not remove the team's copy. <u style="color:#a9b8ff;text-decoration:none">Lumen Tutors' privacy notice</u> says how they keep it.</p>
+    <p>This deletes the chat you see in this bubble, and Universe's copy of it.</p>
+    <p style="margin-top:8px">You sent a copy to the Lumen Tutors team today. Deleting here does not remove the team's copy. It stays with them. <u style="color:#a9b8ff;text-decoration:none">Lumen Tutors' privacy notice</u> says how they keep it.</p>
     <div class="row"><span class="btn" style="background:#7f1d1d">Delete this chat</span><span class="btn">Keep</span></div>
   </div>
 </div>
@@ -268,7 +295,7 @@ const CHAT_AR = `
   <div class="msg me">هل عندكم مدرّس كيمياء للصف الحادي عشر مساء الثلاثاء؟</div>
   <div class="msg">نعم، يوجد مدرّسان للكيمياء لديهما مواعيد مساء الثلاثاء هذا الفصل. هل تريد صفحة الحجز أم أرسل سؤالك إلى الفريق؟</div>
   <div class="chips"><span class="chip">افتح صفحة الحجز</span><span class="chip">تحدّث مع شخص</span></div>
-</div>${COMP(true)}
+</div>${COMP()}
 <div class="fine">قد يخطئ الذكاء الاصطناعي. <u>احذف هذه المحادثة</u></div>
 </div>`;
 
@@ -283,7 +310,7 @@ const grp = ([t, b], cls = '') => `<div class="grp${cls}"><i></i><div class="g">
 const BRICK_PAGE = (extra) => `
 <div class="gph"><span class="bk">‹ Back to Bricks</span><span style="margin-left:auto">Bricks</span></div>
 <div class="gpb" style="gap:5px">
-  <div class="bhd"><div class="av"></div><div class="t"><b>Lumen</b><small>Answers questions for Lumen Tutors</small></div><span class="sw" style="width:38px;height:22px;border-radius:11px;background:#6d4aff;flex:none"></span></div>
+  <div class="bhd"><div class="av"></div><div class="t"><b>Lumen</b><small>Answers questions for Lumen Tutors</small></div><span class="sw"></span></div>
   ${GROUPS.map((g) => grp(g)).join('')}
   ${extra}
   ${grp(['Usage', 'This week'])}${grp(['Advanced settings', 'Bot chat telemetry off'])}
@@ -314,16 +341,18 @@ const OWN_WEBSITE = `<div class="game">
   <div class="sec">What Lumen may use for visitors</div>
   <div class="kv" style="border-top:0"><span>Visitor instructions, apart from yours</span><span>Edit</span></div>
   <div class="kv"><span>Your site's public pages · notes for visitors</span><span>12 pages · 3 notes</span></div>
-  <div class="kv"><span>Files from visitors</span><span><span class="open">Follows #105 Q5</span></span></div>
-  <div class="kv"><span>Talk to a person</span><span><span class="open">Follows #105 Q3</span></span></div>
+  <div class="kv"><span>Files from visitors<small>Same size limits as guest chats</small></span><span class="swl">Off<span class="sw off"></span></span></div>
+  <div class="kv"><span>Talk to a person</span><span>Goes to your chat in Universe</span></div>
   <div class="sec">Who pays for visitors' answers</div>
-  <div class="radio"><i></i><div>Universe AI<small>Counts against your Universe AI allowance.</small></div></div>
-  <div class="radio"><i></i><div>Your AI key<small>From AI keys. You pay.</small></div></div>
-  <div class="lead">Choose one. Universe's guest pool never pays for a website Brick.</div>
-  <div class="kv" style="border-top:0"><span>Replies per visitor, and the time window</span><span><span class="yours">You set this</span></span></div>
-  <div class="kv"><span>Replies for all visitors together</span><span><span class="yours">You set this</span></span></div>
+  <div class="radio on"><i></i><div>Universe AI (your allowance)<small>Visitors' answers count against your allowance.</small></div></div>
+  <div class="radio"><i></i><div>Your own key<small>From AI keys. You pay.</small></div></div>
+  <div class="lead">Your allowance is the default; switch at any time.</div>
+  <div class="sec">Limits and keeping</div>
+  <div class="kv" style="border-top:0"><span>Replies per visitor</span><span><span class="num">20</span>messages in<span class="num">240</span>seconds</span></div>
+  <div class="kv"><span>Replies for all visitors together</span><span>Bounded by your allowance or key</span></div>
+  <div class="kv"><span>Keep visitor chats</span><span><span class="num">12</span>months</span></div>
 </div></div>
-<div class="note" style="left:1004px;top:40px;width:400px"><b>Proposed: two new parts on the Brick page the owner already uses.</b><ol><li>Website sits with the other parts. It opens its own page, like Apps does.</li><li>Who pays is the owner's choice (decided, #105 Q2): Universe AI or their own key. Nothing is picked for them.</li><li>Limits are blank fields. Open questions are marked, not answered.</li></ol></div>
+<div class="note" style="left:1004px;top:40px;width:400px"><b>Proposed: two new parts on the Brick page the owner already uses.</b><ol><li>Website sits with the other parts. It opens its own page, like Apps does.</li><li>Who pays: the owner's allowance is the default; they can switch to their own key at any time. Universe's guest pool never pays, and a visitor is never charged.</li><li>Every setting has a starting value the owner can change. Nothing is left blank.</li></ol><div class="src">Starting values: 20 messages in 240 seconds is Chatbase's default; 12 months is CustomGPT's default. Links in #105.</div></div>
 </div>`;
 
 const OWN_CHATS = `<div class="game">
@@ -332,7 +361,7 @@ const OWN_CHATS = `<div class="game">
 <div class="gp" style="left:470px;width:440px">
 <div class="gph"><span class="bk">‹ Lumen</span><span style="margin-left:auto">Visitors' chats</span></div>
 <div class="gpb">
-  <div class="lead">Chats from your sites. Lumen answers first. A visitor who asks for a person shows here.</div>
+  <div class="lead">Chats from your sites. Lumen answers first. When a visitor asks for a person, it also arrives in your chat in Universe.</div>
   <div class="vrow sel"><div class="g"><b>Visitor 4F2A</b><small>Chemistry tutor, year 11, Tuesdays · lumen-tutors.example · 3 min ago</small></div><span class="pill a">Asked for a person</span></div>
   <div class="vrow"><div class="g"><b>Visitor 9C01</b><small>Do you teach at home in the north? · 1 h ago</small></div><span class="pill b">Lumen answered</span></div>
   <div class="vrow"><div class="g"><b>Visitor 2B7E</b><small>Refund for a missed lesson · help.lumen-tutors.example · yesterday</small></div><span class="pill b">Lumen answered</span></div>
@@ -342,23 +371,28 @@ const OWN_CHATS = `<div class="game">
 <div class="gph"><span class="bk">‹ Visitors' chats</span><span style="margin-left:auto">Visitor 4F2A</span></div>
 <div class="gpb">
   <div class="lead">No account · lumen-tutors.example</div>
+  <div class="mail"><span>dana@mail.example</span><span class="btn">Reply by email</span></div>
   <div class="msg me" style="max-width:100%">Do you have a chemistry tutor for year 11, Tuesday evenings?</div>
   <div class="msg" style="max-width:100%">Yes. Two chemistry tutors teach year 11 and have Tuesday evening slots this term…</div>
-  <div class="file" style="margin-left:0;max-width:100%"><i></i><div>school-report.pdf<small>PDF · from the visitor</small></div></div>
+  <div class="msg me" style="max-width:100%">Which level is right for my daughter?</div>
+  <div class="msg" style="max-width:100%">I can't judge levels. I can pass your question to the team.</div>
   <div class="sys">The visitor sent this to you 3 min ago</div>
-  <div class="cardx" style="margin-top:auto"><h3>Reply as you <span class="open">Proposed · route open, #105 Q3</span></h3><p>A reply would show in the visitor's bubble under your name, not Lumen's. How a reply reaches the visitor is still open.</p><div class="field">Write a reply</div><div class="row"><span class="btn pr">Send</span><span class="btn">Let Lumen carry on</span></div></div>
+  <div class="cardx" style="margin-top:auto"><h3>Reply as you</h3><p>This question arrived in your chat in Universe. The visitor left an email, so you can reply by email. Your reply comes from you, not from Lumen.</p><div class="row"><span class="btn pr">Open in your chat</span><span class="btn">Let Lumen carry on</span></div></div>
 </div></div>
 </div>`;
 
 const B = (kind, text) => `<div class="badge${kind === 'p' ? ' p' : ''}">${text}</div>`;
 const T = B('t', 'TODAY · RECONSTRUCTED');
 const P = B('p', 'PROPOSED · MOCK');
+const PF = B('p', 'PROPOSED · MOCK · IF THE OWNER TURNED FILES ON');
 
 const screens = {
   'd-today': T + SITE + TODAY_NOTE,
   'd-closed': P + SITE + LAUNCH,
   'd-consent': P + SITE + CONSENT(false) + `<div class="launch"><span class="av"></span>Ask Lumen</div>`,
   'd-chat': P + SITE + CHAT(false) + `<div class="launch"><span class="av"></span>Ask Lumen</div>`,
+  'd-chat-files': PF + SITE + CHAT(false, true) + `<div class="launch"><span class="av"></span>Ask Lumen</div>`,
+  'd-person-files': PF + SITE + PERSON(false, true) + `<div class="launch"><span class="av"></span>Ask Lumen</div>`,
   'd-person': P + SITE + PERSON(false) + `<div class="launch"><span class="av"></span>Ask Lumen</div>`,
   'd-sent': P + SITE + SENT(false) + `<div class="launch"><span class="av"></span>Ask Lumen</div>`,
   'd-failed': P + SITE + FAILED(false) + `<div class="launch"><span class="av"></span>Ask Lumen</div>`,
@@ -375,12 +409,13 @@ const screens = {
   'p-unsure': P + UNSURE(true),
   'p-delete': P + DELETE(true),
   'p-limit': P + LIMIT(true),
+  'p-files': PF + FILES_ON,
   'p-chat-ar': P + CHAT_AR,
   'o-today': T + OWN_TODAY,
   'o-setup': P + OWN_WEBSITE,
   'o-inbox': P + OWN_CHATS,
 };
-const html = screens[s] || screens['d-today'];
+const html = Object.hasOwn(screens, s) ? screens[s] : screens['d-today'];
 const cut = html.indexOf('</div>') + 6;
 document.body.insertAdjacentHTML('beforeend', html.slice(0, cut) + '<div class="frame">' + html.slice(cut) + '</div>');
 </script>
