@@ -14,6 +14,8 @@ import { validate } from './schema.mjs';
 import { AREA_LETTERS } from './constants.mjs';
 
 const ID_RE = /^([A-L])-(J|S|ST|TR)(\d{2,3})$/;
+/** The longest record file the loader reads (in characters); a longer file is refused, not published. */
+export const MAX_TEXT = 400_000;
 
 function listMd(dir) {
   if (!existsSync(dir)) return [];
@@ -47,7 +49,7 @@ function readOne(root, abs, schemaFile, problems) {
   const rel = relative(root, abs).split('\\').join('/');
   let text;
   try { text = readFileSync(abs, 'utf8'); } catch (e) { problems.push({ level: 'error', file: rel, path: '', message: `cannot read file: ${e.message}` }); return null; }
-  if (text.length > 400_000) { problems.push({ level: 'error', file: rel, path: '', message: 'file is larger than 400 KB; split it' }); return null; }
+  if (text.length > MAX_TEXT) { problems.push({ level: 'error', file: rel, path: '', message: 'file is larger than 400 KB; split it' }); return null; }
   let parsed;
   try { parsed = parseFrontMatter(text); } catch (e) {
     if (!(e instanceof YamlError)) throw e;

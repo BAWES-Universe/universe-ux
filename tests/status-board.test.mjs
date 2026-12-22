@@ -1468,3 +1468,46 @@ test('validate --base refuses a draft commit that gives a retired number new wor
     assert.match(run.stdout, /SB-003 is given to a row in this change's commits but is below the base's bound \(SB-004\)/);
   } finally { repo.done(); tmp.done(); }
 });
+
+test('a commit that only inherits a board version that does not parse is refused too', () => {
+  const env = { ...process.env, GITHUB_ACTIONS: '' };
+  const repo = tempRoot(); const tmp = tempRoot();
+  const git = (dir, ...a) => { const r = spawnSync('git', ['-C', dir, '-c', 'user.name=t', '-c', 'user.email=t@example.invalid', '-c', 'commit.gpgsign=false', ...a], { encoding: 'utf8' }); assert.equal(r.status, 0, r.stderr); return r; };
+  try {
+    const c = gitBase(repo.dir);
+    put(repo.dir, 'status/test.md', section([row()], 'next_id: "SB-002"\n'));
+    c('sound');
+    put(repo.dir, 'status/test.md', '---\nid: "test"\nitems: [\n---\n');
+    c('main broken');
+    git(repo.dir, 'branch', 'topic');
+    const main = git(repo.dir, 'rev-parse', '--abbrev-ref', 'HEAD').stdout.trim();
+    put(repo.dir, 'status/test.md', section([row()], 'next_id: "SB-002"\n'));
+    c('main repaired');
+    const head = join(tmp.dir, 'head');
+    assert.equal(spawnSync('git', ['clone', '-q', '-b', 'topic', repo.dir, head]).status, 0);
+    // The topic commit never touches status/, but it keeps the broken board; then it merges the repair.
+    put(head, 'notes.md', 'x\n');
+    git(head, 'add', '-A'); git(head, 'commit', '-q', '-m', 'topic work');
+    git(head, 'merge', '-q', '--no-edit', `origin/${main}`);
+    const run = spawnSync('node', [VALIDATE, '--root', head, '--base', repo.dir], { encoding: 'utf8', env });
+    assert.equal(run.status, 1, run.stdout);
+    assert.match(run.stdout, /board version\(s\) in this change's commits do not parse/);
+  } finally { repo.done(); tmp.done(); }
+});
+
+test('a base board file the loader refuses for its size is never a sound version', () => {
+  const work = tempRoot(); const base = tempRoot();
+  try {
+    const c = gitBase(base.dir);
+    put(base.dir, 'status/test.md', section([row({ id: 'SB-001' })], 'next_id: "SB-002"\n'));
+    c('sound');
+    // Schema-valid but past the loader's limit: SB-002 is named only by a version the site refuses to publish.
+    put(base.dir, 'status/test.md', section([row({ id: 'SB-001' }), row({ id: 'SB-002', title: 'Big' })], 'next_id: "SB-003"\n') + 'x'.repeat(400_001) + '\n');
+    c('oversized');
+    put(work.dir, 'status/test.md', section([row({ id: 'SB-001' }), row({ id: 'SB-002', title: 'Big' })], 'next_id: "SB-003"\n'));
+    const r = validateBase(work.dir, base.dir);
+    assert.equal(r.status, 1, r.stdout);
+    assert.match(r.stdout, /^warning\s+base:status\/test\.md.*larger than 400 KB.*1 commit\(s\) back/m, r.stdout);
+    assert.match(r.stdout, /SB-002 is new in this change but below the base's next_id \(SB-003\)/);
+  } finally { work.done(); base.done(); }
+});

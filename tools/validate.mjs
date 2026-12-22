@@ -7,7 +7,7 @@ import { resolve, join } from 'node:path';
 import { existsSync, statSync, realpathSync, readFileSync, readdirSync, mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { loadAndCheck, printProblems } from './lib/problems.mjs';
-import { loadAll, notRegular, boardRootProblem } from './lib/load.mjs';
+import { loadAll, notRegular, boardRootProblem, MAX_TEXT } from './lib/load.mjs';
 import { checkNumbering, checkWatermark, checkHistoryIdentity, issuedInFiles, boardNamedIn } from './lib/rules.mjs';
 import { parseFrontMatter } from './lib/yaml.mjs';
 import { validate } from './lib/schema.mjs';
@@ -198,6 +198,8 @@ function catBlobs(dir, blobs) {
  * schema (the head's when the base has none, or one this checker cannot read). Otherwise its parsed front matter.
  */
 function baseDamage(text, ownSchema) {
+  // The loader's own admission rules come first: a file it refuses to read (too long) is never a sound version.
+  if (text.length > MAX_TEXT) return { damaged: true, path: '', message: 'is larger than 400 KB, so the loader refuses it' };
   let data;
   try { data = parseFrontMatter(text).data; } catch (e) { return { damaged: true, path: '', message: `does not parse (${e.message})` }; }
   let result = null;
@@ -255,17 +257,32 @@ function readAdmitted(dir, baseDir) {
   const list = gitIn(dir)('rev-list', `${base}..HEAD`);
   if (list.status !== 0) return { error: 'git rev-list failed' };
   const commits = list.stdout.split('\n').filter(Boolean);
+  // Every commit's whole board is read too, not only the files it changes: a commit that only inherits a board version
+  // (one that does not parse, say) still keeps it in the merged history.
+  const snapshots = [];
   if (commits.length) {
-    const check = spawnSync('git', ['-C', dir, 'cat-file', '--batch-check=%(objecttype)'], { input: commits.map((c) => `${c}:status`).join('\n') + '\n', encoding: 'utf8', maxBuffer: 1 << 30 });
+    const check = spawnSync('git', ['-C', dir, 'cat-file', '--batch-check=%(objecttype) %(objectname)'], { input: commits.map((c) => `${c}:status`).join('\n') + '\n', encoding: 'utf8', maxBuffer: 1 << 30 });
     if (check.status !== 0) return { error: 'git cat-file failed' };
     const kinds = check.stdout.split('\n').slice(0, commits.length);
-    if (kinds.length !== commits.length) return { error: 'git cat-file answered short' };
-    if (kinds.some((k) => k !== 'tree' && !/ missing$/.test(k))) return { error: 'a commit in this change has status as a link or a file, not a folder; rewrite the branch so every commit keeps status/ a real folder' };
+    if (kinds.length !== commits.length || kinds.some((k) => !k)) return { error: 'git cat-file answered short' };
+    if (kinds.some((k) => !k.startsWith('tree ') && !/ missing$/.test(k))) return { error: 'a commit in this change has status as a link or a file, not a folder; rewrite the branch so every commit keeps status/ a real folder' };
+    for (const tree of new Set(kinds.filter((k) => k.startsWith('tree ')).map((k) => k.slice(5)))) {
+      const ls = gitIn(dir)('ls-tree', '-z', tree);
+      if (ls.status !== 0) return { error: 'git ls-tree failed' };
+      for (const e of ls.stdout.split('\0').filter(Boolean)) {
+        const cut = e.indexOf('\t');
+        const [mode, type, blob] = e.slice(0, cut).split(' ');
+        if (type === 'blob' && /^100(?:644|755)$/.test(mode) && BOARD_FILE(`status/${e.slice(cut + 1)}`)) snapshots.push(blob);
+      }
+    }
   }
-  return readVersions(dir, [`${base}..HEAD`]);
+  return readVersions(dir, [`${base}..HEAD`], snapshots);
 }
-/** The bound read from every version of a board file in `range` (all of history when empty), or why it could not be read. */
-function readVersions(dir, range) {
+/**
+ * The bound read from every version of a board file in `range` (all of history when empty), and from the blobs in
+ * `extra` (board files read from whole commit trees), or why it could not be read.
+ */
+function readVersions(dir, range, extra = []) {
   const git = gitIn(dir);
   // Every version a board file had: the new side of every change to status/, merges included (each merge against each
   // parent, so a version made only while resolving a merge counts), with no history simplification.
@@ -282,6 +299,7 @@ function readVersions(dir, range) {
     // 100755): a link's blob holds its target's path, never a board, so it names no number.
     if (!/^0+$/.test(m[2]) && /^100(?:644|755)$/.test(m[1]) && BOARD_FILE(path)) blobs.add(m[2]);
   }
+  for (const blob of extra) blobs.add(blob);
   const read = catBlobs(dir, [...blobs]);
   if (read.error) return read;
   const texts = read.list;
