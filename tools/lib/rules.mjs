@@ -5,7 +5,7 @@
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { parseMockRef, parsePrRef } from '../../site/status-lib.mjs';
-import { parseFrontMatter, parseYaml } from './yaml.mjs';
+import { parseFrontMatter, parseYaml, stripComment } from './yaml.mjs';
 
 // A row number: SB- and three digits, more only past SB-999 (never a leading zero there), at most six so every number
 // compares exactly. Shared by the bound, the line read and the schema (schema/status.schema.json).
@@ -462,10 +462,13 @@ function scanBrokenFrontMatter(body, take) {
       textAbove = null; endBlock();
     }
     if (text === '' || text.startsWith('#')) continue;
+    // The line as the loader reads it: its comment is dropped first, so a comment's colon is never a key (`- # a: b` is
+    // a bare entry) and a comment's comma never splits a flow value (`[{title: x # , id: SB-999` names no row).
+    const line = stripComment(text);
     if (root === null || indent < root) root = indent; // a broken file may dedent later: that line is read as a root key
-    const m = KEY.exec(text);
+    const m = KEY.exec(line);
     if (!m) {
-      const item = /^-(?:\s+(.*))?$/.exec(text);
+      const item = /^-(?:\s+(.*))?$/.exec(line);
       const rest = item ? (item[1] ?? '').trim() : '';
       const bare = Boolean(item) && (rest === '' || rest.startsWith('#'));
       if (item && !bare && TEXT_BLOCK.test(rest)) textAbove = indent;

@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { tempRoot, put } from './helpers.mjs';
 import { spawnSync } from 'node:child_process';
-import { writeFileSync, rmSync, symlinkSync, readFileSync, realpathSync, mkdtempSync, mkdirSync, readdirSync, cpSync, existsSync } from 'node:fs';
+import { writeFileSync, rmSync, symlinkSync, readFileSync, realpathSync, mkdtempSync, mkdirSync, readdirSync, cpSync, existsSync, chmodSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -877,6 +877,48 @@ test('a base board file damaged by the base\'s own rules: compared against the n
     put(work.dir, 'status/test.md', section([row()], 'next_id: "SB-1000000"\n'));
     const judged = run(work.dir, full);
     assert.match(judged.stdout, /warning base:status\/test\.md.*by the base's own rules, so nothing is taken from its board/, judged.stdout);
+    // A regular file with the executable bit (git mode 100755) is as readable as any: such a version is sound.
+    const exec = join(work.dir, 'exec');
+    put(exec, 'status/test.md', two);
+    chmodSync(join(exec, 'status', 'test.md'), 0o755);
+    const commitExec = gitBase(exec);
+    commitExec('sound, executable');
+    put(exec, 'status/test.md', '---\nid: "test"\nnext_id: [SB-003\n---\n');
+    commitExec('damaged');
+    put(work.dir, 'status/test.md', two);
+    const byExec = run(work.dir, exec);
+    assert.equal(byExec.status, 0, byExec.stdout);
+    assert.match(byExec.stdout, /newest sound version of the base \(1 commit\(s\) back/);
+    // A board file whose name holds a tab is a board file of that version all the same (its whole name is read): it is
+    // judged, never skipped, and as no board id can hold a tab it makes that version unsound.
+    const tabbed = join(work.dir, 'tabbed');
+    put(tabbed, 'status/test.md', sound);
+    withOwn(tabbed);
+    const commitTab = gitBase(tabbed);
+    commitTab('sound');
+    put(tabbed, 'status/a\tb.md', section([row({ id: 'SB-002', title: 'U' })], '').replace('id: "test"', 'id: "a\\tb"'));
+    put(tabbed, 'status/test.md', section([row()], 'next_id: "SB-003"\n'));
+    commitTab('a tab in a name');
+    put(tabbed, 'status/test.md', '---\nid: "test"\nnext_id: [SB-003\n---\n');
+    commitTab('damaged');
+    put(work.dir, 'status/test.md', section([row()], 'next_id: "SB-003"\n'));
+    const byTab = run(work.dir, tabbed);
+    assert.equal(byTab.status, 0, byTab.stdout);
+    assert.match(byTab.stdout, /newest sound version of the base \(2 commit\(s\) back/, byTab.stdout);
+    // A board that names one number twice (each file sound by itself) does not say which ask the number has: it is
+    // damaged, and the comparison uses the newest version that names it once.
+    const twice = join(work.dir, 'twice');
+    put(twice, 'status/test.md', section([row()], 'next_id: "SB-002"\n'));
+    const commitTwice = gitBase(twice);
+    commitTwice('sound');
+    put(twice, 'status/zz.md', section([row({ asked: 'Else', asked_on: '2026-12-09' })], '').replace('id: "test"', 'id: "zz"'));
+    commitTwice('SB-001 named twice');
+    put(work.dir, 'status/test.md', section([row({ asked: 'Else', asked_on: '2026-12-09' })], 'next_id: "SB-002"\n'));
+    const byTwice = run(work.dir, twice);
+    assert.match(byTwice.stdout, /warning base:status\/.*names row SB-001 twice/, byTwice.stdout);
+    assert.match(byTwice.stdout, /SB-001 now holds a different ask/, 'the repair cannot make the second claim the number\'s ask');
+    put(work.dir, 'status/test.md', section([row()], 'next_id: "SB-002"\n'));
+    assert.equal(run(work.dir, twice).status, 0, 'keeping the ask the sound version shows passes');
   } finally { work.done(); }
 });
 
@@ -1141,6 +1183,8 @@ test('a version whose front matter does not parse: only real next_id and items[]
   assert.equal(broken('intro: "starts here\n  id: SB-950\n  ends here"\nnext_id: "SB-004"\nbad: [unclosed'), 4, 'a quoted value running over lines is text');
   assert.equal(broken("intro: 'it''s\n  next_id: SB-951'\nnext_id: \"SB-002\"\nbad: [unclosed"), 2, "a single-quoted value with '' inside runs on too");
   assert.equal(broken('items:\n  - id: "SB-002"\n    prs:\n      - id: "SB-960"\n    more:\n      id: "SB-961"\nnext_id: "SB-003"\nbad: [unclosed'), 3, 'ids of nested lists and maps are not rows');
+  assert.equal(broken('next_id: "SB-010"\nitems: [{title: x # , id: SB-999'), 10, 'a comment inside a cut-off flow value names no row');
+  assert.equal(broken('next_id: "SB-005"\nitems:\n  - # note: x\n      id: |-\n        SB-020\nbad: [unclosed'), 21, 'a bare entry whose comment holds a colon is still bare: its deeper id counts');
   assert.equal(broken('other:\n  id: "SB-970"\n  next_id: "SB-971"\n  - id: "SB-972"\nnext_id: "SB-002"\nbad: [unclosed'), 2, 'keys under another top-level key are not the board\'s');
   assert.equal(broken('items:\n  - title: "T"\n    id: "SB-020"\n  -   id: "SB-021"\nbad: [unclosed'), 22, 'an id at the entry field column counts, however wide the dash');
   assert.equal(broken('items:\n- id: "SB-030"\n  title: "T"\nbad: [unclosed'), 31, 'entries may sit at the column of items itself');

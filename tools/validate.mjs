@@ -102,7 +102,22 @@ function judgeTip(dir) {
     if (why.damaged) damage.push({ file, path: why.path, message: why.message });
     else board.push({ ok: true, file, data: why.data });
   }
+  // Two rows with one number (in one file or two) leave it unknown which ask the number belongs to: the board is
+  // damaged, so its rows are not taken as the numbers' identity.
+  const twice = twiceNamed(board);
+  if (twice) damage.push({ file: 'status/', path: 'items', message: `names row ${twice} twice` });
   return { board, damage };
+}
+/** The first row number a board names more than once, or null. */
+function twiceNamed(board) {
+  const seen = new Set();
+  for (const f of board) for (const row of f.data?.items ?? []) {
+    const id = row && typeof row === 'object' ? row.id : undefined;
+    if (typeof id !== 'string') continue;
+    if (seen.has(id)) return id;
+    seen.add(id);
+  }
+  return null;
 }
 /**
  * The newest version on the base checkout's first-parent line (its own line of main, merges entered from their
@@ -122,11 +137,12 @@ function lastSound(dir) {
     for (const [back, commit] of commits.entries()) {
       const tree = git('ls-tree', '-z', '--full-tree', commit, '--', 'status/', 'schema/');
       if (tree.status !== 0) return { error: 'its history could not be read (git ls-tree failed)' };
-      const entries = tree.stdout.split('\0').filter(Boolean).map((e) => { const [meta, path] = e.split('\t'); const [mode, type, blob] = meta.split(' '); return { mode, type, blob, path }; });
+      const entries = tree.stdout.split('\0').filter(Boolean).map((e) => { const cut = e.indexOf('\t'); const [mode, type, blob] = e.slice(0, cut).split(' '); return { mode, type, blob, path: e.slice(cut + 1) }; });
       const files = entries.filter((e) => BOARD_FILE(e.path));
       const schemas = entries.filter((e) => /^schema\/[^/]+\.json$/.test(e.path) && e.type === 'blob');
-      // A board file that is not a plain file in this version (a link, a folder) cannot be read: not sound.
-      if (files.some((e) => e.type !== 'blob' || !/^1006[0-7]{2}$/.test(e.mode))) continue;
+      // A board file that is not a regular file in this version (a link, a folder) cannot be read: not sound. Git
+      // records a regular file as 100644 or, with the executable bit, 100755; the loader reads both.
+      if (files.some((e) => e.type !== 'blob' || !/^100(?:644|755)$/.test(e.mode))) continue;
       const texts = catBlobs(dir, [...files, ...schemas].map((e) => e.blob));
       if (texts.error) return { error: `its history could not be read (${texts.error})` };
       const at = join(work, String(back));
@@ -139,7 +155,8 @@ function lastSound(dir) {
         if (why.damaged) { sound = false; break; }
         board.push({ ok: true, file: e.path, data: why.data });
       }
-      if (sound) return { board, back };
+      // A version that names one row number twice is not evidence of which ask that number belongs to.
+      if (sound && !twiceNamed(board)) return { board, back };
     }
     return { error: 'no version on its first-parent line has a sound board' };
   } finally { rmSync(work, { recursive: true, force: true }); }
