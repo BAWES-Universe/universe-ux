@@ -416,6 +416,7 @@ items:
     prs:
       - "orbit#1208 open"
       - "game#2363 open"
+      - "game#2367 open (Arabic for the computer screens, on top of game#2363)"
     waiting_on: "Review and his merge."
     next: "Send the person's language from Orbit and give the computer an Arabic font."
     owner: "Assigned 22 Dec: Build the lost items and website Brick fixes thread"

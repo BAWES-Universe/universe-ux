@@ -123,13 +123,14 @@ items:
     title: "Spreadsheet Check by code, and the parser compiled once"
     asked: "Agreed by reviewers 6 Dec (game issue #2200 steps 3)."
     asked_on: "2026-12-06"
-    state: "agreed"
+    state: "building"
     mocks: []
-    prs: []
+    prs:
+      - "game#2371 open (stacked on game#2365)"
     related:
       - "game#2284 open: the parser compiled once only; the Check tool is not in it"
-    waiting_on: "Being built in the lost items thread since 22 Dec: the Check tool does not exist yet. The state moves to building when its pull request opens."
-    next: "Build the Check tool on top of game#2284; his yes on the Brick's sentences before merge."
+    waiting_on: "Review, then his yes on the Brick's sentences and his merge. game#2371 is stacked on game#2365 (SB-049)."
+    next: "Ready check on game#2371 after game#2365."
     owner: "Assigned 22 Dec: Build the lost items and website Brick fixes thread"
   - id: "SB-049"
     title: "Spreadsheet Copy and split, and Edit a copy, by code"
