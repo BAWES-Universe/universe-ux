@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>A Brick's computer at rest (SB-080)</title>
+<!-- Mock, made-up data only. Source of the PNG boards in this folder. -->
+<style>
+@font-face{font-family:Inter;font-weight:400 700;src:url(../../../site/inter.woff2) format("woff2")}
+@font-face{font-family:"Space Grotesk";font-weight:500 700;src:url(../../../site/space-grotesk.woff2) format("woff2")}
+*{box-sizing:border-box}
+body{margin:0;background:#dfe2ec;font-family:Inter,system-ui,sans-serif;color:#14121e;-webkit-font-smoothing:antialiased}
+.board{background:#f5f6fa;padding:40px 44px 44px;width:max-content;margin:0 auto 40px}
+.board h1{font:700 34px/1.1 "Space Grotesk";letter-spacing:-.02em;margin:0 0 8px}
+.board .lead{font-size:18px;color:#555a6e;margin:0 0 28px;max-width:1100px;line-height:1.45}
+.cols{display:flex;gap:40px;align-items:flex-start}
+.col{width:390px}.col.w{width:844px}
+.tag{display:inline-block;font-size:12.5px;font-weight:700;letter-spacing:.04em;border-radius:7px;padding:4px 10px;margin-bottom:8px}
+.t{background:#e3e5ee;color:#3c4052}.p{background:#e9e5fd;color:#4b2fd6}.k{background:#dcf5e5;color:#156b36}
+.col h2{font:700 22px/1.2 "Space Grotesk";margin:0 0 14px;letter-spacing:-.01em}
+.cap{font-size:15.5px;line-height:1.45;color:#3c4052;margin:16px 2px 0}
+.ph{position:relative;width:390px;height:844px;border-radius:34px;overflow:hidden;background:#14121e;color:#fff;box-shadow:0 14px 40px -14px rgba(20,18,30,.5);font-size:14px}
+.ph.land{width:844px;height:390px;border-radius:26px}
+.sb{height:44px;padding:14px 28px 0;font-weight:700;font-size:15px;display:flex;justify-content:space-between}
+.sb i{width:24px;height:12px;border:1.5px solid rgba(255,255,255,.7);border-radius:4px;padding:1.5px}.sb i:after{content:"";display:block;width:70%;height:100%;background:#fff;border-radius:1.5px}
+.map{position:absolute;inset:0;background:#2f5a43;background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);background-size:32px 32px}
+.sheet{position:absolute;inset:44px 0 0;background:linear-gradient(160deg,#1f1c2f,#14121e);padding:10px 12px 16px;display:flex;flex-direction:column;gap:10px}
+.hdr{display:flex;align-items:center;gap:8px;min-height:44px}
+.hdr>div{flex:1;min-width:0}
+.c{width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.08);display:grid;place-items:center;flex:none;color:#fff}
+.ti{font-size:18px;font-weight:650;line-height:1.2;letter-spacing:-.01em}.su{font-size:12.5px;color:rgba(244,242,250,.68);margin-top:1px}
+.scr{position:relative;overflow:hidden;border-radius:14px;background:#0a0814;box-shadow:0 0 0 1px rgba(255,255,255,.1);flex:none}
+.scr.ctl{box-shadow:0 0 0 2px #8629fc,0 0 18px rgba(134,41,252,.45)}
+.scr img{position:absolute;max-width:none;display:block}
+.pill{position:absolute;display:flex;align-items:center;gap:6px;padding:0 11px;height:30px;border-radius:999px;background:rgba(16,13,28,.88);font-size:12.5px;font-weight:600;color:#fff;box-shadow:0 0 0 1px rgba(255,255,255,.16)}
+.mini{position:absolute;width:96px;height:60px;border-radius:6px;overflow:hidden;box-shadow:0 0 0 1.5px #fff,0 4px 12px rgba(0,0,0,.5)}.mini img{width:96px;height:60px}.mini b{position:absolute;border:2px solid #8629fc;background:rgba(134,41,252,.18)}
+.now{display:flex;gap:12px;align-items:center;padding:2px 6px}
+.h{font-size:15px;font-weight:700}.l{font-size:12.5px;line-height:1.4;color:rgba(244,242,250,.7)}
+.btns{display:flex;gap:10px}.btns>*{flex:1}
+.b{min-height:48px;border-radius:999px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:15px;font-weight:700;padding:0 14px;text-align:center}
+.go{background:linear-gradient(135deg,#8629fc,#4156f6)}.q{background:rgba(255,255,255,.09)}
+.sp{flex:1}
+.hint{border-radius:14px;padding:14px;background:#0a0814;box-shadow:inset 0 0 0 1px rgba(167,139,250,.35);display:flex;flex-direction:column;gap:9px;font-size:14px;line-height:1.35}
+.hint div{display:flex;gap:10px}.hint svg{flex:none;color:#c4b5fd}.hint b{align-self:flex-end;color:#c4b5fd;padding:4px}
+.ban{display:flex;align-items:center;gap:10px;padding:7px;border-radius:14px;background:linear-gradient(135deg,rgba(134,41,252,.4),rgba(65,86,246,.32));box-shadow:inset 0 0 0 1px rgba(196,181,253,.45)}
+.ban>div:nth-child(2){flex:1;min-width:0;font-size:14.5px;font-weight:700;line-height:1.25}.ban small{display:block;font-weight:500;font-size:12.5px;color:rgba(244,242,250,.85)}
+.hb{height:44px;padding:0 16px;border-radius:999px;background:#fff;color:#2a1a55;font-weight:700;font-size:14.5px;display:flex;align-items:center;flex:none}
+.strip{display:flex;gap:8px}.key{height:44px;min-width:54px;padding:0 12px;border-radius:12px;background:rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;gap:7px;font-size:14px;font-weight:600}.key.g{flex:1}.key.on{background:rgba(134,41,252,.4);box-shadow:inset 0 0 0 1px #a78bfa}
+.rip{position:absolute;width:44px;height:44px;border-radius:50%;transform:translate(-50%,-50%);border:3px solid #a78bfa;background:rgba(134,41,252,.28)}
+.kb{position:absolute;left:0;right:0;bottom:0;height:262px;background:#2b2a33;padding:4px 3px}
+.kb div{display:flex;justify-content:center;gap:6px;margin-top:10px}.kb span{width:33px;height:44px;border-radius:5px;background:#6b6a73;display:grid;place-items:center;font-size:20px}.kb .w{width:46px;background:#47464f;font-size:14px}.kb .sx{width:190px;font-size:15px}.kb .rt{width:92px;background:#47464f;font-size:15px}
+.new{outline:2px dashed #a78bfa;outline-offset:3px;border-radius:14px}
+</style></head><body><script>
+const S=(d,s=18,w=2)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const I={back:S('<path d="M15 5l-7 7 7 7"/>',18,2.4),eye:S('<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',15),
+hand:S('<path d="M8 13V5.5a1.5 1.5 0 013 0V12m0-1.5a1.5 1.5 0 013 0V12m0-1a1.5 1.5 0 013 0v1m0-.5a1.5 1.5 0 013 0V16a6 6 0 01-6 6h-2a6 6 0 01-5-2.7L4 16a1.5 1.5 0 012.5-1.7L8 16"/>',20),
+spin:`<span style="color:#a78bfa;display:grid">${S('<path d="M12 3a9 9 0 109 9"/>',22,2.4)}</span>`,
+pinch:S('<path d="M4 4l6 6M4 4h4M4 4v4M20 20l-6-6M20 20h-4M20 20v-4"/>'),tap:S('<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8" opacity=".5"/>'),
+drag:S('<path d="M12 3v18M12 3l-4 4M12 3l4 4M12 21l-4-4M12 21l4-4"/>'),kbd:S('<rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/>'),
+fit:S('<rect x="4" y="6" width="16" height="12" rx="2"/>',15),restore:S('<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>'),down:S('<path d="M6 9l6 6 6-6"/>'),right:S('<path d="M9 6l6 6-6 6"/>',16),
+desk:S('<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',20),refresh:S('<path d="M20 11A8 8 0 106.3 17.7M20 4v7h-7"/>'),lock:S('<rect x="6" y="11" width="12" height="9" rx="2"/><path d="M9 11V8a3 3 0 016 0v3"/>',14),
+folder:S('<path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/>',20),globe:S('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',18),
+users:S('<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.4"/><path d="M3 19c0-3 2.5-5 6-5s6 2 6 5M16 14c3 0 5 1.6 5 4"/>',20),link:S('<path d="M10 14a4 4 0 006 0l3-3a4 4 0 00-6-6l-1 1M14 10a4 4 0 00-6 0l-3 3a4 4 0 006 6l1-1"/>'),x:S('<path d="M6 6l12 12M18 6L6 18"/>',14),
+lamp:S('<path d="M8 4h8l3 8H5zM12 12v8M8 20h8"/>',20),areas:S('<path d="M4 12L12 4M4 20L20 4M12 20l8-8"/>',20),trash:S('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',18),undo:S('<path d="M9 14L4 9l5-5M4 9h10a6 6 0 010 12h-3"/>'),check:S('<path d="M5 13l4 4L19 7"/>'),mic:S('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/>',16),
+cur:'<svg width="22" height="26" viewBox="0 0 22 26"><path d="M2 2v19l5-5 4 8 3-1.5-4-8h7z" fill="#fff" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/></svg>'};
+const sb='<div class="sb"><span>9:41</span><i></i></div>';
+const RW=1440,RH=900;
+const scr=(img,w,h,s,x0,y0,cls='',ex='',st='')=>`<div class="scr ${cls}" style="width:${w}px;height:${h}px;${st}"><img src="${img}" alt="" style="width:${RW*s}px;height:${RH*s}px;left:${-x0*s}px;top:${-y0*s}px">${ex}</div>`;
+const hdr=(t,s,r='')=>`<div class="hdr"><span class="c">${I.back}</span><div><div class="ti">${t}</div><div class="su">${s}</div></div>${r}</div>`;
+const ban=(t,s)=>`<div class="ban"><span class="c">${I.back}</span><div>${t}<small>${s}</small></div><span class="hb">Hand back</span></div>`;
+const col=(tag,cls,h,body,cap,w='')=>`<div class="col ${w}"><span class="tag ${cls}">${tag}</span><h2>${h}</h2>${body}<p class="cap">${cap}</p></div>`;
+const hint=(a)=>`<div class="hint">${a.map(([i,t])=>`<div>${I[i]}<span>${t}</span></div>`).join('')}<b>Got it</b></div>`;
+const strip=(on,first='g')=>`<div class="strip"><span class="key g ${on?'on':''}">${I.kbd}${on?'Hide':'Keyboard'}</span><span class="key">Esc</span><span class="key">Tab</span><span class="key">Enter</span></div>`;
+const kb=`<div class="kb">${['qwertyuiop','asdfghjkl'].map(r=>`<div>${[...r].map(c=>`<span>${c}</span>`).join('')}</div>`).join('')}<div><span class="w">shift</span>${[...'zxcvbnm'].map(c=>`<span>${c}</span>`).join('')}<span class="w">del</span></div><div><span class="w">123</span><span class="sx">space</span><span class="rt">return</span></div></div>`;
+const phone=(b,ex='')=>`<div class="ph"><div class="map"></div>${sb.replace('class="sb"','class="sb" style="position:relative"')}${b}${ex}</div>`;
+const sheet=b=>`<div class="sheet">${b}</div>`;
+const board=(id,t,l,cols)=>`<section class="board" id="${id}"><h1>${t}</h1><p class="lead">${l}</p><div class="cols">${cols.join('')}</div></section>`;
+const NOTE="Brick types nothing of yours. Your details, paying and submitting are yours.";
+const working=(t='Booking a museum visit')=>`<div class="now">${I.spin}<span><div class="h">${t}</div><div class="l">${NOTE}</div></span></div>`;
+const wbtn=`<div class="btns"><span class="b q">Stop</span><span class="b go">${I.hand}Take over</span></div>`;
+const M='site-museum.webp', HO='screen-home.webp', W=366,F=W/RW,H=Math.round(RH*F);
+const row=(ic,t,l,r='')=>`<div style="display:flex;gap:12px;align-items:center;min-height:56px;padding:6px 4px 6px 8px">${ic}<span style="flex:1"><div style="font-size:14px;font-weight:600">${t}</div><div class="l">${l}</div></span>${r}</div>`;
+const cap=t=>`<div style="font-size:11px;font-weight:700;letter-spacing:.08em;color:rgba(244,242,250,.7);text-transform:uppercase">${t}</div>`;
+const page=(card)=>phone(sheet(`${hdr('Brick','')}
+<div style="display:flex;align-items:center;gap:12px;padding:8px 4px">${I.desk}<span style="flex:1"><div class="h">Computer</div><div class="l">On · resting until a job needs it</div></span>${I.down}</div>
+<p style="margin:0 4px;font-size:14px;line-height:1.45">Brick uses it by itself when a job needs a real website or real files. Nothing to start.</p>${card}
+<div style="padding:0 4px;margin-top:4px">${cap('This month')}</div><div style="height:8px;border-radius:9px;background:rgba(255,255,255,.12);margin:0 4px"><div style="width:74%;height:100%;border-radius:9px;background:#a78bfa"></div></div>
+<div>${row('','Over half left','Counts only while it works','<span style="color:#c4b5fd;font-weight:600;font-size:14px">Usage</span>'+I.right)}${row(I.folder,'Its files','Nothing saved yet')}${row(I.eye,'Watch and take over','While it works, tap Watch to see its screen. Take over to pay, submit or fix something, then hand back.')}</div>`));
+const box=b=>`<div style="padding:12px;border-radius:14px;background:#0a0814;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);display:grid;gap:10px">${b}</div>`;
+const restw=342,rf=restw/RW;
+const addr=t=>`<div class="strip"><span class="c" style="width:44px;height:44px">${I.back}</span><span class="c" style="width:44px;height:44px">${I.refresh}</span><span style="flex:1;height:44px;border-radius:999px;background:rgba(255,255,255,.1);display:flex;align-items:center;gap:8px;padding:0 16px;font-size:15px">${I.lock}${t}</span></div>`;
+const NT=`<p class="l" style="margin:0 4px">You're typing on Brick's computer. Brick can get to anything on it. A sign-in made here can be used in any job Brick does.</p>`;
+const B1=board('b1',"Open Brick's browser any time","See its screen while it rests, and use its browser yourself, for example to sign in to a site before a job.",[
+ col('TODAY · RECONSTRUCTED','t','Words only while it rests',page(box(`<div>${cap("Brick's computer")}<div class="h" style="margin:3px 0 2px">Resting</div><div class="l">It wakes by itself when a job or a goal needs it</div></div>`)),'No picture and no way in. Watch shows up only while a job runs.'),
+ col('PROPOSED MOCK','p','Its screen, and Open browser',page(box(`${scr(HO,restw,Math.round((RH-86)*rf),rf,0,86,'','','border-radius:10px')}<div>${cap("Brick's computer")}<div class="h" style="margin:3px 0 2px">Resting</div><div class="l">It wakes by itself when a job or a goal needs it</div></div><span class="b go">${I.globe}Open browser</span>`)),'The picture is its Home page, the one you approved on 5 Dec. It is drawn, not a saved screenshot.'),
+ col('PROPOSED MOCK','p','You drive, then hand back',phone(sheet(`${ban("You're in control","museum.example")}${addr('museum.example')}${scr(M,W,390,.62,20,86,'ctl',`<div class="pill" style="right:8px;top:8px">${I.fit}Fit</div>`)}${strip(false)}${NT}`)),'Open browser wakes the computer. Type any address, go back or refresh. New jobs wait until you hand back.')]);
+const av=`<span style="width:34px;height:34px;border-radius:11px;background:linear-gradient(#e0855a,#b9532c);flex:none"></span>`;
+const chat=phone(sheet(`<div class="hdr"><span class="c">${I.back}</span>${av}<div><div class="ti" style="font-size:16px">Brick</div><div class="su">Online</div></div></div><div class="sp"></div>
+<div style="align-self:flex-end;max-width:84%;padding:10px 14px;border-radius:18px 18px 5px 18px;background:linear-gradient(135deg,#8629fc,#4156f6);line-height:1.4">Book two free tickets for the museum on Saturday.</div>
+<div style="align-self:flex-start;max-width:84%;padding:10px 14px;border-radius:18px 18px 18px 5px;background:rgba(255,255,255,.09);line-height:1.4">The form is ready. It needs your name and email.</div>
+<div style="border-radius:18px;padding:12px;background:#0a0918;box-shadow:inset 0 0 0 1px rgba(167,139,250,.35),0 0 22px rgba(134,41,252,.16);display:grid;gap:10px"><div style="display:flex;gap:10px;align-items:center"><span class="c" style="border-radius:11px;color:#c9b6ff">${I.desk}</span><span><div style="font-weight:700">Brick's computer</div><div class="l">You have the screen · Museum visit waits for you</div></span></div>${scr(M,W-24,214,(W-24)/RW,0,0,'','','border-radius:10px')}<div class="btns"><span class="b q">Stop</span><span class="b go">Hand back</span></div></div>
+<div style="height:46px;border-radius:999px;background:rgba(255,255,255,.08);padding:14px 18px;color:rgba(244,242,250,.6)">Message</div>`));
+const tw=236;
+const B2=board('b2','Always know which site you are on','The same top line when you take over in the middle of a job.',[
+ col('TODAY · RECONSTRUCTED','t','The top line has no address',phone(`<div class="sheet" style="right:130px">${hdr("Brick's computer","You're in control · Brick is waiting")}<div class="scr ctl" style="flex:1"><img src="${M}" style="width:${tw}px;top:50%;transform:translateY(-50%)"></div><p class="l" style="margin:0 4px">You're typing on Brick's computer. Brick can get to anything on it.</p><div class="btns"><span class="b q">Hand back to Brick</span></div></div>`),"You can only read the address in the tiny picture. Hand back is at the bottom."),
+ col('PROPOSED MOCK','p','Site address and one Hand back',phone(sheet(`${ban("You're in control","museum.example")}${scr(M,W,430,.62,20,198,'ctl',`<div class="pill" style="right:8px;top:8px">${I.fit}Fit</div>`)}${strip(false)}<p class="l" style="margin:0 4px">Brick waits until you hand back. You're typing on Brick's computer. Brick can get to anything on it.</p>`)),'Only the site name shows, never the full link. Zoom and the key row are the SB-079 mock.'),
+ col('APPROVED 16 DEC · KEPT AS IS','k','The screen card in the chat',chat,'Nothing changes here. Tapping the picture opens the view beside it.')]);
+const dw=796,ds=dw/RW;
+const desk=`<div style="width:1250px;height:660px;border-radius:16px;overflow:hidden;position:relative;color:#fff;font-size:14px" ><div class="map"></div><div style="position:absolute;left:0;top:0;bottom:0;width:390px;background:linear-gradient(160deg,#1f1c2f,#14121e);padding:14px 14px;display:flex;flex-direction:column;gap:12px"><div class="hdr"><span class="c">${I.back}</span>${av}<div><div class="ti">Brick</div></div></div><div style="display:flex;align-items:center;gap:12px;padding:8px 4px">${I.desk}<span style="flex:1"><div class="h">Computer</div><div class="l">On · you're in control</div></span>${I.down}</div>${box(`${scr(M,338,211,338/RW,0,0,'','','border-radius:10px')}<div><div style="font-weight:700">You're in control</div><div class="l">museum.example</div></div>`)}</div>
+<div style="position:absolute;left:406px;right:16px;top:24px;bottom:20px;border-radius:18px;background:linear-gradient(160deg,#1f1c2f,#14121e);padding:14px;display:flex;flex-direction:column;gap:12px">${ban("You're in control","museum.example")}${addr('museum.example')}${scr(M,800,440,800/RW,0,86,'ctl')}</div></div>`;
+const B3=`<section class="board" id="b3"><h1>On a computer</h1><p class="lead">The browser opens beside the Brick's page, where Watch opens today. Your own mouse and keyboard work.</p><span class="tag p">PROPOSED MOCK</span>${desk}</section>`;
+document.body.innerHTML=B1+B2+B3;
+</script></body></html>

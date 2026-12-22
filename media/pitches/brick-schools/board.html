@@ -1,0 +1,111 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Brick schools</title><style>
+@font-face{font-family:Inter;src:url(../../../site/inter.woff2) format("woff2");font-weight:100 900}
+@font-face{font-family:"Space Grotesk";src:url(../../../site/space-grotesk.woff2) format("woff2");font-weight:300 700}
+*{box-sizing:border-box;margin:0}body{background:#f5f6fa;color:#14121e;font:15px/1.45 Inter,sans-serif}
+.board{width:max-content;padding:44px 48px 40px}
+h1{font:700 34px/1.15 "Space Grotesk";letter-spacing:-.01em}.lead{font-size:18px;color:#555a6e;margin:8px 0 28px;max-width:1150px}
+.cols{display:flex;gap:36px;align-items:flex-start}.col{width:390px}.col.today{padding-right:0}
+.lab{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:12px;font-weight:700}.tag{padding:3px 9px;border-radius:99px}.rec{background:#fde68a}.moc{background:#e9d5ff}
+.cap{font:600 17px/1.3 "Space Grotesk";min-height:44px;margin-bottom:12px}
+.foot{margin-top:12px;font-size:14px;color:#555a6e}
+.sep{width:1px;background:#dde0ea;align-self:stretch}
+.ph{position:relative;width:390px;height:var(--h,740px);border-radius:28px;overflow:hidden;background:#14121e;color:#fff;font-size:14px;line-height:1.4;box-shadow:0 12px 34px rgba(20,18,30,.18);display:flex;flex-direction:column}
+.ph .i{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none;display:block}
+.top{display:flex;align-items:center;gap:12px;padding:18px 16px 12px;font-size:17px;font-weight:650}.rnd{width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.08);display:grid;place-items:center;flex:none}
+.b{padding:4px 14px 16px;display:flex;flex-direction:column;gap:12px;flex:1;min-height:0}
+.mut{color:rgba(244,242,250,.64)}.sm{font-size:12.5px;line-height:1.35}.x{font-weight:650}
+.row{display:flex;align-items:center;gap:12px}.g{flex:1;min-width:0}
+.grp{border-radius:14px;padding:9px 8px;display:flex;align-items:center;gap:12px}
+.open{background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px rgba(167,139,250,.18);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:12px}
+.card{background:rgba(255,255,255,.06);border-radius:14px;padding:13px;display:flex;flex-direction:column;gap:10px}
+.caps{font-size:11.5px;font-weight:700;letter-spacing:.07em;color:rgba(244,242,250,.56);text-transform:uppercase}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:0 16px;border-radius:99px;background:rgba(255,255,255,.09);font-weight:650;font-size:14px;white-space:nowrap;color:#fff}
+.btn.go{background:linear-gradient(135deg,#8629fc,#4156f6)}.btn.red{color:#ff8a7a}.btn.s{min-height:32px;padding:0 12px;font-size:13px}.btn.w{width:100%}
+.ask{background:rgba(255,112,92,.1);box-shadow:inset 0 0 0 1px rgba(255,112,92,.3);border-radius:12px;padding:13px;display:flex;flex-direction:column;gap:10px}
+.hl{box-shadow:0 0 0 2px #c4b5fd}
+.sprite,.av{display:inline-block;flex:none;image-rendering:pixelated}.av{display:grid;place-items:center;border-radius:12px;font-weight:700;color:#fff;border-radius:50%}
+.app{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;font-weight:700;flex:none}
+.pill{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 10px;border-radius:99px;background:rgba(255,255,255,.09);font-size:12px;font-weight:600;white-space:nowrap}
+.bub{background:rgba(255,255,255,.07);border-radius:16px 16px 16px 4px;padding:12px 14px;max-width:325px;display:flex;flex-direction:column;gap:9px}.me{background:#4b2fd6;border-radius:16px 16px 4px 16px;align-self:flex-end}
+.inp{height:46px;border-radius:14px;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);display:flex;align-items:center;padding:0 14px;color:rgba(244,242,250,.6)}
+.grow{flex:1}.box{width:20px;height:20px;border-radius:6px;box-shadow:inset 0 0 0 1.6px rgba(255,255,255,.4);flex:none;display:grid;place-items:center}.box.on{background:#7c5cf6;box-shadow:none}
+.dot{width:8px;height:8px;border-radius:50%;background:#68e97a;flex:none}
+.sheet{position:relative;margin-top:auto;background:#1f1c2f;border-radius:22px 22px 0 0;box-shadow:0 0 0 1px rgba(167,139,250,.18)}
+.room{background-color:#c8905a;background-image:repeating-linear-gradient(0deg,rgba(90,50,20,.18) 0 1px,transparent 1px 16px)}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:12px}.tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:62px;border-radius:14px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.06);font-size:12px;font-weight:600;text-align:center}
+.page{background:#fff;color:#14121e;border-radius:16px;margin:0 12px 14px;flex:1;display:flex;flex-direction:column;overflow:hidden}.page .m{color:#555a6e}
+.pbtn{height:46px;border-radius:12px;background:#0f766e;color:#fff;font-weight:700;display:grid;place-items:center}
+.line{height:1px;background:rgba(255,255,255,.08)}
+table{border-collapse:collapse;width:100%;background:#fff;border-radius:16px;overflow:hidden;font-size:15px}td,th{text-align:left;padding:11px 16px;border-bottom:1px solid #e6e8f0;vertical-align:top}th{font:600 14px "Space Grotesk";background:#eef0f6}
+</style></head><body><main class="board"><h1>Brick schools</h1><p class="lead">A Brick takes a short lesson, and the same test before and after shows if it helped. It keeps the lesson only if it did better.</p><div class="cols"><section class="col"><div class="lab"><span class="tag rec">TODAY: RECONSTRUCTED</span></div>
+<div class="cap">A Brick can remember things about you, but it cannot learn a skill</div>
+<div class="ph" style="--h:740px"><div class="top"><span class="rnd"><svg class="i" viewBox="0 0 24 24" width="18" height="18" style=""><path d="M15 6l-6 6 6 6"/></svg></span><span class="g">Brick</span></div>
+<div class="b"><div class="row" style="padding:2px 4px 6px"><span class="sprite" style="width:46px;height:46px;background-image:url('brick-green.png');background-size:138px 184px;background-position:-46px 0"></span><div class="g"><div style="font-size:18px;font-weight:700">Moss</div>
+<div class="mut sm">Helps me plan trips</div></div></div>
+<div><div class="grp "><svg class="i" viewBox="0 0 24 24" width="22" height="22" style=""><path d="M12 5a3 3 0 00-6 0 3 3 0 00-2 5 3 3 0 001 5 3 3 0 004 4 3 3 0 003-2zM12 5a3 3 0 016 0 3 3 0 012 5 3 3 0 01-1 5 3 3 0 01-4 4 3 3 0 01-3-2z"/></svg><div class="g"><div style="font-weight:500">Mind</div>
+<div class="mut sm">Universe AI</div></div><svg class="i" viewBox="0 0 24 24" width="18" height="18" style="opacity:.6"><path d="M9 6l6 6-6 6"/></svg></div>
+<div class="grp "><svg class="i" viewBox="0 0 24 24" width="22" height="22" style=""><path d="M3 4h18v12H3zM8 20h8M12 16v4"/></svg><div class="g"><div style="font-weight:500">Computer</div>
+<div class="mut sm">Ready</div></div><svg class="i" viewBox="0 0 24 24" width="18" height="18" style="opacity:.6"><path d="M9 6l6 6-6 6"/></svg></div>
+<div class="grp "><svg class="i" viewBox="0 0 24 24" width="22" height="22" style=""><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg><div class="g"><div style="font-weight:500">Apps</div>
+<div class="mut sm">2 connected</div></div><svg class="i" viewBox="0 0 24 24" width="18" height="18" style="opacity:.6"><path d="M9 6l6 6-6 6"/></svg></div>
+<div class="grp "><svg class="i" viewBox="0 0 24 24" width="22" height="22" style=""><path d="M12 3a9 9 0 109 9M12 8a4 4 0 104 4M12 12l8-8M16 4v4h4"/></svg><div class="g"><div style="font-weight:500">Goals and tasks</div>
+<div class="mut sm">1 scheduled</div></div><svg class="i" viewBox="0 0 24 24" width="18" height="18" style="opacity:.6"><path d="M9 6l6 6-6 6"/></svg></div></div>
+<div class="open"><div class="row"><svg class="i" viewBox="0 0 24 24" width="22" height="22" style=""><path d="M12 5a3 3 0 00-6 0 3 3 0 00-2 5 3 3 0 001 5 3 3 0 004 4 3 3 0 003-2zM12 5a3 3 0 016 0 3 3 0 012 5 3 3 0 01-1 5 3 3 0 01-4 4 3 3 0 01-3-2z"/></svg><div class="g"><div class="x">Memory</div>
+<div class="mut sm">2 things about you</div></div><svg class="i" viewBox="0 0 24 24" width="18" height="18" style=""><path d="M6 9l6 6 6-6"/></svg></div>
+<div class="row"><div class="g">You like window seats</div><span class="btn s">Forget</span></div>
+<div class="row"><div class="g">You travel with one bag</div><span class="btn s">Forget</span></div></div>
+<div><div class="grp "><svg class="i" viewBox="0 0 24 24" width="22" height="22" style=""><path d="M4 5h5l3 3h8v11H4z"/></svg><div class="g"><div style="font-weight:500">Files</div>
+<div class="mut sm">3 files</div></div><svg class="i" viewBox="0 0 24 24" width="18" height="18" style="opacity:.6"><path d="M9 6l6 6-6 6"/></svg></div>
+<div class="grp "><svg class="i" viewBox="0 0 24 24" width="22" height="22" style=""><path d="M6 11h12v9H6zM8 11V8a4 4 0 018 0v3"/></svg><div class="g"><div style="font-weight:500">Permissions</div>
+<div class="mut sm">Private</div></div><svg class="i" viewBox="0 0 24 24" width="18" height="18" style="opacity:.6"><path d="M9 6l6 6-6 6"/></svg></div></div></div></div><p class="foot">Main groups only, shortened to fit.</p></section>
+<div class="sep"></div>
+<section class="col"><div class="lab"><span class="tag moc">PROPOSED MOCK</span></div>
+<div class="cap">1. A new Skills row on the Brick page</div>
+<div class="ph" style="--h:740px"><div class="top"><span class="rnd"><svg class="i" viewBox="0 0 24 24" width="18" height="18" style=""><path d="M15 6l-6 6 6 6"/></svg></span><span class="g">Brick</span></div>
+<div class="b"><div class="row" style="padding:2px 4px 6px"><span class="sprite" style="width:46px;height:46px;background-image:url('brick-green.png');background-size:138px 184px;background-position:-46px 0"></span><div class="g"><div style="font-size:18px;font-weight:700">Moss</div>
+<div class="mut sm">Helps me plan trips</div></div></div>
+<div><div class="grp "><svg class="i" viewBox="0 0 24 24" width="22" height="22" style=""><path d="M12 3a9 9 0 109 9M12 8a4 4 0 104 4M12 12l8-8M16 4v4h4"/></svg><div class="g"><div style="font-weight:500">Goals and tasks</div>
+<div class="mut sm">1 scheduled</div></div><svg class="i" viewBox="0 0 24 24" width="18" height="18" style="opacity:.6"><path d="M9 6l6 6-6 6"/></svg></div>
+<div class="grp "><svg class="i" viewBox="0 0 24 24" width="22" height="22" style=""><path d="M12 5a3 3 0 00-6 0 3 3 0 00-2 5 3 3 0 001 5 3 3 0 004 4 3 3 0 003-2zM12 5a3 3 0 016 0 3 3 0 012 5 3 3 0 01-1 5 3 3 0 01-4 4 3 3 0 01-3-2z"/></svg><div class="g"><div style="font-weight:500">Memory</div>
+<div class="mut sm">2 things about you</div></div><svg class="i" viewBox="0 0 24 24" width="18" height="18" style="opacity:.6"><path d="M9 6l6 6-6 6"/></svg></div></div>
+<div class="open hl"><div class="row"><svg class="i" viewBox="0 0 24 24" width="22" height="22" style=""><path d="M2 9l10-5 10 5-10 5zM6 11v5c3 3 9 3 12 0M22 9v6"/></svg><div class="g"><div class="x">Skills</div>
+<div class="mut sm">1 learned</div></div><svg class="i" viewBox="0 0 24 24" width="18" height="18" style=""><path d="M6 9l6 6 6-6"/></svg></div>
+<div class="card"><div><div class="x">Look things up with your computer</div>
+<div class="mut sm">Universe Academy</div></div>
+<div class="row"><span style="width:48px" class="mut sm">Before</span><span style="flex:1;height:8px;border-radius:9px;background:rgba(255,255,255,.1)"><span style="display:block;width:40%;height:8px;border-radius:9px;background:#8a86a0"></span></span><b style="width:58px;text-align:right">4 of 10</b></div>
+<div class="row"><span style="width:48px" class="mut sm">After</span><span style="flex:1;height:8px;border-radius:9px;background:rgba(255,255,255,.1)"><span style="display:block;width:90%;height:8px;border-radius:9px;background:#68e97a"></span></span><b style="width:58px;text-align:right">9 of 10</b></div>
+<div class="row"><span class="btn s">See the test</span><span class="btn s">Forget</span></div></div>
+<div class="caps">Can learn next</div>
+<div class="row"><div class="g"><div class="x">Make a clear table</div>
+<div class="mut sm">Short lesson, then a test</div></div><span class="btn s">Learn</span></div></div>
+<div><div class="grp "><svg class="i" viewBox="0 0 24 24" width="22" height="22" style=""><path d="M4 5h5l3 3h8v11H4z"/></svg><div class="g"><div style="font-weight:500">Files</div>
+<div class="mut sm">3 files</div></div><svg class="i" viewBox="0 0 24 24" width="18" height="18" style="opacity:.6"><path d="M9 6l6 6-6 6"/></svg></div></div></div></div><p class="foot">The scores are examples.</p></section>
+<section class="col"><div class="lab"><span class="tag moc">PROPOSED MOCK</span></div>
+<div class="cap">2. It tells you in its chat</div>
+<div class="ph" style="--h:740px"><div class="top"><span class="rnd"><svg class="i" viewBox="0 0 24 24" width="18" height="18" style=""><path d="M15 6l-6 6 6 6"/></svg></span><span class="sprite" style="width:36px;height:36px;background-image:url('brick-green.png');background-size:108px 144px;background-position:-36px 0"></span><div class="g"><div>Moss</div>
+<div class="mut sm" style="font-weight:400">Your Brick</div></div></div>
+<div class="b"><div class="grow"></div>
+<div class="bub"><div>I took a short lesson: <b>Look things up with your computer.</b></div>
+<div class="row"><span style="width:48px" class="mut sm">Before</span><span style="flex:1;height:8px;border-radius:9px;background:rgba(255,255,255,.1)"><span style="display:block;width:40%;height:8px;border-radius:9px;background:#8a86a0"></span></span><b style="width:58px;text-align:right">4 of 10</b></div>
+<div class="row"><span style="width:48px" class="mut sm">After</span><span style="flex:1;height:8px;border-radius:9px;background:rgba(255,255,255,.1)"><span style="display:block;width:90%;height:8px;border-radius:9px;background:#68e97a"></span></span><b style="width:58px;text-align:right">9 of 10</b></div>
+<div class="mut sm">I practised on made-up questions, not your chats.</div>
+<div class="row"><span class="btn s">See the test</span><span class="btn s">Forget it</span></div></div>
+<div class="bub me">When does the night train leave on Fridays?</div>
+<div class="bub"><div>22:10, from platform 4. I checked the timetable page just now.</div>
+<div class="mut sm row" style="gap:6px"><svg class="i" viewBox="0 0 24 24" width="15" height="15" style=""><path d="M2 9l10-5 10 5-10 5zM6 11v5c3 3 9 3 12 0M22 9v6"/></svg>Using what I learned at Universe Academy</div></div>
+<div class="inp">Message Moss</div></div></div></section>
+<section class="col"><div class="lab"><span class="tag moc">PROPOSED MOCK</span></div>
+<div class="cap">3. The test, in plain words</div>
+<div class="ph" style="--h:740px"><div class="top"><span class="rnd"><svg class="i" viewBox="0 0 24 24" width="18" height="18" style=""><path d="M15 6l-6 6 6 6"/></svg></span><span class="g">The test</span></div>
+<div class="b"><div class="mut">The same 10 made-up questions, before and after. A separate marker checks the answers.</div>
+<div class="card"><div class="caps">Question 3</div>
+<div class="x">Is the harbour museum open on Monday?</div>
+<div class="line"></div>
+<div class="row" style="align-items:flex-start"><svg class="i" viewBox="0 0 24 24" width="18" height="18" style="color:#ff8a7a"><path d="M18 6L6 18M6 6l12 12"/></svg><div class="g"><span class="mut sm">Before</span><div>"Most museums open on Mondays."</div></div></div>
+<div class="row" style="align-items:flex-start"><svg class="i" viewBox="0 0 24 24" width="18" height="18" style="color:#68e97a"><path d="M5 12l5 5L20 7"/></svg><div class="g"><span class="mut sm">After</span><div>"No. Its own page says closed on Mondays."</div></div></div></div>
+<div class="card"><div class="caps">Question 7</div>
+<div class="x">What time is the last ferry?</div>
+<div class="line"></div>
+<div class="row" style="align-items:flex-start"><svg class="i" viewBox="0 0 24 24" width="18" height="18" style="color:#ff8a7a"><path d="M18 6L6 18M6 6l12 12"/></svg><div class="g"><span class="mut sm">Before and after</span><div>Missed both times.</div></div></div></div>
+<div class="grow"></div>
+<div class="mut sm">A lesson never gives a Brick new permissions or Apps.</div></div></div><p class="foot">Misses are shown too.</p></section></div></main></body></html>

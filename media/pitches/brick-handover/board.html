@@ -1,0 +1,101 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>A Brick hands over before it goes</title><style>
+@font-face{font-family:Inter;src:url(../../../site/inter.woff2) format("woff2");font-weight:100 900}
+@font-face{font-family:"Space Grotesk";src:url(../../../site/space-grotesk.woff2) format("woff2");font-weight:300 700}
+*{box-sizing:border-box;margin:0}body{background:#f5f6fa;color:#14121e;font:15px/1.45 Inter,sans-serif}
+.board{width:max-content;padding:44px 48px 40px}
+h1{font:700 34px/1.15 "Space Grotesk";letter-spacing:-.01em}.lead{font-size:18px;color:#555a6e;margin:8px 0 28px;max-width:1150px}
+.cols{display:flex;gap:36px;align-items:flex-start}.col{width:390px}.col.today{padding-right:0}
+.lab{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:12px;font-weight:700}.tag{padding:3px 9px;border-radius:99px}.rec{background:#fde68a}.moc{background:#e9d5ff}
+.cap{font:600 17px/1.3 "Space Grotesk";min-height:44px;margin-bottom:12px}
+.foot{margin-top:12px;font-size:14px;color:#555a6e}
+.sep{width:1px;background:#dde0ea;align-self:stretch}
+.ph{position:relative;width:390px;height:var(--h,740px);border-radius:28px;overflow:hidden;background:#14121e;color:#fff;font-size:14px;line-height:1.4;box-shadow:0 12px 34px rgba(20,18,30,.18);display:flex;flex-direction:column}
+.ph .i{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none;display:block}
+.top{display:flex;align-items:center;gap:12px;padding:18px 16px 12px;font-size:17px;font-weight:650}.rnd{width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.08);display:grid;place-items:center;flex:none}
+.b{padding:4px 14px 16px;display:flex;flex-direction:column;gap:12px;flex:1;min-height:0}
+.mut{color:rgba(244,242,250,.64)}.sm{font-size:12.5px;line-height:1.35}.x{font-weight:650}
+.row{display:flex;align-items:center;gap:12px}.g{flex:1;min-width:0}
+.grp{border-radius:14px;padding:9px 8px;display:flex;align-items:center;gap:12px}
+.open{background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px rgba(167,139,250,.18);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:12px}
+.card{background:rgba(255,255,255,.06);border-radius:14px;padding:13px;display:flex;flex-direction:column;gap:10px}
+.caps{font-size:11.5px;font-weight:700;letter-spacing:.07em;color:rgba(244,242,250,.56);text-transform:uppercase}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:0 16px;border-radius:99px;background:rgba(255,255,255,.09);font-weight:650;font-size:14px;white-space:nowrap;color:#fff}
+.btn.go{background:linear-gradient(135deg,#8629fc,#4156f6)}.btn.red{color:#ff8a7a}.btn.s{min-height:32px;padding:0 12px;font-size:13px}.btn.w{width:100%}
+.ask{background:rgba(255,112,92,.1);box-shadow:inset 0 0 0 1px rgba(255,112,92,.3);border-radius:12px;padding:13px;display:flex;flex-direction:column;gap:10px}
+.hl{box-shadow:0 0 0 2px #c4b5fd}
+.sprite,.av{display:inline-block;flex:none;image-rendering:pixelated}.av{display:grid;place-items:center;border-radius:12px;font-weight:700;color:#fff;border-radius:50%}
+.app{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;font-weight:700;flex:none}
+.pill{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 10px;border-radius:99px;background:rgba(255,255,255,.09);font-size:12px;font-weight:600;white-space:nowrap}
+.bub{background:rgba(255,255,255,.07);border-radius:16px 16px 16px 4px;padding:12px 14px;max-width:325px;display:flex;flex-direction:column;gap:9px}.me{background:#4b2fd6;border-radius:16px 16px 4px 16px;align-self:flex-end}
+.inp{height:46px;border-radius:14px;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);display:flex;align-items:center;padding:0 14px;color:rgba(244,242,250,.6)}
+.grow{flex:1}.box{width:20px;height:20px;border-radius:6px;box-shadow:inset 0 0 0 1.6px rgba(255,255,255,.4);flex:none;display:grid;place-items:center}.box.on{background:#7c5cf6;box-shadow:none}
+.dot{width:8px;height:8px;border-radius:50%;background:#68e97a;flex:none}
+.sheet{position:relative;margin-top:auto;background:#1f1c2f;border-radius:22px 22px 0 0;box-shadow:0 0 0 1px rgba(167,139,250,.18)}
+.room{background-color:#c8905a;background-image:repeating-linear-gradient(0deg,rgba(90,50,20,.18) 0 1px,transparent 1px 16px)}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:12px}.tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:62px;border-radius:14px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.06);font-size:12px;font-weight:600;text-align:center}
+.page{background:#fff;color:#14121e;border-radius:16px;margin:0 12px 14px;flex:1;display:flex;flex-direction:column;overflow:hidden}.page .m{color:#555a6e}
+.pbtn{height:46px;border-radius:12px;background:#0f766e;color:#fff;font-weight:700;display:grid;place-items:center}
+.line{height:1px;background:rgba(255,255,255,.08)}
+table{border-collapse:collapse;width:100%;background:#fff;border-radius:16px;overflow:hidden;font-size:15px}td,th{text-align:left;padding:11px 16px;border-bottom:1px solid #e6e8f0;vertical-align:top}th{font:600 14px "Space Grotesk";background:#eef0f6}
+</style></head><body><main class="board"><h1>A Brick hands over before it goes</h1><p class="lead">Deleting a Brick loses what it learned about the job. A handover is one short note you read, change and choose to keep. Nothing is kept unless you tap Save.</p><div class="cols"><section class="col"><div class="lab"><span class="tag rec">TODAY: RECONSTRUCTED</span></div>
+<div class="cap">Delete Brick asks once, then all it learned goes</div>
+<div class="ph" style="--h:650px"><div class="top"><span class="rnd"><svg class="i" viewBox="0 0 24 24" width="18" height="18" style=""><path d="M15 6l-6 6 6 6"/></svg></span><span class="g">Brick</span></div>
+<div class="b"><div class="row" style="padding:2px 4px 6px"><span class="sprite" style="width:46px;height:46px;background-image:url('brick-blue.png');background-size:138px 184px;background-position:-46px 0"></span><div class="g"><div style="font-size:18px;font-weight:700">Juno</div>
+<div class="mut sm">Keeps my shop tidy</div></div></div>
+<div><div class="grp "><svg class="i" viewBox="0 0 24 24" width="22" height="22" style=""><path d="M12 5a3 3 0 00-6 0 3 3 0 00-2 5 3 3 0 001 5 3 3 0 004 4 3 3 0 003-2zM12 5a3 3 0 016 0 3 3 0 012 5 3 3 0 01-1 5 3 3 0 01-4 4 3 3 0 01-3-2z"/></svg><div class="g"><div style="font-weight:500">Memory</div>
+<div class="mut sm">12 things about you</div></div><svg class="i" viewBox="0 0 24 24" width="18" height="18" style="opacity:.6"><path d="M9 6l6 6-6 6"/></svg></div>
+<div class="grp "><svg class="i" viewBox="0 0 24 24" width="22" height="22" style=""><path d="M4 5h5l3 3h8v11H4z"/></svg><div class="g"><div style="font-weight:500">Files</div>
+<div class="mut sm">9 files on its computer</div></div><svg class="i" viewBox="0 0 24 24" width="18" height="18" style="opacity:.6"><path d="M9 6l6 6-6 6"/></svg></div>
+<div class="grp "><svg class="i" viewBox="0 0 24 24" width="22" height="22" style=""><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg><div class="g"><div style="font-weight:500">Template</div>
+<div class="mut sm">Not shared</div></div><svg class="i" viewBox="0 0 24 24" width="18" height="18" style="opacity:.6"><path d="M9 6l6 6-6 6"/></svg></div></div>
+<div class="ask"><div class="x">Delete Juno?</div>
+<div class="sm" style="color:rgba(244,242,250,.8)">Its chat, what it remembers, its goals and tasks and its computer's files go. Everything it made stays in Your artifacts.</div>
+<div class="row sm"><div class="g"><b>Its files</b><div class="mut">On its computer</div></div><span class="btn s">Download</span></div>
+<div class="row"><span class="btn g">Keep</span><span class="btn g red">Delete Brick</span></div>
+<div class="mut sm">You can undo this until Tuesday, on the Bricks page.</div></div></div></div><p class="foot">From the Brick page in the game.</p></section>
+<div class="sep"></div>
+<section class="col"><div class="lab"><span class="tag moc">PROPOSED MOCK</span></div>
+<div class="cap">1. The same question, with one more choice</div>
+<div class="ph" style="--h:650px"><div class="top"><span class="rnd"><svg class="i" viewBox="0 0 24 24" width="18" height="18" style=""><path d="M15 6l-6 6 6 6"/></svg></span><span class="g">Brick</span></div>
+<div class="b"><div class="row" style="padding:2px 4px 6px"><span class="sprite" style="width:46px;height:46px;background-image:url('brick-blue.png');background-size:138px 184px;background-position:-46px 0"></span><div class="g"><div style="font-size:18px;font-weight:700">Juno</div>
+<div class="mut sm">Keeps my shop tidy</div></div></div>
+<div><div class="grp "><svg class="i" viewBox="0 0 24 24" width="22" height="22" style=""><path d="M12 5a3 3 0 00-6 0 3 3 0 00-2 5 3 3 0 001 5 3 3 0 004 4 3 3 0 003-2zM12 5a3 3 0 016 0 3 3 0 012 5 3 3 0 01-1 5 3 3 0 01-4 4 3 3 0 01-3-2z"/></svg><div class="g"><div style="font-weight:500">Memory</div>
+<div class="mut sm">12 things about you</div></div><svg class="i" viewBox="0 0 24 24" width="18" height="18" style="opacity:.6"><path d="M9 6l6 6-6 6"/></svg></div>
+<div class="grp "><svg class="i" viewBox="0 0 24 24" width="22" height="22" style=""><path d="M4 5h5l3 3h8v11H4z"/></svg><div class="g"><div style="font-weight:500">Files</div>
+<div class="mut sm">9 files on its computer</div></div><svg class="i" viewBox="0 0 24 24" width="18" height="18" style="opacity:.6"><path d="M9 6l6 6-6 6"/></svg></div></div>
+<div class="ask"><div class="x">Delete Juno?</div>
+<div class="sm" style="color:rgba(244,242,250,.8)">Its chat, what it remembers, its goals and tasks and its computer's files go. Everything it made stays in Your artifacts.</div>
+<div class="row sm"><div class="g"><b>Its files</b><div class="mut">On its computer</div></div><span class="btn s">Download</span></div>
+<div class="row sm hl" style="padding:10px;border-radius:12px"><div class="g"><b>Its handover</b><div class="mut">What it did, learned and left open</div></div><span class="btn s">Read it</span></div>
+<div class="row"><span class="btn g">Keep</span><span class="btn g red">Delete Brick</span></div>
+<div class="mut sm">You can undo this until Tuesday, on the Bricks page.</div></div></div></div><p class="foot">Optional. Delete Brick never waits for it.</p></section>
+<section class="col"><div class="lab"><span class="tag moc">PROPOSED MOCK</span></div>
+<div class="cap">2. You read it and pick what to keep</div>
+<div class="ph" style="--h:650px"><div class="top"><span class="rnd"><svg class="i" viewBox="0 0 24 24" width="18" height="18" style=""><path d="M15 6l-6 6 6 6"/></svg></span><span class="g">Juno's handover</span></div>
+<div class="b" style="gap:10px"><div class="mut sm">Only you can see this. Tick what to keep. Tap a line to change it.</div>
+<div class="card"><div class="caps">What I did</div>
+<div class="row" style="align-items:flex-start"><span class="box on"><svg class="i" viewBox="0 0 24 24" width="14" height="14" style="stroke-width:3"><path d="M5 12l5 5L20 7"/></svg></span><div class="g">Sorted your orders each morning and wrote the weekly stock list.</div></div></div>
+<div class="card"><div class="caps">What I learned</div>
+<div class="row" style="align-items:flex-start"><span class="box on"><svg class="i" viewBox="0 0 24 24" width="14" height="14" style="stroke-width:3"><path d="M5 12l5 5L20 7"/></svg></span><div class="g">Stock lists work best sorted by shelf.</div></div>
+<div class="row" style="align-items:flex-start"><span class="box on"><svg class="i" viewBox="0 0 24 24" width="14" height="14" style="stroke-width:3"><path d="M5 12l5 5L20 7"/></svg></span><div class="g">Check the returns box before counting.</div></div>
+<div class="row" style="align-items:flex-start"><span class="box "></span><div class="g">The label printer needs a restart on Sundays.</div></div></div>
+<div class="card"><div class="caps">Left open</div>
+<div class="row" style="align-items:flex-start"><span class="box on"><svg class="i" viewBox="0 0 24 24" width="14" height="14" style="stroke-width:3"><path d="M5 12l5 5L20 7"/></svg></span><div class="g">The spring stock list is half done.</div></div></div>
+<div class="card"><div class="caps">Goodbye</div>
+<div class="row" style="align-items:flex-start"><span class="box "></span><div class="g">"Thank you for the good mornings. The spring list is worth finishing."</div></div></div>
+<div class="grow"></div>
+<div class="row"><span class="btn">Skip</span><span class="btn go g">Save handover</span></div></div></div><p class="foot">Shown after you ticked four. It opens with nothing ticked.</p></section>
+<section class="col"><div class="lab"><span class="tag moc">PROPOSED MOCK</span></div>
+<div class="cap">3. Later: bring it back, or start again from the note</div>
+<div class="ph" style="--h:650px"><div class="top"><span class="rnd"><svg class="i" viewBox="0 0 24 24" width="18" height="18" style=""><path d="M15 6l-6 6 6 6"/></svg></span><span class="g">Bricks</span></div>
+<div class="b"><div class="caps">Deleted</div>
+<div class="card"><div class="row"><span class="sprite" style="width:40px;height:40px;background-image:url('brick-blue.png');background-size:120px 160px;background-position:-40px 0"></span><div class="g"><div class="x">Juno</div>
+<div class="mut sm">Gone for good on Tuesday</div></div><span class="btn s">Undo</span></div>
+<div class="mut sm">Undo brings back its chat, memory and files.</div></div>
+<div class="caps" style="margin-top:8px">Handovers</div>
+<div class="card"><div class="row"><svg class="i" viewBox="0 0 24 24" width="24" height="24" style=""><path d="M6 3h12v18H6zM9 8h6M9 12h6M9 16h4"/></svg><div class="g"><div class="x">Juno's handover</div>
+<div class="mut sm">Saved by you. Only you can see it.</div></div><svg class="i" viewBox="0 0 24 24" width="18" height="18" style="opacity:.6"><path d="M9 6l6 6-6 6"/></svg></div></div>
+<div class="card"><div class="row"><svg class="i" viewBox="0 0 24 24" width="24" height="24" style=""><path d="M6 3h12v18H6zM9 8h6M9 12h6M9 16h4"/></svg><div class="g"><div class="x">Pip's handover</div>
+<div class="mut sm">Pip is gone for good</div></div></div>
+<div class="row"><span class="btn s go">Make a Brick from this</span><span class="btn s red">Delete</span></div>
+<div class="mut sm">A new Brick that starts with this note. It is not Pip: the old chat and memory are gone.</div></div></div></div><p class="foot">Undo is today's. The Handovers list is new.</p></section></div></main></body></html>

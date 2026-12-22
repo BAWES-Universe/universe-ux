@@ -1,0 +1,89 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Mini stores: from one pay button to a small shop</title><style>
+@font-face{font-family:Inter;src:url(../../../site/inter.woff2) format("woff2");font-weight:100 900}
+@font-face{font-family:"Space Grotesk";src:url(../../../site/space-grotesk.woff2) format("woff2");font-weight:300 700}
+*{box-sizing:border-box;margin:0}body{background:#f5f6fa;color:#14121e;font:15px/1.45 Inter,sans-serif}
+.board{width:max-content;padding:44px 48px 40px}
+h1{font:700 34px/1.15 "Space Grotesk";letter-spacing:-.01em}.lead{font-size:18px;color:#555a6e;margin:8px 0 28px;max-width:1150px}
+.cols{display:flex;gap:36px;align-items:flex-start}.col{width:390px}.col.today{padding-right:0}
+.lab{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:12px;font-weight:700}.tag{padding:3px 9px;border-radius:99px}.rec{background:#fde68a}.moc{background:#e9d5ff}
+.cap{font:600 17px/1.3 "Space Grotesk";min-height:44px;margin-bottom:12px}
+.foot{margin-top:12px;font-size:14px;color:#555a6e}
+.sep{width:1px;background:#dde0ea;align-self:stretch}
+.ph{position:relative;width:390px;height:var(--h,740px);border-radius:28px;overflow:hidden;background:#14121e;color:#fff;font-size:14px;line-height:1.4;box-shadow:0 12px 34px rgba(20,18,30,.18);display:flex;flex-direction:column}
+.ph .i{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none;display:block}
+.top{display:flex;align-items:center;gap:12px;padding:18px 16px 12px;font-size:17px;font-weight:650}.rnd{width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.08);display:grid;place-items:center;flex:none}
+.b{padding:4px 14px 16px;display:flex;flex-direction:column;gap:12px;flex:1;min-height:0}
+.mut{color:rgba(244,242,250,.64)}.sm{font-size:12.5px;line-height:1.35}.x{font-weight:650}
+.row{display:flex;align-items:center;gap:12px}.g{flex:1;min-width:0}
+.grp{border-radius:14px;padding:9px 8px;display:flex;align-items:center;gap:12px}
+.open{background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px rgba(167,139,250,.18);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:12px}
+.card{background:rgba(255,255,255,.06);border-radius:14px;padding:13px;display:flex;flex-direction:column;gap:10px}
+.caps{font-size:11.5px;font-weight:700;letter-spacing:.07em;color:rgba(244,242,250,.56);text-transform:uppercase}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:0 16px;border-radius:99px;background:rgba(255,255,255,.09);font-weight:650;font-size:14px;white-space:nowrap;color:#fff}
+.btn.go{background:linear-gradient(135deg,#8629fc,#4156f6)}.btn.red{color:#ff8a7a}.btn.s{min-height:32px;padding:0 12px;font-size:13px}.btn.w{width:100%}
+.ask{background:rgba(255,112,92,.1);box-shadow:inset 0 0 0 1px rgba(255,112,92,.3);border-radius:12px;padding:13px;display:flex;flex-direction:column;gap:10px}
+.hl{box-shadow:0 0 0 2px #c4b5fd}
+.sprite,.av{display:inline-block;flex:none;image-rendering:pixelated}.av{display:grid;place-items:center;border-radius:12px;font-weight:700;color:#fff;border-radius:50%}
+.app{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;font-weight:700;flex:none}
+.pill{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 10px;border-radius:99px;background:rgba(255,255,255,.09);font-size:12px;font-weight:600;white-space:nowrap}
+.bub{background:rgba(255,255,255,.07);border-radius:16px 16px 16px 4px;padding:12px 14px;max-width:325px;display:flex;flex-direction:column;gap:9px}.me{background:#4b2fd6;border-radius:16px 16px 4px 16px;align-self:flex-end}
+.inp{height:46px;border-radius:14px;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);display:flex;align-items:center;padding:0 14px;color:rgba(244,242,250,.6)}
+.grow{flex:1}.box{width:20px;height:20px;border-radius:6px;box-shadow:inset 0 0 0 1.6px rgba(255,255,255,.4);flex:none;display:grid;place-items:center}.box.on{background:#7c5cf6;box-shadow:none}
+.dot{width:8px;height:8px;border-radius:50%;background:#68e97a;flex:none}
+.sheet{position:relative;margin-top:auto;background:#1f1c2f;border-radius:22px 22px 0 0;box-shadow:0 0 0 1px rgba(167,139,250,.18)}
+.room{background-color:#c8905a;background-image:repeating-linear-gradient(0deg,rgba(90,50,20,.18) 0 1px,transparent 1px 16px)}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:12px}.tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:62px;border-radius:14px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.06);font-size:12px;font-weight:600;text-align:center}
+.page{background:#fff;color:#14121e;border-radius:16px;margin:0 12px 14px;flex:1;display:flex;flex-direction:column;overflow:hidden}.page .m{color:#555a6e}
+.pbtn{height:46px;border-radius:12px;background:#0f766e;color:#fff;font-weight:700;display:grid;place-items:center}
+.line{height:1px;background:rgba(255,255,255,.08)}
+table{border-collapse:collapse;width:100%;background:#fff;border-radius:16px;overflow:hidden;font-size:15px}td,th{text-align:left;padding:11px 16px;border-bottom:1px solid #e6e8f0;vertical-align:top}th{font:600 14px "Space Grotesk";background:#eef0f6}
+</style></head><body><main class="board"><h1>Mini stores: from one pay button to a small shop</h1><p class="lead">Taking payments in a page is already live. A page can sell one thing at one fixed price, and the maker has no screen that lists the sales. Those are the two gaps.</p><div class="cols"><section class="col"><div class="lab"><span class="tag rec">TODAY: RECONSTRUCTED</span></div>
+<div class="cap">One page, one pay button, one amount</div>
+<div class="ph" style="--h:740px"><div class="top"><span class="rnd"><svg class="i" viewBox="0 0 24 24" width="18" height="18" style=""><path d="M15 6l-6 6 6 6"/></svg></span><span class="g">Candle by Dana</span></div>
+<div class="page"><div style="padding:22px 20px;display:flex;flex-direction:column;gap:14px;flex:1"><div style="height:170px;border-radius:14px;background:#fde68a;display:grid;place-items:center;color:#92400e"><svg class="i" viewBox="0 0 24 24" width="56" height="56" style=""><path d="M6 8h12l1 12H5zM9 8a3 3 0 016 0"/></svg></div>
+<div style="font:700 24px/1.2 Space Grotesk">Cedar candle</div>
+<div class="m">Hand poured. Burns for a long evening.</div><b>One fixed price</b><div class="pbtn">Buy</div></div></div>
+<div style="padding:0 14px 16px"><div class="card"><div class="row"><svg class="i" viewBox="0 0 24 24" width="22" height="22" style="color:#68e97a"><path d="M5 12l5 5L20 7"/></svg><div class="g"><div class="x">Paid. Thank you.</div>
+<div class="mut sm">It's saved to your account, so it comes back whenever you open this page.</div></div></div></div></div></div><p class="foot">The page is an example. The paid message is the real one.</p></section>
+<div class="sep"></div>
+<section class="col"><div class="lab"><span class="tag moc">PROPOSED MOCK</span></div>
+<div class="cap">1. A page with a few items</div>
+<div class="ph" style="--h:740px"><div class="top"><span class="rnd"><svg class="i" viewBox="0 0 24 24" width="18" height="18" style=""><path d="M15 6l-6 6 6 6"/></svg></span><span class="g">Dana's candles</span></div>
+<div class="page"><div style="padding:20px;display:flex;flex-direction:column;gap:18px;flex:1"><div style="font:700 24px/1.2 Space Grotesk">Dana's candles</div>
+<div class="row"><span style="width:58px;height:58px;border-radius:12px;background:#92400e;display:grid;place-items:center;color:#fff;flex:none"><svg class="i" viewBox="0 0 24 24" width="26" height="26" style=""><path d="M6 8h12l1 12H5zM9 8a3 3 0 016 0"/></svg></span><div class="g"><b>Cedar</b><div class="m" style="font-size:13px">Dana's price</div></div>
+<div class="row" style="gap:9px"><span style="color:#555a6e"><svg class="i" viewBox="0 0 24 24" width="18" height="18" style=""><path d="M5 12h14"/></svg></span><b>1</b><span style="color:#0f766e"><svg class="i" viewBox="0 0 24 24" width="18" height="18" style=""><path d="M12 5v14M5 12h14"/></svg></span></div></div>
+<div class="row"><span style="width:58px;height:58px;border-radius:12px;background:#0e7490;display:grid;place-items:center;color:#fff;flex:none"><svg class="i" viewBox="0 0 24 24" width="26" height="26" style=""><path d="M6 8h12l1 12H5zM9 8a3 3 0 016 0"/></svg></span><div class="g"><b>Sea salt</b><div class="m" style="font-size:13px">Dana's price</div></div>
+<div class="row" style="gap:9px"><span style="color:#555a6e"><svg class="i" viewBox="0 0 24 24" width="18" height="18" style=""><path d="M5 12h14"/></svg></span><b>2</b><span style="color:#0f766e"><svg class="i" viewBox="0 0 24 24" width="18" height="18" style=""><path d="M12 5v14M5 12h14"/></svg></span></div></div>
+<div class="row"><span style="width:58px;height:58px;border-radius:12px;background:#be185d;display:grid;place-items:center;color:#fff;flex:none"><svg class="i" viewBox="0 0 24 24" width="26" height="26" style=""><path d="M6 8h12l1 12H5zM9 8a3 3 0 016 0"/></svg></span><div class="g"><b>Rose</b><div class="m" style="font-size:13px">Dana's price</div></div>
+<div class="row" style="gap:9px"><span style="color:#555a6e"><svg class="i" viewBox="0 0 24 24" width="18" height="18" style=""><path d="M5 12h14"/></svg></span><b>0</b><span style="color:#0f766e"><svg class="i" viewBox="0 0 24 24" width="18" height="18" style=""><path d="M12 5v14M5 12h14"/></svg></span></div></div>
+<div class="row" style="opacity:.55"><span style="width:58px;height:58px;border-radius:12px;background:#6b7280;display:grid;place-items:center;color:#fff;flex:none"><svg class="i" viewBox="0 0 24 24" width="26" height="26" style=""><path d="M6 8h12l1 12H5zM9 8a3 3 0 016 0"/></svg></span><div class="g"><b>Winter fig</b><div class="m" style="font-size:13px">Sold out</div></div></div>
+<div class="grow"></div>
+<div class="row"><div class="g"><b>3 items</b><div class="m" style="font-size:13px">Universe adds up the total</div></div></div>
+<div class="pbtn">Check out</div></div></div></div><p class="foot">Dana sets each price. The page can show prices but cannot change them.</p></section>
+<section class="col"><div class="lab"><span class="tag moc">PROPOSED MOCK</span></div>
+<div class="cap">2. One check before paying</div>
+<div class="ph" style="--h:740px"><div class="top"><span class="rnd"><svg class="i" viewBox="0 0 24 24" width="18" height="18" style=""><path d="M15 6l-6 6 6 6"/></svg></span><span class="g">Your order</span></div>
+<div class="b"><div class="card"><div class="row"><div class="g">Cedar</div><b>1</b></div>
+<div class="row"><div class="g">Sea salt</div><b>2</b></div>
+<div class="line"></div>
+<div class="row"><div class="g x">Total</div><span class="mut">Added up by Universe</span></div></div>
+<div class="card"><div class="caps">For Dana</div>
+<div class="mut sm">A note with your order</div>
+<div class="inp">Please leave it at reception</div></div>
+<div class="row" style="align-items:flex-start"><svg class="i" viewBox="0 0 24 24" width="20" height="20" style=""><path d="M12 3l8 3c0 7-2 12-8 15-6-3-8-8-8-15z"/></svg><div class="g mut sm">You pay on the payment service's own page. Universe and Dana never see your card.</div></div>
+<div class="grow"></div>
+<div class="mut sm" style="text-align:center">Sold by Dana</div><span class="btn go w">Continue to pay</span></div></div></section>
+<section class="col"><div class="lab"><span class="tag moc">PROPOSED MOCK</span></div>
+<div class="cap">3. The maker gets a sales list</div>
+<div class="ph" style="--h:740px"><div class="top"><span class="rnd"><svg class="i" viewBox="0 0 24 24" width="18" height="18" style=""><path d="M15 6l-6 6 6 6"/></svg></span><span class="g">Your sales</span></div>
+<div class="b"><div class="card"><div class="row"><div class="g"><div class="x">Dana's candles</div>
+<div class="mut sm">Taking payments</div></div><span class="btn s">Stop</span></div></div>
+<div class="caps">Orders</div>
+<div class="card"><div class="row"><div class="g"><div class="x">1 Cedar, 2 Sea salt</div>
+<div class="mut sm">Today, 10:12 AM</div></div><span class="pill" style="background:rgba(104,233,122,.2)">Paid</span></div>
+<div class="sm mut">"Please leave it at reception"</div><span class="btn s" style="align-self:flex-start">Mark as sent</span></div>
+<div class="card"><div class="row"><div class="g"><div class="x">1 Rose</div>
+<div class="mut sm">Today, 9:40 AM</div></div><span class="pill" style="background:rgba(251,191,36,.22)">Being checked</span></div></div>
+<div class="card"><div class="row"><div class="g"><div class="x">2 Cedar</div>
+<div class="mut sm">Yesterday</div></div><span class="pill" style="background:rgba(255,255,255,.1)">Sent</span></div></div>
+<div class="mut sm">Refunds are made in your payment service. Paid means the service itself confirmed it.</div></div></div><p class="foot">No buyer names. Today's records do not hold them.</p></section></div></main></body></html>
