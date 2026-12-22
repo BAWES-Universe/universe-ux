@@ -139,7 +139,7 @@ function drawTiles(f){
     const spoken=!!(speaker&&f.speaking);
     const status=speaker?(f.status||labelOf[f.kind]||''):'';
     const pose=alive?performBrick({...f,strip,blink:blinking}):null;
-    const key=JSON.stringify([name,img?.naturalWidth,w,h,pose,emoji,spoken]);
+    const key=JSON.stringify([name,img?.naturalWidth,!!img?.failed,w,h,pose,emoji,spoken]);
     if(speaker && tile.tag.textContent!==(spoken?'':status))tile.tag.textContent=spoken?'':status;
     const label=[tile.name,status,face&&titleCase(face)].filter(Boolean).join(' · ');
     if(el.getAttribute('aria-label')!==label)el.setAttribute('aria-label',label);
@@ -211,13 +211,18 @@ function transcript(f){
     if(nodes[i])nodes[i].replaceWith(el);else chat.append(el);
   });
   while(chat.children.length>items.length)chat.lastChild.remove();
-  $('#suggestions').replaceChildren();
-  for(const c of f.choices){
-    const b=makeButton(c,()=>sendText(c));b.dir='auto';
-    $('#suggestions').append(b);
+  // Rebuild only when the choices change, so a focused suggestion keeps keyboard focus.
+  const suggestions=$('#suggestions'), offered=JSON.stringify(f.choices);
+  if(suggestions.dataset.offered!==offered){
+    suggestions.dataset.offered=offered;
+    suggestions.replaceChildren();
+    for(const c of f.choices){
+      const b=makeButton(c,()=>sendText(c));b.dir='auto';
+      suggestions.append(b);
+    }
+    suggestions.scrollLeft=0;
   }
-  $('#suggestions').hidden=!f.choices.length;
-  $('#suggestions').scrollLeft=0;
+  suggestions.hidden=!f.choices.length;
   if(follow)chat.scrollTop=chat.scrollHeight;
   $('#turnNumber').textContent=track===demo?'Turn '+(f.index+1)+' of 10':'';
   all('#moments button').forEach((b,i)=>press(b,track===demo&&i===f.index));
@@ -294,7 +299,7 @@ const voice={
     if(stoppedBySpeech)messages.push({me:true,text:'Just the link.'});
     if(age>=4.75)messages.push({text:'Here’s the launch brief.',card:createConversation().getBrief()});
     return {kind,age:age>=4.75?age-4.75:age,status:stoppedBySpeech&&age<4.75?'Interrupted':'',
-      id:messages.length+kind,speaking:kind==='talk',pending:!stoppedBySpeech,messages,choices:[]};
+      id:JSON.stringify([kind,messages.map(m=>m.text)]),speaking:kind==='talk',pending:!stoppedBySpeech,messages,choices:[]};
   }
 };
 function switchToVoice(){

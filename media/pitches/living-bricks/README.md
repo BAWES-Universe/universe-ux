@@ -13,7 +13,7 @@
 Serve the repository root from a checkout, so the site fonts load too.
 
 ```sh
-python3 -m http.server
+python3 -m http.server --bind 127.0.0.1
 ```
 
 Then open <http://localhost:8000/media/pitches/living-bricks/>.

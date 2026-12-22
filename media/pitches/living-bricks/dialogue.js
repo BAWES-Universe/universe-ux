@@ -38,6 +38,13 @@ function createConversation() {
     return {title:'Launch brief', body:days[state.day] + ' · 6 PM Kuwait time · KWD 1,200',
       details:'Open the Universe community room to first-time visitors.\n\n5:30 PM · Noor checks sound and guest access.\n6:00 PM · Omar welcomes visitors.\n6:15 PM · Noor demos Brick.\n\nBudget includes KWD 300 for ads. All times are local to Kuwait.\n\nSample project · Local demo only.'};
   }
+  // Arabic day names match as whole words. Without the article, "احد" and "اثنين" mean "one" and "two",
+  // so those two need the article or "يوم" in front.
+  function namesArabicDay(q, day) {
+    const stem = day.replace(/[أإآ]/g,'ا').slice(2);
+    const lead = stem === 'احد' || stem === 'اثنين' ? '(?:[وفب]?ال|لل|يوم )' : '(?:[وفبل]?ال|لل|[وفبل])?';
+    return new RegExp('(?<!\\p{L})' + lead + stem + '(?!\\p{L})', 'u').test(q);
+  }
   function reply(input) {
     const raw = String(input ?? '').trim();
     const q = raw.normalize('NFKC').toLowerCase().replace(/[’‘]/g,"'").replace(/[أإآ]/g,'ا').replace(/[\u064B-\u065Fـ]/g,'').replace(/[^\p{L}\p{N}' ]/gu,' ').replace(/\s+/g,' ').trim();
@@ -81,8 +88,8 @@ function createConversation() {
         'عدّلت موعد الإطلاق التجريبي إلى ' + dayName(state.day) + '، الساعة ٦. ما أرسلت دعوات.'),
         say(['Show the brief','Draft an invite','Who’s on the team?'],['هات الموجز','اكتب دعوة','منو بالفريق؟']),write,getBrief(ar));
     }
-    const target = days.findIndex((d,i) => new RegExp('\\b'+d.toLowerCase()+'\\b').test(q) || q.includes(arabicDays[i].replace(/[أإآ]/g,'ا').slice(2)));
-    const move = /\b(move|reschedule|postpone|switch|change|push|shift|delay|bring forward|make it)\b|غير الموعد|اجل|خله|خلها|انقل|بدل/.test(q);
+    const target = days.findIndex((d,i) => new RegExp('\\b'+d.toLowerCase()+'\\b').test(q) || namesArabicDay(q, arabicDays[i]));
+    const move = /\b(move|reschedule|postpone|switch|change|push|shift|delay|bring forward)\b|غير الموعد|اجل|خله|خلها|انقل|بدل/.test(q) || (target >= 0 && /\bmake it\b/.test(q));
     const correction = /^(no |actually |how about |what about |instead |لا |قصدي |بدل )/.test(q);
     if (move || (target >= 0 && (state.pending !== null || correction || q === days[target].toLowerCase() || q.length<11))) {
       state.pending = null;
@@ -141,7 +148,7 @@ function createConversation() {
       state.topic='copy';
       let line=say('Join us ' + when + ' at 6 PM Kuwait time in the Universe community room. Meet Brick and bring a friend!', 'ناطرينكم يوم ' + when + ' الساعة ٦ بتوقيت الكويت في غرفة المجتمع. تعالوا تعرّفوا على بريك!');
       if (/poem|poetry|rhyme|song|haiku|قصيدة/.test(q)) line=say('One little orange Brick, two eyes full of light. A room becomes a universe when friends drop by tonight.', 'طابوقة صغيرة وعيونها نور، تجمع أحبابها والكل مسرور.');
-      else if (/story/.test(q)) line='Brick opened an empty room at six. Someone said hello. By seven, nobody wanted to leave.';
+      else if (/story/.test(q)) line=say('Brick opened an empty room at six. Someone said hello. By seven, nobody wanted to leave.', 'بريك فتح غرفة فاضية الساعة ٦. واحد قال هلا. وعلى الساعة ٧ محد كان يبي يطلع.');
       else if (/slogan|tagline|caption|shorter|شعار/.test(q) || another) line=say(['A whole Universe starts with hello.','One room. A thousand first hellos.'][state.copy++%2],'كل عالم يبدأ بهلا.');
       return answer(line,say(['Make it shorter','Another version','Show the brief'],['اكتب شعار','هات الموجز','فاجئني']),write);
     }
