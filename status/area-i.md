@@ -100,26 +100,26 @@ items:
     title: "Who is here now, on the cards in Space"
     asked: "He likes the idea (his note on orbit#477, filed 20 Oct)."
     asked_on: "2026-10-20"
-    state: "asked"
+    state: "parked"
     mocks: []
     prs: []
     related:
       - "orbit#477 issue"
-    waiting_on: "The assigned thread to start; nothing of it is built yet."
-    next: "Draw one before and after, show him, then build."
-    owner: "Assigned 22 Dec: Finish Team Library and lost Orbit screens thread"
+    waiting_on: "Khalid lifts the hold. Parked 20 Oct with the You and Orbit redesign: \"lets revisit design changes later\" (his note on orbit#477)."
+    next: "Nothing until he lifts the hold; then draw one before and after."
+    owner: "Khalid"
   - id: "SB-181"
     title: "Orbit top bar: the Super admin badge moves into the You card, a pull-down handle for the menu, a visible Ctrl/⌘ K"
     asked: "His idea, 2 Oct (orbit#242)."
     asked_on: "2026-10-02"
-    state: "asked"
+    state: "parked"
     mocks: []
     prs: []
     related:
       - "orbit#242 issue"
-    waiting_on: "The assigned thread to start; nothing of it is built yet."
-    next: "Draw one before and after, show him, then build."
-    owner: "Assigned 22 Dec: Finish Team Library and lost Orbit screens thread"
+    waiting_on: "Khalid lifts the hold. On hold at his word (orbit#242 is marked on hold)."
+    next: "Nothing until he lifts the hold; then draw one before and after."
+    owner: "Khalid"
   - id: "SB-182"
     title: "Recent visitors on world and universe pages say who is a member, with Invite as member on tap"
     asked: "Yes for rooms on the Tap a visitor mock; asked for worlds and universes in orbit#317 (10 Oct)."
