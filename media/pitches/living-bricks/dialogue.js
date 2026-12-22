@@ -45,6 +45,8 @@ function createConversation() {
     const lead = stem === 'احد' || stem === 'اثنين' ? '(?:[وفب]?ال|لل|[وف]?عال|[وفبل]?يوم )' : '(?:[وفبل]?ال|لل|[وف]?عال|[وفبل])?';
     return new RegExp('(?<!\\p{L})' + lead + stem + '(?!\\p{L})', 'u').test(q);
   }
+  // "قصة" as a whole word, not inside "ناقصة".
+  const arabicStory = /(?<!\p{L})(?:[وفب]?ال|لل|[وفبل])?قص[ةه](?!\p{L})/u;
   function reply(input) {
     const raw = String(input ?? '').trim();
     const q = raw.normalize('NFKC').toLowerCase().replace(/[’‘]/g,"'").replace(/[أإآ]/g,'ا').replace(/[\u064B-\u065Fـ]/g,'').replace(/[^\p{L}\p{N}' ]/gu,' ').replace(/\s+/g,' ').trim();
@@ -144,11 +146,11 @@ function createConversation() {
       const options=ar?['خبّ طابوقة ذهبية بالغرفة. أول واحد يلقاها يسمّي الفعالية الجاية!','خل كل زائر يضيف كلمة، وآخر الحفلة نقرأ القصة مع بعض.']:surprises;
       return answer(options[state.idea++%options.length],say(['Another idea','Write a launch post','Tell me a joke'],['فكرة ثانية','اكتب منشور','قول نكتة']));
     }
-    if (/\b(poem|poetry|rhyme|haiku|song|story|slogan|tagline|caption|invite|invitation|post|write|draft|shorter|rewrite)\b|اكتب|دعوة|قصيدة|قصة|قصه|شعار|منشور/.test(q) || (another && state.topic==='copy')) {
+    if (/\b(poem|poetry|rhyme|haiku|song|story|slogan|tagline|caption|invite|invitation|post|write|draft|shorter|rewrite)\b|اكتب|دعوة|قصيدة|شعار|منشور/.test(q) || arabicStory.test(q) || (another && state.topic==='copy')) {
       state.topic='copy';
       let line=say('Join us ' + when + ' at 6 PM Kuwait time in the Universe community room. Meet Brick and bring a friend!', 'ناطرينكم يوم ' + when + ' الساعة ٦ بتوقيت الكويت في غرفة المجتمع. تعالوا تعرّفوا على بريك!');
       if (/poem|poetry|rhyme|song|haiku|قصيدة/.test(q)) line=say('One little orange Brick, two eyes full of light. A room becomes a universe when friends drop by tonight.', 'طابوقة صغيرة وعيونها نور، تجمع أحبابها والكل مسرور.');
-      else if (/story|قصة|قصه/.test(q)) line=say('Brick opened an empty room at six. Someone said hello. By seven, nobody wanted to leave.', 'بريك فتح غرفة فاضية الساعة ٦. واحد قال هلا. وعلى الساعة ٧ محد كان يبي يطلع.');
+      else if (/story/.test(q) || arabicStory.test(q)) line=say('Brick opened an empty room at six. Someone said hello. By seven, nobody wanted to leave.', 'بريك فتح غرفة فاضية الساعة ٦. واحد قال هلا. وعلى الساعة ٧ محد كان يبي يطلع.');
       else if (/slogan|tagline|caption|shorter|شعار/.test(q) || another) line=say(['A whole Universe starts with hello.','One room. A thousand first hellos.'][state.copy++%2],'كل عالم يبدأ بهلا.');
       return answer(line,say(['Make it shorter','Another version','Show the brief'],['اكتب شعار','هات الموجز','فاجئني']),write);
     }
