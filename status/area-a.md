@@ -44,14 +44,14 @@ items:
     title: "Fast front door: talk to a Brick from a light page before name, avatar or map"
     asked: "Plan 1 Dec, three yes/no questions open."
     asked_on: "2026-12-01"
-    state: "asked"
+    state: "mocked"
     mocks:
       - "ux#42"
+      - "ux#170"
     prs: []
-    waiting_on: "Khalid: three yes/no questions on ux#42."
+    waiting_on: "Khalid: yes on the picture in ux#170 (asked 22 Dec)."
     next: "Ask his three yes/no questions on ux #42 once; measure today's cold open first (ux #43)."
-    owner: "none"
-    queue: "batch 4 of 5: his call. Claim ux#42."
+    owner: "Assigned 22 Dec: Build the lost items and website Brick fixes thread"
   - id: "SB-021"
     title: "Faster game loading (measure first, load chat encryption after sign-in, keep big files cached across releases)"
     asked: "Old item #1410 was \"later by his word\"; started as GPT slice 9 on 17 Dec."

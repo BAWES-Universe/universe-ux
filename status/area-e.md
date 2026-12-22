@@ -156,10 +156,9 @@ items:
     prs: []
     related:
       - "ux#118 issue: claim here"
-    waiting_on: "A thread to claim ux#118 (batch 1 of 5)."
+    waiting_on: "Being built in the lost items thread since 22 Dec; the state moves to building when its pull request opens."
     next: "Confirm on production that the two Usage lines are really absent, then a small build (also the activity heading \"Paused · 11 minutes so far · nothing of yours has reached the site\", mock picture 22); run the real-computer check (sign-ins come back, conversation survives a resting computer)."
-    owner: "none"
-    queue: "batch 1 of 5: GitHub check, then build. Claim ux#118."
+    owner: "Assigned 22 Dec: Build the lost items and website Brick fixes thread"
   - id: "SB-079"
     title: "Computer on a phone: maximize windows, zoom, keyboard layer"
     asked: "Mock 26 Nov (slices 1-3)."
@@ -167,43 +166,43 @@ items:
     state: "mocked"
     mocks:
       - "artifact:S4dnYXDrdCUF8zUioaBERM"
+      - "ux#170"
     prs: []
     related:
       - "orbit#1076 slice 1 (windows open maximized) merged 5 Dec; checked 18 Dec on ux#122 (comment 7844326539)"
       - "game#2296 Expand and Restore for Watch on a phone (SB-069), related, not these slices"
       - "ux#122 issue: claim here"
-    waiting_on: "Pictures for slices 2-3 (phone zoom, phone keyboard), then his yes."
+    waiting_on: "Khalid: yes on the picture in ux#170 (asked 22 Dec)."
     next: "Draw slices 2-3 on a phone from the 26 Nov mock; build only after his yes."
-    owner: "none"
-    queue: "batch 2 of 5: picture (mock) for slices 2-3. Claim ux#122."
+    owner: "Assigned 22 Dec: Build the lost items and website Brick fixes thread"
     unverified: "His yes on the 26 Nov mock was not found in the notes."
   - id: "SB-080"
     title: "Show a Brick's computer at rest; let the owner use its browser any time; show the site address while you hold it"
     asked: "Muse comparison of 10 Dec."
     asked_on: "2026-12-15"
-    state: "asked"
+    state: "mocked"
     mocks:
       - "ux#89"
       - "ux#90"
       - "ux#91"
+      - "ux#170"
     prs: []
-    waiting_on: "A thread to claim ux#89 (batch 2 of 5). Depends on: Brick computer screen-preview card (approved 16 Dec)."
+    waiting_on: "Khalid: yes on the picture in ux#170 (asked 22 Dec). Depends on: Brick computer screen-preview card (approved 16 Dec)."
     next: "Draw Today and Proposed for the computer at rest, the owner's browser and the site address."
-    owner: "none"
-    queue: "batch 2 of 5: picture (mock). Claim ux#89."
+    owner: "Assigned 22 Dec: Build the lost items and website Brick fixes thread"
   - id: "SB-081"
     title: "GitHub \"G\" tile in Apps"
     asked: "Asked \"Build this?\" 9 Dec, unanswered."
     asked_on: "2026-12-09"
     state: "mocked"
-    mocks: []
+    mocks:
+      - "ux#170"
     prs: []
     related:
       - "ux#136 issue: claim here"
-    waiting_on: "Khalid: yes on the before/after picture."
+    waiting_on: "Khalid: yes on the picture in ux#170 (asked 22 Dec)."
     next: "Put the GitHub \"G\" tile before/after on this site; his yes."
-    owner: "none"
-    queue: "batch 4 of 5: picture (mock), then his call. Claim ux#136."
+    owner: "Assigned 22 Dec: Build the lost items and website Brick fixes thread"
   - id: "SB-082"
     title: "Visitors may make a map bot use one named action of the owner's App"
     asked: "His yes 2 Dec on the broad version; a reviewer objected; a narrower version was drawn at his request."
@@ -211,26 +210,26 @@ items:
     state: "mocked"
     mocks:
       - "E-J03"
+      - "ux#170"
     prs: []
     related:
       - "ux#137 issue: claim here"
-    waiting_on: "Khalid: consent question, both sheets side by side."
+    waiting_on: "Khalid: yes on the picture in ux#170 (asked 22 Dec)."
     next: "Draw both consent sheets side by side with one real example; his pick."
-    owner: "none"
-    queue: "batch 4 of 5: picture (mock), then his call. Claim ux#137."
+    owner: "Assigned 22 Dec: Build the lost items and website Brick fixes thread"
   - id: "SB-083"
     title: "Apps can wake a Brick when something arrives (any App, not only one)"
     asked: "Gap noted 9 Dec (WhatsApp inbox)."
     asked_on: "2026-12-09"
-    state: "asked"
-    mocks: []
+    state: "mocked"
+    mocks:
+      - "ux#170"
     prs: []
     related:
       - "ux#147 issue: proposal posted 18 Dec (comment 7844691411): signed events, no duplicates, owner permissions, retry; claim released"
-    waiting_on: "Pictures of the proposal, then Khalid's decisions on who pays for a wake and the wake limits."
+    waiting_on: "Khalid: yes on the picture in ux#170 (asked 22 Dec)."
     next: "Draw the ux#147 proposal (what the owner sees and allows); then put the payer and limit questions to Khalid. No build before that."
-    owner: "none"
-    queue: "batch 5 of 5: picture (mock), then his call. Claim ux#147."
+    owner: "Assigned 22 Dec: Build the lost items and website Brick fixes thread"
   - id: "SB-084"
     title: "WhatsApp inbox for a Brick"
     asked: "Card 9 Dec, unanswered."
@@ -266,10 +265,9 @@ items:
     related:
       - "ux#126 issue: agreement checked against code 18 Dec (comments 7844429284 and 7845826528): 6 entries have code and tests, 10 lack a piece, 12 lack full proof"
       - "game#2044 issue: keep open; the 22 follow-ups are listed on ux#126 (Orbit #1159, #1163-#1178; game #2330-#2334)"
-    waiting_on: "An independent read of the ux#126 matrix, then Khalid's confirmation of the later decisions before any build. The follow-up tickets authorize no build or live test."
+    waiting_on: "Khalid's confirmation of the later decisions before any build. Independent read done 22 Dec: the 6 entries with code hold; of the 10 that lack a piece, 7 are confirmed missing, 1 partly, 1 unproven and 1 replaced by the 15 Nov ruling. The follow-up tickets authorize no build or live test."
     next: "Reconcile the empty preset list with the earlier per-service requirements, keeping the later own-key decision; then compare the approved key journey and per-page Stop with today's product."
-    owner: "none"
-    queue: "batch 3 of 5: independent read, then his call. Claim ux#126."
+    owner: "Assigned 22 Dec: Build the lost items and website Brick fixes thread"
     unverified: "An unproven entry may already work: the check was source and named tests only, no live acceptance."
   - id: "SB-087"
     title: "Handing a file to the Brick's computer, ask first, long reviews (file steps 5-8)"
@@ -354,7 +352,7 @@ items:
     mocks:
       - "artifact:A3Yipi3tw9iBoJiwNCUBKS"
     prs: []
-    waiting_on: "The assigned thread to start. The Browse row is written in the code but no screen turns it on, and the folder page behind it does not exist; one zip of all files works."
+    waiting_on: "Khalid: yes on the picture. The Browse row is written in the code but no screen turns it on, and the folder page behind it does not exist; one zip of all files works."
     next: "Connect the Browse row, build the folder page with Download per file and Download this folder, and add Download to \"Its files\" and \"Last saved copy\"."
     owner: "Assigned 22 Dec: Build the lost items and website Brick fixes thread"
   - id: "SB-141"
@@ -366,7 +364,7 @@ items:
       - "artifact:A3Yipi3tw9iBoJiwNCUBKS"
       - "artifact:AqfiaiXPB5w4hZPN5r4bkS"
     prs: []
-    waiting_on: "The assigned thread to start. Today a check is told it cannot use a computer, and the Computer page wrongly says the computer wakes when a goal needs it."
+    waiting_on: "Khalid: yes on the picture. Today a check is told it cannot use a computer, and the Computer page wrongly says the computer wakes when a goal needs it."
     next: "First correct the Computer page line so it no longer promises goals; then let checks use the computer, wait while the owner holds it, and say \"Waited while you had control\"."
     owner: "Assigned 22 Dec: Build the lost items and website Brick fixes thread"
   - id: "SB-142"
@@ -390,7 +388,7 @@ items:
     prs: []
     related:
       - "game#2286 open: adds asking in chat, not the reminder"
-    waiting_on: "The assigned thread to start. Today out of time shows the line and Ask for more only."
+    waiting_on: "Khalid: yes on the picture. Today out of time shows the line and Ask for more only."
     next: "Add the wait choice and the morning reminder to the out-of-time line."
     owner: "Assigned 22 Dec: Build the lost items and website Brick fixes thread"
   - id: "SB-144"
@@ -401,7 +399,7 @@ items:
     mocks:
       - "artifact:F1F7Mivbw9Z4NcWA4fddNX"
     prs: []
-    waiting_on: "The assigned thread to start. Today Brick says these things in plain sentences; only \"not finished\" has a card."
+    waiting_on: "Being built in the lost items thread since 22 Dec; the state moves to building when its pull request opens."
     next: "Build the three cards as drawn; the rest of the file steps is released (SB-087)."
     owner: "Assigned 22 Dec: Build the lost items and website Brick fixes thread"
   - id: "SB-145"
@@ -413,7 +411,7 @@ items:
       - "artifact:C89WXxHSAkieG7cyEmEdQj"
       - "E-J10"
     prs: []
-    waiting_on: "The assigned thread to start. The Arabic page is in the code, but Orbit never sends the language and the computer has no Arabic font."
+    waiting_on: "Being built in the lost items thread since 22 Dec; the state moves to building when its pull request opens."
     next: "Send the person's language from Orbit and give the computer an Arabic font."
     owner: "Assigned 22 Dec: Build the lost items and website Brick fixes thread"
   - id: "SB-146"

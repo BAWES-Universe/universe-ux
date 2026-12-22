@@ -54,8 +54,7 @@ items:
       - "game#1089 issue: Stage and Audience help (context)"
     waiting_on: "A thread to claim ux#123 (batch 2 of 5)."
     next: "Put the simpler 21 Nov Stage and Audience mock on this site as a journey."
-    owner: "none"
-    queue: "batch 2 of 5: picture (mock). Claim ux#123."
+    owner: "Assigned 22 Dec: Voice build thread"
   - id: "SB-095"
     title: "Quests (Welcome tour led by a Brick; hosts make quests)"
     asked: "His words 17 Dec, 9:26 PM Kuwait: \"revisit quests later\", queued after the higher-priority releases."
@@ -71,15 +70,15 @@ items:
     title: "Kick for game hosts (musical chairs)"
     asked: "His \"later idea\" (4 Oct)."
     asked_on: "2026-10-04"
-    state: "asked"
-    mocks: []
+    state: "mocked"
+    mocks:
+      - "ux#170"
     prs: []
     related:
       - "ux#148 issue: claim here"
-    waiting_on: "A thread to claim ux#148 (batch 5 of 5)."
+    waiting_on: "Khalid: yes on the picture in ux#170 (asked 22 Dec)."
     next: "Write the \"kick for game hosts\" pitch."
-    owner: "none"
-    queue: "batch 5 of 5: picture (mock). Claim ux#148."
+    owner: "Assigned 22 Dec: Build the lost items and website Brick fixes thread"
   - id: "SB-152"
     title: "Change your name, avatar or companion without leaving the room"
     asked: "Filed 2 Oct as game#601."

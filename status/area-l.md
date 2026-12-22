@@ -27,9 +27,8 @@ items:
     related:
       - "ux#143 issue: claim here"
     waiting_on: "Khalid: one look at the compare page, which is not on this site yet."
-    next: "Put the logs-and-errors compare page on this site; his one look."
-    owner: "none"
-    queue: "batch 4 of 5: picture (mock), then his call. Claim ux#143."
+    next: "Answer it as part of the one Issues page for all failures; his one look before any build."
+    owner: "Assigned 22 Dec: Build one Issues page for all failures thread"
   - id: "SB-128"
     title: "Privacy policy written from what the product really stores"
     asked: "Reserved call (legal)."

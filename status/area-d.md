@@ -139,10 +139,9 @@ items:
     prs: []
     related:
       - "ux#117 issue: claim here"
-    waiting_on: "A thread to claim ux#117 (batch 1 of 5). Depends on: game #2284 (step 3)."
+    waiting_on: "Being built in the lost items thread since 22 Dec; the state moves to building when its pull request opens. Depends on: game #2284 (step 3)."
     next: "Check game issue #2200 steps 4-5 against the 17 Dec GPT prompt; open the build PR (Copy and split, Edit a copy, by code)."
-    owner: "none"
-    queue: "batch 1 of 5: build. Claim ux#117."
+    owner: "Assigned 22 Dec: Build the lost items and website Brick fixes thread"
     unverified: "A GPT prompt for it was written 17 Dec; no PR was found."
   - id: "SB-050"
     title: "Count PDF unpacking inside ZIPs against usage"
@@ -186,27 +185,27 @@ items:
     title: "Change a Brick's look by asking in chat, and a share card after a new look"
     asked: "Muse comparison of 10 Dec."
     asked_on: "2026-12-15"
-    state: "asked"
+    state: "mocked"
     mocks:
       - "ux#87"
       - "ux#88"
+      - "ux#170"
     prs: []
-    waiting_on: "A thread to claim ux#87 (batch 2 of 5)."
+    waiting_on: "Khalid: yes on the picture in ux#170 (asked 22 Dec)."
     next: "Draw Today and Proposed for changing a Brick's look in chat, and the share card after it."
-    owner: "none"
-    queue: "batch 2 of 5: picture (mock). Claim ux#87."
+    owner: "Assigned 22 Dec: Build the lost items and website Brick fixes thread"
   - id: "SB-054"
     title: "Show what a Brick is doing outside its chat"
     asked: "Muse comparison of 10 Dec."
     asked_on: "2026-12-15"
-    state: "asked"
+    state: "mocked"
     mocks:
       - "ux#92"
+      - "ux#170"
     prs: []
-    waiting_on: "A thread to claim ux#92 (batch 2 of 5)."
+    waiting_on: "Khalid: yes on the picture in ux#170 (asked 22 Dec)."
     next: "Draw Today and Proposed for showing what a Brick is doing outside its chat."
-    owner: "none"
-    queue: "batch 2 of 5: picture (mock). Claim ux#92."
+    owner: "Assigned 22 Dec: Build the lost items and website Brick fixes thread"
   - id: "SB-055"
     title: "Brick explains up front what it can run at once"
     asked: "Muse comparison of 10 Dec."
@@ -272,13 +271,13 @@ items:
     mocks:
       - "D-J06"
       - "D-J07"
+      - "ux#170"
     prs: []
     related:
       - "ux#121 issue: claim here"
-    waiting_on: "A thread to claim ux#121 (batch 2 of 5). Depends on: his yes on the redraw."
+    waiting_on: "Khalid: yes on the picture in ux#170 (asked 22 Dec). Depends on: his yes on the redraw."
     next: "Redraw short plain answers and the report line with made-up chats (the first pictures show real chats)."
-    owner: "none"
-    queue: "batch 2 of 5: picture (mock). Claim ux#121."
+    owner: "Assigned 22 Dec: Build the lost items and website Brick fixes thread"
   - id: "SB-060"
     title: "A Brick asks \"Start a new job?\" before a paid start when your words only hint at one"
     asked: "Mock 17 Dec."
@@ -326,28 +325,28 @@ items:
     title: "A Brick hands over when it is deleted (history, lessons, goodbyes, revive)"
     asked: "His requirement 28 Nov."
     asked_on: "2026-11-28"
-    state: "asked"
-    mocks: []
+    state: "mocked"
+    mocks:
+      - "ux#170"
     prs: []
     related:
       - "ux#145 issue: claim here"
-    waiting_on: "A thread to claim ux#145 (batch 5 of 5)."
+    waiting_on: "Khalid: yes on the picture in ux#170 (asked 22 Dec)."
     next: "Write the pitch and mock for a Brick handing over when deleted (with a privacy read)."
-    owner: "none"
-    queue: "batch 5 of 5: picture (mock). Claim ux#145."
+    owner: "Assigned 22 Dec: Build the lost items and website Brick fixes thread"
   - id: "SB-064"
     title: "Brick memory you choose to keep, and thinking overnight on its own chats"
     asked: "Design 1 Dec; three yes/no questions never brought back to him."
     asked_on: "2026-12-01"
-    state: "asked"
-    mocks: []
+    state: "mocked"
+    mocks:
+      - "ux#170"
     prs: []
     related:
       - "ux#135 issue: claim here"
-    waiting_on: "Khalid: consent and money questions."
+    waiting_on: "Khalid: yes on the picture in ux#170 (asked 22 Dec)."
     next: "Ask the three consent and money questions on chosen memory once, plainly."
-    owner: "none"
-    queue: "batch 4 of 5: his call. Claim ux#135."
+    owner: "Assigned 22 Dec: Build the lost items and website Brick fixes thread"
   - id: "SB-065"
     title: "Website Brick: a company puts its Brick on its own website"
     asked: "Proposal ux#105 with mocks (16 Dec). His words: the owner picks their own allowance or own key."
@@ -366,15 +365,15 @@ items:
     title: "Brick schools (lesson packs, a test before and after)"
     asked: "His idea; brainstorm 26 Nov."
     asked_on: "2026-11-26"
-    state: "asked"
-    mocks: []
+    state: "mocked"
+    mocks:
+      - "ux#170"
     prs: []
     related:
       - "ux#146 issue: claim here"
-    waiting_on: "A thread to claim ux#146 (batch 5 of 5)."
+    waiting_on: "Khalid: yes on the picture in ux#170 (asked 22 Dec)."
     next: "Write the Brick schools pitch with the Proposal form."
-    owner: "none"
-    queue: "batch 5 of 5: picture (mock). Claim ux#146."
+    owner: "Assigned 22 Dec: Build the lost items and website Brick fixes thread"
   - id: "SB-067"
     title: "Brick companion device (round-screen voice client)"
     asked: "His words 7 Dec: archived, no timeline."

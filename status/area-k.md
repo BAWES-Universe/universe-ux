@@ -25,13 +25,13 @@ items:
       - "K-J04"
       - "K-J05"
       - "artifact:Db1X1e6ave32dEF3pUJgWn"
+      - "ux#170"
     prs: []
     related:
       - "ux#142 issue: claim here"
-    waiting_on: "Khalid: the code-writing step is his licence call."
+    waiting_on: "Khalid: yes on the picture in ux#170 (asked 22 Dec)."
     next: "Build the report and suggest parts he already ruled on; the code-writing step waits on his licence call."
-    owner: "none"
-    queue: "batch 4 of 5: build, then his call. Claim ux#142."
+    owner: "Assigned 22 Dec: Build the lost items and website Brick fixes thread"
   - id: "SB-120"
     title: "Bricks can suggest and help, not only report"
     asked: "Same 4 Dec rule."
@@ -43,23 +43,22 @@ items:
     prs: []
     related:
       - "ux#119 issue: claim here"
-    waiting_on: "A thread to claim ux#119 (batch 1 of 5)."
+    waiting_on: "Being built in the lost items thread since 22 Dec; the state moves to building when its pull request opens."
     next: "List what of \"suggest and help\" shipped (report intake is built); file the rest as build issues from K-J01 and K-J02."
-    owner: "none"
-    queue: "batch 1 of 5: GitHub check, then build. Claim ux#119."
+    owner: "Assigned 22 Dec: Build the lost items and website Brick fixes thread"
   - id: "SB-121"
     title: "\"What's new\" page on this site"
     asked: "Pitched 10 Dec."
     asked_on: "2026-12-10"
     state: "mocked"
-    mocks: []
+    mocks:
+      - "ux#170"
     prs: []
     related:
       - "ux#129 issue: claim here"
-    waiting_on: "A thread to claim ux#129 (batch 3 of 5). Depends on: this board (PR #112)."
+    waiting_on: "Khalid: yes on the picture in ux#170 (asked 22 Dec). Depends on: this board (PR #112)."
     next: "Build the \"What's new\" page on this site that links to GitHub (no hosted previews)."
-    owner: "none"
-    queue: "batch 3 of 5: build. Claim ux#129."
+    owner: "Assigned 22 Dec: Build the lost items and website Brick fixes thread"
   - id: "SB-122"
     title: "Split the tall boards into one step per frame"
     asked: "Build checklist line 1 (6 Dec)."

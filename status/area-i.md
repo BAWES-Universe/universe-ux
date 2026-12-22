@@ -23,15 +23,15 @@ items:
     title: "Orbit layout rethink, friends' home, custom uploads redesign"
     asked: "Paused \"until v0.3.0 ships\" (October). v0.3.0 shipped in October; never brought back."
     asked_on: "2026-10-01"
-    state: "asked"
-    mocks: []
+    state: "mocked"
+    mocks:
+      - "ux#170"
     prs: []
     related:
       - "ux#151 issue: claim here"
-    waiting_on: "A thread to claim ux#151 (batch 5 of 5)."
+    waiting_on: "Khalid: yes on the picture in ux#170 (asked 22 Dec)."
     next: "Re-read the October Orbit layout, friends' home and uploads ideas against today's screens; pitch what still applies."
-    owner: "none"
-    queue: "batch 5 of 5: picture (mock). Claim ux#151."
+    owner: "Assigned 22 Dec: Build the lost items and website Brick fixes thread"
   - id: "SB-107"
     title: "Pass a universe to another account"
     asked: "Findings and a recommendation 5 Nov."

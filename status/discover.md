@@ -203,10 +203,9 @@ items:
     prs: []
     related:
       - "ux#114 issue: claim here"
-    waiting_on: "A thread to claim ux#114 (batch 1 of 5). Depends on: Orbit #1145 merged and an AI chosen for checks on the Decisions screen."
+    waiting_on: "Being built in the lost items thread since 22 Dec; the state moves to building when its pull request opens. Depends on: Orbit #1145 merged and an AI chosen for checks on the Decisions screen."
     next: "Write the build brief for card pictures. H-J06 is outdated as a whole (pictures.md says why), so take only its card-with-a-picture layout, and first check that it still fits the 10 Dec redraw in the ux#60 and ux#61 pitches. Cards keep the plain kind picture until a picture check exists."
-    owner: "none"
-    queue: "batch 1 of 5: build. Claim ux#114."
+    owner: "Assigned 22 Dec: Build the lost items and website Brick fixes thread"
   - id: "SB-014"
     title: "Paid side-by-side test of the check AI"
     asked: "Planned 10 Dec as piece 9 of the Discover build."

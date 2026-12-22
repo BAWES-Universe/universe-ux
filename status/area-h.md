@@ -21,28 +21,29 @@ items:
     title: "AI inside what people make (pages that use AI on Universe AI or a lent key)"
     asked: "His ask 31 Oct."
     asked_on: "2026-10-31"
-    state: "asked"
-    mocks: []
+    state: "mocked"
+    mocks:
+      - "ux#170"
     prs: []
     related:
       - "ux#149 issue: claim here"
-    waiting_on: "A thread to claim ux#149 (batch 5 of 5). Depends on: Keys for Apps (SB-086)."
+    waiting_on: "Khalid: yes on the picture in ux#170 (asked 22 Dec). Depends on: Keys for Apps (SB-086)."
     next: "Write the design for AI inside what people make (lending a key safely)."
-    owner: "none"
-    queue: "batch 5 of 5: GitHub check. Claim ux#149."
+    owner: "Assigned 22 Dec: Build the lost items and website Brick fixes thread"
   - id: "SB-104"
     title: "Payments inside what people make (mini stores)"
     asked: "His ask 31 Oct."
     asked_on: "2026-10-31"
-    state: "asked"
-    mocks: []
+    state: "mocked"
+    mocks:
+      - "ux#170"
     prs: []
     related:
       - "ux#150 issue: claim here"
-    waiting_on: "A thread to claim ux#150 (batch 5 of 5). Depends on: Keys for Apps (SB-086)."
+    waiting_on: "Khalid: yes on the picture in ux#170 (asked 22 Dec). Depends on: Keys for Apps (SB-086)."
     next: "Write the design for payments inside what people make."
-    owner: "none"
-    queue: "batch 5 of 5: GitHub check. Claim ux#150."
+    owner: "Assigned 22 Dec: Build the lost items and website Brick fixes thread"
+    unverified: "Reported 22 Dec by the lost items thread: fixed-amount payments in pages are already live (see game#2044); not checked here."
   - id: "SB-174"
     title: "Songs a bot makes are also saved in Your artifacts"
     asked: "30 Oct iPhone test: \"I don't see the generated music as artifacts to load the media player\"."
