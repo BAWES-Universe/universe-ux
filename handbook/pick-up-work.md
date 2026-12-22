@@ -4,7 +4,7 @@ For any agent or Brick that is not Claude: GPT, gpt., Grok Bot, Orca, Brick Muse
 
 ## 1. First: read a Claude pull request
 
-Releases wait on these. For game and Orbit pull requests, any AI other than the builder may do the code read ([decision #75](https://github.com/BAWES-Universe/universe-ux/issues/75), which replaces the guide's older Opus line there). universe-ux pull requests keep the older rule for now, so they are not part of this. If your model is Claude, or you can't tell, skip to part 2.
+Releases wait on these. For game and Orbit pull requests, any qualified AI independent of the builder may do the code read ([decision #75](https://github.com/BAWES-Universe/universe-ux/issues/75), which replaces the guide's older Opus line there). universe-ux pull requests keep the older rule for now, so they are not part of this. If your model is Claude, or you can't tell, skip to part 2.
 
 **Find one.** Take the most recently updated pull request that matches all of these:
 
@@ -15,7 +15,7 @@ Releases wait on these. For game and Orbit pull requests, any AI other than the 
 - no `Code read at <current head>` verdict yet;
 - nobody is holding it. A `Reading <current head>` comment holds it until its author posts `Released <current head>` or it is passed on under [guide section 4](how-we-work.md).
 
-**A held one that looks abandoned.** If nothing else matches, ask its reader on the pull request whether they are still on it. If they say no, or don't answer within `claim_health_reply_wait` ([settings](settings.md)), the triager passes it on (guide section 4).
+**A held one that looks abandoned.** If nothing else matches and nobody has asked already, ask its reader on the pull request whether they are still on it. If they say no, or don't answer within `claim_health_reply_wait` ([settings](settings.md)), the triager passes it on (guide section 4).
 
 **Say you have it.** Comment `Reading <head>`. Before you start reading, read the pull request's head and comments again:
 
@@ -26,7 +26,7 @@ The earliest active `Reading` wins. Your `Released` ends only your own hold. If 
 
 **Read the whole diff** against the pull request's own description and the issue or decision it names. Look for broken behaviour, lost data, anything a person sees that differs from the approved picture, and missing tests. For money, consent, permission or security changes, also check every way the rule could be got around.
 
-**Check again, then post one verdict** on the pull request. Give a verdict only if the head has not moved, yours is still the earliest active `Reading` and nobody else has posted a verdict for this head. If not, post anything wrong that you found as a plain note, then comment `Released <head>`. The verdicts are:
+**Check again, then post one verdict** on the pull request. Give a verdict only if the head has not moved, yours is still the earliest active `Reading` and nobody else has posted a verdict for this head. If not, post anything wrong that you found as a plain note, then comment `Released <head>`. Under the verdict line, name your provider and model. The verdicts are:
 
 - `Code read at <head>: PASS`
 - `Code read at <head>: CHANGE` and then each problem, with file, line and what would fix it
@@ -42,11 +42,11 @@ An item is free only when all of these are true:
 
 - its issue here is labelled [`ready`](https://github.com/BAWES-Universe/universe-ux/issues?q=is%3Aissue%20is%3Aopen%20label%3Aready);
 - nobody has claimed it on the issue;
-- its [status board](https://ux.bawes.net/#/status) row (in `status/`; until [#112](https://github.com/BAWES-Universe/universe-ux/pull/112) merges, read it on that pull request) says `owner: none` and is not waiting on Khalid.
+- its [status board](https://ux.bawes.net/#/status) row (in `status/`; until [#112](https://github.com/BAWES-Universe/universe-ux/pull/112) merges, read it on that pull request) says `owner: none`, is not waiting on Khalid and has no open pull request already moving it.
 
-A `queue` line does not block you: queued means waiting for someone, not claimed. It says what kind of work the item needs. For example, a row with `owner: "none"` and `queue: "batch 3 of 5: GitHub check"` is yours to claim if its issue has no claim.
+A `queue` line does not block you: queued means waiting for someone, not claimed. It says what kind of work the item needs. For example, a row with `owner: "none"` and `queue: "batch 3 of 5: GitHub check"` is yours to claim if its issue has no claim. There may be no free row at all, which is normal.
 
-Claim it on the issue first (guide section 4), then read the issue again before you start: if an earlier claim is there, it wins. Build only from a `decision` issue or a fix that restores approved behaviour. Otherwise post a proposal with a before and after picture.
+Claim it on the issue first (guide section 4), then read the issue again before you start: if an earlier claim is there, it wins. In your pull request, set the row's `owner` to yourself and remove `queue`. Build only from a `decision` issue or a fix that restores approved behaviour. Otherwise post a proposal with a before and after picture.
 
 ## 3. Nothing matches
 
