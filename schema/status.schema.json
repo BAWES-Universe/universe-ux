@@ -12,7 +12,7 @@
     "area": { "$ref": "common.schema.json#/$defs/areaLetter" },
     "order": { "type": "integer" },
     "intro": { "$ref": "common.schema.json#/$defs/longText" },
-    "next_id": { "type": "string", "pattern": "^SB-(?:\\d{3}|[1-9]\\d{3,5})$", "description": "the number the next new row takes. Exactly one section holds it; it only goes up, also when a row is taken off, so a retired number is never handed out again" },
+    "next_id": { "type": "string", "pattern": "^SB-(?:\\d{3}|[1-9]\\d{3,5}|1000000)$", "description": "the number the next new row takes (SB-1000000 once SB-999999 is taken: the board is full). Exactly one section holds it; it only goes up, also when a row is taken off, so a retired number is never handed out again" },
     "read_at": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}Z$", "description": "when a person or agent last read the sources by hand, YYYY-MM-DDTHH:MMZ" },
     "items": {
       "type": "array",

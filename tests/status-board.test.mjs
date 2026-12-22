@@ -165,6 +165,8 @@ test('board files are checked: bad state, unknown picture, built without a PR', 
     assert.match(errorsOf(t.dir).join('\n'), /SB-0100/, 'never a leading zero past three digits');
     put(t.dir, 'status/test.md', section([row({ id: 'SB-1000' })], 'next_id: "SB-9007199254740993"\n'));
     assert.match(errorsOf(t.dir).join('\n'), /next_id/, 'six digits at most');
+    put(t.dir, 'status/test.md', section([row({ id: 'SB-999999' })], 'next_id: "SB-1000000"\n'));
+    assert.deepEqual(errorsOf(t.dir), [], 'a full board: the last row and the terminal next_id');
     put(t.dir, 'status/test.md', section([row(), row()]));
     assert.match(errorsOf(t.dir).join('\n'), /SB-001/);
     put(t.dir, 'status/other.md', section([row({ id: 'SB-009' })]));
@@ -655,11 +657,6 @@ test('the commits a change brings in issue every number they name, and a number 
   assert.equal(checkNumbering(noted, [sec([row({ id: 'SB-001', asked: 'B', correction: 'Earlier fix' })], 'SB-002')]).length, 1, 'an old note does not cover a new change');
   assert.equal(checkNumbering(noted, [sec([row({ id: 'SB-001', asked: 'B', correction: ' Earlier  fix ' })], 'SB-002')]).length, 1, 'respacing an old note is not a new reason');
   for (const blank of [' ', '\t \n']) assert.equal(checkNumbering([sec([row({ id: 'SB-001' })], 'SB-002')], [sec([row({ id: 'SB-001', asked: 'B', correction: blank })], 'SB-002')]).length, 1, 'a blank note is no reason');
-  // A base row recovered by id alone is compared with the newest version of it the history holds.
-  const recovered = [sec([{ id: 'SB-001' }], 'SB-002')];
-  const known = new Map([['SB-001', { asked: 'A', asked_on: '2026-12-01' }]]);
-  assert.match(checkNumbering(recovered, [sec([row({ id: 'SB-001', asked: 'Other', asked_on: '2026-12-19' })], 'SB-002')], { known }).map((p) => p.message).join('\n'), /now holds a different ask/);
-  assert.deepEqual(checkNumbering(recovered, [sec([row({ id: 'SB-001' })], 'SB-002')], { known }), [], 'unchanged: fine');
   assert.deepEqual(moved({ title: 'Renamed', state: 'mocked' }), [], 'other fields change freely');
 });
 
@@ -736,150 +733,70 @@ test('validate --base: a board taken away after a commit named a number, a histo
     const plain = join(work.dir, 'plain');
     put(plain, 'status/test.md', section([row({ id: 'SB-001' })], 'next_id: "SB-002"\n'));
     assert.match(run(plain, base.dir).stdout, /went down from SB-051 to SB-002/);
-    // 3. A base file that does not parse, with a next_id the line read cannot take, and nothing in history: refused.
+    // 3. A base file that does not parse stops the comparison: its rows cannot be trusted (manual exception).
     const blind = join(work.dir, 'blind');
     put(blind, 'status/test.md', '---\nid: "test"\nnext_id: [SB-140\n---\n');
-    const commitBlind = gitBase(blind);
-    commitBlind('broken from the start');
+    gitBase(blind)('broken from the start');
     const unknown = run(plain, blind);
     assert.equal(unknown.status, 1);
-    assert.match(unknown.stdout, /base:status\/test\.md → next_id: does not parse, and no next_id could be read from it/);
-    // 4. A base file that does not parse: its rows keep the ask the history last saw them with.
-    const hist = join(work.dir, 'hist');
-    put(hist, 'status/test.md', section([row({ id: 'SB-001' })], 'next_id: "SB-002"\n'));
-    const commitHist = gitBase(hist);
-    commitHist('sound');
-    put(hist, 'status/test.md', section([row({ id: 'SB-001' })], 'next_id: "SB-002"\nbad: [unclosed\n'));
-    commitHist('broken');
-    put(work.dir, 'status/test.md', section([row({ id: 'SB-001', asked: 'Other work', asked_on: '2026-12-19' })], 'next_id: "SB-002"\n'));
-    const swapped = run(work.dir, hist);
-    assert.equal(swapped.status, 1);
-    assert.match(swapped.stdout, /SB-001 now holds a different ask/);
-    put(work.dir, 'status/test.md', section([row({ id: 'SB-001' })], 'next_id: "SB-002"\n'));
-    const same = run(work.dir, hist);
-    assert.equal(same.status, 0, `the same row, unchanged: the repair passes\n${same.stdout}`);
-    put(work.dir, 'status/test.md', section([row({ id: 'SB-001', asked: 'A, fixed' })], 'next_id: "SB-002"\n'));
-    assert.match(run(work.dir, hist).stdout, /SB-001: asked changed\. If this corrects the same ask/);
+    assert.match(unknown.stdout, /base:status\/test\.md.*does not parse.*repair main under the manual exception/);
   } finally { work.done(); base.done(); }
 });
 
-test('validate --base: a broken merge keeps the identity its own branch gave a row; a section that lost its closing --- keeps its rows', () => {
+test('validate --base stops on a base board file damaged by the base\'s own rules; one that breaks only a rule this change adds is read as it is', () => {
   const work = tempRoot();
   const cli = fileURLToPath(new URL('../tools/validate.mjs', import.meta.url));
   const run = (root, b) => spawnSync('node', [cli, '--root', root, '--base', b], { encoding: 'utf8', env: { ...process.env, GITHUB_ACTIONS: '' } });
-  let clock = Date.parse('2026-12-01T00:00:00Z');
-  const gitAt = (dir, when, ...a) => {
-    const date = new Date(when).toISOString();
-    const r = spawnSync('git', ['-C', dir, '-c', 'user.name=t', '-c', 'user.email=t@example.invalid', '-c', 'commit.gpgsign=false', ...a], { encoding: 'utf8', env: { ...process.env, GIT_AUTHOR_DATE: date, GIT_COMMITTER_DATE: date } });
-    assert.equal(r.status, 0, r.stderr); return r;
-  };
-  // A row with an optional correction note (after asked_on, so it never touches the lines another branch edits).
-  const board = (r, note) => {
-    const text = section([row(r)], 'next_id: "SB-002"\n');
-    return note ? text.replace(`    asked_on: "${r.asked_on ?? '2026-12-01'}"\n`, (l) => `${l}    correction: "${note}"\n`) : text;
-  };
+  const sound = section([row()], 'next_id: "SB-002"\n');
+  const noted = section([row()], 'next_id: "SB-002"\n').replace('    owner: "none"', '    owner: "none"\n    correction: "   "');
+  // The base's own schema: today's, but without the rule that a correction note needs words.
+  const own = readFileSync(fileURLToPath(new URL('../schema/status.schema.json', import.meta.url)), 'utf8').replace('"pattern": "\\\\S", ', '');
+  assert.ok(!own.includes('"pattern": "\\\\S"'), 'the base schema drops the rule');
+  const common = readFileSync(fileURLToPath(new URL('../schema/common.schema.json', import.meta.url)), 'utf8');
   try {
-    // 1. The base branch corrects SB-001 twice (asked, then asked_on, each with its note). A side branch from before the
-    // corrections, with LATER dates, drafts SB-001 as other work in another file, drops it, and changes only the owner.
-    // The merge keeps the corrected row, but leaves a broken field. Repairing only that field passes.
-    const mg = join(work.dir, 'mg');
-    put(mg, 'status/test.md', board({}));
-    gitAt(mg, clock, 'init', '-q', '-b', 'main'); gitAt(mg, clock, 'add', '-A'); gitAt(mg, clock, 'commit', '-q', '-m', 'sound');
-    gitAt(mg, clock, 'branch', 'side');
-    put(mg, 'status/test.md', board({ asked: 'A, fixed' }, 'typo in the ask'));
-    gitAt(mg, clock += 60000, 'commit', '-qam', 'correct asked');
-    put(mg, 'status/test.md', board({ asked: 'A, fixed', asked_on: '2026-12-02' }, 'asked a day later'));
-    gitAt(mg, clock += 60000, 'commit', '-qam', 'correct asked_on');
-    gitAt(mg, clock, 'checkout', '-q', 'side');
-    put(mg, 'status/draft.md', section([row({ asked: 'Other work', asked_on: '2026-12-20' })], ''));
-    gitAt(mg, clock += 3600000, 'add', '-A'); gitAt(mg, clock, 'commit', '-q', '-m', 'draft reuses SB-001');
-    rmSync(join(mg, 'status', 'draft.md'));
-    gitAt(mg, clock += 60000, 'add', '-A'); gitAt(mg, clock, 'commit', '-q', '-m', 'draft dropped');
-    put(mg, 'status/test.md', board({ owner: 'Sam' }));
-    gitAt(mg, clock += 60000, 'commit', '-qam', 'owner');
-    gitAt(mg, clock, 'checkout', '-q', 'main');
-    gitAt(mg, clock += 60000, 'merge', '-q', '--no-ff', '--no-commit', 'side');
-    const merged = readFileSync(join(mg, 'status', 'test.md'), 'utf8');
-    assert.match(merged, /asked: "A, fixed"[\s\S]*owner: "Sam"/, 'the merge keeps both sides');
-    put(mg, 'status/test.md', merged.replace('next_id: "SB-002"\n', 'next_id: "SB-002"\nbad: [unclosed\n'));
-    gitAt(mg, clock, 'add', '-A'); gitAt(mg, clock, 'commit', '-q', '-m', 'merge side');
-    const repair = work.dir; // a head with the demo records
-    put(repair, 'status/test.md', merged);
-    const fixed = run(repair, mg);
-    assert.equal(fixed.status, 0, `only the broken field changed: the repair passes\n${fixed.stdout}`);
-    put(repair, 'status/test.md', board({ asked: 'Other work', asked_on: '2026-12-20', owner: 'Sam' }, 'asked a day later'));
-    assert.match(run(repair, mg).stdout, /SB-001 now holds a different ask/, 'the draft in the side branch never decides what SB-001 holds');
-    // 2. A section that lost its closing ---: no row can be read from it, but its rows are not retired. Restoring them
-    // unchanged passes; changing what one holds, or adding a row below the watermark, is still refused.
-    const cut = join(work.dir, 'cut');
-    const two = section([row({ id: 'SB-001' }), row({ id: 'SB-002', title: 'U' })], 'next_id: "SB-003"\n');
-    put(cut, 'status/test.md', two);
-    const commitCut = gitBase(cut);
-    commitCut('sound');
-    put(cut, 'status/test.md', two.replace(/---\n$/, ''));
-    commitCut('closing --- lost');
-    const back = work.dir;
-    put(back, 'status/test.md', two);
-    const restored = run(back, cut);
-    assert.equal(restored.status, 0, `the same rows, restored: the repair passes\n${restored.stdout}`);
-    put(back, 'status/test.md', section([row({ id: 'SB-001' }), row({ id: 'SB-002', title: 'U', asked: 'Other work', asked_on: '2026-12-20' })], 'next_id: "SB-003"\n'));
-    assert.match(run(back, cut).stdout, /SB-002 now holds a different ask/);
-    put(back, 'status/test.md', section([row({ id: 'SB-001' }), row({ id: 'SB-002', title: 'U' }), row({ id: 'SB-000', title: 'V' })], 'next_id: "SB-003"\n'));
-    assert.match(run(back, cut).stdout, /SB-000 is new in this change but below the base's next_id \(SB-003\)/);
+    put(work.dir, 'status/test.md', sound);
+    const cases = [
+      ['closing --- lost', sound.replace(/---\n$/, ''), /does not parse/],
+      ['a value that does not parse', sound.replace('title: "T"', 'title: [unclosed'), /does not parse/],
+      ['a state the base itself refuses', sound.replace('state: "asked"', 'state: "shipped"'), /must be one of/],
+    ];
+    for (const [name, text, why] of cases) {
+      const dir = join(work.dir, name.replace(/\W+/g, '-'));
+      put(dir, 'status/test.md', text);
+      put(dir, 'schema/status.schema.json', own);
+      put(dir, 'schema/common.schema.json', common);
+      gitBase(dir)(name);
+      const out = run(work.dir, dir);
+      assert.equal(out.status, 1, name);
+      assert.ok(why.test(out.stdout), `${name}\n${out.stdout}`);
+      assert.match(out.stdout, /by the base's own rules, so its rows cannot be trusted.*manual exception/, name);
+    }
+    // A blank correction note breaks a rule this change adds, not one the base has: read as it is, warned, passes.
+    const older = join(work.dir, 'older');
+    put(older, 'status/test.md', noted);
+    put(older, 'schema/status.schema.json', own);
+    put(older, 'schema/common.schema.json', common);
+    gitBase(older)('older rules');
+    const ok = run(work.dir, older);
+    assert.equal(ok.status, 0, ok.stdout);
+    assert.match(ok.stdout, /warning base:status\/test\.md.*a rule this change adds/);
+    // The same file on a base whose own schema has the rule is damaged.
+    const same = join(work.dir, 'same');
+    put(same, 'status/test.md', noted);
+    gitBase(same)('own rules broken');
+    assert.match(run(work.dir, same).stdout, /base:status\/test\.md.*manual exception/);
   } finally { work.done(); }
 });
 
-test('validate --base: a deleted section stays retired, a moved row keeps its newest ask, a draft without its closing --- still issues its number', () => {
+test('validate --base: a draft without its closing --- still issues its number; rows alone never prove the watermark', () => {
   const work = tempRoot();
   const cli = fileURLToPath(new URL('../tools/validate.mjs', import.meta.url));
   const run = (root, b) => spawnSync('node', [cli, '--root', root, '--base', b], { encoding: 'utf8', env: { ...process.env, GITHUB_ACTIONS: '' } });
   const git = (dir, ...a) => { const r = spawnSync('git', ['-C', dir, '-c', 'user.name=t', '-c', 'user.email=t@example.invalid', '-c', 'commit.gpgsign=false', ...a], { encoding: 'utf8' }); assert.equal(r.status, 0, r.stderr); return r; };
-  const head = (front) => `---\nid: "${front}"\ntitle: "T"\norder: 2\nread_at: "2026-12-18T12:00Z"\n`;
   const keep = section([], 'next_id: "SB-002"\n').replace('id: "test"', 'id: "keep"').replace('items:\n\n', 'items: []\n');
   const one = (r = {}) => section([row(r)], '');
   try {
-    // 1. A section the base branch deleted, then brought back broken: its old row is not continuing.
-    const del = join(work.dir, 'del');
-    put(del, 'status/keep.md', keep);
-    put(del, 'status/test.md', one());
-    const commitDel = gitBase(del);
-    commitDel('sound');
-    rmSync(join(del, 'status', 'test.md'));
-    commitDel('section deleted');
-    put(del, 'status/test.md', one().replace(/---\n$/, ''));
-    commitDel('broken section back at that path, naming the old row');
-    rmSync(join(work.dir, 'status'), { recursive: true, force: true });
-    put(work.dir, 'status/keep.md', keep);
-    put(work.dir, 'status/test.md', one());
-    const back = run(work.dir, del);
-    assert.equal(back.status, 1, back.stdout);
-    assert.match(back.stdout, /SB-001 is new in this change but below the base's next_id \(SB-002\)/);
-    put(work.dir, 'status/test.md', `${head('test')}items: []\n---\n`);
-    const repaired = run(work.dir, del);
-    assert.equal(repaired.status, 0, `the repair that keeps the section empty passes\n${repaired.stdout}`);
-    // 2. A row moves to another section while its old section breaks (its rows cannot be read); then it is corrected
-    // twice. Repairing the broken section to empty, with the moved row unchanged, passes.
-    const mv = join(work.dir, 'mv');
-    put(mv, 'status/keep.md', keep);
-    put(mv, 'status/a.md', one().replace('id: "test"', 'id: "a"'));
-    const commitMv = gitBase(mv);
-    commitMv('sound');
-    put(mv, 'status/a.md', `${head('a')}items: [{id: "SB-001", title: "T"\n`);
-    put(mv, 'status/b.md', one().replace('id: "test"', 'id: "b"'));
-    commitMv('moved, a breaks');
-    const corrected = (r, note) => section([row(r)], '').replace('id: "test"', 'id: "b"').replace(`    asked_on: "${r.asked_on ?? '2026-12-01'}"\n`, (l) => `${l}    correction: "${note}"\n`);
-    put(mv, 'status/b.md', corrected({ asked: 'A, fixed' }, 'typo'));
-    commitMv('asked corrected');
-    const latest = corrected({ asked: 'A, fixed', asked_on: '2026-12-02' }, 'a day later');
-    put(mv, 'status/b.md', latest);
-    commitMv('asked_on corrected');
-    rmSync(join(work.dir, 'status'), { recursive: true, force: true });
-    put(work.dir, 'status/keep.md', keep);
-    put(work.dir, 'status/a.md', `${head('a')}items: []\n---\n`);
-    put(work.dir, 'status/b.md', latest);
-    const moved = run(work.dir, mv);
-    assert.equal(moved.status, 0, `the moved row keeps its newest ask: the repair passes\n${moved.stdout}`);
-    // 3. A draft commit that lost its closing --- names SB-005; a later commit drops it. The merge keeps the draft.
+    // A draft commit that lost its closing --- names SB-005; a later commit drops it. The merge keeps the draft.
     const base = join(work.dir, 'base');
     put(base, 'status/keep.md', keep);
     put(base, 'status/test.md', one());
@@ -891,58 +808,21 @@ test('validate --base: a deleted section stays retired, a moved row keeps its ne
     put(clone, 'status/test.md', one());
     git(clone, 'add', '-A'); git(clone, 'commit', '-q', '-m', 'draft dropped');
     assert.match(run(clone, base).stdout, /a commit in this change has a board version that reaches SB-006/);
-    // 4. A row a readable file of the base branch dropped stays retired, even if a broken file's last readable version
-    // (or its damaged text) still names it.
-    const drop = join(work.dir, 'drop');
-    put(drop, 'status/keep.md', keep);
-    put(drop, 'status/a.md', one().replace('id: "test"', 'id: "a"'));
-    const commitDrop = gitBase(drop);
-    commitDrop('sound');
-    put(drop, 'status/a.md', one().replace('id: "test"', 'id: "a"').replace(/---\n$/, ''));
-    put(drop, 'status/b.md', one().replace('id: "test"', 'id: "b"'));
-    commitDrop('a breaks, the row now in b');
-    put(drop, 'status/b.md', section([], '').replace('id: "test"', 'id: "b"').replace('items:\n\n', 'items: []\n'));
-    commitDrop('b drops the row: retired');
-    rmSync(join(work.dir, 'status'), { recursive: true, force: true });
-    put(work.dir, 'status/keep.md', keep);
-    put(work.dir, 'status/a.md', one().replace('id: "test"', 'id: "a"'));
-    put(work.dir, 'status/b.md', section([], '').replace('id: "test"', 'id: "b"').replace('items:\n\n', 'items: []\n'));
-    const revived = run(work.dir, drop);
-    assert.equal(revived.status, 1, revived.stdout);
-    assert.match(revived.stdout, /SB-001 is new in this change but below the base's next_id \(SB-002\)/);
-    // 5. A broken base whose history has rows but never a readable next_id: rows alone never prove the watermark.
+    // A readable base with rows, and no next_id now or in any version of its history: the check stops.
     const rowsOnly = join(work.dir, 'rowsonly');
     put(rowsOnly, 'status/test.md', one());
-    const commitRows = gitBase(rowsOnly);
-    commitRows('rows, no watermark');
-    put(rowsOnly, 'status/test.md', one().replace(/---\n$/, ''));
-    commitRows('broken');
-    rmSync(join(work.dir, 'status'), { recursive: true, force: true });
+    gitBase(rowsOnly)('rows, no watermark');
     put(work.dir, 'status/test.md', section([row()], 'next_id: "SB-002"\n'));
     const guessed = run(work.dir, rowsOnly);
     assert.equal(guessed.status, 1, guessed.stdout);
     assert.match(guessed.stdout, /rows alone never prove the watermark/);
-    // 6. A row moved from a.md to b.md in one readable commit is held, not dropped; b.md breaks later (a.md changes in
-    // the same commit). Restoring b.md unchanged passes.
-    const move = join(work.dir, 'move');
-    const empty = (id) => section([], '').replace('id: "test"', `id: "${id}"`).replace('items:\n\n', 'items: []\n');
-    put(move, 'status/keep.md', keep);
-    put(move, 'status/a.md', one().replace('id: "test"', 'id: "a"'));
-    put(move, 'status/b.md', empty('b'));
-    const commitMove = gitBase(move);
-    commitMove('sound');
-    put(move, 'status/a.md', empty('a'));
-    put(move, 'status/b.md', one().replace('id: "test"', 'id: "b"'));
-    commitMove('row moved to b');
-    put(move, 'status/a.md', empty('a').replace('title: "Test"', 'title: "Test 2"'));
-    put(move, 'status/b.md', one().replace('id: "test"', 'id: "b"').replace(/---\n$/, ''));
-    commitMove('b breaks, a retitled');
-    rmSync(join(work.dir, 'status'), { recursive: true, force: true });
-    put(work.dir, 'status/keep.md', keep);
-    put(work.dir, 'status/a.md', empty('a').replace('title: "Test"', 'title: "Test 2"'));
-    put(work.dir, 'status/b.md', one().replace('id: "test"', 'id: "b"'));
-    const kept = run(work.dir, move);
-    assert.equal(kept.status, 0, `a moved row is held: the repair passes\n${kept.stdout}`);
+    // Once any version held a next_id, the history bound stands in for a watermark taken away.
+    put(rowsOnly, 'status/test.md', section([row()], 'next_id: "SB-002"\n'));
+    const commitRows = gitBase(rowsOnly);
+    commitRows('watermark added');
+    put(rowsOnly, 'status/test.md', one());
+    commitRows('watermark taken away');
+    assert.equal(run(work.dir, rowsOnly).status, 0);
   } finally { work.done(); }
 });
 
@@ -989,26 +869,21 @@ test('validate --base refuses a missing base and a base whose board fails its ch
     rmSync(join(base.dir, 'status'), { recursive: true, force: true });
     outer('board removed');
     assert.match(run(base.dir).stdout, /went down from SB-006 to SB-003/, 'the removed board still sets the limit');
-    // A base file that fails its checks is still counted (read as the history read reads it), and shown as a warning,
-    // so the repair of a broken main goes through; only a file that cannot be read stops the comparison.
-    put(base.dir, 'status/test.md', section([row({ id: 'SB-001', state: 'shipped' })], 'next_id: "SB-003"\n'));
-    outer('schema-broken file');
-    const broken = run(base.dir);
-    assert.equal(broken.status, 1, 'next_id SB-003 is still below the SB-006 history holds');
-    assert.match(broken.stdout, /warning base:status\/test\.md.*in the base: its rows and next_id are read from the file/);
-    assert.match(broken.stdout, /went down from SB-006 to SB-003/);
-    put(head.dir, 'status/test.md', section([row({ id: 'SB-001' })], 'next_id: "SB-006"\n'));
-    assert.equal(run(base.dir).status, 0, 'a repair at the bound passes');
-    put(base.dir, 'status/test.md', section([row({ id: 'SB-001' })], 'next_id: "SB-14"\n'));
-    outer('next_id not of the SB-NNN form');
-    const badNext = run(base.dir);
-    assert.equal(badNext.status, 0, badNext.stdout);
-    assert.match(badNext.stdout, /warning base:status\/test\.md/);
-    put(base.dir, 'status/test.md', '---\nid: "test"\nnext_id: "SB-007"\nitems:\n  - id: "SB-001"\n    title: [unclosed\n---\n');
-    outer('unparseable file');
-    assert.match(run(base.dir).stdout, /went down from SB-007 to SB-006/, "an unparseable base file's next_id is read line by line");
-    put(head.dir, 'status/test.md', section([row({ id: 'SB-001' })], 'next_id: "SB-007"\n'));
-    assert.equal(run(base.dir).status, 0, 'its row SB-001 is recovered, so keeping it is not a new row');
+    // A base file that fails its own checks (this base has no schema of its own, so today's is used) stops the
+    // comparison: its rows cannot be trusted, and main is repaired under the manual exception.
+    for (const [name, text] of [
+      ['schema-broken file', section([row({ id: 'SB-001', state: 'shipped' })], 'next_id: "SB-003"\n')],
+      ['next_id not of the SB-NNN form', section([row({ id: 'SB-001' })], 'next_id: "SB-14"\n')],
+      ['unparseable file', '---\nid: "test"\nnext_id: "SB-007"\nitems:\n  - id: "SB-001"\n    title: [unclosed\n---\n'],
+    ]) {
+      put(base.dir, 'status/test.md', text);
+      outer(name);
+      const out = run(base.dir);
+      assert.equal(out.status, 1, name);
+      assert.match(out.stdout, /base:status\/test\.md.*so its rows cannot be trusted and row numbers cannot be compared: repair main under the manual exception/, name);
+    }
+    put(base.dir, 'status/test.md', section([row({ id: 'SB-001' })], 'next_id: "SB-006"\n'));
+    outer('repaired');
     symlinkSync(join(base.dir, 'nowhere.md'), join(base.dir, 'status', 'gone.md'));
     const gone = run(base.dir);
     assert.equal(gone.status, 1);
@@ -1190,6 +1065,9 @@ test('a version whose front matter does not parse: only real next_id and items[]
   assert.equal(issuedInFiles(['---\nnext_id: "SB-004"\nitems:\n  - id: "\\u0053B-007"\n    title: "T"\n']), 8, 'a quoted value is decoded as the loader decodes it');
   assert.equal(issuedInFiles(['---\n"next\\u005fid": "SB-004"\nitems:\n  - "\\u0069d": SB-009\n']), 10, 'and so is a quoted key');
   assert.equal(issuedInFiles([file('next_id: "SB-999999"\nitems:\n  - id: "SB-1000000"')]), 999999, 'six digits at most, so every number compares exactly');
+  assert.equal(issuedInFiles([file('next_id: "SB-1000000"')]), 1000000, 'a full board: next_id SB-1000000 counts on its own');
+  assert.equal(issuedInFiles([file('next_id: "SB-1000000"\nbad: [unclosed')]), 1000000, 'also in a version that does not parse');
+  assert.equal(issuedInFiles(['---\nnext_id: "SB-004"\nitems: [{"\\u0069d":SB-005}]\n']), 6, 'a compact quoted key in a flow map, read by the loader');
   assert.equal(issuedInFiles(['no front matter\n---\nnext_id: "SB-050"\n']), 0, 'only an opening --- on the first line starts a front matter');
   assert.equal(broken('next_id: "SB-010"\nitems:\n  - {- id: SB-999}\nbad: [unclosed'), 10, 'nor in a flow-style entry');
   assert.equal(issuedInFiles([indented.replace('  next_id: "SB-140"', '  next_id: "SB-140"\n  other:\n    next_id: "SB-995"')]), 140, 'a next_id under another root key is still not counted');

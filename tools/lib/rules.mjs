@@ -10,6 +10,8 @@ import { parseFrontMatter, parseYaml } from './yaml.mjs';
 // A row number: SB- and three digits, more only past SB-999 (never a leading zero there), at most six so every number
 // compares exactly. Shared by the bound, the line read and the schema (schema/status.schema.json).
 const SB_ID = /^SB-(?:\d{3}|[1-9]\d{3,5})$/;
+// A next_id: a row number, or SB-1000000 once SB-999999 is taken (the board is full: no row can take it).
+const SB_NEXT = /^SB-(?:\d{3}|[1-9]\d{3,5}|1000000)$/;
 
 const err = (file, path, message) => ({ level: 'error', file, path, message });
 const warn = (file, path, message) => ({ level: 'warning', file, path, message });
@@ -228,7 +230,7 @@ export function checkBoard(board, byId) {
  * and a row that is new in the change must take a number at or above the base's next_id. A base with no board yet
  * (before the board first merges) sets no limit. Returns problems, as checkBoard does.
  */
-export function checkNumbering(baseBoard, headBoard, { issued = 0, admitted = 0, known = new Map() } = {}) {
+export function checkNumbering(baseBoard, headBoard, { issued = 0, admitted = 0 } = {}) {
   const out = [];
   const rows = (board) => board.filter((s) => s.ok).flatMap((s) => (s.data.items ?? []).map((it) => ({ file: s.file, id: it.id, n: Number(String(it.id).slice(3)) })));
   const nextOf = (board) => { const h = board.find((s) => s.ok && s.data.next_id); return h ? { file: h.file, n: Number(h.data.next_id.slice(3)) } : null; };
@@ -259,15 +261,13 @@ export function checkNumbering(baseBoard, headBoard, { issued = 0, admitted = 0,
   // A number stays with the ask it was issued for: the ask (asked) and the day it was asked (asked_on) are its identity.
   // A row that keeps its number while both change now holds different work, which no duplicate check can see, so it is
   // refused. Changing one of them is allowed only as an explicit, recorded correction: the same change sets or
-  // rewrites the row's `correction` note saying why. A base row recovered by id alone (its file does not parse) is
-  // compared with the newest version of that row the base's history holds (`known`).
+  // rewrites the row's `correction` note saying why.
   const was = new Map(baseBoard.filter((s) => s.ok).flatMap((s) => (s.data.items ?? []).map((it) => [it.id, it])));
   for (const s of headBoard.filter((x) => x.ok)) {
     for (const [i, it] of (s.data.items ?? []).entries()) {
       const seen = was.get(it.id);
       if (!seen) continue;
-      const old = seen.asked !== undefined && seen.asked_on !== undefined ? seen : known.get(it.id);
-      if (!old) continue; // never read with its fields anywhere: nothing to compare
+      const old = seen;
       // A note counts only with words in it, and only if its words changed (spaces alone are no reason).
       const note = (x) => (typeof x === 'string' ? x.trim().replace(/\s+/g, ' ') : '');
       const askChanged = old.asked !== it.asked;
@@ -320,7 +320,7 @@ export function boardNamedIn(text) {
   try { data = parseFrontMatter(t).data; } catch { data = null; }
   if (data && typeof data === 'object') {
     out.parsed = true;
-    if (typeof data.next_id === 'string' && SB.test(data.next_id)) out.nexts.push(data.next_id);
+    if (typeof data.next_id === 'string' && SB_NEXT.test(data.next_id)) out.nexts.push(data.next_id);
     for (const it of Array.isArray(data.items) ? data.items : []) if (it && typeof it === 'object' && typeof it.id === 'string' && SB.test(it.id)) out.items.push(it);
     return out;
   }
@@ -365,13 +365,13 @@ function scanBrokenFrontMatter(body, take) {
   const TEXT_BLOCK = /^[|>][-+0-9]*\s*(?:#.*)?$/;
   // A value as the loader reads it: a quoted scalar is decoded by the loader itself (escapes such as \u0053 included),
   // a plain one ends at a ` #` comment. Returns [, id] for a row number, like a regex match, or null.
-  const SB_VALUE = { exec(v) {
+  const SB_VALUE = { exec(v, form = SB_ID) {
     const raw = String(v).trim();
     let val;
     if (raw[0] === '"' || raw[0] === "'") {
       try { const d = parseYaml(`k: ${raw}`); val = d && typeof d.k === 'string' ? d.k : null; } catch { val = null; }
     } else val = raw.replace(/\s+#.*$/, '');
-    return val !== null && SB_ID.test(val) ? [raw, val] : null;
+    return val !== null && form.test(val) ? [raw, val] : null;
   } };
   // A value that opens a quote and does not close it on the same line runs on; returns that quote, or null.
   const opensQuote = (v) => {
@@ -402,6 +402,14 @@ function scanBrokenFrontMatter(body, take) {
   };
   // Row ids in a flow-style entry (`{id: "SB-050", ...}`) or a one-line flow list of them: only the map's own id key.
   const flowIds = (v) => {
+    // A flow value the loader reads on its own (a compact quoted key such as {"id":SB-005} included) is taken as it
+    // reads it; only a flow value it refuses is split by hand.
+    let read;
+    try { read = parseYaml(`k: ${v}`)?.k; } catch { read = undefined; }
+    if (read !== undefined) {
+      const maps = Array.isArray(read) ? read : [read];
+      return maps.filter((x) => x && typeof x === 'object' && !Array.isArray(x) && typeof x.id === 'string' && SB_ID.test(x.id)).map((x) => x.id);
+    }
     if (v.startsWith('{')) {
       for (const part of flowParts(v) ?? []) {
         const k = KEY.exec(part);
@@ -458,7 +466,7 @@ function scanBrokenFrontMatter(body, take) {
     else { quote = opensQuote(value); quoteAt = col; }
     if (indent === root && !m[1]) {
       top = m[2]; dash = null; field = null;
-      if (m[2] === 'next_id') { const v = SB_VALUE.exec(value); if (v) take(v[1], 0); }
+      if (m[2] === 'next_id') { const v = SB_VALUE.exec(value, SB_NEXT); if (v) take(v[1], 0); }
       if (m[2] === 'items') for (const id of flowIds(value)) take(id, 1); // `items: [{id: "SB-050"}, ...]`
       continue;
     }
