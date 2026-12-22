@@ -125,18 +125,21 @@ export function controlValues(journey, chosen = {}) {
 export function pickFrames(step, choice) {
   const frames = step?.frames ?? [];
   const fits = (f, strict) => DIMENSIONS.every((d) => !choice[d] || (strict ? f[d] === choice[d] : !f[d] || f[d] === choice[d]));
+  const name = (lang) => (Object.hasOwn(LANGUAGE_NAMES, lang) ? LANGUAGE_NAMES[lang] : lang);
+  // A frame with no language marked stays usable, but it is never passed off as a picture in the chosen language.
+  const unmarked = (shown) => (choice.lang && shown.some((f) => !f.lang) ? `A picture shown here has no language marked, so it may not be in ${name(choice.lang)}.` : null);
+  const say = (...notes) => notes.filter(Boolean).join(' ') || null;
   const exact = frames.filter((f) => fits(f, false));
-  if (exact.length) return { frames: exact, note: null };
+  if (exact.length) return { frames: exact, note: unmarked(exact) };
   if (!frames.length) return { frames: [], note: null };
   // A missing translation is named, with the language shown in its place. The choice itself is left as it is for the next step.
-  const name = (lang) => (Object.hasOwn(LANGUAGE_NAMES, lang) ? LANGUAGE_NAMES[lang] : lang);
   const inLang = frames.filter((f) => !choice.lang || !f.lang || f.lang === choice.lang);
   if (!inLang.length) {
     const shown = frames.some((f) => f.lang === 'en') ? 'en' : frames[0].lang;
     return { frames: pickFrames(step, { ...choice, lang: shown }).frames, note: `No ${name(choice.lang)} picture for this step. Showing ${name(shown)}.` };
   }
-  const which = choice.lang ? `${name(choice.lang)} ` : '';
-  return { frames: inLang, note: `There is no picture for this combination, so every ${which}picture for this step is shown.` };
+  const which = choice.lang && inLang.every((f) => f.lang === choice.lang) ? `${name(choice.lang)} ` : '';
+  return { frames: inLang, note: say(`There is no picture for this combination, so every ${which}picture for this step is shown.`, unmarked(inLang)) };
 }
 
 /** The journeys that make up one journey across maturities: itself plus its counterparts, keyed by maturity. */

@@ -56,6 +56,17 @@ test('pictures: a missing width keeps the chosen language and never mixes in ano
   assert.equal(r.note, 'There is no picture for this combination, so every Arabic picture for this step is shown.');
 });
 
+test('pictures: a frame with no language marked is shown, but never passed off as the chosen language', () => {
+  const step = { frames: [{ image: 'u', device: 'phone' }, { image: 'e', device: 'desktop', lang: 'en' }] };
+  const same = pickFrames(step, { device: 'phone', lang: 'ar' });
+  assert.deepEqual(same.frames.map((f) => f.image), ['u']);
+  assert.equal(same.note, 'A picture shown here has no language marked, so it may not be in Arabic.');
+  const other = pickFrames(step, { device: 'wide', lang: 'ar' });
+  assert.deepEqual(other.frames.map((f) => f.image), ['u']);
+  assert.equal(other.note, 'There is no picture for this combination, so every picture for this step is shown. A picture shown here has no language marked, so it may not be in Arabic.');
+  assert.equal(pickFrames(step, { device: 'phone' }).note, null);
+});
+
 test('pictures: a chosen language stays offered on a journey that has none in it', () => {
   const journey = { steps: [{ frames: [{ image: 'a', lang: 'en' }] }] };
   assert.deepEqual(controlValues(journey).lang, ['en']);
