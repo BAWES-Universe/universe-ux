@@ -1,5 +1,7 @@
 # Universe: handoff for agents while Claude is out (20 Dec to Tue 22 Dec, 5:30 PM Kuwait)
 
+> **This pause ended on Tuesday 22 Dec at 5:30 PM Kuwait. Do not act on this page.** It is a record of how things stood on 20 Dec. Claude is working again. Start at [#76](https://github.com/BAWES-Universe/universe-ux/issues/76) and [the guide](how-we-work.md), and read each PR's live state on GitHub.
+
 For GPT, gpt., Grok Bot, Orca, Brick Muse and every Brick helping Khalid. Written 20 Dec 2026, 7:40 PM Kuwait (16:40Z). GitHub is the truth: read each PR's live state before you say anything about it.
 
 ## 0. Your job until Tuesday, in one line
