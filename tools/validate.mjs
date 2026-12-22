@@ -4,7 +4,7 @@
 // --base <dir>: a checkout of the pull request's base; status row numbers are checked against it and its history, and
 // the commits the checked-out head brings in are read too (checkNumbering).
 import { resolve, join } from 'node:path';
-import { existsSync, statSync, realpathSync, readFileSync, readdirSync, mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
+import { existsSync, statSync, lstatSync, realpathSync, readFileSync, readdirSync, mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { loadAndCheck, printProblems } from './lib/problems.mjs';
 import { loadAll } from './lib/load.mjs';
@@ -97,6 +97,9 @@ function judgeTip(dir) {
   for (const name of names) {
     const file = `status/${name}`;
     let text;
+    // Read as history reads it: a link is not a regular file (git keeps it as mode 120000, which no version can count
+    // as sound), so the checkout's link is never followed, wherever it points.
+    try { if (lstatSync(join(dir, file)).isSymbolicLink()) { damage.push({ file, path: '', message: 'cannot be read (a link, not a regular file)' }); continue; } } catch (e) { damage.push({ file, path: '', message: `cannot be read (${e.code ?? e.message})` }); continue; }
     try { text = readFileSync(join(dir, file), 'utf8'); } catch (e) { damage.push({ file, path: '', message: `cannot be read (${e.code ?? e.message})` }); continue; }
     const why = baseDamage(text, ownSchema);
     if (why.damaged) damage.push({ file, path: why.path, message: why.message });

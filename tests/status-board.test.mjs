@@ -877,6 +877,22 @@ test('a base board file damaged by the base\'s own rules: compared against the n
     put(work.dir, 'status/test.md', section([row()], 'next_id: "SB-1000000"\n'));
     const judged = run(work.dir, full);
     assert.match(judged.stdout, /warning base:status\/test\.md.*by the base's own rules, so nothing is taken from its board/, judged.stdout);
+    // A board file that is a link to a sound board elsewhere in the checkout is read as history reads it: not a regular
+    // file, so not followed. Its rows never become the numbers' identity; the newest version without it is used.
+    const linked = join(work.dir, 'linked');
+    put(linked, 'status/test.md', sound);
+    withOwn(linked);
+    const commitLinked = gitBase(linked);
+    commitLinked('sound');
+    put(linked, 'elsewhere/board.md', section([row({ id: 'SB-002', title: 'U' })], '').replace('id: "test"', 'id: "gone"'));
+    symlinkSync('../elsewhere/board.md', join(linked, 'status', 'gone.md'));
+    put(linked, 'status/test.md', section([row()], 'next_id: "SB-003"\n'));
+    commitLinked('a board file that links to a sound board');
+    put(work.dir, 'status/test.md', section([row(), row({ id: 'SB-002', title: 'U' })], 'next_id: "SB-003"\n'));
+    const byLink = run(work.dir, linked);
+    assert.match(byLink.stdout, /warning base:status\/gone\.md: cannot be read \(a link, not a regular file\)/, byLink.stdout);
+    assert.match(byLink.stdout, /newest sound version of the base \(1 commit\(s\) back/, byLink.stdout);
+    assert.match(byLink.stdout, /SB-002 is new in this change but below the base's next_id \(SB-003\)/, 'the linked board sets no identity');
     // A regular file with the executable bit (git mode 100755) is as readable as any: such a version is sound.
     const exec = join(work.dir, 'exec');
     put(exec, 'status/test.md', two);
@@ -1024,7 +1040,7 @@ test('validate --base refuses a missing base; a damaged base board is compared b
     symlinkSync(join(base.dir, 'nowhere.md'), join(base.dir, 'status', 'gone.md'));
     const gone = run(base.dir);
     assert.equal(gone.status, 0, gone.stdout);
-    assert.match(gone.stdout, /warning base:status\/gone\.md.*cannot be read \(ENOENT\) on the base.*0 commit\(s\) back/);
+    assert.match(gone.stdout, /warning base:status\/gone\.md.*cannot be read \(a link, not a regular file\) on the base.*0 commit\(s\) back/);
   } finally { head.done(); base.done(); }
 });
 
