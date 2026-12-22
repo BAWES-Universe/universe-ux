@@ -82,7 +82,7 @@ if (args.includes('--base')) {
       }
       problems.push(...checkNumbering(baseBoard, loaded.board ?? [], { issued: history.issued ?? 0, admitted: admitted?.issued ?? 0 }));
       // A merge keeps every version the change's commits hold, so a number must name one ask across all of them too.
-      if (admitted?.texts) problems.push(...checkHistoryIdentity(baseBoard, loaded.board ?? [], admitted.texts));
+      if (admitted?.texts) problems.push(...checkHistoryIdentity(baseBoard, loaded.board ?? [], admitted.texts, { issued: history.issued ?? 0 }));
     }
   }
 }
@@ -250,14 +250,17 @@ function readAdmitted(dir, baseDir) {
   const base = sha.stdout.trim();
   if (gitIn(dir)('cat-file', '-e', `${base}^{commit}`).status !== 0) return { error: "the base commit is not in this checkout's history" };
   // A commit kept by the merge whose status is a link or a file holds a board git cannot show (its rows sit wherever
-  // the link points), so the numbers it names cannot be read: the change is refused until no commit has one.
-  const top = gitIn(dir)('log', '-z', '--format=', '--raw', '--no-abbrev', '--no-renames', '--full-history', '-m', `${base}..HEAD`, '--', 'status');
-  if (top.status !== 0) return { error: 'git log failed' };
-  const fields = top.stdout.split('\0');
-  for (let i = 0; i < fields.length; i++) {
-    const m = /^\n*:\d+ (\d+) [0-9a-f]+ [0-9a-f]+ [A-Z]\d*$/.exec(fields[i]);
-    if (!m) continue;
-    if ((fields[++i] ?? '') === 'status' && !/^0+$/.test(m[1])) return { error: 'a commit in this change makes status a link or a file, not a folder; rewrite the branch so every commit keeps status/ a real folder' };
+  // the link points), so the numbers it names cannot be read: the change is refused until no commit has one. Every
+  // commit's own root is read (not only the commits that change status), so a link a commit only inherits counts too.
+  const list = gitIn(dir)('rev-list', `${base}..HEAD`);
+  if (list.status !== 0) return { error: 'git rev-list failed' };
+  const commits = list.stdout.split('\n').filter(Boolean);
+  if (commits.length) {
+    const check = spawnSync('git', ['-C', dir, 'cat-file', '--batch-check=%(objecttype)'], { input: commits.map((c) => `${c}:status`).join('\n') + '\n', encoding: 'utf8', maxBuffer: 1 << 30 });
+    if (check.status !== 0) return { error: 'git cat-file failed' };
+    const kinds = check.stdout.split('\n').slice(0, commits.length);
+    if (kinds.length !== commits.length) return { error: 'git cat-file answered short' };
+    if (kinds.some((k) => k !== 'tree' && !/ missing$/.test(k))) return { error: 'a commit in this change has status as a link or a file, not a folder; rewrite the branch so every commit keeps status/ a real folder' };
   }
   return readVersions(dir, [`${base}..HEAD`]);
 }

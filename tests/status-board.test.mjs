@@ -1348,7 +1348,7 @@ test('the board root is a real folder: a linked status/ is refused by the loader
       hc('folder again');
       const run = spawnSync('node', [VALIDATE, '--root', head, '--base', sound.dir], { encoding: 'utf8', env });
       assert.equal(run.status, 1, run.stdout);
-      assert.match(run.stdout, /commits this change brings in could not be read \(a commit in this change makes status a link or a file, not a folder/);
+      assert.match(run.stdout, /commits this change brings in could not be read \(a commit in this change has status as a link or a file, not a folder/);
       // Rewritten without the link commit: passes.
       git(head, 'reset', '-q', '--soft', 'HEAD~2');
       hc('one commit');
@@ -1372,11 +1372,23 @@ test('a number names one ask across every commit a change brings in', () => {
   // A base row that a draft gave other work, then put back: the merge would keep the draft.
   assert.match(checkHistoryIdentity(base, head, [v([row({ id: 'SB-001', asked: 'Other', asked_on: '2026-11-01' })])]).map((p) => p.message).join('\n'), /SB-001 holds two different asks/);
   // A number only drafts named (dropped before the merge) with two asks.
-  const dropped = checkHistoryIdentity(base, head, [v([row({ id: 'SB-005', asked: 'X', asked_on: '2026-12-01' })]), v([row({ id: 'SB-005', asked: 'Y', asked_on: '2026-12-03' })])]);
+  const dropped = checkHistoryIdentity(base, head, [v([row({ id: 'SB-015', asked: 'X', asked_on: '2026-12-01' })]), v([row({ id: 'SB-015', asked: 'Y', asked_on: '2026-12-03' })])]);
   assert.equal(dropped.length, 1);
   assert.equal(dropped[0].file, 'status/');
-  // A version that does not parse shows no ask.
-  assert.deepEqual(checkHistoryIdentity(base, head, ['---\nitems: [\n---\n']), []);
+  assert.match(dropped[0].message, /rewrite the branch so SB-015 names one ask in every commit/);
+  assert.doesNotMatch(dropped[0].message, /new number/, 'only a rewrite clears it');
+  // A placeholder is not an issued number.
+  assert.deepEqual(checkHistoryIdentity(base, head, [v([row({ id: 'TBD', asked: 'X', asked_on: '2026-12-01' })]), v([row({ id: 'TBD', asked: 'Y', asked_on: '2026-12-03' })])]), []);
+  // A draft that gives a number below the base's bound (not on the base board) to a row, then drops it.
+  const retired = checkHistoryIdentity(base, head, [v([row({ id: 'SB-001' }), row({ id: 'SB-004', asked: 'New work', asked_on: '2026-12-09' })])]);
+  assert.equal(retired.length, 1);
+  assert.match(retired[0].message, /SB-004 is given to a row in this change's commits but is below the base's bound \(SB-010\)/);
+  assert.match(checkHistoryIdentity([], [], [v([row({ id: 'SB-004' })])], { issued: 7 }).map((p) => p.message).join('\n'), /below the base's bound \(SB-007\)/, 'the bound from history counts');
+  assert.deepEqual(checkHistoryIdentity([], [], [v([row({ id: 'SB-004' })])], { issued: 0 }), [], 'above the bound: a new number');
+  // A version that does not parse cannot show its asks: refused, even when the tip is sound.
+  const broken = checkHistoryIdentity(base, head, ['---\nitems: [\n---\n']);
+  assert.equal(broken.length, 1);
+  assert.match(broken[0].message, /1 board version\(s\) in this change's commits do not parse/);
 });
 
 test('validate --base refuses a number given a different ask in a commit the change brings in', () => {
@@ -1401,4 +1413,58 @@ test('validate --base refuses a number given a different ask in a commit the cha
     assert.equal(r.status, 1, r.stdout);
     assert.match(r.stdout, /SB-002 holds two different asks in this change's commits/);
   } finally { base.done(); work.done(); }
+});
+
+test('every commit a change brings in keeps status/ a real folder, also one that only inherits a link', () => {
+  const env = { ...process.env, GITHUB_ACTIONS: '' };
+  const repo = tempRoot(); const tmp = tempRoot();
+  const git = (dir, ...a) => { const r = spawnSync('git', ['-C', dir, '-c', 'user.name=t', '-c', 'user.email=t@example.invalid', '-c', 'commit.gpgsign=false', ...a], { encoding: 'utf8' }); assert.equal(r.status, 0, r.stderr); return r; };
+  try {
+    const c = gitBase(repo.dir);
+    put(repo.dir, 'status/test.md', section([row()], 'next_id: "SB-002"\n'));
+    c('sound');
+    // main once linked status/, a topic branch started there, then main repaired it.
+    put(repo.dir, 'aside/test.md', section([row()], 'next_id: "SB-002"\n'));
+    rmSync(join(repo.dir, 'status'), { recursive: true, force: true });
+    symlinkSync('aside', join(repo.dir, 'status'));
+    c('linked');
+    git(repo.dir, 'branch', 'topic');
+    const main = git(repo.dir, 'rev-parse', '--abbrev-ref', 'HEAD').stdout.trim();
+    rmSync(join(repo.dir, 'status'));
+    put(repo.dir, 'status/test.md', section([row()], 'next_id: "SB-002"\n'));
+    c('repaired');
+    const head = join(tmp.dir, 'head');
+    assert.equal(spawnSync('git', ['clone', '-q', '-b', 'topic', repo.dir, head]).status, 0);
+    // The topic commit keeps the inherited link without touching status; then it merges the repaired main.
+    put(head, 'notes.md', 'x\n');
+    git(head, 'add', '-A'); git(head, 'commit', '-q', '-m', 'topic work');
+    git(head, 'merge', '-q', '--no-edit', `origin/${main}`);
+    const run = spawnSync('node', [VALIDATE, '--root', head, '--base', repo.dir], { encoding: 'utf8', env });
+    assert.equal(run.status, 1, run.stdout);
+    assert.match(run.stdout, /a commit in this change has status as a link or a file, not a folder/);
+  } finally { repo.done(); tmp.done(); }
+});
+
+test('validate --base refuses a draft commit that gives a retired number new work, with the bound from the base history', () => {
+  const env = { ...process.env, GITHUB_ACTIONS: '' };
+  const repo = tempRoot(); const tmp = tempRoot();
+  const git = (dir, ...a) => { const r = spawnSync('git', ['-C', dir, '-c', 'user.name=t', '-c', 'user.email=t@example.invalid', '-c', 'commit.gpgsign=false', ...a], { encoding: 'utf8' }); assert.equal(r.status, 0, r.stderr); return r; };
+  try {
+    const c = gitBase(repo.dir);
+    put(repo.dir, 'status/test.md', section([row({ id: 'SB-001' }), row({ id: 'SB-003' })], 'next_id: "SB-004"\n'));
+    c('rows');
+    // The board leaves main entirely: only its history still holds SB-003 and the bound SB-004.
+    rmSync(join(repo.dir, 'status'), { recursive: true, force: true });
+    c('board removed');
+    const head = join(tmp.dir, 'head');
+    assert.equal(spawnSync('git', ['clone', '-q', repo.dir, head]).status, 0);
+    const commit = (msg) => { git(head, 'add', '-A'); git(head, 'commit', '-q', '-m', msg); };
+    put(head, 'status/test.md', section([row({ id: 'SB-003', asked: 'Other work', asked_on: '2026-12-20' }), row({ id: 'SB-004' })], 'next_id: "SB-005"\n'));
+    commit('draft reuses SB-003');
+    put(head, 'status/test.md', section([row({ id: 'SB-004' })], 'next_id: "SB-005"\n'));
+    commit('dropped again');
+    const run = spawnSync('node', [VALIDATE, '--root', head, '--base', repo.dir], { encoding: 'utf8', env });
+    assert.equal(run.status, 1, run.stdout);
+    assert.match(run.stdout, /SB-003 is given to a row in this change's commits but is below the base's bound \(SB-004\)/);
+  } finally { repo.done(); tmp.done(); }
 });

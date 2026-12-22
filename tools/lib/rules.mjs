@@ -287,22 +287,30 @@ export function checkNumbering(baseBoard, headBoard, { issued = 0, admitted = 0 
 
 /**
  * Every ask a number holds across the versions a merge keeps: the base board, each version of a board file in the
- * commits the change brings in (`texts`, as readAdmitted reads them) and the head board. A number that one of those
- * commits gives a different ask (both asked and asked_on differ from another version of the same number) would leave
- * the merged history with two asks under one number, while the site shows only the last: refused. Changing one of the
- * two between drafts is a correction of the same ask and is left to the head-against-base check. Only conflicts that
- * a commit of the change shows are reported here: head against base is checkNumbering's. A version whose front
- * matter does not parse shows no ask (its numbers still count toward the bound).
+ * commits the change brings in (`texts`, as readAdmitted reads them) and the head board. A merge keeps every one of
+ * those commits, so a fix at the tip never undoes what an earlier commit says; the only remedy is to rewrite the
+ * branch. Refused:
+ * - a number that one of those commits gives a different ask (both asked and asked_on differ from another version of
+ *   the same number): the merged history would hold two asks under one number while the site shows only the last.
+ *   Changing one of the two between drafts is a correction of the same ask, left to the head-against-base check;
+ * - a number below the base's bound (`issued` from its history, every next_id it holds, one past its highest row) that
+ *   a commit gives to a row the base board does not hold: it was issued before, and may have been retired, so the
+ *   draft gives an old number new work (a row the head keeps is checkNumbering's to report);
+ * - a version whose front matter does not parse: the asks its numbers name cannot be checked.
+ * Only valid row numbers (SB-NNN) are compared: a placeholder is not an issued number. Head against base alone is
+ * checkNumbering's.
  */
-export function checkHistoryIdentity(baseBoard, headBoard, texts) {
+export function checkHistoryIdentity(baseBoard, headBoard, texts, { issued = 0 } = {}) {
   const out = [];
+  const sb = (n) => `SB-${String(n).padStart(3, '0')}`;
   const known = (v) => v !== undefined && v !== null;
-  const identity = (it) => (it && typeof it === 'object' && typeof it.id === 'string' ? { id: it.id, asked: it.asked, asked_on: it.asked_on } : null);
+  const identity = (it) => (it && typeof it === 'object' && typeof it.id === 'string' && SB_ID.test(it.id) ? { id: it.id, asked: it.asked, asked_on: it.asked_on } : null);
   const differ = (a, b) => known(a.asked) && known(b.asked) && known(a.asked_on) && known(b.asked_on) && a.asked !== b.asked && a.asked_on !== b.asked_on;
   const drafts = new Map();
+  let unparsed = 0;
   for (const text of texts) {
     let data;
-    try { data = parseFrontMatter(text).data; } catch { continue; }
+    try { data = parseFrontMatter(text).data; } catch { unparsed++; continue; }
     for (const it of Array.isArray(data?.items) ? data.items : []) {
       const x = identity(it);
       if (!x) continue;
@@ -310,15 +318,22 @@ export function checkHistoryIdentity(baseBoard, headBoard, texts) {
       drafts.get(x.id).push(x);
     }
   }
+  if (unparsed) out.push(err('status/', 'history', `${unparsed} board version(s) in this change's commits do not parse, so the asks their numbers name cannot be checked; a merge keeps every commit, so rewrite the branch so every commit's board parses`));
   const side = (board) => new Map(board.filter((s) => s.ok).flatMap((s) => (s.data.items ?? []).map((it, i) => [it.id, { ...identity(it), file: s.file, i }])));
   const base = side(baseBoard);
   const head = side(headBoard);
+  const holders = baseBoard.filter((s) => s.ok && typeof s.data.next_id === 'string').map((s) => Number(s.data.next_id.slice(3)));
+  const bound = Math.max(issued, ...holders, ...[...base.keys()].filter((id) => SB_ID.test(id)).map((id) => Number(id.slice(3)) + 1));
   for (const [id, list] of [...drafts.entries()].sort(([a], [b]) => a.localeCompare(b))) {
-    const others = [base.get(id), head.get(id)].filter(Boolean);
-    const clash = list.some((d) => others.some((o) => differ(d, o)) || list.some((e) => differ(d, e)));
-    if (!clash) continue;
     const at = head.get(id);
-    out.push(err(at?.file ?? 'status/', at ? `items[${at.i}].id` : 'items', `${id} holds two different asks in this change's commits (both asked and asked_on differ between versions); a merge keeps every commit, so one number would name two asks. Rewrite the branch so ${id} names one ask in every commit, or give the other ask a new number`));
+    const where = [at?.file ?? 'status/', at ? `items[${at.i}].id` : 'items'];
+    if (!base.has(id) && !at && Number(id.slice(3)) < bound) {
+      out.push(err(...where, `${id} is given to a row in this change's commits but is below the base's bound (${sb(bound)}) and not on the base board: it was issued before and may be retired. A merge keeps every commit, so rewrite the branch so no commit names ${id}`));
+      continue;
+    }
+    const others = [base.get(id), at].filter(Boolean);
+    const clash = list.some((d) => others.some((o) => differ(d, o)) || list.some((e) => differ(d, e)));
+    if (clash) out.push(err(...where, `${id} holds two different asks in this change's commits (both asked and asked_on differ between versions). A merge keeps every commit, so a fix at the tip does not undo it: rewrite the branch so ${id} names one ask in every commit`));
   }
   return out;
 }
