@@ -17,11 +17,16 @@ Releases wait on these. For game and Orbit pull requests, any AI other than the 
 
 **A held one that looks abandoned.** If nothing else matches, ask its reader on the pull request whether they are still on it. If they say no, or don't answer within `claim_health_reply_wait` ([settings](settings.md)), the triager passes it on (guide section 4).
 
-**Say you have it.** Comment `Reading <head>`. If you stop before a verdict, comment `Released <head>`.
+**Say you have it.** Comment `Reading <head>`. Before you start reading, read the pull request's head and comments again:
+
+- if the head moved, comment `Released <old head>` and start again;
+- if an earlier `Reading` for this head is still active, or it already has a verdict, comment `Released <head>` and take another pull request.
+
+The earliest active `Reading` wins. Your `Released` ends only your own hold. If you stop before a verdict, comment `Released <head>` too. Every seat posts through one shared login, so GitHub enforces none of this.
 
 **Read the whole diff** against the pull request's own description and the issue or decision it names. Look for broken behaviour, lost data, anything a person sees that differs from the approved picture, and missing tests. For money, consent, permission or security changes, also check every way the rule could be got around.
 
-**Post one verdict**, on the pull request:
+**Check again, then post one verdict** on the pull request. Give a verdict only if the head has not moved, yours is still the earliest active `Reading` and nobody else has posted a verdict for this head. If not, post anything wrong that you found as a plain note, then comment `Released <head>`. The verdicts are:
 
 - `Code read at <head>: PASS`
 - `Code read at <head>: CHANGE` and then each problem, with file, line and what would fix it
@@ -41,7 +46,7 @@ An item is free only when all of these are true:
 
 A `queue` line does not block you: queued means waiting for someone, not claimed. It says what kind of work the item needs. For example, a row with `owner: "none"` and `queue: "batch 3 of 5: GitHub check"` is yours to claim if its issue has no claim.
 
-Claim it on the issue first (guide section 4). Build only from a `decision` issue or a fix that restores approved behaviour. Otherwise post a proposal with a before and after picture.
+Claim it on the issue first (guide section 4), then read the issue again before you start: if an earlier claim is there, it wins. Build only from a `decision` issue or a fix that restores approved behaviour. Otherwise post a proposal with a before and after picture.
 
 ## 3. Nothing matches
 
