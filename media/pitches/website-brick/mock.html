@@ -146,6 +146,9 @@ body{position:relative;overflow:hidden;background:#f6f5f2;color:#1d1b22}
 .vrow .g{flex:1;min-width:0}.vrow small{display:block;color:#8b8b96;font-size:12px;margin-top:2px}
 .pill{font-size:11px;padding:2px 8px;border-radius:10px;font-weight:700;white-space:nowrap}
 .pill.a{background:#4a3511;color:#f6c76b}.pill.b{background:#1f2a44;color:#93c5fd}.pill.c{background:#1c2b22;color:#86efac}
+.rl{padding:12px;border-radius:16px;background:linear-gradient(160deg,#1f1c2f,#14121e);box-shadow:0 0 0 1px #a78bfa66,0 0 24px -12px #8629fc;display:flex;flex-direction:column;gap:8px}
+.rl b{font-size:14px;line-height:19px}.rl p{margin:0;font-size:13px;line-height:18px;color:#c4c4cc}.rl .who{font-size:12px;color:#a1a1aa}
+.rl .btn{height:44px;border-radius:22px;width:100%;font-size:14px}
 </style></head>
 <body>
 <script>
@@ -355,6 +358,48 @@ const OWN_WEBSITE = `<div class="game">
 <div class="note" style="left:1004px;top:40px;width:400px"><b>Proposed: two new parts on the Brick page the owner already uses.</b><ol><li>Website sits with the other parts. It opens its own page, like Apps does.</li><li>Who pays: the owner's allowance is the default; they can switch to their own key at any time. Universe's guest pool never pays, and a visitor is never charged.</li><li>Every setting has a starting value the owner can change. Nothing is left blank.</li></ol><div class="src">Starting values: 20 messages in 240 seconds is Chatbase's default; 12 months is CustomGPT's default. Links in #105.</div></div>
 </div>`;
 
+// The owner's allowance ran out. Card and words follow the game's own reply limit card (maker) and Usage page.
+const OWN_OUT = `<div class="game">
+<div class="gp" style="left:24px">${BRICK_PAGE(grp(['Website<span class="newt">NEW</span>', "Can't answer visitors · allowance used up"], ' new') + grp(["Visitors' chats<span class=\"newt\">NEW</span>", '1 asks for a person'])).replace('This week', 'Universe AI · used up')}</div>
+<div class="arrow" style="left:430px;top:500px">→</div>
+<div class="gp" style="left:470px;width:440px">
+<div class="gph"><span class="bk">‹ Lumen</span><span style="margin-left:auto">Website</span></div>
+<div class="gpb">
+  <div class="rl"><b>You've used your Universe AI replies for now</b>
+    <p>Lumen can't answer visitors on your sites for now. They can still send their question to the team.</p>
+    <span class="btn pr">Ask for more</span><span class="btn">Use my AI key</span>
+    <span class="who">Only you see this. Visitors see Lumen's reply limit card.</span></div>
+  <div class="sec">Sites</div>
+  <div class="dom">lumen-tutors.example<span class="st">Bubble found · checked 2 min ago</span></div>
+  <div class="dom">help.lumen-tutors.example<span class="st w">Not found yet · Check again</span></div>
+  <div class="sec">Who pays for visitors' answers</div>
+  <div class="radio on"><i></i><div>Universe AI (your allowance)<small style="color:#fcd34d">Used up for now</small></div></div>
+  <div class="radio"><i></i><div>Your own key<small>From AI keys. You pay.</small></div></div>
+  <div class="lead">The rest of this page stays as it was.</div>
+</div></div>
+<div class="arrow" style="left:924px;top:190px">→</div>
+<div class="gp" style="left:964px;width:452px;bottom:auto;height:370px">
+<div class="gph"><span>If you tap Ask for more</span></div>
+<div class="gpb" style="gap:10px">
+  <div class="rl"><b>You asked for more</b>
+    <p>Your request went to the Universe team. You'll see it here and in chat when it's added.</p>
+    <span class="btn">Use my AI key</span>
+    <span class="who">Only you see this</span></div>
+  <div class="lead">When more is added, Lumen answers visitors again. You don't need to do anything on your site.</div>
+</div></div>
+<div class="arrow" style="left:924px;top:620px">→</div>
+<div class="gp" style="left:964px;width:452px;top:410px">
+<div class="gph"><span>If you tap Use my AI key</span></div>
+<div class="gpb" style="gap:10px">
+  <div class="sec">Who pays for visitors' answers</div>
+  <div class="radio"><i></i><div>Universe AI (your allowance)<small style="color:#fcd34d">Used up for now</small></div></div>
+  <div class="radio on"><i></i><div>Your own key<small>From AI keys. You pay.</small></div></div>
+  <div class="dom">No key connected yet</div>
+  <span class="btn pr w" style="height:44px;border-radius:22px;font-size:14px;flex:none">Connect a key</span>
+  <div class="lead">Lumen answers visitors again once your key works. Their answers then stop using your allowance. You can switch back at any time.</div>
+</div></div>
+</div>`;
+
 const OWN_CHATS = `<div class="game">
 <div class="gp" style="left:24px">${BRICK_PAGE(grp(['Website<span class="newt">NEW</span>', 'On 1 of 2 sites']) + CHATS_ROW)}</div>
 <div class="arrow" style="left:430px;top:500px">→</div>
@@ -413,6 +458,7 @@ const screens = {
   'p-chat-ar': P + CHAT_AR,
   'o-today': T + OWN_TODAY,
   'o-setup': P + OWN_WEBSITE,
+  'o-out': P + OWN_OUT,
   'o-inbox': P + OWN_CHATS,
 };
 const html = Object.hasOwn(screens, s) ? screens[s] : screens['d-today'];
