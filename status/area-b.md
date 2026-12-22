@@ -169,7 +169,7 @@ items:
     prs: []
     waiting_on: "The assigned thread to start; nothing of it is built yet."
     next: "Build the remaining cards; the shortlist card is already merged (SB-031)."
-    owner: "Assigned 22 Dec: Restore lost chat and goals details thread"
+    owner: "Assigned 22 Dec: Finish the missing Brick reply cards thread"
   - id: "SB-154"
     title: "Resize and move the chat and Orbit windows"
     asked: "Filed 2 Oct as game#603."

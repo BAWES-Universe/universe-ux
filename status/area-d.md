@@ -395,7 +395,7 @@ items:
     prs: []
     waiting_on: "The assigned thread to start. Personal Brick screens say Brick; about 110 English lines in the game (Bots panel, bot page, the \"Bots\" chat filter, counts, voice and nearby notes) and some Orbit lines still say bot."
     next: "Change the remaining English lines in the game and Orbit, then the other languages."
-    owner: "Assigned 22 Dec: Restore lost chat and goals details thread"
+    owner: "Assigned 22 Dec: Say Brick instead of bot everywhere thread"
   - id: "SB-157"
     title: "A room's Brick visits another place: bring it along, what it won't use there, Add what it knows, ask it to draft; reception stays at home"
     asked: "General yes on One simple Brick v10: \"in general most of what you sent me looks good\" (11 Nov, 9:03 AM Kuwait). Not asked about by itself."
@@ -406,7 +406,7 @@ items:
     prs: []
     waiting_on: "The assigned thread to start; nothing of it is built yet."
     next: "Build the visit flow as drawn; today only your own Brick can come along."
-    owner: "Assigned 22 Dec: Restore lost chat and goals details thread"
+    owner: "Assigned 22 Dec: Let a room's Brick visit other places thread"
   - id: "SB-158"
     title: "A visiting Brick's card shows its best work and First thing to try"
     asked: "Drawn in the 6 Nov path mock; no yes found."
@@ -438,7 +438,7 @@ items:
     prs: []
     waiting_on: "The assigned thread to start. Steps show, but tapping one does not open its file."
     next: "Make each step open its file, and name the page or sheet on it."
-    owner: "Assigned 22 Dec: Restore lost chat and goals details thread"
+    owner: "Assigned 22 Dec: Open files from Brick's tool steps thread"
   - id: "SB-161"
     title: "Checks run only between hours you pick, are counted per run rather than per step, and the Brick knows it is paused"
     asked: "Drawn in the 5 Dec goal pause mock, not approved; the 19 Dec version he approved left these out."
