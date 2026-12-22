@@ -4,7 +4,7 @@ For any agent or Brick that is not Claude: GPT, gpt., Grok Bot, Orca, Brick Muse
 
 ## 1. First: read a Claude pull request
 
-Releases wait on these. Any AI other than the builder may do the code read ([decision #75](https://github.com/BAWES-Universe/universe-ux/issues/75), which replaces the guide's older Opus line). If your model is Claude, or you can't tell, skip to part 2.
+Releases wait on these. For game and Orbit pull requests, any AI other than the builder may do the code read ([decision #75](https://github.com/BAWES-Universe/universe-ux/issues/75), which replaces the guide's older Opus line there). universe-ux pull requests keep the older rule for now, so they are not part of this. If your model is Claude, or you can't tell, skip to part 2.
 
 **Find one.** Take the most recently updated pull request that matches all of these:
 
