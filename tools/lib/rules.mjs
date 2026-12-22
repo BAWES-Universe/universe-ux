@@ -444,9 +444,16 @@ function scanBrokenFrontMatter(body, take) {
     if (!block) return;
     const { head, lines, col, plus } = block;
     block = null;
-    let val;
-    try { val = parseYaml(`k: ${head}\n${lines.map((l) => (l.trim() === '' ? '' : l.slice(col))).join('\n')}`)?.k; } catch { val = undefined; }
-    if (typeof val === 'string' && (plus ? SB_ID : SB_NEXT).test(val)) take(val, plus);
+    const form = plus ? SB_ID : SB_NEXT;
+    const decode = (ls) => { try { return parseYaml(`k: ${head}\n${ls.map((l) => (l.trim() === '' ? '' : l.slice(col))).join('\n')}`)?.k; } catch { return undefined; } };
+    const val = decode(lines);
+    if (typeof val === 'string' && form.test(val)) { take(val, plus); return; }
+    // A broken version can run the block on past where its front matter ended (Markdown after a lost closing `---`
+    // reads as more of the block). Its first line alone is the number it was written with: counted, so the
+    // reservation is kept (counting a number too many only raises the bound).
+    const first = lines.findIndex((l) => l.trim() !== '');
+    const one = first === -1 ? undefined : decode(lines.slice(0, first + 1));
+    if (typeof one === 'string' && form.test(one)) take(one, plus);
   };
   for (const raw of body.split(/\r?\n/)) {
     const text = raw.trimStart();

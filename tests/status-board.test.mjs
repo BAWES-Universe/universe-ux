@@ -1199,6 +1199,8 @@ test('a version whose front matter does not parse: only real next_id and items[]
   assert.equal(broken('intro: "starts here\n  id: SB-950\n  ends here"\nnext_id: "SB-004"\nbad: [unclosed'), 4, 'a quoted value running over lines is text');
   assert.equal(broken("intro: 'it''s\n  next_id: SB-951'\nnext_id: \"SB-002\"\nbad: [unclosed"), 2, "a single-quoted value with '' inside runs on too");
   assert.equal(broken('items:\n  - id: "SB-002"\n    prs:\n      - id: "SB-960"\n    more:\n      id: "SB-961"\nnext_id: "SB-003"\nbad: [unclosed'), 3, 'ids of nested lists and maps are not rows');
+  assert.equal(broken('next_id: "SB-005"\nitems:\n  - title: "T"\n    id: |-\n      SB-020\n      Markdown that ran on into the block\nbad: [unclosed'), 21, 'a block id that ran on keeps the number on its first line');
+  assert.equal(broken('next_id: >-\n  SB-030\n  more text\nbad: [unclosed'), 30, 'so does a next_id block');
   assert.equal(broken('next_id: "SB-010"\nitems: [{title: x # , id: SB-999'), 10, 'a comment inside a cut-off flow value names no row');
   assert.equal(broken('next_id: "SB-005"\nitems:\n  - # note: x\n      id: |-\n        SB-020\nbad: [unclosed'), 21, 'a bare entry whose comment holds a colon is still bare: its deeper id counts');
   assert.equal(broken('other:\n  id: "SB-970"\n  next_id: "SB-971"\n  - id: "SB-972"\nnext_id: "SB-002"\nbad: [unclosed'), 2, 'keys under another top-level key are not the board\'s');
