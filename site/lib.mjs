@@ -117,7 +117,7 @@ export function search(entries, query, filters = {}) {
 export function controlValues(journey, chosen = {}) {
   const out = Object.fromEntries(DIMENSIONS.map((d) => [d, []]));
   for (const s of journey.steps ?? []) for (const f of s.frames ?? []) for (const d of DIMENSIONS) if (f[d] && !out[d].includes(f[d])) out[d].push(f[d]);
-  if (out.lang.length && Object.hasOwn(LANGUAGE_NAMES, chosen.lang) && !out.lang.includes(chosen.lang)) out.lang.push(chosen.lang);
+  if (Object.hasOwn(LANGUAGE_NAMES, chosen.lang) && !out.lang.includes(chosen.lang)) out.lang.push(chosen.lang);
   return out;
 }
 
@@ -136,10 +136,12 @@ export function pickFrames(step, choice) {
   const inLang = frames.filter((f) => !choice.lang || !f.lang || f.lang === choice.lang);
   if (!inLang.length) {
     const shown = frames.some((f) => f.lang === 'en') ? 'en' : frames[0].lang;
-    return { frames: pickFrames(step, { ...choice, lang: shown }).frames, note: `No ${name(choice.lang)} picture for this step. Showing ${name(shown)}.` };
+    const other = pickFrames(step, { ...choice, lang: shown });
+    return { frames: other.frames, note: say(`No ${name(choice.lang)} picture for this step. Showing ${name(shown)}.`, other.note) };
   }
   const which = choice.lang && inLang.every((f) => f.lang === choice.lang) ? `${name(choice.lang)} ` : '';
-  return { frames: inLang, note: say(`There is no picture for this combination, so every ${which}picture for this step is shown.`, unmarked(inLang)) };
+  const left = !which && inLang.length < frames.length ? ' that is not marked as another language' : '';
+  return { frames: inLang, note: say(`There is no picture for this combination, so every ${which}picture for this step${left} is shown.`, unmarked(inLang)) };
 }
 
 /** The journeys that make up one journey across maturities: itself plus its counterparts, keyed by maturity. */

@@ -46,7 +46,7 @@ test('pictures: a missing translation is named, with the language shown in its p
   const arabicOnly = { frames: [{ image: 'c', device: 'desktop', lang: 'ar' }] };
   const other = pickFrames(arabicOnly, { device: 'phone', lang: 'en' });
   assert.deepEqual(other.frames.map((f) => f.image), ['c']);
-  assert.equal(other.note, 'No English picture for this step. Showing Arabic.');
+  assert.equal(other.note, 'No English picture for this step. Showing Arabic. There is no picture for this combination, so every Arabic picture for this step is shown.');
 });
 
 test('pictures: a missing width keeps the chosen language and never mixes in another', () => {
@@ -63,7 +63,7 @@ test('pictures: a frame with no language marked is shown, but never passed off a
   assert.equal(same.note, 'A picture shown here has no language marked, so it may not be in Arabic.');
   const other = pickFrames(step, { device: 'wide', lang: 'ar' });
   assert.deepEqual(other.frames.map((f) => f.image), ['u']);
-  assert.equal(other.note, 'There is no picture for this combination, so every picture for this step is shown. A picture shown here has no language marked, so it may not be in Arabic.');
+  assert.equal(other.note, 'There is no picture for this combination, so every picture for this step that is not marked as another language is shown. A picture shown here has no language marked, so it may not be in Arabic.');
   assert.equal(pickFrames(step, { device: 'phone' }).note, null);
 });
 
@@ -72,7 +72,8 @@ test('pictures: a chosen language stays offered on a journey that has none in it
   assert.deepEqual(controlValues(journey).lang, ['en']);
   assert.deepEqual(controlValues(journey, { lang: 'ar' }).lang, ['en', 'ar']);
   assert.deepEqual(controlValues(journey, { lang: '<b>' }).lang, ['en']);
-  assert.deepEqual(controlValues({ steps: [{}] }, { lang: 'ar' }).lang, []);
+  assert.deepEqual(controlValues({ steps: [{}] }, { lang: 'ar' }).lang, ['ar']);
+  assert.deepEqual(controlValues({ steps: [{}] }).lang, []);
 });
 
 test('switching Today / Proposed lands on the same step, a moved step, or says there is no equal', () => {
