@@ -10,12 +10,13 @@
 
 ## Try it
 
-Serve this folder from a checkout and open the local URL printed by the server.
+Serve the repository root from a checkout, so the site fonts load too.
 
 ```sh
-cd media/pitches/living-bricks
-npx serve .
+python3 -m http.server
 ```
+
+Then open <http://localhost:8000/media/pitches/living-bricks/>.
 
 For an offline copy, run `node standalone.mjs > Living-Bricks.html` here and open the resulting `Living-Bricks.html` in a browser. It embeds the portraits, scripts and audio and uses system fonts. Opening the checkout’s `index.html` directly can block pixel reads in Chromium. If you see “Proposed preview unavailable: serve this folder”, use one of the two options above.
 
@@ -41,7 +42,7 @@ The mood emoji stays beside Brick. A moving prop can replace the work emoji. The
 
 ## Integration
 
-A later Game PR can use the existing nearby stream. All references below are pinned to [`universe-develop` at e612c0b3](https://github.com/BAWES-Universe/workadventure-universe/commit/e612c0b38594d523eb6033849ed20595eb8a9661). This pitch changes no Game code and needs no new server field, event or model tool.
+The Game PR ([#2337](https://github.com/BAWES-Universe/workadventure-universe/pull/2337)) uses the existing nearby stream. All references below are pinned to [`universe-develop` at e612c0b3](https://github.com/BAWES-Universe/workadventure-universe/commit/e612c0b38594d523eb6033849ed20595eb8a9661). This pitch changes no Game code and needs no new server field, event or model tool.
 
 - **Current gap.** [ProximityChatRoom.ts 1084–1101](https://github.com/BAWES-Universe/workadventure-universe/blob/e612c0b38594d523eb6033849ed20595eb8a9661/play/src/front/Chat/Connection/Proximity/ProximityChatRoom.ts#L1084-L1101) passes only [`workKindOf` 105–108](https://github.com/BAWES-Universe/workadventure-universe/blob/e612c0b38594d523eb6033849ed20595eb8a9661/play/src/front/Chat/Bots/BotSteps.ts#L105-L108) to `setBotWork`. [Mood arrives separately](https://github.com/BAWES-Universe/workadventure-universe/blob/e612c0b38594d523eb6033849ed20595eb8a9661/play/src/front/Chat/Connection/Proximity/ProximityChatRoom.ts#L1140-L1145). [BotFeeling 30–65](https://github.com/BAWES-Universe/workadventure-universe/blob/e612c0b38594d523eb6033849ed20595eb8a9661/play/src/front/Chat/Bots/BotMood.ts#L30-L65) keeps `work`, `mood` and `moodSeq` and drops entries without work or mood. The tile misses step states and errors.
 - **Small client change.** At that same call, retain three flags per bot for the current reply, even without a mood. From [the step states](https://github.com/BAWES-Universe/workadventure-universe/blob/e612c0b38594d523eb6033849ed20595eb8a9661/play/src/front/Chat/Bots/BotSteps.ts#L7-L48), latch `failed` on any failed or unknown step, stopped envelope or `stream.isError` ([existing stream](https://github.com/BAWES-Universe/workadventure-universe/blob/e612c0b38594d523eb6033849ed20595eb8a9661/play/src/front/Chat/Connection/Proximity/ProximityChatRoom.ts#L2132-L2146) or [first chunk](https://github.com/BAWES-Universe/workadventure-universe/blob/e612c0b38594d523eb6033849ed20595eb8a9661/play/src/front/Chat/Connection/Proximity/ProximityChatRoom.ts#L2174-L2185)). Set `waiting` while any step waits. Require a done envelope, at least one step, every step done and no failure for `allOk`. A real running step wins. The fallback “write” must never hide a failure or wait.
@@ -52,6 +53,6 @@ A later Game PR can use the existing nearby stream. All references below are pin
 
 ## Review and credits
 
-Run `node verify.mjs` here. It also builds an offline copy in memory and checks it for external dependencies. On desktop, the two consecutive happy searches should show confetti only once. Can someone distinguish a locked file from a request for approval without reading? Live event pairing, device performance and independent review remain open.
+Run `node verify.mjs` here. It also builds an offline copy in memory and checks it for external dependencies. On desktop, the two consecutive happy searches should show confetti only once. Can someone distinguish a locked file from a request for approval without reading? Live event pairing and device performance remain open. An independent read passed this mock, the owner approved the design on 19 Dec, and [game #2337](https://github.com/BAWES-Universe/workadventure-universe/pull/2337) builds it.
 
 All chat, permissions and outcomes are simulated in memory. No camera, microphone or provider is used. [Game resources](https://github.com/BAWES-Universe/workadventure-universe/tree/8b371e62131f55f06bddc27f719c90d984d73cfd/play/public/resources) supply Brick frames and builder layers. Branding and fonts come from Universe UX. The synthetic voice is Flite SLT.
