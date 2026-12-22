@@ -8,4 +8,4 @@ Pictures: `board.png` (computer), `board-phone.png` (phone). Source: `board.html
 
 **Question.** A or B? Recommended: B.
 
-**How others do it.** [Google Calendar](https://support.google.com/calendar/answer/37082?hl=en) can share only free or busy times, with details hidden. [n8n](https://docs.n8n.io/credentials/credential-sharing) lets people use a shared sign-in without seeing its details.
+**How others do it.** [n8n](https://docs.n8n.io/credentials/credential-sharing) lets people use a shared sign-in without seeing its details.

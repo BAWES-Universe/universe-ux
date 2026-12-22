@@ -17,7 +17,7 @@ Proposed mock, made-up people. Not approved, not built. Pictures: `board.png` (T
 - The guest sees who invited them, types a name, and starts with mic and camera off. The host lets each person in, so a forwarded link only lets a stranger ask.
 - The link stops when the host ends the call. A removed guest cannot return with it.
 
-**How others do it:** [Google Meet](https://support.google.com/meet/answer/9303069?hl=en) (no account: type a name, ask to join, someone lets you in) and [FaceTime links](https://support.apple.com/en-gb/109364) (name, Continue, Join, wait for the host).
+**How others do it:** [FaceTime links](https://support.apple.com/en-gb/109364) (name, Continue, Join, wait for the host).
 
 **Not proven:** that a call can run without joining a room. Check this before any build.
 

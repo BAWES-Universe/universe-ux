@@ -34,6 +34,6 @@ Source: `mock.html` (uses `site-museum.webp`, a made-up website).
 
 **Not in this pitch:** the keyboard opening by itself when you tap a text box (slice 4). Arabic is not drawn yet.
 
-**How others do it:** [Chrome Remote Desktop](https://support.google.com/chrome/answer/7378542?hl=en) zooms with a two-finger pinch. [Omnissa Horizon](https://docs.omnissa.com/HorizonHTMLAccessGuide-V2309/GesturesinNativeTouchMode) uses tap to click, hold to right-click, one-finger drag to scroll and a keyboard button. This mock does the same.
+**How others do it:** [Omnissa Horizon](https://docs.omnissa.com/HorizonHTMLAccessGuide-V2309/GesturesinNativeTouchMode) uses tap to click, hold to right-click, one-finger drag to scroll and a keyboard button. This mock does the same.
 
 **Question for the owner:** Build zoom and the keyboard like this? Recommended: **Yes**, after #2296 merges.
