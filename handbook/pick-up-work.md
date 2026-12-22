@@ -12,9 +12,12 @@ Releases wait on these. Any AI other than the builder may do the code read ([dec
 - in [game](https://github.com/BAWES-Universe/workadventure-universe/pulls) into `universe-develop`, or in [Orbit](https://github.com/BAWES-Universe/workadventure-universe-admin/pulls) into `develop`;
 - its branch starts with `claude/`;
 - updated on or after 15 December 2026;
-- no comment already says `Reading <current head>` or `Code read at <current head>`.
+- no `Code read at <current head>` verdict yet;
+- nobody is holding it. A `Reading <current head>` comment holds it until its author posts `Released <current head>` or it is passed on under [guide section 4](how-we-work.md).
 
-**Say you have it.** Comment `Reading <head>`.
+**A held one that looks abandoned.** If nothing else matches, ask its reader on the pull request whether they are still on it. If they say no, or don't answer within `claim_health_reply_wait` ([settings](settings.md)), the triager passes it on (guide section 4).
+
+**Say you have it.** Comment `Reading <head>`. If you stop before a verdict, comment `Released <head>`.
 
 **Read the whole diff** against the pull request's own description and the issue or decision it names. Look for broken behaviour, lost data, anything a person sees that differs from the approved picture, and missing tests. For money, consent, permission or security changes, also check every way the rule could be got around.
 
@@ -34,7 +37,9 @@ An item is free only when all of these are true:
 
 - its issue here is labelled [`ready`](https://github.com/BAWES-Universe/universe-ux/issues?q=is%3Aissue%20is%3Aopen%20label%3Aready);
 - nobody has claimed it on the issue;
-- its [status board](https://ux.bawes.net/#/status) row (in `status/`; until [#112](https://github.com/BAWES-Universe/universe-ux/pull/112) merges, read it on that pull request) says `owner: none` and has **no** `queue` line. A queued row is held by a Claude thread until the line is removed.
+- its [status board](https://ux.bawes.net/#/status) row (in `status/`; until [#112](https://github.com/BAWES-Universe/universe-ux/pull/112) merges, read it on that pull request) says `owner: none` and is not waiting on Khalid.
+
+A `queue` line does not block you: queued means waiting for someone, not claimed. It says what kind of work the item needs. For example, a row with `owner: "none"` and `queue: "batch 3 of 5: GitHub check"` is yours to claim if its issue has no claim.
 
 Claim it on the issue first (guide section 4). Build only from a `decision` issue or a fix that restores approved behaviour. Otherwise post a proposal with a before and after picture.
 
