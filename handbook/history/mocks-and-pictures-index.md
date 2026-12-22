@@ -13,7 +13,7 @@
 | Folder (Claude project folder) | Files | What it is | Import state | Needs |
 |---|---|---|---|---|
 | `claude-folder:ux-entry-3-dec` | 568 | How Universe opens (R6 and the compare rounds) | Partly in this repo: IMP-01 (the fable-pass-2 output). The earlier rounds are not. | Queue #39 item 1 (awaits the owner: default opening is reserved) |
-| `claude-folder:discover-mock-2-dec` | 29 | Discover (2 Dec mock) | In this repo: IMP-06 (with discover-2-dec). Not re-checked for completeness. | The notes say the 2 Dec mock breaks later Discover rules and needs a redraw (roadmap-7-dec). |
+| `claude-folder:discover-mock-2-dec` | 29 | Discover (2 Dec mock) | In this repo: IMP-06 (with discover-2-dec). Not re-checked for completeness. | The notes say the 2 Dec mock breaks later Discover rules and needs a redraw (roadmap-7-dec). Redraw imported: IMP-24. |
 | `claude-folder:apps-lend-team-mock` | 50 | Lending Apps to a team | Awaiting import | Not on queue #39. |
 | `claude-folder:artifacts-mock` | 30 | Artifacts (publish, report, community) | Awaiting import | Part of the Publish work; queue #39 item 13 covers round 2. |
 | `claude-folder:chat-details-mock` | 34 | Chat details (pins, media, links, files) | Awaiting import. Frames may hold real chats or names: redraw first. | A single note records a 26 Oct call on this mock (decisions digest A12). No decision issue exists and it is not re-confirmed. |
@@ -29,7 +29,7 @@
 | `claude-folder:shared-browser-game-mock` | 1 | A shared browser in the game | Awaiting import | Single source. |
 | `claude-folder:budget-page-mock-18-nov` | 56 | A budget page | Awaiting import. Money figures must be made up. | Money items are the owner's calls. |
 | `claude-folder:check-payment-mock-19-nov` | 51 | Checking a payment | Awaiting import. Money figures must be made up. | Money items are the owner's calls. |
-| `claude-folder:paying-mock` | 57 | Paying for usage | Awaiting import. Money figures must be made up. | Money items are the owner's calls. |
+| `claude-folder:paying-mock` | 57 | Paying for usage | Partly in this repo: J-J05. The rest awaits import. Money figures must be made up. | Money items are the owner's calls. |
 | `claude-folder:universe-ux-mock-2-dec` | 3 | UX viewer mock (2 Dec) | Awaiting import | Superseded by the later viewer work. |
 | `claude-folder:universe-ux-q20-compare` | 11 | The Q-20 comparison pictures | Awaiting import | Single source. |
 | `claude-folder:ux-viewer-redesign-6-dec` | 24 | The viewer redesign mock | Awaiting import | Hosting and viewer are tracked in this repo's own issues. |
