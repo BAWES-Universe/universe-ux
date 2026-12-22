@@ -41,13 +41,17 @@ assert.match(chat.reply('شنو الميزانية؟').text,/ميزانية/);
 assert.notEqual(chat.reply('Tell me a joke').text,chat.reply('Another one').text);
 
 // Words that only contain a day name must not move the date, and "Make it shorter" stays a copy request.
-for(const [prompt,approval] of [['نكتة واحدة',false],['عطني واحد',false],['خله الخميس',true],['خله يوم الاحد',true],['بالخميس',true],
+for(const [prompt,approval] of [['نكتة واحدة',false],['عطني واحد',false],['خله الخميس',true],['خله يوم الاحد',true],['بالخميس',true],['خله عالخميس',true],['انقل الإطلاق عالأحد',true],['خله بيوم احد',true],
   ['Make it shorter',false],['Make it Thursday',true]]){
   const talk=createConversation();
   talk.reply('Draft an invite');
   assert.equal(!!talk.reply(prompt).card,approval,prompt);
 }
-assert.match(createConversation().reply('اكتب story').text,/بريك/);
+const shorter=createConversation();
+shorter.reply('Draft an invite');
+assert.match(shorter.reply('Make it shorter').text,/hello/);
+assert.match(createConversation().reply('Make it later').text,/Which day/);
+for(const prompt of ['اكتب story','اكتب قصة','قصة']) assert.match(createConversation().reply(prompt).text,/بريك فتح/,prompt);
 
 // Identical work can accompany different moods. A joke request and an
 // outgoing question do not supply a mood. A failed lookup can still carry 😄.

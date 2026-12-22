@@ -42,7 +42,7 @@ function createConversation() {
   // so those two need the article or "يوم" in front.
   function namesArabicDay(q, day) {
     const stem = day.replace(/[أإآ]/g,'ا').slice(2);
-    const lead = stem === 'احد' || stem === 'اثنين' ? '(?:[وفب]?ال|لل|يوم )' : '(?:[وفبل]?ال|لل|[وفبل])?';
+    const lead = stem === 'احد' || stem === 'اثنين' ? '(?:[وفب]?ال|لل|[وف]?عال|[وفبل]?يوم )' : '(?:[وفبل]?ال|لل|[وف]?عال|[وفبل])?';
     return new RegExp('(?<!\\p{L})' + lead + stem + '(?!\\p{L})', 'u').test(q);
   }
   function reply(input) {
@@ -89,7 +89,7 @@ function createConversation() {
         say(['Show the brief','Draft an invite','Who’s on the team?'],['هات الموجز','اكتب دعوة','منو بالفريق؟']),write,getBrief(ar));
     }
     const target = days.findIndex((d,i) => new RegExp('\\b'+d.toLowerCase()+'\\b').test(q) || namesArabicDay(q, arabicDays[i]));
-    const move = /\b(move|reschedule|postpone|switch|change|push|shift|delay|bring forward)\b|غير الموعد|اجل|خله|خلها|انقل|بدل/.test(q) || (target >= 0 && /\bmake it\b/.test(q));
+    const move = /\b(move|reschedule|postpone|switch|change|push|shift|delay|bring forward)\b|غير الموعد|اجل|خله|خلها|انقل|بدل/.test(q) || (/\bmake it\b/.test(q) && (target >= 0 || /\b(earlier|later|tomorrow|next week)\b/.test(q)));
     const correction = /^(no |actually |how about |what about |instead |لا |قصدي |بدل )/.test(q);
     if (move || (target >= 0 && (state.pending !== null || correction || q === days[target].toLowerCase() || q.length<11))) {
       state.pending = null;
@@ -144,11 +144,11 @@ function createConversation() {
       const options=ar?['خبّ طابوقة ذهبية بالغرفة. أول واحد يلقاها يسمّي الفعالية الجاية!','خل كل زائر يضيف كلمة، وآخر الحفلة نقرأ القصة مع بعض.']:surprises;
       return answer(options[state.idea++%options.length],say(['Another idea','Write a launch post','Tell me a joke'],['فكرة ثانية','اكتب منشور','قول نكتة']));
     }
-    if (/\b(poem|poetry|rhyme|haiku|song|story|slogan|tagline|caption|invite|invitation|post|write|draft|shorter|rewrite)\b|اكتب|دعوة|قصيدة|شعار|منشور/.test(q) || (another && state.topic==='copy')) {
+    if (/\b(poem|poetry|rhyme|haiku|song|story|slogan|tagline|caption|invite|invitation|post|write|draft|shorter|rewrite)\b|اكتب|دعوة|قصيدة|قصة|قصه|شعار|منشور/.test(q) || (another && state.topic==='copy')) {
       state.topic='copy';
       let line=say('Join us ' + when + ' at 6 PM Kuwait time in the Universe community room. Meet Brick and bring a friend!', 'ناطرينكم يوم ' + when + ' الساعة ٦ بتوقيت الكويت في غرفة المجتمع. تعالوا تعرّفوا على بريك!');
       if (/poem|poetry|rhyme|song|haiku|قصيدة/.test(q)) line=say('One little orange Brick, two eyes full of light. A room becomes a universe when friends drop by tonight.', 'طابوقة صغيرة وعيونها نور، تجمع أحبابها والكل مسرور.');
-      else if (/story/.test(q)) line=say('Brick opened an empty room at six. Someone said hello. By seven, nobody wanted to leave.', 'بريك فتح غرفة فاضية الساعة ٦. واحد قال هلا. وعلى الساعة ٧ محد كان يبي يطلع.');
+      else if (/story|قصة|قصه/.test(q)) line=say('Brick opened an empty room at six. Someone said hello. By seven, nobody wanted to leave.', 'بريك فتح غرفة فاضية الساعة ٦. واحد قال هلا. وعلى الساعة ٧ محد كان يبي يطلع.');
       else if (/slogan|tagline|caption|shorter|شعار/.test(q) || another) line=say(['A whole Universe starts with hello.','One room. A thousand first hellos.'][state.copy++%2],'كل عالم يبدأ بهلا.');
       return answer(line,say(['Make it shorter','Another version','Show the brief'],['اكتب شعار','هات الموجز','فاجئني']),write);
     }
