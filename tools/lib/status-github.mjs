@@ -347,16 +347,28 @@ export function driftRows(board, github, effectiveState) {
   return rows;
 }
 
+/**
+ * True when all that could not be read are picture references that only "What's new" uses: the ux pictures of rows
+ * with no yes yet, not also named in `prs` or `related`. The comparison below does not rest on them.
+ */
+function onlyPicturesUnread(board, gh) {
+  const items = board.flatMap((sec) => (sec.data ?? sec).items ?? []);
+  const work = new Set(items.flatMap((it) => [...(it.prs ?? []), ...(it.related ?? [])].map(parsePrRef)).filter(Boolean).map((p) => p.key));
+  const pictures = new Set(items.filter((it) => UNANSWERED.includes(it.state)).flatMap(uxPictureRefs).map((p) => p.key).filter((k) => !work.has(k)));
+  const errors = gh.errors ?? [];
+  return errors.length > 0 && [...work].every((k) => gh.prs?.[k]) && errors.every((e) => { const refs = refsIn(e); return refs.length > 0 && refs.every((k) => pictures.has(k)); });
+}
+
 /** The drift report as markdown lines. A partial read never claims agreement for rows it could not compare. */
 export function driftReport(board, gh, effectiveState, countStates, boardProblems = []) {
   const drift = driftRows(board, gh, effectiveState);
   const c = countStates(board.map((b) => b.data ?? b), gh);
-  const partial = !gh.complete;
+  const partial = !gh.complete && !onlyPicturesUnread(board, gh);
   const broken = boardProblems.length > 0;
   // Rows whose PR state is unknown (not read, or read but inconclusive) were not compared, whatever `complete` says.
   const uncompared = board.flatMap((sec) => ((sec.data ?? sec).items ?? []).filter((it) => effectiveState(it, gh).tracking === 'unknown').map((it) => it.id));
   return [
-    `### Status board, GitHub read at ${gh.read_at ?? 'never'} (${gh.calls ?? 0} reads${partial ? ', INCOMPLETE' : ''})`,
+    `### Status board, GitHub read at ${gh.read_at ?? 'never'} (${gh.calls ?? 0} reads${gh.complete ? '' : ', INCOMPLETE'})`,
     '',
     ...(Object.keys(gh.calls_by ?? {}).length ? [`Reads: ${Object.entries(gh.calls_by).map(([repo, k]) => `${repo} ${Object.entries(k).map(([a, b]) => `${a} ${b}`).join(', ')}`).join('; ')}.`, ''] : []),
     `Rows ${c.rows}: ${Object.entries(c.by_state).map(([k, v]) => `${k} ${v}`).join(', ')}. Unclaimed: ${c.unclaimed} (queued ${c.unclaimed - c.lost}). Looks lost: ${c.lost}.`,

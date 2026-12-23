@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { newsLists, newsReadNote, shortDay } from '../site/status-lib.mjs';
-import { journeyDays, redrawKeepingPlace } from '../site/lib.mjs';
+import { journeyDays, referenceYear, redrawKeepingPlace } from '../site/lib.mjs';
 import { boardPrNumbers, readGithubState, scopeToBoard } from '../tools/lib/status-github.mjs';
 
 const row = (id, state, extra = {}) => ({ id, title: id, state, asked_on: '2026-12-01', owner: 'x', waiting_on: 'Khalid: yes on the picture.', ...extra });
@@ -119,6 +119,21 @@ test('pictured journeys: one card per group, led by Proposed, newest day first, 
   assert.deepEqual(days[0].cards[0].shots.map((f) => f.image), ['a.webp', 'b.webp', 'c.webp']);
 });
 
+test('journeys linked only through a shared Today side are still one card', () => {
+  const j = (id, maturity, counterparts, date) => ({ id, kind: 'journey', maturity, counterparts, steps: [{ id: 's0', frames: [{ image: `${id}.webp`, date }] }] });
+  const records = [j('A-J01', 'Today', ['A-J02', 'A-J03'], '2026-12-03'), j('A-J02', 'Proposed', ['A-J01'], '2026-12-10'), j('A-J03', 'Candidate', ['A-J01'], '2026-12-12')];
+  const cards = journeyDays(new Map(records.map((r) => [r.id, r]))).flatMap((d) => d.cards);
+  assert.deepEqual(cards.map((c) => [c.journey.id, c.date, c.sides]), [['A-J02', '2026-12-12', ['Today', 'Proposed', 'Candidate']]]);
+});
+
+test('with no dated journey, days are read against this year', () => {
+  const now = new Date('2027-01-02T12:00:00Z');
+  assert.equal(referenceYear([], now), '2027');
+  assert.equal(referenceYear([{ date: '' }], now), '2027');
+  assert.equal(referenceYear([{ date: '2026-12-18' }], now), '2026');
+  assert.equal(shortDay('2026-12-09', referenceYear([], now)), '9 Dec 2026');
+});
+
 test('days read "9 Dec", with the year only when it differs', () => {
   assert.equal(shortDay('2026-12-09', '2026'), '9 Dec');
   assert.equal(shortDay('2025-01-31', '2026'), '31 Jan 2025');
@@ -186,4 +201,32 @@ test('a keyboard reader keeps their place when the delayed GitHub read redraws t
   doc.activeElement = null;
   redrawKeepingPlace(root, doc, () => draw(before));
   assert.equal(doc.activeElement, null);
+});
+
+test('the focused card stays at the same height when rows appear above it', () => {
+  const { doc, el } = dom();
+  const root = el('div');
+  let scrollY = 500;
+  const win = { innerHeight: 800, get scrollY() { return scrollY; }, scrollTo: (x, y) => { scrollY = y; }, scrollBy: (x, y) => { scrollY += y; } };
+  // Each card is 100 high, under 600 of page above the list.
+  const draw = (keys) => {
+    const links = keys.map((key) => el('a', { href: `#/${key}` }, key));
+    links.forEach((a, i) => { a.getBoundingClientRect = () => ({ top: 600 + i * 100 - scrollY }); });
+    root.replaceChildren(el('main', {}, ...links.map((a, i) => el('li', { 'data-key': keys[i] }, a))));
+  };
+  const redraw = (focus, next) => {
+    scrollY = 500;
+    draw(['a', 'b']);
+    doc.activeElement = focus === null ? null : root.querySelectorAll('a[href]')[focus];
+    redrawKeepingPlace(root, doc, () => draw(next), win);
+    return scrollY;
+  };
+  assert.equal(redraw(1, ['new', 'newer', 'a', 'b']), 700, 'it was 200 from the top and still is');
+  assert.equal(redraw(null, ['new', 'a', 'b']), 500, 'no focus in the page: the scroll position stays');
+  assert.equal(redraw(1, ['new']), 500, 'the card is gone: nothing to follow');
+  draw(['a', 'b']);
+  scrollY = 1500; // the focused link is far above what the reader is looking at
+  doc.activeElement = root.querySelectorAll('a[href]')[0];
+  redrawKeepingPlace(root, doc, () => draw(['new', 'a', 'b']), win);
+  assert.equal(scrollY, 1500, 'an off-screen focus does not pull the page');
 });

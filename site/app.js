@@ -2,7 +2,7 @@
 // Every piece of text from a record goes in with textContent. Record text is never parsed as HTML in this file.
 import {
   STATUSES, FLAGS, EVIDENCE_LABELS, MATURITIES, DIMENSIONS, DIMENSION_LABELS, REPO, parseHash, buildHash, buildSearchIndex, search,
-  controlValues, pickFrames, maturityGroup, switchMaturity, statusSegments, parseMarkdown, suggestionDraft, leakWarnings, issueUrl, issueUrlFits, draftAsText, journeyDays, redrawKeepingPlace,
+  controlValues, pickFrames, maturityGroup, switchMaturity, statusSegments, parseMarkdown, suggestionDraft, leakWarnings, issueUrl, issueUrlFits, draftAsText, journeyDays, referenceYear, redrawKeepingPlace,
 } from './lib.mjs';
 import { comparePage } from './compare.js';
 import { BOARD_STATES, STATE_HELP, REPOS, parsePrRef, prUrl, parseMockRef, mergedOffMainLine, mergedIntoSideBranch, targetOf, TARGETS, effectiveState, looksLost, isUnclaimed, gatherMocks, countStates, sortSections, unreadNotice, readSummary, newsLists, newsReadNote, shortDay } from './status-lib.mjs';
@@ -400,7 +400,7 @@ function changesPage() {
   const note = newsReadNote(GITHUB);
   const unread = 'Not known until GitHub is read in full.';
   const days = journeyDays(BY_ID);
-  const year = days[0]?.date.slice(0, 4);
+  const year = referenceYear(days);
   const out = { rel: 'noopener noreferrer', target: '_blank' };
   const action = (target) => {
     if (target.href) return link(target.href, 'See it on GitHub', { class: 'go', ...out });
@@ -649,14 +649,12 @@ async function loadGithub() {
   // doing: the focused link or control, the search box text and cursor, open lists, and the scroll position.
   const box = app.querySelector('form[role="search"] input');
   const keep = box ? { value: box.value, focused: document.activeElement === box, start: box.selectionStart, end: box.selectionEnd } : null;
-  const y = window.scrollY;
   redrawKeepingPlace(app, document, render);
   const again = app.querySelector('form[role="search"] input');
   if (keep && again) {
     again.value = keep.value;
     if (keep.focused) { try { again.setSelectionRange(keep.start, keep.end); } catch { /* not every input type allows it */ } }
   }
-  window.scrollTo(0, y);
 }
 
 async function boot() {

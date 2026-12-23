@@ -155,6 +155,18 @@ test('a partial GitHub read never says every row agrees', () => {
   assert.match(t2, /SB-001/); assert.match(t2, /may be more/);
 });
 
+test('an unread picture reference does not stop the drift report from comparing work PRs', () => {
+  const board = [{ id: 'test', items: [row({ state: 'in review', prs: ['game#2'] }), row({ id: 'SB-002', state: 'mocked', mocks: ['ux#10'], related: ['ux#11'] })] }];
+  const gh = { read_at: '2026-12-18T13:00Z', complete: false, calls: 2, errors: ['GitHub answered 404 for /repos/BAWES-Universe/universe-ux/issues/10', 'not in this read (named on the board after it was made, or not found): ux#10'], prs: { 'game#2': { state: 'open' }, 'ux#11': { state: 'open' } } };
+  const text = (g) => driftReport(board, g, effectiveState, countStates).join('\n');
+  assert.match(text(gh), /INCOMPLETE/);
+  assert.match(text(gh), /Every row with a PR agrees with GitHub/);
+  assert.match(text(gh), /universe-ux\/issues\/10/);
+  // A related reference, or an error that names nothing, still means the read is partial.
+  assert.match(text({ ...gh, prs: { 'game#2': { state: 'open' } } }), /Agreement could not be verified/);
+  assert.match(text({ ...gh, errors: [...gh.errors, 'GitHub answered 403 for /repos/BAWES-Universe/universe-ux/pulls'] }), /Agreement could not be verified/);
+});
+
 test('counts cover every state and mocks are gathered once per section', () => {
   const board = [{ items: [row({ mocks: ['H-J08', 'ux#61'] }), row({ id: 'SB-002', state: 'in review', prs: ['game#2'], owner: 'GPT', mocks: ['H-J08'] })] }];
   const c = countStates(board, { prs: { 'game#2': { state: 'merged', release: 'v0.5.8' } } });

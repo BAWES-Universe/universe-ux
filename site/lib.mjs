@@ -286,6 +286,17 @@ export function draftAsText(draft) {
 const LEAD_ORDER = ['Proposed', 'Candidate', 'Today', 'Unreviewed']; // a superseded drawing is not news
 const framesOfJourney = (j) => (j.steps ?? []).flatMap((s) => s.frames ?? []).filter((f) => f.image);
 
+/** Every journey linked to this one through counterparts, directly or through another, in either direction. */
+function linkedJourneys(byId, start) {
+  const found = new Map([[start.id, start]]);
+  for (const r of found.values()) {
+    const named = (r.counterparts ?? []).map((id) => byId.get(id));
+    const naming = [...byId.values()].filter((o) => (o.counterparts ?? []).includes(r.id));
+    for (const o of [...named, ...naming]) if (o?.kind === 'journey') found.set(o.id, o);
+  }
+  return [...found.values()];
+}
+
 /**
  * Pictured journeys as cards, grouped by day, newest first. One card per journey group (Today and Proposed together),
  * led by the Proposed side; a superseded drawing gets no card. A record holds no "added to the site" date, so the day is the newest date on the group:
@@ -298,7 +309,7 @@ export function journeyDays(byId) {
   for (const m of LEAD_ORDER) {
     for (const j of pictured.filter((r) => (r.maturity ?? 'Unreviewed') === m).sort((a, b) => (a.id < b.id ? 1 : -1))) {
       if (seen.has(j.id)) continue;
-      const group = [...new Set([j, ...Object.values(maturityGroup(byId, j.id))])];
+      const group = linkedJourneys(byId, j);
       for (const o of group) seen.add(o.id);
       const date = group.flatMap((r) => [r.recorded, r.updated, ...(r.evidence ?? []).map((e) => e.date), ...framesOfJourney(r).map((f) => f.date)])
         .filter((d) => /^\d{4}-\d{2}-\d{2}/.test(String(d ?? ''))).map((d) => String(d).slice(0, 10)).sort().at(-1) ?? '';
@@ -319,6 +330,9 @@ export function journeyDays(byId) {
   }
   return days;
 }
+
+/** The year dates are read against: the newest journey day's, else this year's, so an older year is always said. */
+export const referenceYear = (days, now = new Date()) => days[0]?.date.slice(0, 4) || String(now.getFullYear());
 
 // ---- keeping the reader's place when a page is drawn again ----
 const CONTROLS = 'a[href], button, input, select, textarea, summary';
@@ -350,15 +364,22 @@ function findSpot(root, spot) {
 /**
  * Runs `redraw` (which replaces what is inside `root`) and puts keyboard focus back where it was, with open lists left
  * open. When the link or card it was on is gone, focus goes to the page's main part, never back to the top of the
- * document. Nothing moves when focus was not inside the page.
+ * document. The page stays scrolled where it was, except that a focused control that was on screen stays at the same
+ * height when rows appear above it. Focus is left alone when it was not inside the page.
  */
-export function redrawKeepingPlace(root, doc, redraw) {
+export function redrawKeepingPlace(root, doc, redraw, win = doc.defaultView) {
   const spot = focusSpot(root, doc.activeElement);
+  const y = win?.scrollY;
+  const top = spot ? doc.activeElement.getBoundingClientRect?.().top : undefined;
+  const onScreen = top >= 0 && top < win?.innerHeight;
   const open = new Map([...root.querySelectorAll('details')].map((d) => [keyOf(d), d.open]));
   redraw();
   for (const d of root.querySelectorAll('details')) if (open.has(keyOf(d))) d.open = open.get(keyOf(d));
+  win?.scrollTo(0, y);
   if (!spot) return;
-  let target = findSpot(root, spot);
-  if (!target) { target = root.querySelector('main'); target?.setAttribute('tabindex', '-1'); }
+  const found = findSpot(root, spot);
+  const target = found ?? root.querySelector('main');
+  if (!found) target?.setAttribute('tabindex', '-1');
   target?.focus({ preventScroll: true });
+  if (found && onScreen) win.scrollBy(0, found.getBoundingClientRect().top - top);
 }
