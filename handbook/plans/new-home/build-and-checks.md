@@ -2,7 +2,7 @@
 
 [The plan](README.md) · [Pictures](pictures.md) · Every screen: [part 1](every-screen-1.md), [part 2](every-screen-2.md)
 
-State on 23 December 2026, for game `1c0e4b7c` and Orbit `40f69bcd`. The pull requests are always newer than this page.
+State on 23 December 2026, for game `0fba04ad` and Orbit `40f69bcd`. The pull requests are always newer than this page.
 
 ## Where the work is
 
@@ -66,7 +66,7 @@ Bricks are always shown. Guests are only counted. Someone you blocked, or who bl
 - Screen readers. Keyboard only was tried on a few screens.
 - The Library with real accounts: a member of two universes, someone who left with an old link, a non-member.
 - The same job timed on both builds: opening until a first reply is sent, a guest's support link until they can talk, opening until one stands in the room.
-- Twelve of the fourteen languages show the new words in English. English and Arabic are done.
+- The new words are written in all fourteen languages. English and Arabic were looked at on every screen, German, French and Japanese on a few. The twelve besides English and Arabic were written by Claude, and no native speaker has read them yet. The Library speaks English and Arabic, and the broadcast panel English.
 
 ## How to undo it
 
