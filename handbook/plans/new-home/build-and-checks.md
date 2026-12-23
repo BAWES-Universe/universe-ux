@@ -2,7 +2,7 @@
 
 [The plan](README.md) · [Pictures](pictures.md) · Every screen: [part 1](every-screen-1.md), [part 2](every-screen-2.md)
 
-State on 23 December 2026, for game `33172dfc` and Orbit `e42b50c9`. The pull requests are always newer than this page.
+State on 23 December 2026, for game `2f6450d0` and Orbit `e42b50c9`. The pull requests are always newer than this page.
 
 ## Where the work is
 
@@ -53,12 +53,33 @@ On cards and in lists, Bricks and guests are only counted. Looking into a room s
 
 | Check | Result |
 |---|---|
-| The app's own tests, 8,591 | Pass on this version |
-| No regressions: 412 checks of what people can do in today's app, in a browser, on a phone and again on a computer | Phone: 306 pass, 30 fail, 76 do not apply. Computer: 332 pass, 30 fail, 50 do not apply. The run found two small faults of the new home, both fixed: the microphone in use was not marked in the device list, and a sentence showed on the Go live page while everything was off. The checks that still fail were run on today's app too. They stop at the same step there, or they describe a screen that changed before this work, or they need a real microphone |
+| The app's own tests, 8,592 | Pass on this version |
+| No regressions: 412 checks of what people can do in today's app, in a browser, on a phone and again on a computer | Run on `33172dfc`, before the last two fixes. Phone: 306 pass, 30 fail, 76 do not apply. Computer: 332 pass, 30 fail, 50 do not apply. The run found two small faults of the new home, both fixed: the microphone in use was not marked in the device list, and a sentence showed on the Go live page while everything was off. The checks that still fail were run on today's app too. They stop at the same step there, or they describe a screen that changed before this work, or they need a real microphone |
 | Two people at once, phone and computer | Looking in shows "1" to the person inside, no name. Walk in, conversation, Leave. A talk on a stage, heard while looking in, on a phone and a computer. Editing a room and a broadcast to someone looking in: on an earlier version |
 | Every new screen, on a phone, a small phone, a phone on its side, a computer, and in Arabic | Looked at one by one beside its drawing |
-| Speed on a slowed phone, app already installed, local, 22 December | Chats in 2.2 s. Today's first screen, which is the room, in 9.6 s. These are two different milestones, not a speed comparison. The room itself: 5.8 s against 9.3 s |
+| The first visit, step by step, with a check for someone who presses Next before the avatars have loaded | 9 pass on a phone and 9 on a computer, 2 do not apply |
+| Speed beside today's app | [See below](#speed) |
 | Browser tests with a real sign-in, 118, on 22 December | 108 pass. 7 fail in the same way on today's app in that test setup. 3 could not run there |
+
+## Speed
+
+Both versions were built the same way and ran on the same computer on 23 December 2026, in a browser set to a phone's size, half its speed and a 12 megabit connection. Times are in seconds, from opening the address, and the middle one of the runs.
+
+| The same job | New | Today | Runs of each |
+|---|---|---|---|
+| Signed in, app already installed: until your chats are open | 1.9 | 5.8 | 5 |
+| The same: until your first message is sent | 2.8 | 6.9 | 5 |
+| The same: until you stand in the room | 5.5 | 6.1 | 5 |
+| A guest who was here before, with a link: until they stand in the room | 2.4 | 2.2 | 20 and 26 |
+| The same guest, on a phone at full speed | 1.7 | 1.8 | 6 |
+| Somebody's very first visit: until they can type their name | 5.6 | 5.4 | 5 |
+| Very first visit, pressing through at once: until they stand in the room | 10.9 | 11.1 | 5 |
+| Very first visit, taking six seconds to type: until they stand in the room | 13.7 | 17.3 | 3 |
+
+- **Slower than today:** the app's main script is 5% larger, 0.26 MB more to download the first time. That is where the 0.2 seconds of a first visit come from, and a part of the 0.2 seconds of a returning guest on a slow phone.
+- The first visit has two pages where today has three. The room loads while the first page is open, so someone who takes time to type waits less after it.
+- Numbers of 22 December, such as 9.6 seconds for today's app, were too high. The test server did not let the phone keep a room's files, as real servers do.
+- These are times from one computer. They show the difference between the two versions, and a real phone will have other numbers.
 
 ## What was not checked
 
@@ -68,7 +89,7 @@ On cards and in lists, Bricks and guests are only counted. Looking into a room s
 - Firefox and Safari.
 - Screen readers. Keyboard only was tried on a few screens.
 - The Library with real accounts: a member of two universes, someone who left with an old link, a non-member.
-- The same job timed on both builds: opening until a first reply is sent, a guest's support link until they can talk, opening until one stands in the room.
+- How long it takes on a real phone and a real network, and until two people hear each other.
 - The new words are written in all fourteen languages. English and Arabic were looked at on every screen, German, French and Japanese on a few. The twelve besides English and Arabic were written by Claude, and no native speaker has read them yet. The Library speaks English and Arabic, and the broadcast panel English.
 
 ## How to undo it

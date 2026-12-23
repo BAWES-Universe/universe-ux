@@ -1,6 +1,6 @@
 # A new home for Universe: chats first, five tabs
 
-**What this is:** an experiment, built so people can look at it here and try it on the dev server. **Nobody has decided to ship it.** The owner decides after trying it with his team.
+**What this is:** an experiment, built so people can look at it here and try it on the dev server. **Nobody has decided to ship it.** The owner decides after trying it with his team. It is not part of any release, and today's Universe keeps getting its fixes in the meantime.
 
 **You can try it now** on the dev server: [what to try, step by step](try-it.md).
 
@@ -92,7 +92,7 @@ These still open today's screens. **Nothing merges while this list is open.**
 
 ## What we know and what we do not
 
-- On a slowed phone in a local test on 22 December, with the app already installed: chats opened in 2.2 seconds, where today's first screen takes 9.6. The room took 5.8 seconds against 9.3. The first pair compares two different first screens. Both will be measured again on the finished version.
+- **Speed, new against today, for the same job.** A local test on 23 December with a slowed phone that already has the app. Opening Universe until your chats are open: 1.9 seconds against 5.8. Until your first message is sent: 2.8 against 6.9. Until you stand in the room: 5.5 against 6.1. Somebody's very first visit is as fast or faster. A guest who comes back with a link waits a little longer: 2.4 against 2.2. [How it was measured](build-and-checks.md#speed)
 - **Not checked yet:** a real iPhone or Android phone, many people at once, the voice and video servers, Firefox and Safari, screen readers.
 - **Undoing it is cheap.** The dev server goes back by itself when the experiment's label is removed. No data is lost.
 

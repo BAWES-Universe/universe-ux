@@ -101,12 +101,12 @@ items:
       - "ux#175"
       - "ux#176"
     prs:
-      - "game#2375 open (on dev only, not for merging)"
+      - "game#2375 draft (on dev only, not for merging)"
       - "orbit#1218 draft (on dev only, not for merging)"
     related:
       - "ux#173 proposal: votes go here"
       - "ux#174 decision"
     waiting_on: "Khalid: try it on dev. Reviewers: votes on ux#173."
-    next: "His try-out on dev plus the reviewers' votes, then keep or drop."
+    next: "Keep improving it on dev. It stays out of every release until Khalid is happy with it (23 Dec), then keep or drop."
     owner: "New home thread (Make entry and navigation much faster)"
 ---
