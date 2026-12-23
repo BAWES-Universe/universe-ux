@@ -1,67 +1,98 @@
-# Pictures: today and the new home
+# Pictures: the new home, screen by screen
 
 [The plan](README.md) · Every screen: [part 1](every-screen-1.md), [part 2](every-screen-2.md)
 
-All pictures were taken on 23 December 2026 from the app running on a test machine, with made-up people and rooms. The maps are Universe's own. "Drawing" means it is not built.
+Taken on 23 December 2026 from the app running on a test machine, with made-up people and rooms. The maps are Universe's own. A part headed "Drawings" is not built.
 
-## Opening Universe
+## Today
 
-| Today: a room opens first | New: your chats open first |
-|---|---|
-| <img src="../../../media/pitches/new-home/today-open-phone.webp" width="360" alt="Today on a phone: Universe opens in a room, with a bar of buttons at the bottom"> | <img src="../../../media/pitches/new-home/chats-phone.webp" width="360" alt="New on a phone: the list of chats opens first, the room shows above it with a Walk in button, five tabs at the bottom"> |
+![Four screens of today on a phone: a room opens first with a bar of buttons, chat behind its button, Explore as a list of rooms in words, and the menu with status, name, avatar and settings.](../../../media/pitches/new-home/pics-today.webp)
 
-On a computer:
+Today a room opens first. Chat, Explore and the menu are buttons over it. Your universes, stars and memberships sit in Orbit, a second app.
 
-![Today on a computer: the room fills the screen, with buttons across the top](../../../media/pitches/new-home/today-desktop.webp)
+## Chats, the first screen
 
-![New on a computer: five tabs on the left, the Space panel open with rooms and map pictures, the room behind it](../../../media/pitches/new-home/space-desktop.webp)
+![Four screens: the chats with rooms that have people in them on top, your Bricks, the plus with everything new, and one chat that says which room the person is in.](../../../media/pitches/new-home/pics-chats.webp)
 
-## Finding a room
+- On top: the rooms with people in them now, each with its real map and Walk in.
+- One search for people, places, chats, things and settings. It can hand the question to your Brick.
+- All, Unread, People, Bricks, Groups. The plus holds everything you can start.
+- A chat says where the person is, with Walk in beside it.
 
-| Today: Explore, words only | New: Space, with map pictures |
-|---|---|
-| <img src="../../../media/pitches/new-home/today-explore-phone.webp" width="360" alt="Today: the Explore list of rooms, with visits and busiest hour, no pictures"> | <img src="../../../media/pitches/new-home/space-phone.webp" width="360" alt="New: Space lists rooms by world, each with a picture of its map, who is there and Walk in"> |
+## People
 
-## Looking in, then walking in
+![Four screens: a friend's card with Message, Invite over and Go there, the card of someone you do not know with Add friend and Ask to chat, the one message you may send them, and people you blocked.](../../../media/pitches/new-home/pics-people.webp)
 
-| Looking in: nobody sees you | After Walk in: you are there |
-|---|---|
-| <img src="../../../media/pitches/new-home/map-phone.webp" width="360" alt="The Map tab while looking in: the room, its name, and a Walk in button"> | <img src="../../../media/pitches/new-home/inside-phone.webp" width="360" alt="After walking in: the room's name says You're here, with mic, camera and a Leave button"> |
+A friend's card has Message, Invite over and Go there. Someone you do not know has Add friend and Ask to chat. Asking is one message without links, and the other person accepts, ignores, blocks or reports it.
+
+![Three screens: friends online with the room each is in, requests with Accept, Ignore and Block, and the privacy choices.](../../../media/pitches/new-home/strip-people.webp)
+
+## Places
+
+![Four screens: Places with live rooms and the rooms you were in lately, further down your universes and people online, every live room, and rooms open to everyone.](../../../media/pitches/new-home/pics-places.webp)
+
+Every room is a picture of its own map, with visits, its busiest hour and its stars. Counts only: nobody reads who visited.
+
+![Four screens: the search, a room's card with its numbers and Walk in, inviting someone to a universe, and choosing the role they join with.](../../../media/pitches/new-home/pics-find.webp)
+
+![Three screens of one universe: its rooms with map pictures, its people, and its Library.](../../../media/pitches/new-home/strip-universe.webp)
+
+## The room
+
+![Three screens: a room's card with who is in it and Walk in, the same room after walking in, and the list of who is here.](../../../media/pitches/new-home/strip-look.webp)
+
+Before Walk in you only look in. After it, microphone, camera and reactions appear, and Leave sits at the top.
+
+## When a room does not open
+
+![Two screens: the chats go on as usual and the room's card says Didn't open, with Try again. The Room tab says the same, with Try again and See other rooms.](../../../media/pitches/new-home/pics-trouble.webp)
+
+Only the room says what happened. Chats and the other tabs go on. A room that is full, closed or for members only says so in the same place, in its own words.
 
 ## You
 
-| Today: a menu | New: the You tab |
-|---|---|
-| <img src="../../../media/pitches/new-home/today-menu-phone.webp" width="360" alt="Today: a menu with status, name, avatar, companion, camera, notifications and settings"> | <img src="../../../media/pitches/new-home/you-phone.webp" width="360" alt="New: the You tab with your avatar, Your Bricks, Things you made, Your page, Invite someone and your status"> |
+![Four screens: You with avatar, companion, camera and status, further down your page, AI keys and settings, choosing a status, and changing your name.](../../../media/pitches/new-home/pics-you.webp)
 
-| You, scrolled down | Choosing a companion | All settings |
-|---|---|---|
-| <img src="../../../media/pitches/new-home/you-companion-phone.webp" width="260" alt="You scrolled down: name, avatar and companion, each drawn as a picture, then camera and settings"> | <img src="../../../media/pitches/new-home/companion-pick-phone.webp" width="260" alt="Choosing a companion from pictures"> | <img src="../../../media/pitches/new-home/settings-phone.webp" width="260" alt="All settings"> |
+![Four screens: all avatars as pictures with yours large, building your own, choosing a companion, and camera, microphone and speaker with a test.](../../../media/pitches/new-home/pics-look.webp)
 
-![New on a computer: the You panel](../../../media/pitches/new-home/you-desktop.webp)
+![Four screens of settings: general, sound and video, notifications, and the languages.](../../../media/pitches/new-home/pics-settings.webp)
 
-## Discover
+## On a computer
 
-<img src="../../../media/pitches/new-home/discover-phone.webp" width="360" alt="Discover: rooms to visit, Bricks to start from, things you made. Mostly empty for a new person">
+The five tabs stand on the left. The page of a tab opens beside the room, so the room stays in view.
 
-It is thin today. Rooms to visit open a text list in Orbit. Map pictures and shared pages still have to come here.
+![Chats on a computer, with the room beside them.](../../../media/pitches/new-home/chats-desktop.webp)
 
-## First visit, the same as today
+![Places on a computer.](../../../media/pitches/new-home/places-desktop.webp)
 
-| 1. Name | 2. Avatar | 3. Camera and mic |
-|---|---|---|
-| <img src="../../../media/pitches/new-home/first-name-phone.webp" width="260" alt="First visit: choose a name"> | <img src="../../../media/pitches/new-home/first-avatar-phone.webp" width="260" alt="First visit: choose an avatar"> | <img src="../../../media/pitches/new-home/first-camera-phone.webp" width="260" alt="First visit: see yourself, choose camera, mic and speaker"> |
+![A universe's page on a computer.](../../../media/pitches/new-home/universe-desktop.webp)
 
-## Orbit, opened from the new home
+![Inside a room on a computer.](../../../media/pitches/new-home/inside-desktop.webp)
 
-| Two bars, one above the other | Your stars | Your universes |
-|---|---|---|
-| <img src="../../../media/pitches/new-home/orbit-two-bars-phone.webp" width="260" alt="Orbit's Space page with its own You, Orbit and Space bar right above the new tabs"> | <img src="../../../media/pitches/new-home/orbit-stars-phone.webp" width="260" alt="Starred rooms, only in Orbit"> | <img src="../../../media/pitches/new-home/orbit-universes-phone.webp" width="260" alt="Your universes, only in Orbit"> |
+![Discover on a computer.](../../../media/pitches/new-home/discover-desktop.webp)
 
-These are flaws of the experiment as it stands. Orbit's bar has to go, and stars and universes belong in Space.
+![You on a computer.](../../../media/pitches/new-home/you-desktop.webp)
 
-## Making a room
+## A small phone, and a phone held sideways
 
-| Today: a form with words | Drawing: maps as pictures |
-|---|---|
-| <img src="../../../media/pitches/new-home/room-new-today-phone.webp" width="360" alt="Today: the New room form with a list of template names"> | <img src="../../../media/pitches/new-home/room-new-drawn-phone.webp" width="360" alt="Drawing, not built: choose a map by its picture, name the room, create and walk in"> |
+![Four screens on a small phone: chats, places, a room's card and You.](../../../media/pitches/new-home/pics-small.webp)
+
+![A phone held sideways: the tabs stand on the left, the chats beside them.](../../../media/pitches/new-home/sideways.webp)
+
+## In Arabic
+
+![Three screens in Arabic, right to left: chats, places and a room's card.](../../../media/pitches/new-home/strip-arabic.webp)
+
+![Four screens in Arabic: You, Discover, requests and the privacy choices.](../../../media/pitches/new-home/pics-arabic.webp)
+
+![Arabic on a computer: the tabs stand on the right.](../../../media/pitches/new-home/arabic-desktop.webp)
+
+## Drawings, not built yet
+
+These still open today's screens in the experiment.
+
+![Drawings of a first visit: name, avatar, companion, camera and microphone, over the room you arrive in.](../../../media/pitches/new-home/pics-drawn-first.webp)
+
+![Drawings: choosing a map from pictures, naming the room, the room is ready, and the first steps on You for someone new.](../../../media/pitches/new-home/pics-drawn-room.webp)
+
+![Drawings: things you made and where each is shared, sharing one, a key that stopped, and an app that is too old.](../../../media/pitches/new-home/pics-drawn-made.webp)

@@ -2,51 +2,75 @@
 
 [The plan](README.md) · [Pictures](pictures.md) · Every screen: [part 1](every-screen-1.md), [part 2](every-screen-2.md)
 
-State on 23 December 2026. The pull requests themselves are always newer than this page.
+State on 23 December 2026, for game `b757b6a7` and Orbit `40f69bcd`. The pull requests are always newer than this page.
 
 ## Where the work is
 
 | What | Where | State |
 |---|---|---|
-| The experiment | [game #2375](https://github.com/BAWES-Universe/workadventure-universe/pull/2375) | Open, for trying on the dev server only |
+| The experiment | [game #2375](https://github.com/BAWES-Universe/workadventure-universe/pull/2375) and [Orbit #1218](https://github.com/BAWES-Universe/workadventure-universe-admin/pull/1218) | Drafts, for trying on the dev server only. The two go up together |
+| Orbit's pages beside today's | [ux #176](https://github.com/BAWES-Universe/universe-ux/pull/176) | Drawings. Nothing built before they are agreed |
 | Looking in is not a visit | [Orbit #1123](https://github.com/BAWES-Universe/workadventure-universe-admin/pull/1123) | Has to be released before the experiment could ever merge |
-| Faster first room | game [#2301](https://github.com/BAWES-Universe/workadventure-universe/pull/2301), [#2304](https://github.com/BAWES-Universe/workadventure-universe/pull/2304), [#2305](https://github.com/BAWES-Universe/workadventure-universe/pull/2305) | Open, independent of the new home |
-| Discover screens | [game #2340](https://github.com/BAWES-Universe/workadventure-universe/pull/2340) | Open, its own release |
-| Team Library screens | [game #2361](https://github.com/BAWES-Universe/workadventure-universe/pull/2361) | Open, its own release. Combines with the experiment without a conflict in the text of the code. Not run together yet |
-| Orbit without its own bar, inside Universe | Not opened yet | Next to build |
+| Discover screens | [game #2340](https://github.com/BAWES-Universe/workadventure-universe/pull/2340) | Its own release. Inside the experiment to be tried |
+| Library screens | [game #2361](https://github.com/BAWES-Universe/workadventure-universe/pull/2361) | Its own release. Inside the experiment to be tried |
 
 ## Rules of the experiment
 
 1. One builder works on the branch. Everyone else reviews, so two people never edit the same files.
 2. No switches and no hidden options. People either have it or they do not.
 3. Nothing is removed. A tool that moves keeps working in its old place until its new place works.
-4. Nothing merges while a row in [the list](every-screen-1.md) says Missing, and not before the owner has tried it and said yes.
+4. Nothing merges while a row in [the list](every-screen-1.md) still opens an old screen or is missing, and not before the owner has tried it and said yes.
+5. Every new screen has its Arabic, right to left view checked before it is built.
+
+## Three ways to be near a room
+
+| | A picture of a room | Looking in | In the room |
+|---|---|---|---|
+| How it starts | A card in Chats, Places or Discover | The room is on screen, and Walk in was not pressed | Walk in, or a link to the room |
+| What you get | Its map, how many are there, names of friends and of people in your universes | The same, live, with movement and any broadcast to everyone | Everything |
+| Chat, voices nearby, words above heads | No | No, the server does not send them | Yes |
+| What the people inside know | Nothing | How many look in, never who | You are there |
+| Your camera and mic | Off | Off, and cannot be turned on | As you left them |
+| Counted as a visit | No | No | Yes |
+
+A talk on a stage that stands on the map is heard from its audience area, so for that one walks in.
+
+## Who sees whom
+
+The server decides, so a name that may not be shown is never sent.
+
+| | Friends, and people in a universe with you | Anyone else |
+|---|---|---|
+| Your name in a room you are in, seen from outside it | Yes, unless you chose "friends" or "no one" | No, a number. Yes only if you chose "everyone" |
+| In the same room | Yes | Yes |
+| Write to you, invite you over | Right away | One message without links, which you accept, ignore, block or report. Accepting allows messages, not invitations |
+
+Bricks are always shown. Guests are only counted. Someone you blocked, or who blocked you, is never named to you. The owner set these rules on 23 December. How long a first message may be, how many of them can wait, and how often you can ask the same person are settings that administrators change.
 
 ## What was checked
 
 | Check | Result |
 |---|---|
-| The app's own tests, about 8,200 | Pass |
-| The automatic checks on the pull request | Pass at `3dda6749` |
-| Browser tests with a real sign-in, 118 | 108 pass. 7 fail in the same way on today's app in that test setup. 3 could not run there |
-| Two people at once, phone and computer | Editing a room, bubbles, videos, and a broadcast to someone who is only looking in |
-| Speed on a slowed phone, app already installed, local test | Chats in 2.2 s (today 9.6 s for the first screen). Room in 5.8 s (today 9.3 s) |
-| First visit, sign-in, coming back, all five tabs, companion, settings, with Orbit | Works. Pictures are on [this page](pictures.md) |
-| Who can open a page a Brick made | The experiment changes no file of that part. Team Library not tried inside it yet |
+| The app's own tests, about 8,400 | Pass on the version before the last. On the last one, the 1,900 around the changed parts pass |
+| Two people at once, phone and computer | Looking in shows "1" to the person inside, no name. Walk in, conversation, Leave. Editing a room and a broadcast to someone looking in: on an earlier version |
+| Every new screen, on a phone, a small phone, a phone on its side, a computer, and in Arabic | Looked at one by one beside its drawing |
+| Speed on a slowed phone, app already installed, local, 22 December | Chats in 2.2 s. Today's first screen, which is the room, in 9.6 s. These are two different milestones, not a speed comparison. The room itself: 5.8 s against 9.3 s |
+| Browser tests with a real sign-in, 118, on 22 December | 108 pass. 7 fail in the same way on today's app in that test setup. 3 could not run there |
 
 ## What was not checked
 
-- A real iPhone.
+- A real iPhone or Android phone.
 - The dev server with real rooms and many people.
 - The voice and video servers.
 - Firefox and Safari.
-- Brick calls while only looking in. There is a test for the code, but nobody tried it in a running app.
-- Arabic, right to left.
-- Screen readers and keyboard only.
+- Screen readers. Keyboard only was tried on a few screens.
+- The Library with real accounts: a member of two universes, someone who left with an old link, a non-member.
+- The same job timed on both builds: opening until a first reply is sent, a guest's support link until they can talk, opening until one stands in the room.
+- Twelve of the fourteen languages show the new words in English. English and Arabic are done.
 
 ## How to undo it
 
-Take the `on-dev` label off [game #2375](https://github.com/BAWES-Universe/workadventure-universe/pull/2375). The dev server returns to the normal version by itself. Then close the pull request. It changes no stored data and no settings, and it never touches the live site.
+Take the `on-dev` label off [game #2375](https://github.com/BAWES-Universe/workadventure-universe/pull/2375) and [Orbit #1218](https://github.com/BAWES-Universe/workadventure-universe-admin/pull/1218). The dev server returns to the normal version by itself. Then close the two pull requests. Orbit's part adds a few tables to the dev server's own database, and they do no harm if they stay. Nothing here touches the live site.
 
 ## Who looks at what
 
@@ -58,6 +82,6 @@ A reviewer takes an area by saying so on [issue #173](https://github.com/BAWES-U
 | B. Chats, C. People, D. Bricks | Does Chats hold everything people use a chat app for? | Open |
 | F. Rooms and the map | Universes, worlds, rooms, memberships, stars, live now, search, making a room | Open |
 | G. Voice and video | Camera, mic, bubbles, stages while you look in and after you walk in | Open |
-| H. Making and sharing | Things you made, who can open them, team Library, Discover | Open |
-| I. Orbit | What moves into the tabs, what stays, the double bar | Open |
+| H. Making and sharing | Things you made, who can open them, the Library, Discover | Open |
+| I. Orbit | What moves into the tabs, what stays | Open |
 | L. Foundations | Arabic, screen readers, keyboard, small phones, slow networks | Open |
