@@ -8,7 +8,7 @@ Left: today, a real picture of Orbit on a test machine with made-up people (CAPT
 
 ### A room
 
-You see the room and who is in it before anything else. Today a drawn planet fills that space, and members and visitors come before the way in.
+You see the room, who is in it, and its numbers: here now, visits, busiest hour, last visitor and stars. All on the first screen. Today a drawn planet fills that space, and members and visitors come before the way in.
 
 ![A room. Today on the left, the new drawing on the right, on a phone and on a computer.](../../../media/pitches/new-home/orbit-room.webp)
 
@@ -32,7 +32,7 @@ The map is on top with Edit map. Web address and map link moved out of the way. 
 
 ### A world
 
-Its rooms come first, with pictures and who is inside. Walk in from here.
+Here now, visits this week, busiest hour and members on top. Then its rooms, with pictures, who is inside and how busy each one gets.
 
 ![A world. Today on the left, the new drawing on the right, on a phone and on a computer.](../../../media/pitches/new-home/orbit-world.webp)
 

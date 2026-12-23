@@ -26,7 +26,7 @@ Orbit is where people run a place: members, roles, visitors, safety, settings. T
 1. **One menu.** Orbit's own You, Orbit and Space bar goes away inside Universe. The five tabs stay in view. Opened at its own address, in a browser, Orbit keeps its bar.
 2. **One way back.** On a phone a page fills the screen above the tabs, with one Back. On a computer it is one panel beside the tabs, with Back and Close. Back returns to the place you left, at the same height in the list. Any tab also closes it.
 3. **Pictures of the real place.** Rooms, worlds and passport stamps show their own map. People show their avatar.
-4. **What you came for is first.** A room starts with Walk in and who is there. Safety starts with what waits. A key starts with whether it works.
+4. **What you came for is first.** A room starts with Walk in, who is there and its numbers. Rooms, worlds and universes keep every number they show today: here now, visits, busiest hour, last visitor, stars. Everyone sees the counts; only people who run the place see visitor names. Safety starts with what waits. A key starts with whether it works.
 5. **Fewer pages.** Three visitor pages become one. Safety is one page for all worlds. Three App pages become one.
 6. **Plain words.** Raw codes are gone from view. Settings people rarely change are one tap deeper. All 20 things a role can do are still there.
 7. **Two kinds of administrator, kept apart.** Everything about a universe is for the people who run that universe. Run Universe is for administrators of the whole of Universe.
