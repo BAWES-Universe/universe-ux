@@ -3,7 +3,7 @@ id: "discover"
 title: "Discover and the team Library"
 area: "H"
 order: 1
-next_id: "SB-227"
+next_id: "SB-228"
 read_at: "2026-12-20T15:30Z"
 intro: "Discover (find, keep and list what people made, checked automatically, no Submit button) and the members-only team Library, with daily publishing, which he wants launched together with them. Consensus closed 9 Dec. He asked why it kept slipping on 10 Dec: no build thread was started after the consensus, and the 7 Dec roadmap had parked it."
 items:
@@ -196,7 +196,7 @@ items:
     next: "Nothing. H-J03 to H-J11 are marked superseded by H-J13 in pictures.md."
     owner: "Done (19 Dec)"
   - id: "SB-013"
-    title: "Card pictures (covers) on Discover cards"
+    title: "Discover cards, first part: a Brick's plain cover shows its \"first thing to try\""
     asked: "Agreed design shows pictures on cards (H-J06)."
     asked_on: "2026-12-08"
     state: "in review"
@@ -208,7 +208,7 @@ items:
     related:
       - "ux#114 issue: claim here"
     waiting_on: "Review and his merge. Depends on: Orbit #1145 merged and an AI chosen for checks on the Decisions screen."
-    next: "Review the two stacked pull requests against H-J13 (H-J06 is outdated as a whole); cards keep the plain kind picture until a picture check exists."
+    next: "Merge orbit#1145 and game#2340 first, then these two. Real pictures on the cards are SB-227."
     owner: "Assigned 22 Dec: Build the lost items and website Brick fixes thread"
   - id: "SB-014"
     title: "Paid side-by-side test of the check AI"
@@ -255,5 +255,20 @@ items:
       - "ux#125 issue: claim here"
     waiting_on: "A thread to claim ux#125 (batch 3 of 5). Depends on: Discover on production."
     next: "Re-read the bawes.net pages that say Discover and Quests are live; correct them when Discover ships."
+    owner: "Assigned 22 Dec: Build the lost items and website Brick fixes thread"
+  - id: "SB-227"
+    title: "Discover cards, second part: real pictures and each Brick's own look on the cards"
+    asked: "Agreed design shows pictures on cards (H-J06); split from SB-013."
+    asked_on: "2026-12-08"
+    state: "agreed"
+    mocks:
+      - "H-J13"
+    prs: []
+    related:
+      - "orbit#1199 open: the first part (SB-013)"
+      - "game#2355 open: the first part (SB-013)"
+      - "ux#114 issue: claim here"
+    waiting_on: "A check for pictures. Until one exists, cards keep the plain cover."
+    next: "Once pictures can be checked, draw them on the cards as in H-J13."
     owner: "Assigned 22 Dec: Build the lost items and website Brick fixes thread"
 ---
