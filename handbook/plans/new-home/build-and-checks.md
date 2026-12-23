@@ -2,7 +2,7 @@
 
 [The plan](README.md) · [Pictures](pictures.md) · Every screen: [part 1](every-screen-1.md), [part 2](every-screen-2.md)
 
-State on 23 December 2026, for game `0380eeb5` and Orbit `e42b50c9`. The pull requests are always newer than this page.
+State on 23 December 2026, for game `c2ec976f` and Orbit `e42b50c9`. The pull requests are always newer than this page.
 
 ## Where the work is
 
@@ -39,19 +39,19 @@ A talk on a stage that stands on the map reaches people looking in when they cou
 
 The server decides, so a name that may not be shown is never sent.
 
-| | Friends, and people in a universe with you | Anyone else |
-|---|---|---|
-| Your name in a room you are in, seen from outside it | Yes, unless you chose "friends" or "no one" | No, a number. Yes only if you chose "everyone" |
-| In the same room | Yes | Yes |
-| Write to you, invite you over | Right away | One message without links, which you accept, ignore, block or report. Accepting allows messages, not invitations |
+| | Friends | People in a universe with you | Anyone else |
+|---|---|---|---|
+| Your name in a room you are in, seen from outside it | Yes, unless you chose "no one" | Yes, unless you chose "friends" or "no one" | No, a number. Yes only if you chose "everyone" |
+| In the same room | Yes | Yes | Yes |
+| Write to you, invite you over | Right away | Right away | One message without links, which you accept, ignore, block or report. Accepting allows messages, not invitations |
 
-Bricks are always shown. Guests are only counted. Someone you blocked, or who blocked you, is never named to you. The owner set these rules on 23 December. How long a first message may be, how many of them can wait, and how often you can ask the same person are settings that administrators change.
+On cards and in lists, Bricks and guests are only counted. Looking into a room shows its Bricks with their names, and guests stay a number. Someone you blocked, or who blocked you, is never named to you. The owner set these rules on 23 December. How long a first message may be, how many of them can wait, and how often you can ask the same person are settings that administrators change.
 
 ## What was checked
 
 | Check | Result |
 |---|---|
-| The app's own tests, 8,588 | Pass on this version, apart from two small changes to spacing on phones made after the run |
+| The app's own tests, 8,591 | Pass on this version, apart from one small change to where an area's name shows, made during the run |
 | Two people at once, phone and computer | Looking in shows "1" to the person inside, no name. Walk in, conversation, Leave. A talk on a stage, heard while looking in, on a phone and a computer. Editing a room and a broadcast to someone looking in: on an earlier version |
 | Every new screen, on a phone, a small phone, a phone on its side, a computer, and in Arabic | Looked at one by one beside its drawing |
 | Speed on a slowed phone, app already installed, local, 22 December | Chats in 2.2 s. Today's first screen, which is the room, in 9.6 s. These are two different milestones, not a speed comparison. The room itself: 5.8 s against 9.3 s |

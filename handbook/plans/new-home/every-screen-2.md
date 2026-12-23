@@ -2,13 +2,13 @@
 
 [The plan](README.md) · [Part 1](every-screen-1.md) · [Pictures](pictures.md)
 
-Both parts together hold 81 rows, as built on 23 December 2026: 43 are new, 24 work as today, 7 open Orbit, 3 have a new drawing and still open today's screen, and 4 belong to other work. None is missing. A script checked the rows against the list of 619 things a person can do in Universe and against all 72 pages of Orbit. None is left out.
+Both parts together hold 81 rows, as built on 23 December 2026: 43 are new, 23 work as today, 7 open Orbit, 4 have a new drawing and still open today's screen, and 4 belong to other work. None is missing. A script checked the rows against the list of 619 things a person can do in Universe and against all 72 pages of Orbit. None is left out.
 
 ## Things you made, and Discover
 
 | What | Today | In the new home | State |
 |---|---|---|---|
-| Pages, files and apps your Bricks made | Orbit, or the chat they were made in | You, Things you made. Today's page inside. A new one, with where each thing is shared, is drawn. | As today |
+| Pages, files and apps your Bricks made | Orbit, or the chat they were made in | You, Things you made. Today's page inside. A new one, with where each thing is shared, is drawn. | Drawn, opens today's screen |
 | Brick templates to start from | Chat, Bricks | Discover, Make your own Brick. | New |
 | Rooms, worlds and universes to visit | Orbit, Space | Discover shows rooms with pictures of their maps. Places, Look further, lists rooms, worlds and universes by visits. | New |
 | Who can open a page: just you, people in that chat, or anyone with the link | Share, on the page | Share, on the page. Nothing in this experiment changes who can open a page. | As today |
@@ -22,7 +22,7 @@ Both parts together hold 81 rows, as built on 23 December 2026: 43 are new, 24 w
 | What | Today | In the new home | State |
 |---|---|---|---|
 | Rooms of the universe you are in, by world | Explore, on the map | Places, the universe, Rooms, each with a picture of its map. | New |
-| Rooms with people in them now | Orbit, Live now | Live now, on top of Chats and of Places, for every room you can enter, with a number on each. Names only of friends and people of your universes. | New |
+| Rooms with people in them now | Orbit, Live now | Live now, on top of Chats and of Places, for every room you can enter, with a number on each. Names of friends and people of your universes, unless they chose to be seen by fewer, and of anyone who chose "everyone". | New |
 | Your other universes | Orbit, You | Places, Your universes. | New |
 | Universes and worlds you belong to | Orbit, Memberships | Places, Your universes, each with your role. | New |
 | Rooms you starred | Orbit, Stars | Places, Starred. A star to tap on every room. | New |
@@ -48,7 +48,7 @@ Both parts together hold 81 rows, as built on 23 December 2026: 43 are new, 24 w
 
 | What | Today | In the new home | State |
 |---|---|---|---|
-| Look in before you enter | Does not exist | The room shows behind your chats. The people inside read how many look in, never who. Someone looking in sees friends and people of their universes, everyone else as a number, and hears a broadcast or a talk on a stage. No room chat until they walk in. | New |
+| Look in before you enter | Does not exist | The room shows behind your chats. The people inside read how many look in, never who. Someone looking in sees the names the same choice allows, everyone else as a number, and hears a broadcast or a talk on a stage. No room chat until they walk in. | New |
 | Leave a room and keep your chats | Close the app | Leave, next to the room's name. | New |
 | Walking, zoom, look around | Map | Map. | As today |
 | Bubbles, videos, screen share, lock | Over the map | Over the map. | As today |

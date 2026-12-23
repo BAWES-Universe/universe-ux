@@ -2,7 +2,7 @@
 
 [The plan](README.md) · [Part 2](every-screen-2.md) · [Pictures](pictures.md)
 
-Both parts together hold 81 rows, as built on 23 December 2026: 43 are new, 24 work as today, 7 open Orbit, 3 have a new drawing and still open today's screen, and 4 belong to other work. None is missing. A script checked the rows against the list of 619 things a person can do in Universe and against all 72 pages of Orbit. None is left out.
+Both parts together hold 81 rows, as built on 23 December 2026: 43 are new, 23 work as today, 7 open Orbit, 4 have a new drawing and still open today's screen, and 4 belong to other work. None is missing. A script checked the rows against the list of 619 things a person can do in Universe and against all 72 pages of Orbit. None is left out.
 
 ## First visit and signing in
 
@@ -28,7 +28,7 @@ Both parts together hold 81 rows, as built on 23 December 2026: 43 are new, 24 w
 | Online, Busy, Back in a moment, Do not disturb | Menu | You, Status. | New |
 | Your page, bio, links and card | Orbit's You page | You, Your page. | Opens Orbit |
 | Passport and your activity | Orbit's You page | You, Passport and Timeline, each with its latest number. | Opens Orbit |
-| Who can see where you are | Orbit's You page | Settings, Privacy, See which room I'm in, with four choices: everyone, friends and people in your universes (where it starts), friends, no one. You, Who can see and reach you, has the same. People in the same room always see you. Bricks and guests are only counted. | New |
+| Who can see where you are | Orbit's You page | Settings, Privacy, See which room I'm in, with four choices: everyone, friends and people in your universes (where it starts), friends, no one. You, Who can see and reach you, has the same. People in the same room always see you. On cards and in lists, Bricks and guests are only counted. | New |
 | Your desk in a room | Menu | You, Your desk, and the room's own sheet. | As today |
 
 ## Camera, mic and settings
