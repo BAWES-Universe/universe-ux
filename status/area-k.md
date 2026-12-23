@@ -50,13 +50,13 @@ items:
     title: "\"What's new\" page on this site"
     asked: "Pitched 10 Dec."
     asked_on: "2026-12-10"
-    state: "mocked"
+    state: "agreed"
     mocks:
       - "ux#170"
     prs: []
     related:
       - "ux#129 issue: claim here"
-    waiting_on: "Khalid: yes on the picture in ux#170 (asked 22 Dec). Depends on: this board (PR #112)."
+    waiting_on: "Khalid said yes on 23 Dec: built from the status board. Depends on: this board (PR #112) being merged."
     next: "Build the \"What's new\" page on this site that links to GitHub (no hosted previews)."
     owner: "Assigned 22 Dec: Build the lost items and website Brick fixes thread"
   - id: "SB-122"
