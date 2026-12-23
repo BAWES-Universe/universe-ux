@@ -432,4 +432,35 @@ items:
     waiting_on: "Built in game#2093, which was never reviewed and now has conflicts."
     next: "Bring game#2093 up to date with the development branch, get it reviewed, then his merge."
     owner: "Assigned 22 Dec: Fix app connecting and Brick settings thread"
+  - id: "SB-191"
+    title: "Add your own tools for Bricks from Orbit (music, images, anything), with their prices, no code change"
+    asked: "His words, 23 Dec: \"me adding my own music mcp or image gen tooling or any tooling as an option for bricks should be configurable through orbit like everything else without code changes\"."
+    asked_on: "2026-12-23"
+    state: "asked"
+    mocks: []
+    prs: []
+    waiting_on: "The assigned thread, started 23 Dec. The Apps Universe pays for, and their prices, are written in code today."
+    next: "Draw the Orbit screen for adding a tool and its price, then show him before building."
+    owner: "Assigned 23 Dec: Add your own tools from Orbit thread"
+  - id: "SB-192"
+    title: "Bricks point people to the best path for a job, not only to what Universe offers"
+    asked: "His words, 23 Dec: \"ppl should be able to be directed to best path not what we spoonfeed them only\". If a cheaper or better way exists, or someone is unhappy with a tool, the Brick helps."
+    asked_on: "2026-12-23"
+    state: "asked"
+    mocks: []
+    prs: []
+    waiting_on: "The assigned thread, started 23 Dec."
+    next: "Check what Bricks are told about tools today, then plan the change."
+    owner: "Assigned 23 Dec: Add your own tools from Orbit thread"
+    unverified: "What Bricks are told about other tools today was not checked."
+  - id: "SB-193"
+    title: "\"Always\" on a paid App: cost, company and how to undo it on the card; asks again when the price goes up"
+    asked: "He asked to see it drawn first, then on 23 Dec: \"as long as were not limiting ppl from options available to only certain tools and stuff then all looks good\"."
+    asked_on: "2026-12-23"
+    state: "agreed"
+    mocks: []
+    prs: []
+    waiting_on: "The assigned thread to build it. The drawing is not on this site yet."
+    next: "Build it as drawn. Every other App keeps the choices it has today."
+    owner: "Assigned 23 Dec: Build the lost money and App screens thread"
 ---
