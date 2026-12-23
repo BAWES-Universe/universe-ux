@@ -92,7 +92,7 @@ These still open today's screens. **Nothing merges while this list is open.**
 
 ## What we know and what we do not
 
-- **Speed, new against today, for the same job.** A local test on 23 December with a slowed phone that already has the app. Opening Universe until your chats are open: 1.9 seconds against 5.8. Until your first message is sent: 2.8 against 6.9. Until you stand in the room: 5.5 against 6.1. Somebody's very first visit is as fast or faster. A guest who comes back with a link waits a little longer: 2.4 against 2.2. [How it was measured](build-and-checks.md#speed)
+- **Speed, new against today, for the same job.** A local test on 23 December, in a browser that imitates a slow phone which already has the app. Opening Universe until your chats are open: 1.9 seconds against 5.8. Until your first message is sent: 2.8 against 6.9. Until you stand in the room: 5.5 against 6.1. Two things take slightly longer than today: a guest who comes back with a link waits 2.4 seconds against 2.2, and somebody new can type their name after 5.6 against 5.4. That new person is then in the room sooner, by 0.2 to 3.6 seconds. [How it was measured](build-and-checks.md#speed)
 - **Not checked yet:** a real iPhone or Android phone, many people at once, the voice and video servers, Firefox and Safari, screen readers.
 - **Undoing it is cheap.** The dev server goes back by itself when the experiment's label is removed. No data is lost.
 

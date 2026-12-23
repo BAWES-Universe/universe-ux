@@ -54,16 +54,18 @@ On cards and in lists, Bricks and guests are only counted. Looking into a room s
 | Check | Result |
 |---|---|
 | The app's own tests, 8,592 | Pass on this version |
-| No regressions: 412 checks of what people can do in today's app, in a browser, on a phone and again on a computer | Run on `33172dfc`, before the last two fixes. Phone: 306 pass, 30 fail, 76 do not apply. Computer: 332 pass, 30 fail, 50 do not apply. The run found two small faults of the new home, both fixed: the microphone in use was not marked in the device list, and a sentence showed on the Go live page while everything was off. The checks that still fail were run on today's app too. They stop at the same step there, or they describe a screen that changed before this work, or they need a real microphone |
+| Regression sweep: 412 checks of what people can do in today's app, in a browser the size of a phone and again the size of a computer | Run on game `c2ec976f` and `33172dfc`, which are older than the newest version, and beside today's app at `c1be8eb3`. It is not a clean pass. Phone size: 306 pass, 30 fail, 76 do not apply. Computer: 332 pass, 30 fail, 50 do not apply. The run found two small faults of the new home, both fixed: the microphone in use was not marked in the device list, and a sentence showed on the Go live page while everything was off. The checks that still fail were run on today's app too. They stop at the same step there, or they describe a screen that changed before this work, or they need a real microphone |
+| The two faults the sweep found, checked again on `2f6450d0` with the 81 checks of the same three areas | Both stay fixed. 76 pass: one of them only when run again by itself, and one after the check itself was corrected, because it measured a list that was still sliding open. 5 fail, and the same 5 fail on today's app |
+| A guest who was never here, with a link to a spot in a room, all the way, on both versions | They go through the first visit, land at that spot, a conversation starts with the person waiting there, and that person hears them. At phone and computer size, on `2f6450d0` and on today's app |
 | Two people at once, phone and computer | Looking in shows "1" to the person inside, no name. Walk in, conversation, Leave. A talk on a stage, heard while looking in, on a phone and a computer. Editing a room and a broadcast to someone looking in: on an earlier version |
-| Every new screen, on a phone, a small phone, a phone on its side, a computer, and in Arabic | Looked at one by one beside its drawing |
-| The first visit, step by step, with a check for someone who presses Next before the avatars have loaded | 9 pass on a phone and 9 on a computer, 2 do not apply |
+| Every new screen, in a browser the size of a phone, a small phone, a phone on its side, a computer, and in Arabic | Looked at one by one beside its drawing |
+| The first visit, step by step, on `2f6450d0`, with a check for someone who presses Next before the avatars have loaded | 9 pass at phone size and 9 at computer size, 2 do not apply |
 | Speed beside today's app | [See below](#speed) |
 | Browser tests with a real sign-in, 118, on 22 December | 108 pass. 7 fail in the same way on today's app in that test setup. 3 could not run there |
 
 ## Speed
 
-Both versions were built the same way and ran on the same computer on 23 December 2026, in a browser set to a phone's size, half its speed and a 12 megabit connection. Times are in seconds, from opening the address, and the middle one of the runs.
+**This is a phone imitated by a browser, not a real one.** The new home at `2f6450d0` and today's app at `c1be8eb3` were built the same way and ran on the same computer on 23 December 2026. The browser had a phone's size, half the computer's speed and a 12 megabit connection. Times are in seconds, from opening the address, and the middle one of the runs.
 
 | The same job | New | Today | Runs of each |
 |---|---|---|---|
@@ -71,7 +73,7 @@ Both versions were built the same way and ran on the same computer on 23 Decembe
 | The same: until your first message is sent | 2.8 | 6.9 | 5 |
 | The same: until you stand in the room | 5.5 | 6.1 | 5 |
 | A guest who was here before, with a link: until they stand in the room | 2.4 | 2.2 | 20 and 26 |
-| The same guest, on a phone at full speed | 1.7 | 1.8 | 6 |
+| The same guest, at the computer's full speed | 1.7 | 1.8 | 6 |
 | Somebody's very first visit: until they can type their name | 5.6 | 5.4 | 5 |
 | Very first visit, pressing through at once: until they stand in the room | 10.9 | 11.1 | 5 |
 | Very first visit, taking six seconds to type: until they stand in the room | 13.7 | 17.3 | 3 |
@@ -89,7 +91,8 @@ Both versions were built the same way and ran on the same computer on 23 Decembe
 - Firefox and Safari.
 - Screen readers. Keyboard only was tried on a few screens.
 - The Library with real accounts: a member of two universes, someone who left with an old link, a non-member.
-- How long it takes on a real phone and a real network, and until two people hear each other.
+- How long it takes on a real phone and a real network.
+- A guest with an office or support link on a real phone, with the real voice and video servers, and how long it takes until they can talk. This is needed before anyone recommends a release.
 - The new words are written in all fourteen languages. English and Arabic were looked at on every screen, German, French and Japanese on a few. The twelve besides English and Arabic were written by Claude, and no native speaker has read them yet. The Library speaks English and Arabic, and the broadcast panel English.
 
 ## How to undo it
