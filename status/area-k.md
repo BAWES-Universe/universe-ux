@@ -3,7 +3,7 @@ id: "area-k"
 title: "Helping build Universe"
 area: "K"
 order: 12
-read_at: "2026-12-18T17:55Z"
+read_at: "2026-12-23T05:45Z"
 items:
   - id: "SB-118"
     title: "This status board, kept in step with GitHub automatically"
@@ -63,13 +63,13 @@ items:
     title: "Split the tall boards into one step per frame"
     asked: "Build checklist line 1 (6 Dec)."
     asked_on: "2026-12-06"
-    state: "in review"
+    state: "merged"
     mocks:
       - "ux#22"
     prs:
-      - "ux#23 open"
-    waiting_on: "Review and his merge. Open since 6 Dec."
-    next: "Review."
+      - "ux#23 merged 23 Dec"
+    waiting_on: "Nothing."
+    next: "Nothing: the boards are split on this site."
     owner: "gpt."
   - id: "SB-123"
     title: "Text-size control on this site"
@@ -99,17 +99,17 @@ items:
     title: "Arabic pass on every journey"
     asked: "His word: Arabic is the next role, never a blocker."
     asked_on: "2026-12-05"
-    state: "building"
+    state: "agreed"
     mocks:
       - "ux#32"
-    prs:
-      - "ux#172 open"
+    prs: []
     related:
+      - "ux#172 Arabic findings and the corrected Home page wording, merged 23 Dec"
       - "ux#32 issue: phone pass 18 Dec (comment 7844766517): 105 journeys, 297 steps; only 1 of 140 proposed steps has an Arabic picture"
       - "ux#158 finding: elapsed time reads like a start time (E-J11)"
       - "ux#159 finding: the typing footer leaves who is typing unclear (E-J11)"
       - "ux#160 finding: Arabic stays selected while an English picture shows (K-J04)"
-    waiting_on: "Review and his merge."
+    waiting_on: "The assigned thread to start the fixes (the findings PR ux#172 merged 23 Dec)."
     next: "Fix ux#158, ux#159 and ux#160; then add Arabic pictures for the proposed steps, starting with the journeys Khalid reviews next. Records and pictures are unchanged so far."
     owner: "Assigned 22 Dec: Build the lost items and website Brick fixes thread"
 ---

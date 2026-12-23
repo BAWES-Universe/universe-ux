@@ -3,7 +3,7 @@ id: "area-d"
 title: "Bricks"
 area: "D"
 order: 5
-read_at: "2026-12-20T15:30Z"
+read_at: "2026-12-23T05:45Z"
 items:
   - id: "SB-040"
     title: "A Brick signs what it writes with its own name, never another Brick's"
@@ -391,12 +391,14 @@ items:
     title: "\"Brick\" is the word for every bot people see, in the game and in Orbit"
     asked: "Approved 6 Nov (relayed by the coordinator) on the wording mock."
     asked_on: "2026-11-06"
-    state: "agreed"
+    state: "merged"
     mocks:
       - "artifact:C54UeBYZezeHkTxLCxXgkn"
-    prs: []
-    waiting_on: "The assigned thread to start. Personal Brick screens say Brick; about 110 English lines in the game (Bots panel, bot page, the \"Bots\" chat filter, counts, voice and nearby notes) and some Orbit lines still say bot."
-    next: "Change the remaining English lines in the game and Orbit, then the other languages."
+    prs:
+      - "game#2351 merged 23 Dec"
+      - "orbit#1205 merged 23 Dec"
+    waiting_on: "The next game and Orbit releases."
+    next: "Ships with the next releases. Whether the other languages still say bot is not checked yet."
     owner: "Assigned 22 Dec: Say Brick instead of bot everywhere thread"
   - id: "SB-157"
     title: "A room's Brick visits another place: bring it along, what it won't use there, Add what it knows, ask it to draft; reception stays at home"

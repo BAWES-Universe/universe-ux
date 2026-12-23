@@ -3,7 +3,7 @@ id: "area-l"
 title: "Foundations"
 area: "L"
 order: 13
-read_at: "2026-12-20T15:30Z"
+read_at: "2026-12-23T05:45Z"
 items:
   - id: "SB-126"
     title: "Licence files in every repository"
@@ -54,8 +54,8 @@ items:
       - "orbit#1162 theme and preview effects (2 errors)"
     related:
       - "ux#130 issue: counts 18 Dec (comment 7845689112): Orbit 277 errors; the three PRs clear 86; the other 191 sit in files other open PRs change. The game already lints in CI with none"
-    waiting_on: "One CodeRabbit pass each via the Dev desk (largest first), an independent code read, then his merge."
-    next: "After the three merge: list the changed files again, clear the remaining errors, and at zero add the Orbit lint job. No rule is weakened."
+    waiting_on: "orbit#1161: review and his merge (orbit#1160 and #1162 merged 23 Dec)."
+    next: "After orbit#1161 merges: list the changed files again, clear the remaining errors, and at zero add the Orbit lint job. No rule is weakened."
     owner: "Dev desk queue"
   - id: "SB-130"
     title: "Old-image clean-up for Orbit, like the game's"

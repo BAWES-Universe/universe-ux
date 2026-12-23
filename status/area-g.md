@@ -3,7 +3,7 @@ id: "area-g"
 title: "Voice and video"
 area: "G"
 order: 8
-read_at: "2026-12-20T15:30Z"
+read_at: "2026-12-23T05:45Z"
 items:
   - id: "SB-097"
     title: "A voice bot in a group answers its spoken name (no silent \"Listening to you\")"
@@ -69,9 +69,9 @@ items:
       - "game#2337 native Bricks get their face in the video tile"
     related:
       - "ux#164 issue: the proposal"
-      - "ux#165 PR: the mock (draft, not merged, so not on this site yet)"
-    waiting_on: "Review of game#2337 and his merge. The mock PR ux#165 is still a draft."
-    next: "Ready check on game#2337; mark ux#165 ready and merge it so the pictures show on this site."
+      - "ux#165 PR: the mock, merged 23 Dec"
+    waiting_on: "Review of game#2337 and his merge."
+    next: "Ready check on game#2337."
     owner: "Living Bricks build thread"
   - id: "SB-101"
     title: "Meeting recording from upstream"
