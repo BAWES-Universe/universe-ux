@@ -92,4 +92,21 @@ items:
     next: "Review."
     owner: "open PR"
     unverified: "Who asked for it was not traced."
+  - id: "SB-190"
+    title: "New five-tab home, chats first (experiment on dev)"
+    asked: "Decision 22 Dec: build the five-tab home as an experiment, try it on dev, then decide (ux#174)."
+    asked_on: "2026-12-22"
+    state: "building"
+    mocks:
+      - "ux#175"
+      - "ux#176"
+    prs:
+      - "game#2375 open (on dev only, not for merging)"
+      - "orbit#1218 draft (on dev only, not for merging)"
+    related:
+      - "ux#173 proposal: votes go here"
+      - "ux#174 decision"
+    waiting_on: "Khalid: try it on dev. Reviewers: votes on ux#173."
+    next: "His try-out on dev plus the reviewers' votes, then keep or drop."
+    owner: "New home thread (Make entry and navigation much faster)"
 ---
