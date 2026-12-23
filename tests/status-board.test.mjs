@@ -1567,6 +1567,7 @@ test('a long history is read a batch at a time, and every batch counts toward th
 test('recovery follows a row across sections and keeps a newer readable ask', () => {
   const sec = (id, rows, extra = '') => section(rows, extra).replace('id: "test"', `id: "${id}"`);
   const broken = '---\nid: "test"\nitems: [\n---\n';
+  const noted = (text) => text.replace(/(\n    asked_on: [^\n]*)/, '$1\n    correction: "The ask was mistyped"');
   // A row moves from a section that is now damaged into a readable one, then that readable section takes it off.
   {
     const work = tempRoot(); const base = tempRoot();
@@ -1597,16 +1598,58 @@ test('recovery follows a row across sections and keeps a newer readable ask', ()
       put(base.dir, 'status/other.md', sec('other', [row({ id: 'SB-002', asked: 'Old ask' })]));
       c('sound');
       put(base.dir, 'status/test.md', broken);
-      put(base.dir, 'status/other.md', sec('other', [row({ id: 'SB-002', asked: 'Corrected ask' })]));
+      put(base.dir, 'status/other.md', noted(sec('other', [row({ id: 'SB-002', asked: 'Corrected ask' })])));
       c('correction beside damage');
       put(work.dir, 'status/test.md', sec('test', [row({ id: 'SB-001' })], 'next_id: "SB-003"\n'));
       put(work.dir, 'status/other.md', sec('other', [row({ id: 'SB-002', asked: 'Old ask' })]));
       const back = validateBase(work.dir, base.dir);
       assert.equal(back.status, 1, back.stdout);
       assert.match(back.stdout, /SB-002: asked changed/, 'rolling the correction back needs a reason');
-      put(work.dir, 'status/other.md', sec('other', [row({ id: 'SB-002', asked: 'Corrected ask' })]));
+      put(work.dir, 'status/other.md', noted(sec('other', [row({ id: 'SB-002', asked: 'Corrected ask' })])));
       const kept = validateBase(work.dir, base.dir);
       assert.equal(kept.status, 0, kept.stdout);
+    } finally { work.done(); base.done(); }
+  }
+  // A readable section gives a number different work (both asked and asked_on) beside damage: replay never makes that
+  // unchecked reassignment the number's ask, so a repair keeping it is refused and one keeping the old ask passes.
+  {
+    const work = tempRoot(); const base = tempRoot();
+    try {
+      const c = gitBase(base.dir);
+      put(base.dir, 'status/test.md', sec('test', [row({ id: 'SB-001' })], 'next_id: "SB-003"\n'));
+      put(base.dir, 'status/other.md', sec('other', [row({ id: 'SB-002', asked: 'Old ask' })]));
+      c('sound');
+      put(base.dir, 'status/test.md', broken);
+      put(base.dir, 'status/other.md', sec('other', [row({ id: 'SB-002', asked: 'Other work', asked_on: '2026-12-09' })]));
+      c('reassignment beside damage');
+      put(work.dir, 'status/test.md', sec('test', [row({ id: 'SB-001' })], 'next_id: "SB-003"\n'));
+      put(work.dir, 'status/other.md', sec('other', [row({ id: 'SB-002', asked: 'Other work', asked_on: '2026-12-09' })]));
+      const keep = validateBase(work.dir, base.dir);
+      assert.equal(keep.status, 1, keep.stdout);
+      assert.match(keep.stdout, /SB-002 now holds a different ask/, 'the reassignment is not the established ask');
+      put(work.dir, 'status/other.md', sec('other', [row({ id: 'SB-002', asked: 'Old ask' })]));
+      const back = validateBase(work.dir, base.dir);
+      assert.equal(back.status, 0, back.stdout);
+    } finally { work.done(); base.done(); }
+  }
+  // The refused reassignment still moves the row: once that readable section takes it off, the number is retired.
+  {
+    const work = tempRoot(); const base = tempRoot();
+    try {
+      const c = gitBase(base.dir);
+      put(base.dir, 'status/test.md', sec('test', [row({ id: 'SB-001' }), row({ id: 'SB-002', asked: 'Old ask' })], 'next_id: "SB-003"\n'));
+      put(base.dir, 'status/other.md', sec('other', []).replace('items:\n\n', 'items: []\n'));
+      c('sound');
+      put(base.dir, 'status/test.md', broken);
+      put(base.dir, 'status/other.md', sec('other', [row({ id: 'SB-002', asked: 'Other work', asked_on: '2026-12-09' })]));
+      c('moved with different work, test.md damaged');
+      put(base.dir, 'status/other.md', sec('other', []).replace('items:\n\n', 'items: []\n'));
+      c('taken off other.md');
+      put(work.dir, 'status/test.md', sec('test', [row({ id: 'SB-001' }), row({ id: 'SB-002', asked: 'Old ask' })], 'next_id: "SB-003"\n'));
+      put(work.dir, 'status/other.md', sec('other', []).replace('items:\n\n', 'items: []\n'));
+      const r = validateBase(work.dir, base.dir);
+      assert.equal(r.status, 1, r.stdout);
+      assert.match(r.stdout, /SB-002 was taken off by a readable version newer than the sound one/);
     } finally { work.done(); base.done(); }
   }
 });

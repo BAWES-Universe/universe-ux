@@ -8,7 +8,7 @@ import { existsSync, statSync, realpathSync, readFileSync, readdirSync, mkdtempS
 import { tmpdir } from 'node:os';
 import { loadAndCheck, printProblems } from './lib/problems.mjs';
 import { loadAll, notRegular, boardRootProblem, MAX_TEXT } from './lib/load.mjs';
-import { checkNumbering, checkWatermark, checkHistoryIdentity, issuedInFiles, boardNamedIn } from './lib/rules.mjs';
+import { checkNumbering, checkWatermark, checkHistoryIdentity, issuedInFiles, boardNamedIn, identityStep } from './lib/rules.mjs';
 // History is read a bounded batch at a time (see eachBlob): at most this many blobs, and about this many bytes, per git call.
 const BATCH_BLOBS = 64;
 const BATCH_BYTES = 32 * 1024 * 1024;
@@ -188,8 +188,9 @@ function lastSound(dir) {
 }
 /**
  * The sound version's board carried forward through the readable parts of every newer first-parent version (`newer`,
- * newest first), oldest to newest: a row a sound file of a newer commit lists takes that file's ask and date (a
- * correction made there, or a move to another section, is kept); a row two entries of that commit list keeps its last
+ * newest first), oldest to newest: a row a sound file of a newer commit lists moves to that file, and takes its ask
+ * and date only through a step the numbering rule allows (unchanged, or a recorded correction), else keeps the last
+ * verified ones; a row two entries of that commit list keeps its last
  * unambiguous ask, date and section, since that commit does not say which is the number's; a row no sound file lists is retired
  * when the section that last held it is readable there (sound, or gone); otherwise it is unknown and kept as it was.
  * Returns the board with those identities and the retired numbers left out, and the retired numbers.
@@ -205,7 +206,9 @@ function carryForward(board, newer) {
     for (const [id, now] of state) {
       const seen = listed.get(id);
       if (twice.has(id)) continue; // named twice there: that commit does not say which ask the number has, so keep the last one
-      if (seen) state.set(id, seen);
+      // A readable entry follows a move, and takes a new ask or date only through a step the numbering rule allows (a
+      // recorded correction): a damaged commit never makes an unchecked reassignment the number's established ask.
+      if (seen) state.set(id, ['same', 'corrected'].includes(identityStep(now.row, seen.row).step) ? seen : { file: seen.file, row: now.row });
       else if (!ev.present.has(now.file) || ev.rows.has(now.file)) { retired.add(id); state.delete(id); }
     }
   }

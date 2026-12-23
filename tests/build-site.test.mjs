@@ -281,6 +281,8 @@ test('a row with an unread PR says so once the GitHub read has settled, also whe
   assert.match(app, /const read = readSummary\(GITHUB\);/, 'the page header uses the shared summary');
   assert.match(readSummary(undefined), /still loading/);
   assert.match(readSummary(null), /could not be read or loaded/);
+  for (const odd of [1, true, { at: 'x' }, ['2026']]) assert.doesNotThrow(() => readSummary({ read_at: odd, prs: {} }), `read_at ${JSON.stringify(odd)} never stops the page`);
+  assert.match(readSummary({ read_at: 5, prs: {} }), /could not be read or loaded/);
   assert.match(readSummary({ prs: { 'game#1': { state: 'open' } } }), /saved without a read time; a row shows GitHub state only when every PR it names was read/);
   assert.match(readSummary({ read_at: '2026-12-20T10:00Z', complete: false, errors: ['e1'] }), /^read from GitHub 2026-12-20 10:00 UTC \(partly: e1\)$/);
 });

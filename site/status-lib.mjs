@@ -230,7 +230,7 @@ export function unreadNotice(e, github) {
 
 /** The page header's words for the GitHub read: loading, failed, read at a time (maybe partly), or saved without a time. */
 export function readSummary(github) {
-  if (github?.read_at) return `read from GitHub ${github.read_at.replace('T', ' ').replace('Z', ' UTC')}${github.complete ? '' : ' (partly: ' + (github.errors ?? []).join('; ') + ')'}`;
+  if (typeof github?.read_at === 'string' && github.read_at) return `read from GitHub ${github.read_at.replace('T', ' ').replace('Z', ' UTC')}${github.complete ? '' : ' (partly: ' + (github.errors ?? []).join('; ') + ')'}`;
   if (github === undefined) return 'is still loading, so rows show their written state for now';
   if (Object.keys(github?.prs ?? {}).length) return 'was saved without a read time; a row shows GitHub state only when every PR it names was read and not all of them were closed';
   return 'could not be read or loaded, so rows show their written state';

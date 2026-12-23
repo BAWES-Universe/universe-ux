@@ -230,6 +230,22 @@ export function checkBoard(board, byId) {
  * and a row that is new in the change must take a number at or above the base's next_id. A base with no board yet
  * (before the board first merges) sets no limit. Returns problems, as checkBoard does.
  */
+/**
+ * How a row's identity moved from one version (`old`) to the next (`it`) under the numbering rule: 'same'; 'corrected'
+ * (one of asked and asked_on changed and the row's `correction` note was set or rewritten, with words); 'unexplained'
+ * (one changed with no new note); or 'changed' (both changed: different work under the same number). Only what `old`
+ * established is compared: a row without an asked (or asked_on), which an older schema allowed, gains one freely.
+ */
+export function identityStep(old, it) {
+  // A note counts only with words in it, and only if its words changed (spaces alone are no reason).
+  const note = (x) => (typeof x === 'string' ? x.trim().replace(/\s+/g, ' ') : '');
+  const known = (v) => v !== undefined && v !== null;
+  const askChanged = known(old.asked) && old.asked !== it.asked;
+  const dayChanged = known(old.asked_on) && old.asked_on !== it.asked_on;
+  const step = askChanged && dayChanged ? 'changed' : !(askChanged || dayChanged) ? 'same' : note(it.correction) && note(it.correction) !== note(old.correction) ? 'corrected' : 'unexplained';
+  return { step, askChanged, dayChanged };
+}
+
 export function checkNumbering(baseBoard, headBoard, { issued = 0, admitted = 0 } = {}) {
   const out = [];
   const rows = (board) => board.filter((s) => s.ok).flatMap((s) => (s.data.items ?? []).map((it) => ({ file: s.file, id: it.id, n: Number(String(it.id).slice(3)) })));
@@ -265,18 +281,11 @@ export function checkNumbering(baseBoard, headBoard, { issued = 0, admitted = 0 
   const was = new Map(baseBoard.filter((s) => s.ok).flatMap((s) => (s.data.items ?? []).map((it) => [it.id, it])));
   for (const s of headBoard.filter((x) => x.ok)) {
     for (const [i, it] of (s.data.items ?? []).entries()) {
-      const seen = was.get(it.id);
-      if (!seen) continue;
-      const old = seen;
-      // A note counts only with words in it, and only if its words changed (spaces alone are no reason).
-      const note = (x) => (typeof x === 'string' ? x.trim().replace(/\s+/g, ' ') : '');
-      // Only what the base established is compared: a base row without an asked (or asked_on), which an older schema
-      // allowed, gains one without changing its identity.
-      const known = (v) => v !== undefined && v !== null;
-      const askChanged = known(old.asked) && old.asked !== it.asked;
-      const dayChanged = known(old.asked_on) && old.asked_on !== it.asked_on;
+      const old = was.get(it.id);
+      if (!old) continue;
+      const { askChanged, dayChanged } = identityStep(old, it);
       if (askChanged && dayChanged) out.push(err(s.file, `items[${i}].id`, `${it.id} now holds a different ask (both asked and asked_on changed): a number stays with the ask it was issued for, so give the new ask ${sb(baseNext)} or later and keep or retire this one`));
-      else if ((askChanged || dayChanged) && !(note(it.correction) && note(it.correction) !== note(old.correction))) {
+      else if (identityStep(old, it).step === 'unexplained') {
         const field = askChanged ? 'asked' : 'asked_on';
         out.push(err(s.file, `items[${i}].${field}`, `${it.id}: ${field} changed. If this corrects the same ask, say why in the row's \`correction\` (set or rewrite it in this change); different work takes a new number (${sb(baseNext)} or later)`));
       }
