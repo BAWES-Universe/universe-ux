@@ -1658,6 +1658,33 @@ test('recovery follows a row across sections and keeps a newer readable ask', ()
       assert.match(r.stdout, /SB-002 was taken off by a readable version newer than the sound one/);
     } finally { work.done(); base.done(); }
   }
+  // Two sections both claim the number with different work as its verified section takes it off: the duplicate says
+  // nothing about the ask, but the drop still retires the number, so a repair restoring it later is refused as reuse.
+  {
+    const work = tempRoot(); const base = tempRoot();
+    try {
+      const c = gitBase(base.dir);
+      const empty = (id) => sec(id, []).replace('items:\n\n', 'items: []\n');
+      put(base.dir, 'status/test.md', sec('test', [row({ id: 'SB-001' }), row({ id: 'SB-002', asked: 'Old ask' })], 'next_id: "SB-003"\n'));
+      put(base.dir, 'status/other.md', empty('other'));
+      put(base.dir, 'status/third.md', empty('third'));
+      c('sound');
+      put(base.dir, 'status/test.md', sec('test', [row({ id: 'SB-001' })], 'next_id: "SB-003"\n'));
+      put(base.dir, 'status/other.md', sec('other', [row({ id: 'SB-002', asked: 'Other work', asked_on: '2026-12-09' })]));
+      put(base.dir, 'status/third.md', sec('third', [row({ id: 'SB-002', asked: 'More work', asked_on: '2026-12-10' })]));
+      c('test.md drops SB-002 while two sections claim it');
+      put(base.dir, 'status/test.md', broken);
+      put(base.dir, 'status/other.md', empty('other'));
+      put(base.dir, 'status/third.md', empty('third'));
+      c('test.md damaged, both claims gone');
+      put(work.dir, 'status/test.md', sec('test', [row({ id: 'SB-001' }), row({ id: 'SB-002', asked: 'Old ask' })], 'next_id: "SB-003"\n'));
+      put(work.dir, 'status/other.md', empty('other'));
+      put(work.dir, 'status/third.md', empty('third'));
+      const r = validateBase(work.dir, base.dir);
+      assert.equal(r.status, 1, r.stdout);
+      assert.match(r.stdout, /SB-002 was taken off by a readable version newer than the sound one/);
+    } finally { work.done(); base.done(); }
+  }
   // The refused reassignment never takes the row over: that section taking its claim off says nothing about the row,
   // which stays with its unreadable section, so a repair restoring it unchanged passes.
   {
@@ -1688,12 +1715,23 @@ test('the documented reconciliation after a failed push: checked against the pre
     const board = (asked, asked_on = '2026-12-01') => section([row({ id: 'SB-001', asked, asked_on })], 'next_id: "SB-002"\n');
     put(base.dir, 'status/test.md', board('Old ask'));
     c('the last verified main');
-    put(base.dir, 'status/test.md', board('Other work', '2026-12-09'));
-    c('a direct push gives SB-001 different work');
-    put(work.dir, 'status/test.md', board('Old ask'));
+    const pushed = section([row({ id: 'SB-001', asked: 'Other work', asked_on: '2026-12-09' }), row({ id: 'SB-002', asked: 'Pushed work', asked_on: '2026-12-09' })], 'next_id: "SB-003"\n');
+    put(base.dir, 'status/test.md', pushed);
+    c('a direct push gives SB-001 different work and issues SB-002');
+    // The repair restores SB-001 and keeps SB-002 as the push issued it, raising next_id to match.
+    const repaired = section([row({ id: 'SB-001', asked: 'Old ask' }), row({ id: 'SB-002', asked: 'Pushed work', asked_on: '2026-12-09' })], 'next_id: "SB-003"\n');
+    put(work.dir, 'status/test.md', repaired);
     const tip = validateBase(work.dir, base.dir);
     assert.equal(tip.status, 1, 'against the new tip the rejected identity is the base, so the repair fails there');
     assert.match(tip.stdout, /SB-001 now holds a different ask/);
+    // The tip check is the second half of the procedure: its only numbering errors name the reconciled row.
+    assert.doesNotMatch(tip.stdout, /SB-002/, tip.stdout);
+    // A repair that also gives the number the push issued other work: the scratch check cannot see that number on main,
+    // but the tip check names it, so the procedure refuses it.
+    put(work.dir, 'status/test.md', section([row({ id: 'SB-001', asked: 'Old ask' }), row({ id: 'SB-002', asked: 'Else', asked_on: '2026-12-11' })], 'next_id: "SB-003"\n'));
+    const reused = validateBase(work.dir, base.dir);
+    assert.match(reused.stdout, /SB-002 now holds a different ask/, reused.stdout);
+    put(work.dir, 'status/test.md', repaired);
     // The scratch branch: the predecessor with the repaired board as one commit.
     assert.equal(spawnSync('git', ['-C', base.dir, 'checkout', '-q', '--detach', 'HEAD~1']).status, 0);
     const scratch = validateBase(work.dir, base.dir);

@@ -145,7 +145,7 @@ function lastSound(dir) {
   if (shallow) return { error: `its history could not be read (${shallow})` };
   const git = gitIn(dir);
   const line = git('rev-list', '--first-parent', 'HEAD');
-  if (line.status !== 0) return { error: 'its history could not be read (git rev-list failed)' };
+  if (line.status !== 0) return { error: `its history could not be read (git rev-list failed: ${failure(line)})` };
   const work = mkdtempSync(join(tmpdir(), 'ux-sound-'));
   try {
     const commits = line.stdout.split('\n').filter(Boolean);
@@ -156,10 +156,10 @@ function lastSound(dir) {
     for (const [back, commit] of commits.entries()) {
       // A version whose status is not a folder (a link, a file) keeps no board file git can show: not sound.
       const top = git('ls-tree', '-z', '--full-tree', commit, '--', 'status');
-      if (top.status !== 0) return { error: 'its history could not be read (git ls-tree failed)' };
+      if (top.status !== 0) return { error: `its history could not be read (git ls-tree failed: ${failure(top)})` };
       if (top.stdout.split('\0').filter(Boolean).some((e) => e.slice(e.indexOf('\t') + 1) === 'status' && e.split(' ')[1] !== 'tree')) continue;
       const tree = git('ls-tree', '-z', '--full-tree', commit, '--', 'status/', 'schema/');
-      if (tree.status !== 0) return { error: 'its history could not be read (git ls-tree failed)' };
+      if (tree.status !== 0) return { error: `its history could not be read (git ls-tree failed: ${failure(tree)})` };
       const entries = tree.stdout.split('\0').filter(Boolean).map((e) => { const cut = e.indexOf('\t'); const [mode, type, blob] = e.slice(0, cut).split(' '); return { mode, type, blob, path: e.slice(cut + 1) }; });
       const files = entries.filter((e) => BOARD_FILE(e.path));
       const schemas = entries.filter((e) => /^schema\/[^/]+\.json$/.test(e.path) && e.type === 'blob');
@@ -191,8 +191,9 @@ function lastSound(dir) {
  * newest first), oldest to newest: a row a sound file of a newer commit lists moves to that file and takes its ask and
  * date when the numbering rule allows that step (unchanged, or a recorded correction); any other claim is unverified, so
  * the row keeps its last verified ask, date and section; a row two entries of that commit list keeps its last
- * unambiguous ask, date and section, since that commit does not say which is the number's; a row no sound file lists is retired
- * when the section that last held it is readable there (sound, or gone); otherwise it is unknown and kept as it was.
+ * unambiguous ask, date and section, since that commit does not say which is the number's; whatever any other section
+ * claims, the row is retired when the section that last held it is gone there or readable without it; otherwise (that
+ * section unreadable, or still listing it) it is kept as it was.
  * Returns the board with those identities and the retired numbers left out, and the retired numbers.
  */
 function carryForward(board, newer) {
@@ -205,11 +206,12 @@ function carryForward(board, newer) {
     for (const [path, items] of ev.rows) for (const row of items) if (typeof row?.id === 'string') (listed.has(row.id) ? twice.add(row.id) : listed.set(row.id, { file: path, row }));
     for (const [id, now] of state) {
       const seen = listed.get(id);
-      if (twice.has(id)) continue; // named twice there: that commit does not say which ask the number has, so keep the last one
+      // Named twice there: that commit does not say which ask the number has, so neither claim is followed; the row keeps
+      // its last ask, date and section, and that section can still take it off below.
       // A readable entry is followed (a move, a new ask or date) only through a step the numbering rule allows (unchanged,
       // or a recorded correction). Any other claim is unverified: it neither becomes the number's ask nor takes the row
       // over, so the row stays where and as it was last verified, and only that section can take it off.
-      if (seen && ['same', 'corrected'].includes(identityStep(now.row, seen.row).step)) { state.set(id, seen); continue; }
+      if (!twice.has(id) && seen && ['same', 'corrected'].includes(identityStep(now.row, seen.row).step)) { state.set(id, seen); continue; }
       // That section takes it off when it is gone, or readable without the row, whatever another section claims.
       const home = ev.rows.get(now.file);
       if (!ev.present.has(now.file) || (home && !home.some((r) => r?.id === id))) { retired.add(id); state.delete(id); }
@@ -231,8 +233,8 @@ function catBlobs(dir, blobs) {
  */
 function eachBlob(dir, blobs, each) {
   if (!blobs.length) return {};
-  const sizes = spawnSync('git', ['-C', dir, 'cat-file', '--batch-check=%(objecttype) %(objectsize)'], { input: blobs.join('\n') + '\n', encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
-  if (sizes.status !== 0) return { error: 'git cat-file failed' };
+  const sizes = spawnSync('git', ['-C', dir, 'cat-file', '--batch-check=%(objecttype) %(objectsize)'], { input: blobs.join('\n') + '\n', encoding: 'utf8', maxBuffer: Infinity });
+  if (sizes.status !== 0) return { error: `git cat-file failed (${failure(sizes)})` };
   const kinds = sizes.stdout.split('\n').slice(0, blobs.length).map((l) => l.split(' '));
   for (const k of kinds) if (k[0] !== 'blob') return { error: `a board file version could not be read (${k[1] === 'missing' ? 'missing' : k[0] || 'unknown'})` };
   let from = 0;
@@ -241,7 +243,7 @@ function eachBlob(dir, blobs, each) {
     while (to < blobs.length && to - from < BATCH_BLOBS && (to === from || bytes + Number(kinds[to][1]) <= BATCH_BYTES)) { bytes += Number(kinds[to][1]); to++; }
     const part = blobs.slice(from, to);
     const cat = spawnSync('git', ['-C', dir, 'cat-file', '--batch'], { input: part.join('\n') + '\n', maxBuffer: bytes + part.length * 128 + 1024 });
-    if (cat.status !== 0) return { error: 'git cat-file failed' };
+    if (cat.status !== 0) return { error: `git cat-file failed (${failure(cat)})` };
     const out = cat.stdout;
     let at = 0;
     for (let n = 0; n < part.length; n++) {
@@ -273,8 +275,10 @@ function baseDamage(text, ownSchema) {
   return { damaged: false, data };
 }
 /** A git runner for one folder. */
+/** Why a git run failed: its spawn error (ENOBUFS when its output outgrew the buffer) or its exit status. */
+function failure(r) { return r.error?.code ?? (r.status === null ? `signal ${r.signal}` : `exit ${r.status}`); }
 function gitIn(dir) {
-  return (...a) => spawnSync('git', ['-C', dir, ...a], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+  return (...a) => spawnSync('git', ['-C', dir, ...a], { encoding: 'utf8', maxBuffer: Infinity });
 }
 /** Whether `dir` is the top of a git checkout of its own (git would otherwise find a parent checkout's history). */
 function ownCheckout(dir) {
@@ -318,20 +322,20 @@ function readAdmitted(dir, baseDir) {
   // the link points), so the numbers it names cannot be read: the change is refused until no commit has one. Every
   // commit's own root is read (not only the commits that change status), so a link a commit only inherits counts too.
   const list = gitIn(dir)('rev-list', `${base}..HEAD`);
-  if (list.status !== 0) return { error: 'git rev-list failed' };
+  if (list.status !== 0) return { error: `git rev-list failed (${failure(list)})` };
   const commits = list.stdout.split('\n').filter(Boolean);
   // Every commit's whole board is read too, not only the files it changes: a commit that only inherits a board version
   // (one that does not parse, say) still keeps it in the merged history.
   const snapshots = [];
   if (commits.length) {
-    const check = spawnSync('git', ['-C', dir, 'cat-file', '--batch-check=%(objecttype) %(objectname)'], { input: commits.map((c) => `${c}:status`).join('\n') + '\n', encoding: 'utf8', maxBuffer: 1 << 30 });
-    if (check.status !== 0) return { error: 'git cat-file failed' };
+    const check = spawnSync('git', ['-C', dir, 'cat-file', '--batch-check=%(objecttype) %(objectname)'], { input: commits.map((c) => `${c}:status`).join('\n') + '\n', encoding: 'utf8', maxBuffer: Infinity });
+    if (check.status !== 0) return { error: `git cat-file failed (${failure(check)})` };
     const kinds = check.stdout.split('\n').slice(0, commits.length);
     if (kinds.length !== commits.length || kinds.some((k) => !k)) return { error: 'git cat-file answered short' };
     if (kinds.some((k) => !k.startsWith('tree ') && !/ missing$/.test(k))) return { error: 'a commit in this change has status as a link or a file, not a folder; rewrite the branch so every commit keeps status/ a real folder' };
     for (const tree of new Set(kinds.filter((k) => k.startsWith('tree ')).map((k) => k.slice(5)))) {
       const ls = gitIn(dir)('ls-tree', '-z', tree);
-      if (ls.status !== 0) return { error: 'git ls-tree failed' };
+      if (ls.status !== 0) return { error: `git ls-tree failed (${failure(ls)})` };
       for (const e of ls.stdout.split('\0').filter(Boolean)) {
         const cut = e.indexOf('\t');
         const [mode, type, blob] = e.slice(0, cut).split(' ');
@@ -351,7 +355,7 @@ function readVersions(dir, range, extra = [], { keep = false } = {}) {
   // parent, so a version made only while resolving a merge counts), with no history simplification.
   // -z: paths come NUL-separated and unquoted, so a board file whose name git would quote (non-ASCII) is still read.
   const log = git('log', '-z', '--format=', '--raw', '--no-abbrev', '--no-renames', '--full-history', '-m', '--root', ...range, '--', 'status/');
-  if (log.status !== 0) return { error: 'git log failed' };
+  if (log.status !== 0) return { error: `git log failed (${failure(log)})` };
   const blobs = new Set();
   const fields = log.stdout.split('\0');
   for (let i = 0; i < fields.length; i++) {

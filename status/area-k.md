@@ -87,14 +87,16 @@ items:
     title: "Import of the December mocks that are still outside this repository"
     asked: "Import queue ux#39."
     asked_on: "2026-12-09"
-    state: "in review"
+    state: "agreed"
     mocks:
       - "ux#39"
-    prs:
-      - "ux#101 merged 23 Dec (batch 6: mocks and pictures index)"
-    waiting_on: "The import queue ux#39 is still open."
-    next: "Check ux#39 for December mocks still outside this repository, and import any that are left."
-    owner: "open PR"
+    prs: []
+    related:
+      - "ux#101 merged 23 Dec: batch 6 lists the 32 mock and picture folders still outside this repository; nothing copied yet"
+    waiting_on: "Someone to claim the import on ux#39."
+    next: "Redraw each folder listed in handbook/history/mocks-and-pictures-index.md with made-up data, then import it."
+    owner: "none"
+    queue: "Import queue ux#39: picture work (redraw with made-up data, then import); claim on ux#39"
   - id: "SB-125"
     title: "Arabic pass on every journey"
     asked: "His word: Arabic is the next role, never a blocker."
