@@ -18,7 +18,7 @@ In the new home, opening Universe shows **your chats first**, with the room behi
 |---|---|
 | **Chats** | People, groups and your Bricks. On top, the rooms with people in them now |
 | **Places** | Your universes and rooms, starred and lately visited ones, rooms to visit, each with a picture of its real map |
-| **Room** | The room itself |
+| **Room** | The room itself. Pressing it walks you in |
 | **Discover** | Games, apps and Brick templates people share, and rooms to visit |
 | **You** | Avatar, companion, status, camera and mic, settings, your page, things you made |
 
@@ -31,7 +31,7 @@ In the new home, opening Universe shows **your chats first**, with the room behi
 - With the room on screen and before Walk in, you are **looking in**. People inside read "2 looking in", and never who.
 - You see who is there, how they move, and any broadcast to everyone; whoever broadcasts is told so. You get no chat, no voices of people standing near, and no words above heads. A talk on a stage is heard from its audience, so you walk in for it.
 - You read the names of friends and of people in your universes. Everyone else is a number.
-- Your camera and mic stay off until you walk in. Leave takes one press, and your chats stay open.
+- Your camera and mic stay off until you walk in. Then they are as you left them last time. Leave takes one press, and your chats stay open.
 - If your computer slept, you are still in the room. A fresh start opens on chats, with your last room one press away.
 
 ![Three screens: a room's card with who is in it and Walk in, the same room after walking in, and the list of who is here.](../../../media/pitches/new-home/strip-look.webp)
