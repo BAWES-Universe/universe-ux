@@ -4,7 +4,7 @@
 // an hour, which this stays under for a board of this size. Nothing is written to GitHub. Never throws: a failed read is
 // listed under `errors` and the board shows the hand-written state for those rows.
 
-import { REPOS, parsePrRef, baseKind, targetOf } from '../../site/status-lib.mjs';
+import { REPOS, UNANSWERED, parsePrRef, uxPictureRefs, baseKind, targetOf } from '../../site/status-lib.mjs';
 
 const API = 'https://api.github.com';
 /**
@@ -15,14 +15,16 @@ const API = 'https://api.github.com';
 export const READER = 3;
 const SEMVER = /^v(\d+)\.(\d+)\.(\d+)$/;
 
-/** Every PR key the board names (prs and related), grouped by repo: { game: Set(2292, ...), ... }. */
+/**
+ * Every PR key the board names, grouped by repo: { game: Set(2292, ...), ... }. That is `prs` and `related`, plus the
+ * ux picture references of rows with no yes yet, so "What's new" can tell a draft picture from a ready one.
+ */
 export function boardPrNumbers(board) {
   const by = {};
   for (const sec of board) for (const it of (sec.data ?? sec).items ?? []) {
-    for (const ref of [...(it.prs ?? []), ...(it.related ?? [])]) {
-      const p = parsePrRef(ref);
-      if (p) (by[p.repo] ??= new Set()).add(p.n);
-    }
+    const refs = [...(it.prs ?? []), ...(it.related ?? [])].map(parsePrRef);
+    if (UNANSWERED.includes(it.state)) refs.push(...uxPictureRefs(it));
+    for (const p of refs) if (p) (by[p.repo] ??= new Set()).add(p.n);
   }
   return by;
 }
@@ -250,6 +252,8 @@ export async function readGithubState(board, opts = {}) {
         target: baseKind(pr.base?.ref, repo),
         // The live head of an open or draft PR, so evidence can be compared with the revision it covered.
         head: state === 'open' || state === 'draft' ? String(pr.head?.sha ?? '').slice(0, 7) || null : null,
+        // The day a ux PR opened: "What's new" says it beside a picture that waits.
+        ...(repo === 'ux' && /^\d{4}-\d{2}-\d{2}T/.test(String(pr.created_at)) ? { opened: String(pr.created_at).slice(0, 10) } : {}),
         release: state === 'merged' && repo !== 'ux' ? releaseLabel(release.get(pr.merge_commit_sha), firstProven) : null,
         ...(state === 'merged' && unknown.has(n) ? { release_unknown: true } : {}),
         ...(onIntegration.has(n) ? { on_integration: onIntegration.get(n) } : {}),
@@ -282,7 +286,7 @@ function releaseLabel(tag, firstProven) {
   return firstProven || tag.endsWith(' or earlier') ? tag : `${tag} or earlier`;
 }
 
-const PR_FIELDS = ['state', 'issue_state', 'merged_at', 'target', 'on_integration', 'head', 'release', 'release_unknown'];
+const PR_FIELDS = ['state', 'issue_state', 'merged_at', 'target', 'on_integration', 'head', 'opened', 'release', 'release_unknown'];
 
 /**
  * A GitHub read cut down to what the current board names, field by field, before it is published or trusted.

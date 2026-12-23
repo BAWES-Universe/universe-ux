@@ -2,10 +2,10 @@
 // Every piece of text from a record goes in with textContent. Record text is never parsed as HTML in this file.
 import {
   STATUSES, FLAGS, EVIDENCE_LABELS, MATURITIES, DIMENSIONS, DIMENSION_LABELS, REPO, parseHash, buildHash, buildSearchIndex, search,
-  controlValues, pickFrames, maturityGroup, switchMaturity, statusSegments, parseMarkdown, suggestionDraft, leakWarnings, issueUrl, issueUrlFits, draftAsText,
+  controlValues, pickFrames, maturityGroup, switchMaturity, statusSegments, parseMarkdown, suggestionDraft, leakWarnings, issueUrl, issueUrlFits, draftAsText, journeyDays,
 } from './lib.mjs';
 import { comparePage } from './compare.js';
-import { BOARD_STATES, STATE_HELP, REPOS, parsePrRef, prUrl, parseMockRef, mergedOffMainLine, mergedIntoSideBranch, targetOf, TARGETS, effectiveState, looksLost, isUnclaimed, gatherMocks, countStates, sortSections, unreadNotice, readSummary } from './status-lib.mjs';
+import { BOARD_STATES, STATE_HELP, REPOS, parsePrRef, prUrl, parseMockRef, mergedOffMainLine, mergedIntoSideBranch, targetOf, TARGETS, effectiveState, looksLost, isUnclaimed, gatherMocks, countStates, sortSections, unreadNotice, readSummary, newsLists, shortDay } from './status-lib.mjs';
 import { COMPARISONS } from './compare-lib.mjs';
 
 const app = document.getElementById('app');
@@ -77,7 +77,7 @@ function idLink(id) { const r = BY_ID.get(id); return r ? link(buildHash('record
 // ---- page chrome ----
 function chrome(active, ...content) {
   const q = parseHash(location.hash).route === 'search' ? (parseHash(location.hash).query.q ?? '') : '';
-  const nav = [['home', 'Explore', '#/'], ['status', 'Status board', '#/status'], ['journeys', 'Try a journey', '#/journeys'], ['changes', 'See what changed', '#/changes'], ['propose', 'Propose a change', '#/propose']];
+  const nav = [['home', 'Explore', '#/'], ['status', 'Status board', '#/status'], ['journeys', 'Try a journey', '#/journeys'], ['changes', 'What’s new', '#/changes'], ['propose', 'Propose a change', '#/propose']];
   const input = h('input', { type: 'search', name: 'q', placeholder: 'Search in ordinary words', 'aria-label': 'Search', value: q, autocomplete: 'off' });
   const form = h('form', { role: 'search', onsubmit: (e) => { e.preventDefault(); go(buildHash('search', { query: { q: input.value.trim() } })); } }, input, h('button', { class: 'btn', type: 'submit' }, 'Search'));
   const header = h('header', { class: 'top' },
@@ -145,7 +145,7 @@ function homePage() {
   }
   const quick = h('div', { class: 'quick' },
     link('#/journeys', '', { class: 'main' }), link('#/', ''), link('#/propose', ''), link('#/changes', ''));
-  const q = [['Try a journey', 'Walk it step by step, Today beside Proposed.'], ['Explore Universe', 'Every part of the product, A to L.'], ['Propose a change', 'Say what is wrong and what you want.'], ['See what changed', 'The newest records and the open queue.']];
+  const q = [['Try a journey', 'Walk it step by step, Today beside Proposed.'], ['Explore Universe', 'Every part of the product, A to L.'], ['Propose a change', 'Say what is wrong and what you want.'], ['What’s new', 'What waits for a yes, what is being drawn, what is new.']];
   [...quick.children].forEach((a, i) => { a.append(h('b', {}, q[i][0]), h('span', {}, q[i][1])); });
   quick.children[1].addEventListener('click', (e) => { e.preventDefault(); document.getElementById('areas-h')?.scrollIntoView({ behavior: 'smooth' }); });
   const totals = h('div', { class: 'totals', 'aria-label': 'Totals across the whole product' },
@@ -387,13 +387,43 @@ function journeysPage() {
   document.title = 'Try a journey · Universe UX';
 }
 
+// "What's new": what waits for a yes and what is being drawn come from the status board; what is new comes from the
+// journeys on this site. Work that is not on the site only links to GitHub: no preview is hosted here.
+function newsCard(title, meta, tag, action, shots) {
+  return h('li', { class: 'news' },
+    shots ? h('div', { class: 'thumbs' }, shots.map((f) => h('img', { src: f.image, alt: f.label ?? '', title: f.label, loading: 'lazy' }))) : null,
+    h('div', { class: 'tx' }, h('b', { dir: 'auto' }, title), meta ? h('span', { dir: 'auto' }, meta) : null, tag),
+    action);
+}
 function changesPage() {
-  const dated = [...DATA.records].map((r) => ({ r, d: r.updated ?? r.recorded ?? '' })).sort((a, b) => (a.d < b.d ? 1 : a.d > b.d ? -1 : a.r.id < b.r.id ? -1 : 1)).slice(0, 40);
-  chrome('changes', page(h('h1', {}, 'See what changed'),
-    h('p', { class: 'mut' }, 'The newest records, then the open queue. A record has a date when its editor wrote one.'),
-    h('h2', {}, 'Newest records'), h('ul', { class: 'list' }, dated.map(({ r, d }) => h('li', {}, link(buildHash('record', { id: r.id }), `${r.id} · ${r.title}`, { class: 't' }), h('div', { class: 'chips' }, statusTag(r.status), r.maturity ? matTag(r.maturity) : null, h('span', { class: 'small mut' }, d || 'no date'))))),
-    h('h2', {}, `Queue (${(DATA.queue ?? []).length})`), queueList()));
-  document.title = 'See what changed · Universe UX';
+  const { waiting, drawing } = newsLists(DATA.board ?? [], GITHUB, (id) => BY_ID.has(id));
+  const days = journeyDays(BY_ID);
+  const year = days[0]?.date.slice(0, 4);
+  const out = { rel: 'noopener noreferrer', target: '_blank' };
+  const action = (target) => {
+    if (target.href) return link(target.href, 'See it on GitHub', { class: 'go', ...out });
+    const r = BY_ID.get(target.record);
+    return link(recordHref(r), r.kind === 'journey' && (r.steps ?? []).length ? 'Walk it' : 'See it', { class: 'go' });
+  };
+  const rows = (list, label, tag, empty) => [
+    h('h2', {}, label, ' ', h('span', { class: 'count' }, list.length)),
+    list.length ? h('ul', { class: 'newslist' }, list.map((x) => newsCard(x.item.title,
+      `${tag === 'Draft' ? 'Draft' : x.pictured ? 'Pictures ready' : 'No picture linked yet'} · ${x.opened ? 'opened' : 'asked'} ${shortDay(x.date, year)}`,
+      h('i', { class: `tag news-${tag === 'Draft' ? 'draft' : 'waiting'}` }, tag), action(x.target))))
+      : h('p', { class: 'mut' }, empty)];
+  chrome('changes', page(h('h1', {}, 'What’s new'),
+    h('p', { class: 'mut' }, 'Newest first. Anything not on the site yet opens on GitHub.'),
+    GITHUB !== undefined && !GITHUB?.read_at ? h('p', { class: 'note' }, 'GitHub could not be read, so these lists show the status board as written.') : null,
+    rows(waiting, 'Waiting for a yes', 'Waiting', 'Nothing waits for a yes right now.'),
+    rows(drawing, 'Being drawn', 'Draft', 'Nothing is being drawn right now.'),
+    h('h2', {}, 'New on this site'),
+    days.length ? days.map((d) => [h('h3', {}, d.date ? shortDay(d.date, year) : 'No date'),
+      h('ul', { class: 'newslist' }, d.cards.map((c) => newsCard(c.journey.title,
+        [c.journey.recorded_by ? `by ${c.journey.recorded_by}` : null, c.sides.join(' and ')].filter(Boolean).join(' · '),
+        h('i', { class: 'tag news-site' }, 'On the site'), link(recordHref(c.journey), 'Walk it', { class: 'go' }), c.shots)))])
+      : h('p', { class: 'mut' }, 'No journey has pictures yet.'),
+    h('p', { class: 'small' }, link('#/queue', `The open queue (${(DATA.queue ?? []).length}) →`))));
+  document.title = 'What’s new · Universe UX';
 }
 function queueList() {
   const q = DATA.queue ?? [];
@@ -612,8 +642,8 @@ async function loadGithub() {
     const r = await fetch('data/status-github.json', { signal: ctrl.signal });
     GITHUB = r.ok ? await r.json() : null;
   } catch { GITHUB = null; } finally { clearTimeout(timer); }
-  if (parseHash(location.hash).route !== 'status') return;
-  // Loaded, missing or timed out: redraw the board so it stops saying "still loading", but keep what the reader was
+  if (!['status', 'changes'].includes(parseHash(location.hash).route)) return;
+  // Loaded, missing or timed out: redraw the page so it stops saying "still loading", but keep what the reader was
   // doing: the search box text, its focus and cursor, and the scroll position.
   const box = app.querySelector('form[role="search"] input');
   const keep = box ? { value: box.value, focused: document.activeElement === box, start: box.selectionStart, end: box.selectionEnd } : null;
@@ -638,7 +668,7 @@ async function boot() {
     SEARCH = buildSearchIndex(DATA);
     window.addEventListener('hashchange', render);
     render();
-    loadGithub(); // only the status board uses it, so no other page waits for it
+    loadGithub(); // only the status board and What's new use it, and no page waits for it
   } catch (e) {
     app.replaceChildren(h('main', { class: 'page' }, h('h1', {}, 'Could not load the records'), h('p', {}, 'The viewer reads data/records.json and data/index.json. Open it through a web server (npm run serve), not as a file.'), h('p', { class: 'mut small' }, String(e.message ?? e))));
   }

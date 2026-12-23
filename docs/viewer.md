@@ -22,7 +22,7 @@ Universe's own look, as in Orbit's light theme and on bawes.net: a light ground,
 - **Explore**: the twelve areas A to L, with counts made from the records (never typed in), the status ladder (Discovered, Observed, Interactive, Checked, Verified live) and the flags (Missing, Stale, Approved exception, Unclassified). A record whose evidence is only written down is marked Unverified.
 - **Try a journey**: step by step, with width, language, role and state controls where the pictures differ. **Today / Proposed / Candidate** switch lands on the same step, a step that moved, or says plainly that the step has no equal. Pictures carry their evidence label: CAPTURED, BUILT RENDER, RECONSTRUCTED or MOCK. Arrow keys move between steps.
 - **Search** in ordinary words: every word must appear, a word may be the start of a longer one, accents are ignored.
-- **See what changed** and the open queue, links to the one generated markdown export and the machine index.
+- **What's new** (`#/changes`): what waits for a yes and what is being drawn, from the status board, then the pictured journeys on this site by day. A link to the open queue sits under the page; the footer links the one generated markdown export and the machine index.
 - **Propose a change**: shows the exact public text first, warns about keys or real email addresses, then opens a prefilled GitHub issue. Nothing is sent from the page.
 
 ## Status board

@@ -41,4 +41,8 @@ To claim a row: comment on its issue, then in a PR set `owner` to who now drives
 - `npm run status` reads GitHub now and prints the rows whose written state disagrees (it writes only `generated/status-github.json`). `--github <file>` reuses a saved read; a read made by an older reader (its `reader` mark differs) is not trusted for merged PRs, which keep their written state until a fresh read.
 - The **Status drift** workflow runs the same report whenever the board changes, and on demand from the Actions tab (never on a clock), and shows it in the run summary. It is read-only: it changes nothing. Any person, agent or Brick may read it and open a PR that fixes the rows.
 
+## What's new
+
+[`#/changes`](https://ux.bawes.net/#/changes) takes its first two lists from these rows, so nothing is typed for it. **Waiting for a yes** is every row in `mocked`. **Being drawn** is every `asked` or `mocked` row whose `mocks` name a ux PR that GitHub shows as a draft. To move a picture from one list to the other, mark its PR ready for review. For that, the build also reads the ux PRs and issues named in the `mocks` of `asked` and `mocked` rows.
+
 The site refreshes PR state at each deploy of this repository. A merge in the game or Orbit shows after the next deploy here.
