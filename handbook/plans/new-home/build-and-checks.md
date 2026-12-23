@@ -2,7 +2,7 @@
 
 [The plan](README.md) · [Pictures](pictures.md) · Every screen: [part 1](every-screen-1.md), [part 2](every-screen-2.md)
 
-State on 23 December 2026, for game `c2ec976f` and Orbit `e42b50c9`. The pull requests are always newer than this page.
+State on 23 December 2026, for game `33172dfc` and Orbit `e42b50c9`. The pull requests are always newer than this page.
 
 ## Where the work is
 
@@ -51,7 +51,8 @@ On cards and in lists, Bricks and guests are only counted. Looking into a room s
 
 | Check | Result |
 |---|---|
-| The app's own tests, 8,591 | Pass on this version, apart from one small change to where an area's name shows, made during the run |
+| The app's own tests, 8,591 | Pass on this version |
+| No regressions: 412 checks of what people can do in today's app, in a browser, on a phone and again on a computer | Phone: 306 pass, 30 fail, 76 do not apply. Computer: 332 pass, 30 fail, 50 do not apply. The run found two small faults of the new home, both fixed: the microphone in use was not marked in the device list, and a sentence showed on the Go live page while everything was off. The checks that still fail were run on today's app too. They stop at the same step there, or they describe a screen that changed before this work, or they need a real microphone |
 | Two people at once, phone and computer | Looking in shows "1" to the person inside, no name. Walk in, conversation, Leave. A talk on a stage, heard while looking in, on a phone and a computer. Editing a room and a broadcast to someone looking in: on an earlier version |
 | Every new screen, on a phone, a small phone, a phone on its side, a computer, and in Arabic | Looked at one by one beside its drawing |
 | Speed on a slowed phone, app already installed, local, 22 December | Chats in 2.2 s. Today's first screen, which is the room, in 9.6 s. These are two different milestones, not a speed comparison. The room itself: 5.8 s against 9.3 s |

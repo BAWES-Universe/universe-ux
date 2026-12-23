@@ -10,7 +10,7 @@ Both parts together hold 81 rows, as built on 23 December 2026: 43 are new, 23 w
 |---|---|---|---|
 | Your name | Asked first | One new page: your name, your avatar and who comes along, with you standing in the room you are about to enter. | New |
 | Pick or build your avatar | Asked second | On the same page. An avatar is on from the start. See all, Surprise me, or build your own. | New |
-| Pick a companion | Asked only when your old one is gone | On the same page, or none. | New |
+| Pick a companion | Asked only when your old one is gone | On the same page. One is beside you to begin with: pick another, or none. | New |
 | Allow camera and mic, choose devices | Asked third, with a picture of you and a sound test | The next page: a picture of you, your sound, and the devices. It says what to do when the browser blocks them. | New |
 | Arriving in the room | Straight into the room | First visit: straight into the room. Opening Universe itself again: your chats, with the room behind them. A link to a room always goes straight into that room. | New |
 | Opening a link to a room, a chat or a page | Opens what the link names | Opens what the link names. | As today |
