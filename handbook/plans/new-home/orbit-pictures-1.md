@@ -129,3 +129,9 @@ The page keeps its shape while names load, so nothing jumps. *Orbit has no such 
 Says what happened and gives one way on. *Orbit has no such page today.*
 
 ![When a page cannot load. The new drawing on a phone and on a computer.](../../../media/pitches/new-home/orbit-failed.webp)
+
+## When your role ends while a page is open
+
+Names, reports and settings leave the screen at once. The same happens when you sign out or switch to another account, so the next person sees none of it. **Needs something Universe cannot do today:** emptying an open page by itself. *Orbit has no such page today.*
+
+![When your role ends while a page is open. The new drawing on a phone and on a computer.](../../../media/pitches/new-home/orbit-ended.webp)

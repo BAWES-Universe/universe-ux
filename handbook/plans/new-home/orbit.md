@@ -23,6 +23,7 @@ The owner said yes to these. They are rules for the pages, not a yes to the look
 - **Bricks.** The people who run a universe get a page for each Brick standing there and can remove it. They never see its private chats.
 - **Invitations.** Someone only invited cannot look into a members-only room.
 - **Light and dark.** Inside Universe, Orbit follows the app. At its own address, it is your own choice.
+- **When access ends.** An open page empties at once when someone signs out, switches account or loses a role.
 - **Budget.** The Costs page becomes Budget.
 
 ## The pictures
@@ -34,7 +35,7 @@ The owner said yes to these. They are rules for the pages, not a yes to the look
 | [You](orbit-pictures-3.md) | Your page, passport, timeline, who can see you, AI keys, usage |
 | Run Universe, [first half](orbit-pictures-4.md) and [second half](orbit-pictures-5.md) | For administrators: reports, AI, costs, Apps, Bricks, templates, avatars |
 
-68 pages, each on a phone and on a computer. Space, Discover, the You tab, New room and the team Library are drawn with the five tabs, not here.
+69 pages, each on a phone and on a computer. The five tabs are Chats, Places, Room, Discover and You. Places, Discover, the You tab, New room and the team Library are drawn with the five tabs, not here.
 
 ## What changes
 

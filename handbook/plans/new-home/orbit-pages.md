@@ -11,18 +11,18 @@ Orbit has 78 pages with an address. Each one is in this list, checked against Or
 
 ## Pages the five tabs replace
 
-These lists and menus get no page of their own. Space, Discover and You hold what they held.
+These lists and menus get no page of their own. Places, Discover and You hold what they held.
 
 | Orbit page today | Where it goes | Drawn |
 |---|---|---|
-| `/admin` (Orbit Home) | What waits for you: You. Your places: Space | By the design of the five tabs |
-| `/admin/space`, `/admin/places` | Space | By the design of the five tabs |
-| `/admin/live` | Live now, top of Space | By the design of the five tabs |
-| `/admin/stars` | Starred rooms, top of Space | By the design of the five tabs |
-| `/admin/memberships` | Your universes with your role, in Space. Leaving one: its own page | [Leaving a universe](orbit-pictures-2.md) |
-| `/admin/universes` | Space | By the design of the five tabs |
+| `/admin` (Orbit Home) | What waits for you: You. Your rooms and universes: Places | By the design of the five tabs |
+| `/admin/space`, `/admin/places` | Places | By the design of the five tabs |
+| `/admin/live` | Live now, top of Places | By the design of the five tabs |
+| `/admin/stars` | Starred rooms, top of Places | By the design of the five tabs |
+| `/admin/memberships` | Your universes with your role, in Places. Leaving one: its own page | [Leaving a universe](orbit-pictures-2.md) |
+| `/admin/universes` | Places | By the design of the five tabs |
 | `/admin/discover/rooms`, `/worlds`, `/universes` | Discover, with map pictures | By the design of the five tabs |
-| `/admin/users` | Search in Space, and the people of a universe | By the design of the five tabs |
+| `/admin/users` | Search in Places, and the people of a universe | By the design of the five tabs |
 | `/admin/you` | You, and Your page | [You](orbit-pictures-3.md) |
 | `/admin/universes/new`, `/worlds/new`, `/rooms/new` | New room and New universe, one page with map pictures | By the design of the five tabs |
 | `/admin/you/artifacts`, `/artifacts/[id]` | You, Things you made | By the design of the five tabs |
@@ -33,7 +33,7 @@ These lists and menus get no page of their own. Space, Discover and You hold wha
 |---|---|---|
 | `/admin/rooms/[id]` | A room. Its settings are an Orbit page | [A room, Room settings](orbit-pictures-2.md) |
 | `/admin/worlds/[id]` | A world. Its settings are an Orbit page | [A world, World settings](orbit-pictures-2.md) |
-| `/admin/universes/[id]` | The universe page, by the design of Space. The gear opens Everything about a universe | [Everything about a universe](orbit-pictures-1.md) |
+| `/admin/universes/[id]` | The universe page, by the design of Places. The gear opens Everything about a universe | [Everything about a universe](orbit-pictures-1.md) |
 | `/admin/users/[id]` | A person's page, and a person you don't know. Extra usage, gifts and bills move to Budget | [People](orbit-pictures-2.md) |
 | `/admin/invitations/[id]` | An invitation | [An invitation](orbit-pictures-2.md) |
 | `/admin/profile` | Your page | [Your page](orbit-pictures-3.md) |
