@@ -189,7 +189,8 @@ function lastSound(dir) {
 /**
  * The sound version's board carried forward through the readable parts of every newer first-parent version (`newer`,
  * newest first), oldest to newest: a row a sound file of a newer commit lists takes that file's ask and date (a
- * correction made there, or a move to another section, is kept); a row no sound file of that commit lists is retired
+ * correction made there, or a move to another section, is kept); a row two entries of that commit list keeps its last
+ * unambiguous ask, date and section, since that commit does not say which is the number's; a row no sound file lists is retired
  * when the section that last held it is readable there (sound, or gone); otherwise it is unknown and kept as it was.
  * Returns the board with those identities and the retired numbers left out, and the retired numbers.
  */
@@ -199,9 +200,11 @@ function carryForward(board, newer) {
   const retired = new Set();
   for (const ev of [...newer].reverse()) {
     const listed = new Map();
-    for (const [path, items] of ev.rows) for (const row of items) if (typeof row?.id === 'string' && !listed.has(row.id)) listed.set(row.id, { file: path, row });
+    const twice = new Set();
+    for (const [path, items] of ev.rows) for (const row of items) if (typeof row?.id === 'string') (listed.has(row.id) ? twice.add(row.id) : listed.set(row.id, { file: path, row }));
     for (const [id, now] of state) {
       const seen = listed.get(id);
+      if (twice.has(id)) continue; // named twice there: that commit does not say which ask the number has, so keep the last one
       if (seen) state.set(id, seen);
       else if (!ev.present.has(now.file) || ev.rows.has(now.file)) { retired.add(id); state.delete(id); }
     }

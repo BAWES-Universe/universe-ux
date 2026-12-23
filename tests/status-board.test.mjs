@@ -935,6 +935,17 @@ test('a base board file damaged by the base\'s own rules: compared against the n
     assert.match(byTwice.stdout, /SB-001 now holds a different ask/, 'the repair cannot make the second claim the number\'s ask');
     put(work.dir, 'status/test.md', section([row()], 'next_id: "SB-002"\n'));
     assert.equal(run(work.dir, twice).status, 0, 'keeping the ask the sound version shows passes');
+    // The same, with the second claim in a section that sorts first: file order never picks the number's ask.
+    const first = join(work.dir, 'first');
+    put(first, 'status/test.md', section([row()], 'next_id: "SB-002"\n'));
+    const commitFirst = gitBase(first);
+    commitFirst('sound');
+    put(first, 'status/aa.md', section([row({ asked: 'Else', asked_on: '2026-12-09' })], '').replace('id: "test"', 'id: "aa"'));
+    commitFirst('SB-001 named twice, the new claim first');
+    put(work.dir, 'status/test.md', section([row({ asked: 'Else', asked_on: '2026-12-09' })], 'next_id: "SB-002"\n'));
+    assert.match(run(work.dir, first).stdout, /SB-001 now holds a different ask/, 'the claim that sorts first does not become the ask');
+    put(work.dir, 'status/test.md', section([row()], 'next_id: "SB-002"\n'));
+    assert.equal(run(work.dir, first).status, 0, 'keeping the last unambiguous ask passes');
   } finally { work.done(); }
 });
 

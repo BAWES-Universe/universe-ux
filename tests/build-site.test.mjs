@@ -256,3 +256,11 @@ test('a saved GitHub read inside the output folder is read before the folder is 
     }
   } finally { t.done(); }
 });
+
+test('a row with an unread PR says so once the GitHub read has settled, also when it failed or has no read time', () => {
+  const app = readFileSync(new URL('../site/app.js', import.meta.url), 'utf8');
+  const line = app.split('\n').find((l) => l.includes('PR state not read ('));
+  assert.ok(line, 'the per-row notice exists');
+  assert.match(line, /e\.tracking === 'unknown' && GITHUB !== undefined \?/, 'the notice waits only for the read to settle, never for a read time');
+  assert.doesNotMatch(line, /read_at/);
+});

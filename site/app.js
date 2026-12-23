@@ -512,7 +512,7 @@ function boardRow(it, e) {
       e.source === 'github' ? h('div', { class: 'small mut' }, 'from GitHub') : null,
       it.shipped && !(it.prs ?? []).length ? h('div', { class: 'small mut', dir: 'auto' }, `shipped: ${it.shipped}`) : null,
       e.tracking === 'closed' ? h('div', { class: 'small drift' }, 'every PR closed without merging') : null,
-      e.tracking === 'unknown' && GITHUB?.read_at ? h('div', { class: 'small mut' }, `PR state not read (${e.unread.join(', ')}), so this is the written state`) : null,
+      e.tracking === 'unknown' && GITHUB !== undefined ? h('div', { class: 'small mut' }, `PR state not read (${e.unread.join(', ')}), so this is the written state`) : null,
       lost ? h('div', { class: 'small lost' }, 'looks lost') : null),
     h('td', { 'data-label': 'Pull requests' }, [...(it.prs ?? []).map((r) => prChip(r, false)), ...(it.related ?? []).map((r) => prChip(r, true))]),
     h('td', { dir: 'auto', 'data-label': 'Waiting on' }, it.waiting_on),
