@@ -94,7 +94,7 @@ items:
     related:
       - "ux#101 merged 23 Dec: batch 6 lists the 32 mock and picture folders still outside this repository; nothing copied yet"
     waiting_on: "Someone to claim the import on ux#39."
-    next: "Import the mock folders handbook/history/mocks-and-pictures-index.md marks awaiting import, each redrawn with made-up data first. The hosting folder stays out, and the brand and logo folders wait for Khalid."
+    next: "Import the mock folders handbook/history/mocks-and-pictures-index.md marks awaiting import, each redrawn with made-up data first. The hosting folder stays out, the brand and logo folders wait for Khalid, and codex-mocks (engineering material, not pictures) is imported as files, without a redraw."
     owner: "none"
     queue: "Import queue ux#39: picture work on the folders awaiting import (redraw with made-up data, then import); claim on ux#39"
   - id: "SB-125"
