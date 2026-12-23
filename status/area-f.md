@@ -3,7 +3,7 @@ id: "area-f"
 title: "Rooms and the map"
 area: "F"
 order: 7
-read_at: "2026-12-23T05:45Z"
+read_at: "2026-12-23T07:40Z"
 items:
   - id: "SB-091"
     title: "Look around without the panel covering the map"
@@ -91,4 +91,17 @@ items:
     waiting_on: "The assigned thread to start; nothing of it is built yet."
     next: "Draw it once (no mock exists), show him, then build."
     owner: "Assigned 22 Dec: Finish half-built artifact and profile features thread"
+  - id: "SB-189"
+    title: "The avatar can move again after closing the map editor on a newly drawn area"
+    asked: "His finding 15 Dec, filed as game#2259."
+    asked_on: "2026-12-15"
+    state: "merged"
+    mocks: []
+    prs:
+      - "game#2377 merged 23 Dec"
+    related:
+      - "game#2259 issue: the finding"
+    waiting_on: "The next game release."
+    next: "Ships with the next game release."
+    owner: "Ship open pull requests faster thread"
 ---

@@ -3,7 +3,7 @@ id: "area-c"
 title: "People"
 area: "C"
 order: 4
-read_at: "2026-12-18T12:50Z"
+read_at: "2026-12-23T07:40Z"
 items:
   - id: "SB-038"
     title: "Meet now: call someone with a private link, no map or account needed"
@@ -70,23 +70,37 @@ items:
     title: "\"Worlds in common\" and the \"Owns / Member of\" line on a person's profile"
     asked: "Approved 4 Oct: \"looks good\" (DM Profile and Header v2, step 2)."
     asked_on: "2026-10-04"
-    state: "agreed"
+    state: "in review"
     mocks:
       - "artifact:Ldi9NwnmMcMvdPrerK3Cvf"
-    prs: []
-    waiting_on: "The assigned thread to start; nothing of it is built yet."
-    next: "Build step 2 of the profile header in the game and Orbit."
+    prs:
+      - "orbit#1197 merged 23 Dec (the game can ask for someone's places and worlds in common)"
+      - "game#2358 open"
+    waiting_on: "Review of game#2358 and his merge."
+    next: "Ready check on game#2358."
     owner: "Assigned 22 Dec: Finish half-built artifact and profile features thread"
   - id: "SB-151"
     title: "Avatars sit off-centre in the People tab"
     asked: "Known bug, filed 15 Oct as game#995."
     asked_on: "2026-10-15"
-    state: "asked"
+    state: "in review"
     mocks: []
-    prs: []
+    prs:
+      - "game#2358 open"
     related:
       - "game#995 issue: the fix is written there"
-    waiting_on: "The assigned thread to start; nothing of it is built yet."
-    next: "Build the fix that is written in game#995."
+    waiting_on: "Review of game#2358 and his merge."
+    next: "Ready check on game#2358."
     owner: "Assigned 22 Dec: Finish half-built artifact and profile features thread"
+  - id: "SB-188"
+    title: "The online counts stay as they are while you search People"
+    asked: "Fix requested through the Ship open pull requests faster thread, 22 Dec."
+    asked_on: "2026-12-22"
+    state: "merged"
+    mocks: []
+    prs:
+      - "game#2376 merged 23 Dec"
+    waiting_on: "The next game release."
+    next: "Ships with the next game release."
+    owner: "Ship open pull requests faster thread"
 ---

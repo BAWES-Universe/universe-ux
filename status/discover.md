@@ -3,7 +3,7 @@ id: "discover"
 title: "Discover and the team Library"
 area: "H"
 order: 1
-next_id: "SB-188"
+next_id: "SB-190"
 read_at: "2026-12-20T15:30Z"
 intro: "Discover (find, keep and list what people made, checked automatically, no Submit button) and the members-only team Library, with daily publishing, which he wants launched together with them. Consensus closed 9 Dec. He asked why it kept slipping on 10 Dec: no build thread was started after the consensus, and the 7 Dec roadmap had parked it."
 items:

@@ -3,7 +3,7 @@ id: "area-b"
 title: "Chats and messages"
 area: "B"
 order: 3
-read_at: "2026-12-20T15:30Z"
+read_at: "2026-12-23T07:40Z"
 items:
   - id: "SB-024"
     title: "Forward on chat messages (up to five chats, optional note)"
@@ -129,12 +129,12 @@ items:
     title: "A call with no tools never prints a tool call or a page as chat text"
     asked: "His report 16 Dec (Imagine [Music] printed its page as text)."
     asked_on: "2026-12-16"
-    state: "in review"
+    state: "merged"
     mocks: []
     prs:
-      - "game#2270 open (stacked)"
-    waiting_on: "Review and his merge."
-    next: "Ready check."
+      - "game#2270 merged 23 Dec"
+    waiting_on: "The next game release."
+    next: "Ships with the next game release."
     owner: "Dev desk queue"
   - id: "SB-036"
     title: "Approving card 1 of 2 brings card 2 forward"

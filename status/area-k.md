@@ -3,7 +3,7 @@ id: "area-k"
 title: "Helping build Universe"
 area: "K"
 order: 12
-read_at: "2026-12-23T05:45Z"
+read_at: "2026-12-23T07:40Z"
 items:
   - id: "SB-118"
     title: "This status board, kept in step with GitHub automatically"
@@ -91,9 +91,9 @@ items:
     mocks:
       - "ux#39"
     prs:
-      - "ux#101 open"
-    waiting_on: "Review and his merge."
-    next: "Review."
+      - "ux#101 merged 23 Dec (batch 6: mocks and pictures index)"
+    waiting_on: "The import queue ux#39 is still open."
+    next: "Check ux#39 for December mocks still outside this repository, and import any that are left."
     owner: "open PR"
   - id: "SB-125"
     title: "Arabic pass on every journey"
