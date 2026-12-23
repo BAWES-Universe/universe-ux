@@ -40,11 +40,17 @@ Is it working? is the first line. Rare settings are one tap deeper.
 
 ![One key. Today on the left, the new drawing on the right, on a phone and on a computer.](../../../media/pitches/new-home/orbit-key.webp)
 
-## A key that stopped working
+## A key that stopped working, Bricks go on
 
-Says what broke, when, and that your Bricks kept answering. One button fixes it. *Orbit has no such page today.*
+For a key you allowed to fall back. Says what broke, when, and what your Bricks run on until you fix it. The choice itself is the one Orbit has today. *Orbit has no such page today.*
 
-![A key that stopped working. The new drawing on a phone and on a computer.](../../../media/pitches/new-home/orbit-keydown.webp)
+![A key that stopped working, Bricks go on. The new drawing on a phone and on a computer.](../../../media/pitches/new-home/orbit-keydown.webp)
+
+## A key that stopped working, Bricks wait
+
+For a key you told to stop. Says that the Brick is quiet, and why. No Brick moves to another AI unless you allowed it. *Orbit has no such page today.*
+
+![A key that stopped working, Bricks wait. The new drawing on a phone and on a computer.](../../../media/pitches/new-home/orbit-keywait.webp)
 
 ## Add a key: pick a company
 

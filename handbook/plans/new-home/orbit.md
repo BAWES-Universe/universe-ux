@@ -19,7 +19,7 @@ Orbit is where people run a place: members, roles, visitors, safety, settings. T
 | [You](orbit-pictures-3.md) | Your page, passport, timeline, who can see you, AI keys, usage |
 | Run Universe, [first half](orbit-pictures-4.md) and [second half](orbit-pictures-5.md) | For administrators: reports, AI, costs, Apps, Bricks, templates, avatars |
 
-66 pages, each on a phone and on a computer. Space, Discover, the You tab, New room and the team Library are drawn with the five tabs, not here.
+68 pages, each on a phone and on a computer. Space, Discover, the You tab, New room and the team Library are drawn with the five tabs, not here.
 
 ## What changes
 
@@ -33,7 +33,20 @@ Orbit is where people run a place: members, roles, visitors, safety, settings. T
 
 ## People you do not know
 
-Anyone can visit an open room and see what is going on. To write to someone who is not a friend and shares no universe with you, you **ask to chat** once. They accept, ignore or block. Until then there is no open chat. People choose who can message them on the page Who can see you.
+Anyone can visit an open room and see what is going on. Writing to someone is a separate thing. This is its own decision, not a side effect of the new home: until it is made, who can write to whom stays as it is today. This is what the drawings propose:
+
+| You and the other person | What you can do |
+|---|---|
+| Already have a chat | It stays open, whatever you choose later |
+| Friends | Write |
+| Share a universe, never wrote | Drawn as: write. **Not settled.** Being in the same universe is not by itself a permission, so the other choice is to ask first. Each person can pick Friends only |
+| No friend, no shared universe | Ask to chat, once. They accept, ignore or block |
+| Friendship ended | The old chat stays. A new one follows the rows above |
+| They blocked you | Nothing you send arrives, and a new request is not possible |
+
+A person chooses who can message them on the page Who can see you.
+
+An invitation to a **private** place shows its picture and what it is for. Who is inside, the chat and the sound stay closed until you join. A place that is **open to everyone** can be looked into before you join, as anyone can. After you accept, the invitation opens the place directly, as today.
 
 ![A person you do not know, and the passport. New: Visit the class, Add friend, Ask to chat, and stamps with a picture of each place.](../../../media/pitches/new-home/orbit-strip-people.webp)
 

@@ -52,15 +52,21 @@ Where they are, and one button to go there. Message sits beside it. Today it ope
 
 ### A person you don't know
 
-You can visit the room, add them or ask once. No open chat until they say yes. Today anyone can write to anyone. **Needs something Universe cannot do today:** asking to chat, and no Message button for people you do not know.
+You can visit the room, add them or ask once. No open chat until they say yes. Today you can send a chat invitation to anyone. **Needs something Universe cannot do today:** asking to chat, and no Message button for people you do not know.
 
 ![A person you don't know. Today on the left, the new drawing on the right, on a phone and on a computer.](../../../media/pitches/new-home/orbit-stranger.webp)
 
-### An invitation
+### An invitation to a private place
 
-Looks like an invitation. You see the place and can look around before you say yes. **Needs something Universe cannot do today:** looking into a room before you accept.
+Looks like an invitation, not a form. The place is members only, so you see its picture and what it is for. Who is inside, the chat and the sound stay closed until you join. **Needs something Universe cannot do today:** seeing the picture of a private place before you accept.
 
-![An invitation. Today on the left, the new drawing on the right, on a phone and on a computer.](../../../media/pitches/new-home/orbit-invite.webp)
+![An invitation to a private place. Today on the left, the new drawing on the right, on a phone and on a computer.](../../../media/pitches/new-home/orbit-invite.webp)
+
+### An invitation to an open place
+
+The same page for a place that is open to everyone. Anyone can look in there today, so you can too before you say yes.
+
+![An invitation to an open place. Today on the left, the new drawing on the right, on a phone and on a computer.](../../../media/pitches/new-home/orbit-inviteopen.webp)
 
 ### Leaving a universe
 
