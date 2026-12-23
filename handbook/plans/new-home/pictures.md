@@ -31,7 +31,7 @@ Today a room opens first. Chat, Explore and the menu are buttons over it. Your u
 
 ![Four screens: a friend's card with Message, Invite over and Go there, the card of someone you do not know with Add friend and Ask to chat, the one message you may send them, and people you blocked.](../../../media/pitches/new-home/pics-people.webp)
 
-A friend's card has Message, Invite over and Go there. Someone in a universe with you has Message and Invite over too. Anyone else has Add friend and Ask to chat. Asking is one message without links, and the other person accepts, ignores, blocks or reports it.
+A friend's card has Message, Invite over and Go there. Someone in a universe with you has Message and Invite over too, unless that universe is above the size the owner sets. Anyone else has Add friend and Ask to chat. Asking is one message without links, and the other person accepts, ignores, blocks or reports it.
 
 ![Three screens: friends online with the room each is in, requests with Accept, Ignore and Block, and the privacy choices.](../../../media/pitches/new-home/strip-people.webp)
 
@@ -51,7 +51,7 @@ Every room is a picture of its own map, with visits, its busiest hour and its st
 
 The card alone tells nobody anything. "Look inside" on it opens the room to look at, and only then do the people inside read that someone looks in. After Walk in, microphone, camera and reactions appear, and Leave sits at the top.
 
-A talk on a stage, on the left for someone who only looks in, on the right for the speaker. The speaker reads that one person looks in.
+A talk on a stage, on the left for someone who only looks in and could walk into its audience, on the right for the speaker. The speaker reads that one person looks in.
 
 ![On a phone: looking into a room and seeing the speaker of its stage, with Walk in above. On a computer: the speaker sees only themselves, and that one person looks in.](../../../media/pitches/new-home/stage.webp)
 

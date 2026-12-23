@@ -27,7 +27,7 @@ State on 23 December 2026, for game `33172dfc` and Orbit `e42b50c9`. The pull re
 | | A picture of a room | Looking in | In the room |
 |---|---|---|---|
 | How it starts | A card in Chats, Places or Discover | The room is on screen, and Walk in was not pressed | Walk in, or a link to the room |
-| What you get | Its map, how many are there, names of friends and of people in your universes | The same, live, with movement, any broadcast to everyone, and a talk on a stage | Everything |
+| What you get | Its map, how many are there, names of friends and of people in your universes | The same, live, with movement and any broadcast to everyone. A talk on a stage, if you could walk into its audience | Everything |
 | Chat, voices nearby, words above heads | No | No, the server does not send them | Yes |
 | What the people inside know | Nothing | How many look in, never who | You are there |
 | Your camera and mic | Off | Off, and cannot be turned on | As you left them |

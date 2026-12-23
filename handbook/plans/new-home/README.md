@@ -29,7 +29,7 @@ In the new home, opening Universe shows **your chats first**, with the room behi
 ## Looking in, and walking in
 
 - With the room on screen and before Walk in, you are **looking in**. People inside read "2 looking in", and never who.
-- You see who is there and how they move. You also see and hear a broadcast to everyone, and a talk on a stage; whoever speaks is told so. You get no chat, no voices of people standing near, and no words above heads.
+- You see who is there and how they move. You also see and hear a broadcast to everyone. A talk on a stage you hear only if you could walk into its audience. Whoever speaks is told so. You get no chat, no voices of people standing near, and no words above heads.
 - You read the names of friends and of people in your universes. Everyone else is a number.
 - Your camera and mic stay off until you walk in. Then they are as you left them last time. Leave takes one press, and your chats stay open.
 - If your computer slept, you are still in the room. A fresh start opens on chats, with your last room one press away.

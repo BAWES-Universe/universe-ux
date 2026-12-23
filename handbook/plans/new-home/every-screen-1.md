@@ -50,12 +50,12 @@ Both parts together hold 81 rows, as built on 23 December 2026: 43 are new, 23 w
 | Messages: reply, react, files, voice notes, links | In a chat | In a chat. | As today |
 | Chat with the people next to you | Top of the chat list | Top of Chats. | As today |
 | Friends and everyone online | People, inside chat | Chats, People: friends and people of your universes who are online. No list of strangers anywhere. A stranger is found by name in the search, if they allow it. | New |
-| Invite someone over, or send a link | People, inside chat | The person's card, the plus in Chats, You, and the room's sheet. Inviting over works for friends and people of your universes. | New |
+| Invite someone over, or send a link | People, inside chat | The person's card, the plus in Chats, You, and the room's sheet. Inviting over works for friends and people of your universes. In a universe above a size the owner sets, only friends. | New |
 | Someone's page | Their card opens Orbit | Their card opens in place: who they are to you, where they are, what you can do. See the profile opens Orbit. | New |
 | Everyone in Universe, searchable | Orbit, Space, People | The one search, on top of Chats and Places. It shows people who can be found by name. | New |
 | Block and report | Their card or chat | The person's card, their request, and Settings, Privacy. | New |
 | Guests who chat | Chat | Same as today. | As today |
-| Write to someone you do not know | Message, for everyone online | Ask to chat: one message, without links. They accept, ignore or block, and can report it. Friends and people who share a universe with you write right away. A chat you have goes on. Decided by the owner on 23 December. | New |
+| Write to someone you do not know | Message, for everyone online | Ask to chat: one message, without links. They accept, ignore or block, and can report it. Friends and people who share a universe with you write right away. In a universe above a size the owner sets, members ask first. Accepting is a yes to messages only. A chat you have goes on. Decided by the owner on 23 December. | New |
 
 ## Bricks
 

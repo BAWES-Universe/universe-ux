@@ -48,13 +48,13 @@ Both parts together hold 81 rows, as built on 23 December 2026: 43 are new, 23 w
 
 | What | Today | In the new home | State |
 |---|---|---|---|
-| Look in before you enter | Does not exist | The room shows behind your chats. The people inside read how many look in, never who. Someone looking in sees the names the same choice allows, everyone else as a number, and hears a broadcast or a talk on a stage. No room chat until they walk in. | New |
+| Look in before you enter | Does not exist | The room shows behind your chats. The people inside read how many look in, never who. Someone looking in sees the names the same choice allows, everyone else as a number, and hears a broadcast to everyone, or a talk on a stage whose audience they could walk into. No room chat until they walk in. | New |
 | Leave a room and keep your chats | Close the app | Leave, next to the room's name. | New |
 | Walking, zoom, look around | Map | Map. | As today |
 | Bubbles, videos, screen share, lock | Over the map | Over the map. | As today |
 | Raise hand, emotes, say and think | The bar | The bar. | As today |
 | Follow someone | The bar, or the menu | The bar, or the map tools. | As today |
-| Events: stage, audience, go live, messages to everyone | Broadcast | Broadcast, in the bar or the map tools. People looking in can watch both, and whoever speaks is told so. Not tried yet with the real voice and video servers. | As today |
+| Events: stage, audience, go live, messages to everyone | Broadcast | Broadcast, in the bar or the map tools. People looking in can watch a broadcast to everyone, and a stage whose audience they could walk into. Whoever speaks is told so. Not tried yet with the real voice and video servers. | As today |
 | Files dropped on the map | Map | Map. | As today |
 | Websites, sounds and pop-ups a map brings | Beside the map | Beside the map, never under the tabs. | As today |
 
