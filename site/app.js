@@ -417,7 +417,7 @@ function changesPage() {
     h('p', { class: 'mut' }, 'Newest first. Anything not on the site yet opens on GitHub.'),
     note ? h('p', { class: 'note' }, note) : null,
     rows(waiting, 'Waiting for a yes', 'Waiting', note ? unread : 'Nothing waits for a yes right now.'),
-    rows(drawing, 'Being drawn', 'Draft', note ? unread : 'No draft picture is linked from the status board right now.'),
+    rows(drawing, 'Being drawn', 'Draft', note ? unread : 'Nothing still waiting for a yes has a draft picture linked right now.'),
     h('h2', {}, 'New on this site'),
     days.length ? days.map((d) => [h('h3', {}, d.date ? shortDay(d.date, year) : 'No date'),
       h('ul', { class: 'newslist' }, d.cards.map((c) => newsCard(c.journey.id, c.journey.title,

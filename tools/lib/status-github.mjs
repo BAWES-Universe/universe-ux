@@ -89,7 +89,10 @@ export async function readGithubState(board, opts = {}) {
     if (!out.errors.includes(msg)) out.errors.push(msg); // the time-budget stop is listed once, not once per read
   };
 
-  for (const [repo, numbers] of [work, pictureOnly].flatMap((by) => Object.entries(by))) {
+  const passes = [work, pictureOnly].flatMap((by, pass) => Object.entries(by).map(([repo, numbers]) => [repo, numbers, pass]));
+  for (const [repo, numbers, pass] of passes) {
+    // Whether the work PRs were all read, whatever happens to the picture reads after them.
+    if (pass === 1) out.work_complete ??= out.complete;
     current = repo;
     const r = REPOS[repo];
     const found = new Map();
@@ -269,6 +272,7 @@ export async function readGithubState(board, opts = {}) {
       };
     }
   }
+  out.work_complete ??= out.complete;
   return out;
 }
 
@@ -338,6 +342,10 @@ export function scopeToBoard(gh, board) {
     out.complete = false;
     out.errors.push(`made by an older reader: make a fresh read. ${stale.length} merged PR(s) not trusted: ${stale.join(', ')}`.slice(0, 200));
   }
+  // The same for the work PRs alone, which the drift report compares: a gap in picture references does not count.
+  const work = boardPrNumbers(board, { pictures: false });
+  const unread = [...missing, ...stale].some((key) => { const [repo, n] = key.split('#'); return work[repo]?.has(Number(n)); });
+  out.work_complete = Boolean(gh?.work_complete ?? gh?.complete) && !unread;
   // Any read that claims to be one (a read time, or complete) is incomplete when the board names a PR it lacks.
   if (missing.length && (gh?.read_at || gh?.complete)) {
     out.complete = false;
@@ -356,23 +364,11 @@ export function driftRows(board, github, effectiveState) {
   return rows;
 }
 
-/**
- * True when all that could not be read are picture references that only "What's new" uses: the ux pictures of rows
- * with no yes yet, not also named in `prs` or `related`. The comparison below does not rest on them.
- */
-function onlyPicturesUnread(board, gh) {
-  const items = board.flatMap((sec) => (sec.data ?? sec).items ?? []);
-  const work = new Set(items.flatMap((it) => [...(it.prs ?? []), ...(it.related ?? [])].map(parsePrRef)).filter(Boolean).map((p) => p.key));
-  const pictures = new Set(items.filter((it) => UNANSWERED.includes(it.state)).flatMap(uxPictureRefs).map((p) => p.key).filter((k) => !work.has(k)));
-  const errors = gh.errors ?? [];
-  return errors.length > 0 && [...work].every((k) => gh.prs?.[k]) && errors.every((e) => { const refs = refsIn(e); return refs.length > 0 && refs.every((k) => pictures.has(k)); });
-}
-
 /** The drift report as markdown lines. A partial read never claims agreement for rows it could not compare. */
 export function driftReport(board, gh, effectiveState, countStates, boardProblems = []) {
   const drift = driftRows(board, gh, effectiveState);
   const c = countStates(board.map((b) => b.data ?? b), gh);
-  const partial = !gh.complete && !onlyPicturesUnread(board, gh);
+  const partial = !(gh.work_complete ?? gh.complete);
   const broken = boardProblems.length > 0;
   // Rows whose PR state is unknown (not read, or read but inconclusive) were not compared, whatever `complete` says.
   const uncompared = board.flatMap((sec) => ((sec.data ?? sec).items ?? []).filter((it) => effectiveState(it, gh).tracking === 'unknown').map((it) => it.id));
