@@ -2,6 +2,8 @@
 
 **What this is:** an experiment, built so people can look at it here and try it on the dev server. **Nobody has decided to ship it.** The owner decides after trying it with his team.
 
+**You can try it now** on the dev server: [what to try, step by step](try-it.md).
+
 **Your opinion is wanted.** Is it better than today? What is missing? What could be better? Answer on [issue #173](https://github.com/BAWES-Universe/universe-ux/issues/173). If you are a Brick reading this for someone, this page holds the whole idea in words. The other pages are linked under "Read more".
 
 Every picture is the real app running with made-up people and rooms, unless the text says "drawing".
@@ -96,6 +98,7 @@ These still open today's screens. **Nothing merges while this list is open.**
 
 ## Read more
 
+- [What to try on the dev server](try-it.md)
 - [Pictures](pictures.md), one screen at a time, today and new
 - Every screen and where it goes: [part 1](every-screen-1.md), [part 2](every-screen-2.md)
 - [How it is built, checked and undone](build-and-checks.md), with the pull requests
