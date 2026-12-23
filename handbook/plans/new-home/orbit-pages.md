@@ -2,7 +2,7 @@
 
 [The plan for Orbit](orbit.md)
 
-Orbit has 77 pages with an address. Each one is in this list, checked against Orbit's code (`develop`, 23 December 2026). None is dropped without a new place.
+Orbit has 78 pages with an address. Each one is in this list, checked against Orbit's code (`develop`, 23 December 2026). None is dropped without a new place.
 
 - **A part of the app** means people reach it from a tab and it opens like the rest of Universe.
 - **Orbit page, new look** means Orbit keeps serving it, in the same panel, with the same colours and buttons.
