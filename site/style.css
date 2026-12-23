@@ -255,6 +255,8 @@ details.more>*:not(summary){margin-top:10px}
    their size, so a screen picture never shrinks to make room. The choice is remembered on this device (site/app.js). */
 :root[data-text-size=large]{--ts:1.15}
 :root[data-text-size=larger]{--ts:1.3}
+/* Shared classes such as .tag keep their drawn size inside the Q-20 panels. */
+.u-panel{--ts:1}
 .tsize{display:flex;align-items:center;gap:6px}
 .tsize>span{font-size:calc(11px*var(--ts));letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
 .tsize .seg button{padding:4px 10px;min-width:38px;min-height:34px;line-height:1}
