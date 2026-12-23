@@ -209,8 +209,10 @@ function carryForward(board, newer) {
       // A readable entry is followed (a move, a new ask or date) only through a step the numbering rule allows (unchanged,
       // or a recorded correction). Any other claim is unverified: it neither becomes the number's ask nor takes the row
       // over, so the row stays where and as it was last verified, and only that section can take it off.
-      if (seen) { if (['same', 'corrected'].includes(identityStep(now.row, seen.row).step)) state.set(id, seen); }
-      else if (!ev.present.has(now.file) || ev.rows.has(now.file)) { retired.add(id); state.delete(id); }
+      if (seen && ['same', 'corrected'].includes(identityStep(now.row, seen.row).step)) { state.set(id, seen); continue; }
+      // That section takes it off when it is gone, or readable without the row, whatever another section claims.
+      const home = ev.rows.get(now.file);
+      if (!ev.present.has(now.file) || (home && !home.some((r) => r?.id === id))) { retired.add(id); state.delete(id); }
     }
   }
   const carried = board.map((f) => ({ ...f, data: { ...f.data, items: (f.data.items ?? []).filter((r) => state.has(r?.id)).map((r) => state.get(r.id).row) } }));

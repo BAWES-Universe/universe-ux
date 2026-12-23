@@ -143,9 +143,8 @@ items:
     related:
       - "ux#117 issue: claim here"
     waiting_on: "Khalid: yes on the wording, then review and his merge. Depends on: game #2284 (step 3)."
-    next: "Check game issue #2200 steps 4-5 against the 17 Dec GPT prompt; open the build PR (Copy and split, Edit a copy, by code)."
+    next: "Review game#2365 (Copy and split, Edit a copy, by code) against game issue #2200 steps 4-5 and the 17 Dec GPT prompt."
     owner: "Assigned 22 Dec: Build the lost items and website Brick fixes thread"
-    unverified: "A GPT prompt for it was written 17 Dec; no PR was found."
   - id: "SB-050"
     title: "Count PDF unpacking inside ZIPs against usage"
     asked: "Owed follow-up from file reading (7 Dec)."
@@ -230,12 +229,13 @@ items:
       - "ux#62"
       - "https://github.com/BAWES-Universe/universe-ux/blob/3c544aa23c8c1ec95f1c0708c170190fb4a36509/pitches/2026-12-11-brick-teamwork/phone-after-working.png"
       - "https://github.com/BAWES-Universe/universe-ux/blob/3c544aa23c8c1ec95f1c0708c170190fb4a36509/pitches/2026-12-11-brick-teamwork/phone-after-done.png"
-      - "game#2277"
       - "D-J19"
     prs:
       - "orbit#1132 draft"
       - "game#2278 draft"
       - "game#2279 draft"
+    related:
+      - "game#2277 issue: the 16 Dec simulation (two identical requests gave one job and one reply)"
     waiting_on: "Live chat is not connected yet (GPT, 18 Dec). The 16 Dec simulation passed: two identical requests gave one job and one reply (game issue #2277)."
     next: "Connect the original chat and the approved model route, start the worker, and check the answer comes back in the game; then reads and ready."
     owner: "GPT drafted; Sonnet fixes"

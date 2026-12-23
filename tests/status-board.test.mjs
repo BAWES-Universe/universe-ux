@@ -1632,6 +1632,32 @@ test('recovery follows a row across sections and keeps a newer readable ask', ()
       assert.equal(back.status, 0, back.stdout);
     } finally { work.done(); base.done(); }
   }
+  // The row's verified section takes it off while another section claims the number with different work: the number is
+  // retired then, so a repair that brings the old row back after that section is damaged is refused as reuse.
+  {
+    const work = tempRoot(); const base = tempRoot();
+    try {
+      const c = gitBase(base.dir);
+      const empty = (id) => sec(id, []).replace('items:\n\n', 'items: []\n');
+      put(base.dir, 'status/test.md', sec('test', [row({ id: 'SB-001' }), row({ id: 'SB-002', asked: 'Old ask' })], 'next_id: "SB-003"\n'));
+      put(base.dir, 'status/other.md', empty('other'));
+      put(base.dir, 'status/third.md', empty('third'));
+      c('sound');
+      put(base.dir, 'status/test.md', sec('test', [row({ id: 'SB-001' })], 'next_id: "SB-003"\n'));
+      put(base.dir, 'status/other.md', sec('other', [row({ id: 'SB-002', asked: 'Other work', asked_on: '2026-12-09' })]));
+      put(base.dir, 'status/third.md', broken.replace('id: "test"', 'id: "third"'));
+      c('test.md drops SB-002 while other.md claims it, third.md damaged');
+      put(base.dir, 'status/test.md', broken);
+      put(base.dir, 'status/other.md', empty('other'));
+      c('test.md damaged, the claim gone');
+      put(work.dir, 'status/test.md', sec('test', [row({ id: 'SB-001' }), row({ id: 'SB-002', asked: 'Old ask' })], 'next_id: "SB-003"\n'));
+      put(work.dir, 'status/other.md', empty('other'));
+      put(work.dir, 'status/third.md', empty('third'));
+      const r = validateBase(work.dir, base.dir);
+      assert.equal(r.status, 1, r.stdout);
+      assert.match(r.stdout, /SB-002 was taken off by a readable version newer than the sound one/);
+    } finally { work.done(); base.done(); }
+  }
   // The refused reassignment never takes the row over: that section taking its claim off says nothing about the row,
   // which stays with its unreadable section, so a repair restoring it unchanged passes.
   {
@@ -1653,4 +1679,24 @@ test('recovery follows a row across sections and keeps a newer readable ask', ()
       assert.doesNotMatch(r.stdout, /SB-002 was taken off/);
     } finally { work.done(); base.done(); }
   }
+});
+
+test('the documented reconciliation after a failed push: checked against the predecessor, the repair passes', () => {
+  const work = tempRoot(); const base = tempRoot();
+  try {
+    const c = gitBase(base.dir);
+    const board = (asked, asked_on = '2026-12-01') => section([row({ id: 'SB-001', asked, asked_on })], 'next_id: "SB-002"\n');
+    put(base.dir, 'status/test.md', board('Old ask'));
+    c('the last verified main');
+    put(base.dir, 'status/test.md', board('Other work', '2026-12-09'));
+    c('a direct push gives SB-001 different work');
+    put(work.dir, 'status/test.md', board('Old ask'));
+    const tip = validateBase(work.dir, base.dir);
+    assert.equal(tip.status, 1, 'against the new tip the rejected identity is the base, so the repair fails there');
+    assert.match(tip.stdout, /SB-001 now holds a different ask/);
+    // The scratch branch: the predecessor with the repaired board as one commit.
+    assert.equal(spawnSync('git', ['-C', base.dir, 'checkout', '-q', '--detach', 'HEAD~1']).status, 0);
+    const scratch = validateBase(work.dir, base.dir);
+    assert.equal(scratch.status, 0, scratch.stdout);
+  } finally { work.done(); base.done(); }
 });
