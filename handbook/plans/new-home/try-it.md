@@ -4,7 +4,12 @@
 
 It is on **[dev.bawes.net](https://dev.bawes.net)** since 23 December 2026, 9:13 PM Kuwait time. Dev is a test place: its rooms, people and chats are not those of the live site. The live site has not changed.
 
-**You need** to sign in, on the same sign-in page as always, because the five tabs are for people with an account. A guest sees the new first visit, and then Universe as it is today. Most of this list needs two people. A phone and a computer with two accounts also work.
+**Sign in first, or you will see no difference.** The five tabs are for people with an account. A guest gets the new first visit, and then Universe as it is today.
+
+1. Open [dev.bawes.net](https://dev.bawes.net) and press **Login** in the bar, on the same sign-in page as always. You come back to the room, with the five tabs.
+2. Open [dev.bawes.net](https://dev.bawes.net) once more. Now your chats come first.
+
+Most of this list needs two people. A phone and a computer with two accounts also work.
 
 If a page still looks like the old Universe, close it and open it again.
 
