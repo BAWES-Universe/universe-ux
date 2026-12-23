@@ -37,11 +37,11 @@ Anyone can visit an open room and see what is going on. Writing to someone is a 
 
 | You and the other person | What you can do |
 |---|---|
-| Already have a chat | It stays open, whatever you choose later |
+| Already have a chat | The history stays readable. Sending follows who may message whom at that moment, and blocks |
 | Friends | Write |
 | Share a universe, never wrote | Drawn as: write. **Not settled.** Being in the same universe is not by itself a permission, so the other choice is to ask first. Each person can pick Friends only |
 | No friend, no shared universe | Ask to chat, once. They accept, ignore or block |
-| Friendship ended | The old chat stays. A new one follows the rows above |
+| Friendship ended | The history stays readable. Sending follows the rows above |
 | They blocked you | Nothing you send arrives, and a new request is not possible |
 
 A person chooses who can message them on the page Who can see you.
