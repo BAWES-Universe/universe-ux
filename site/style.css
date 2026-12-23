@@ -265,3 +265,6 @@ details.more>*:not(summary){margin-top:10px}
 :root[data-text-size] .plist a{flex-wrap:wrap}
 :root[data-text-size] .ctl>input,:root[data-text-size] .ctl>select{max-width:100%;min-width:0}
 @media (max-width:620px){:root[data-text-size] .ctl .grp{flex-wrap:wrap;max-width:100%}:root[data-text-size] .ctl .seg{flex-wrap:wrap;max-width:100%}}
+/* Nothing is cut off at the edge: the search box takes its own line when its hint would not fit, and the journey steps wrap. */
+@media (max-width:620px){:root[data-text-size] header.top form{flex-wrap:wrap}:root[data-text-size] header.top input[type=search]{flex:1 1 calc(205px*var(--ts))}}
+@media (max-width:1100px){:root[data-text-size] .steps{flex-wrap:wrap}:root[data-text-size] .steps button{white-space:normal}}
