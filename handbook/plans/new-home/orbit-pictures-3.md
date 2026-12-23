@@ -18,13 +18,13 @@ Real stamps with a picture of each place. Today every stamp looks the same.
 
 ## Your timeline
 
-Days, places and people, in order. Today it is a list of sentences. **Needs something Universe cannot do today:** remembering who you were with. This one needs a yes of its own, because it is about other people.
+Days, places and people, in order. Today it is a list of sentences. **Needs something Universe cannot do today:** remembering who you were with. Approved on 23 December. Only you see it, and people who hid their place, and anyone blocked by you or by them, never show.
 
 ![Your timeline. Today on the left, the new drawing on the right, on a phone and on a computer.](../../../media/pitches/new-home/orbit-timeline.webp)
 
 ## Who can see you
 
-Shows what friends see and what everyone else sees, right under the choice. Who can message you sits here too. **Needs something Universe cannot do today:** choosing who can message you, and showing how many people are looking in.
+Strangers see a number, not names, unless you pick Everyone. What others see is shown right under the choice. Who can message you sits here too. **Needs something Universe cannot do today:** choosing who can message you, and showing how many people are looking in.
 
 ![Who can see you. Today on the left, the new drawing on the right, on a phone and on a computer.](../../../media/pitches/new-home/orbit-sharing.webp)
 

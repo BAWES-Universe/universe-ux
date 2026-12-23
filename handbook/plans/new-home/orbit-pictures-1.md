@@ -84,7 +84,7 @@ Where someone went, in order, with pictures of the rooms.
 
 ## Safety
 
-Everything that waits is on top, with the words people wrote. One page for the whole universe. Today you open each world to find out. **Needs something Universe cannot do today:** one list for all worlds.
+Everything that waits is on top, with the words people wrote. One page for the whole universe, with the world named on each entry. You see only the worlds where you may ban. Today you open each world to find out. **Needs something Universe cannot do today:** one list for all worlds.
 
 ![Safety. Today on the left, the new drawing on the right, on a phone and on a computer.](../../../media/pitches/new-home/orbit-safety.webp)
 
@@ -102,7 +102,7 @@ The Bricks in your universe and the rules for them, together. Today the rules ar
 
 ## One Brick in your universe
 
-What it does, where it stands and which AI it runs on, for the people who run the universe. Today only administrators of the whole of Universe have a page for a Brick. **Needs something Universe cannot do today:** this page. Brick settings are in the room today. *Orbit has no such page today.*
+What it does, where it stands and which AI it runs on, for the people who run the universe. It can be removed here. Private chats with it are never shown. Today only administrators of the whole of Universe have a page for a Brick. **Needs something Universe cannot do today:** this page. Brick settings are in the room today. *Orbit has no such page today.*
 
 ![One Brick in your universe. The new drawing on a phone and on a computer.](../../../media/pitches/new-home/orbit-ubrick.webp)
 

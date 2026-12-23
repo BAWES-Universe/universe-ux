@@ -6,7 +6,7 @@ Orbit has 78 pages with an address. Each one is in this list, checked against Or
 
 - **A part of the app** means people reach it from a tab and it opens like the rest of Universe.
 - **Orbit page, new look** means Orbit keeps serving it, in the same panel, with the same colours and buttons.
-- Which pages are rebuilt in the app is the owner's choice. The drawings are the same either way.
+- Everyday pages move into the app one at a time. Pages for running a place stay in Orbit.
 - An old page keeps its address and keeps working until its new place works.
 
 ## Pages the five tabs replace
@@ -34,7 +34,7 @@ These lists and menus get no page of their own. Space, Discover and You hold wha
 | `/admin/rooms/[id]` | A room. Its settings are an Orbit page | [A room, Room settings](orbit-pictures-2.md) |
 | `/admin/worlds/[id]` | A world. Its settings are an Orbit page | [A world, World settings](orbit-pictures-2.md) |
 | `/admin/universes/[id]` | The universe page, by the design of Space. The gear opens Everything about a universe | [Everything about a universe](orbit-pictures-1.md) |
-| `/admin/users/[id]` | A person's page, and a person you don't know. Extra usage, gifts and bills move to Costs and gifts | [People](orbit-pictures-2.md) |
+| `/admin/users/[id]` | A person's page, and a person you don't know. Extra usage, gifts and bills move to Budget | [People](orbit-pictures-2.md) |
 | `/admin/invitations/[id]` | An invitation | [An invitation](orbit-pictures-2.md) |
 | `/admin/profile` | Your page | [Your page](orbit-pictures-3.md) |
 | `/admin/you/passport` | Your passport | [Your passport](orbit-pictures-3.md) |
@@ -59,7 +59,7 @@ These lists and menus get no page of their own. Space, Discover and You hold wha
 | `/admin/ai-providers`, `/new`, `/[id]`, `/[id]/edit` | Universe AI | [Universe AI](orbit-pictures-4.md) |
 | `/admin/ai-providers/voice/new`, `/voice/[id]` | Universe voice | [Universe voice](orbit-pictures-4.md) |
 | `/admin/ai-providers/usage` | AI usage | [AI usage](orbit-pictures-4.md) |
-| `/admin/ai-providers/costs`, `/grants` | Costs and gifts, with three tabs | [Costs and gifts](orbit-pictures-4.md) |
+| `/admin/ai-providers/costs`, `/grants` | Budget, with three tabs | [Budget](orbit-pictures-4.md) |
 | `/admin/ai-providers/apps`, `/apps-asked`, `/admin/bots/mcp-servers` | Apps, with three tabs | [Apps](orbit-pictures-5.md) |
 | `/admin/brick-reports`, `/[id]` | Brick reports | [Brick reports](orbit-pictures-4.md) |
 | `/admin/discover/cases` | Pages on Discover | [Pages on Discover](orbit-pictures-4.md) |
@@ -85,6 +85,6 @@ These lists and menus get no page of their own. Space, Discover and You hold wha
 | Thing | New place |
 |---|---|
 | Find a page or a tool | A search box on top of Everything about a universe and of Run Universe |
-| Light or dark | Under the list of pages, on a computer and on a phone |
+| Light or dark | Only when Orbit is opened at its own address, under the list of pages. Inside Universe, Orbit follows the app |
 | Number on Orbit's button | A number on You, and on the page that needs you |
 | "Your AI key is down", "An App lost its sign-in" | You, with a number. The key's own page says what broke |

@@ -4,7 +4,7 @@
 
 Left: today, a real picture of Orbit on a test machine with made-up people (CAPTURED, 23 December 2026). Right: the new drawing (MOCK), not built. Phone first, then computer.
 
-Only administrators of the whole of Universe see these pages. Drawings show no amounts or limits on purpose.
+Only administrators of the whole of Universe see these pages. Amounts and limits are left out on purpose. Days and percentages are made up.
 
 ## Apps
 

@@ -4,7 +4,7 @@
 
 Left: today, a real picture of Orbit on a test machine with made-up people (CAPTURED, 23 December 2026). Right: the new drawing (MOCK), not built. Phone first, then computer.
 
-Only administrators of the whole of Universe see these pages. Drawings show no amounts or limits on purpose.
+Only administrators of the whole of Universe see these pages. Amounts and limits are left out on purpose. Days and percentages are made up.
 
 ## Run Universe
 
@@ -60,20 +60,20 @@ Days as a picture, and why answers failed. Codes are gone. **Needs something Uni
 
 ![AI usage. Today on the left, the new drawing on the right, on a phone and on a computer.](../../../media/pitches/new-home/orbit-r-usage.webp)
 
-## Costs and gifts
+## Budget: what Universe pays
 
-What people get, who gets more, gifts and bills, on one page with three tabs. Today: two pages, a long form, and a part on each person's page.
+Costs becomes Budget, as approved on 23 December: what runs out soon, this month so far and the likely month end, what is left at each paid service, and who changed a limit. The lists of today are behind one row. Amounts are left out of this drawing on purpose. **Needs something Universe cannot do today:** what is left at each service, the estimates and the warnings.
 
-![Costs and gifts. Today on the left, the new drawing on the right, on a phone and on a computer.](../../../media/pitches/new-home/orbit-r-costs.webp)
+![Budget: what Universe pays. Today on the left, the new drawing on the right, on a phone and on a computer.](../../../media/pitches/new-home/orbit-r-pays.webp)
 
-## What Universe pays
+## Budget: what people get
 
-First whether our count matches the bill, then what is still to bill. Amounts are left out of this drawing on purpose.
+What people get, who gets more and gifts, as the second tab of Budget. Today: a page of its own, a long form, and a part on each person's page.
 
-![What Universe pays. Today on the left, the new drawing on the right, on a phone and on a computer.](../../../media/pitches/new-home/orbit-r-pays.webp)
+![Budget: what people get. Today on the left, the new drawing on the right, on a phone and on a computer.](../../../media/pitches/new-home/orbit-r-costs.webp)
 
-## People who asked for more
+## Budget: people who asked for more
 
 A person, their words, and two buttons. **Needs something Universe cannot do today:** a note from the person who asks.
 
-![People who asked for more. Today on the left, the new drawing on the right, on a phone and on a computer.](../../../media/pitches/new-home/orbit-r-asked.webp)
+![Budget: people who asked for more. Today on the left, the new drawing on the right, on a phone and on a computer.](../../../media/pitches/new-home/orbit-r-asked.webp)
