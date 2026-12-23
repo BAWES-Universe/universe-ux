@@ -274,7 +274,10 @@ test('a row with an unread PR says so once the GitHub read has settled, also whe
   }
   assert.equal(unreadNotice(effectiveState(row, { read_at: 'x', complete: true, prs: { 'game#1': { state: 'open' } } }), {}), null, 'a row GitHub decided has no note');
   const app = readFileSync(new URL('../site/app.js', import.meta.url), 'utf8');
-  assert.match(app, /unreadNotice\(e, GITHUB\)/, 'the board row uses the shared notice');
+  // The row shows exactly the shared notice when there is one, and nothing otherwise (a reversed choice fails here).
+  const rowLine = app.split('\n').find((l) => l.includes('unreadNotice('));
+  assert.equal(rowLine.trim(), "unreadNotice(e, GITHUB) ? h('div', { class: 'small mut' }, unreadNotice(e, GITHUB)) : null,", 'the board row shows the shared notice when it has one');
+  assert.equal(app.split('unreadNotice(').length - 1, 2, 'the row is the only place that renders the notice');
   assert.match(app, /const read = readSummary\(GITHUB\);/, 'the page header uses the shared summary');
   assert.match(readSummary(undefined), /still loading/);
   assert.match(readSummary(null), /could not be read or loaded/);
