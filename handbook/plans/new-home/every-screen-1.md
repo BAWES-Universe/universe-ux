@@ -2,21 +2,21 @@
 
 [The plan](README.md) · [Part 2](every-screen-2.md) · [Pictures](pictures.md)
 
-Both parts together hold 81 rows, as built on 23 December 2026: 38 are new, 24 work as today, 7 open Orbit, 7 have a new drawing and still open today's screen, 4 belong to other work, and 1 is missing. A script checked the rows against the list of 619 things a person can do in Universe and against all 72 pages of Orbit. None is left out.
+Both parts together hold 81 rows, as built on 23 December 2026: 43 are new, 24 work as today, 7 open Orbit, 3 have a new drawing and still open today's screen, and 4 belong to other work. None is missing. A script checked the rows against the list of 619 things a person can do in Universe and against all 72 pages of Orbit. None is left out.
 
 ## First visit and signing in
 
 | What | Today | In the new home | State |
 |---|---|---|---|
-| Your name | Asked first | Asked first, on today's screen. The new first page (name, avatar and companion in one, over the room) is drawn. | Drawn, opens today's screen |
-| Pick or build your avatar | Asked second | Asked second, on today's screen. Drawn in the same new first page. | Drawn, opens today's screen |
-| Pick a companion | Asked only when your old one is gone | Same. Drawn in the same new first page. | Drawn, opens today's screen |
-| Allow camera and mic, choose devices | Asked third, with a picture of you and a sound test | Asked third, on today's screen. The new one is drawn. | Drawn, opens today's screen |
+| Your name | Asked first | One new page: your name, your avatar and who comes along, with you standing in the room you are about to enter. | New |
+| Pick or build your avatar | Asked second | On the same page. An avatar is on from the start. See all, Surprise me, or build your own. | New |
+| Pick a companion | Asked only when your old one is gone | On the same page, or none. | New |
+| Allow camera and mic, choose devices | Asked third, with a picture of you and a sound test | The next page: a picture of you, your sound, and the devices. It says what to do when the browser blocks them. | New |
 | Arriving in the room | Straight into the room | First visit: straight into the room. Opening Universe itself again: your chats, with the room behind them. A link to a room always goes straight into that room. | New |
 | Opening a link to a room, a chat or a page | Opens what the link names | Opens what the link names. | As today |
 | Sign in, sign out | Button in the bar, or the menu | Guests: button in the bar. Signed in: You, with one question before you log out. | New |
-| Room full, link wrong, app too old, no connection | A page that says what happened | Your chats and all tabs keep working. The room's place says what happened and what you can do. The page for an app that is too old is still today's. Its new version is drawn. | New |
-| Get started steps (profile, universe, world, invite, star) | Orbit's first page | Nowhere yet. Drawn on You until they are done. | **Missing** |
+| Room full, link wrong, app too old, no connection | A page that says what happened | Your chats and all tabs keep working. The room's place says what happened and what you can do. A page that is too old says so and loads the new version. Someone who only looks in is never interrupted. | New |
+| Get started steps (profile, universe, world, invite, star) | Orbit's first page | You, Get started, until they are done or hidden: make your first room, invite someone, star a room, say hi to your Brick. | New |
 
 ## Your look and your status
 
@@ -68,4 +68,4 @@ Both parts together hold 81 rows, as built on 23 December 2026: 38 are new, 24 w
 | Requests that wait for your yes | In its chat | In its chat, counted on Chats. | As today |
 | Bricks that live in a room | Map editor | Map editor. | As today |
 | Calling a Brick | In its chat | In its chat. Not tried yet while only looking in. | As today |
-| Your own AI keys | Orbit's You page | You, AI keys, with how many work and how many stopped. A quicker page for a key that stopped is drawn. | Opens Orbit |
+| Your own AI keys | Orbit's You page | You, AI keys, with how many work and how many stopped. A key that stopped, or an App that signed out, is on You, Waiting for you: what happened, since when, and one press to fix it. | Opens Orbit |

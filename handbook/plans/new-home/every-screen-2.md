@@ -2,7 +2,7 @@
 
 [The plan](README.md) · [Part 1](every-screen-1.md) · [Pictures](pictures.md)
 
-Both parts together hold 81 rows, as built on 23 December 2026: 38 are new, 24 work as today, 7 open Orbit, 7 have a new drawing and still open today's screen, 4 belong to other work, and 1 is missing. A script checked the rows against the list of 619 things a person can do in Universe and against all 72 pages of Orbit. None is left out.
+Both parts together hold 81 rows, as built on 23 December 2026: 43 are new, 24 work as today, 7 open Orbit, 3 have a new drawing and still open today's screen, and 4 belong to other work. None is missing. A script checked the rows against the list of 619 things a person can do in Universe and against all 72 pages of Orbit. None is left out.
 
 ## Things you made, and Discover
 
@@ -48,13 +48,13 @@ Both parts together hold 81 rows, as built on 23 December 2026: 38 are new, 24 w
 
 | What | Today | In the new home | State |
 |---|---|---|---|
-| Look in before you enter | Does not exist | The room shows behind your chats. The people inside read how many look in, never who. Someone looking in sees friends and people of their universes, everyone else as a number, and hears a broadcast. No room chat until they walk in. | New |
+| Look in before you enter | Does not exist | The room shows behind your chats. The people inside read how many look in, never who. Someone looking in sees friends and people of their universes, everyone else as a number, and hears a broadcast or a talk on a stage. No room chat until they walk in. | New |
 | Leave a room and keep your chats | Close the app | Leave, next to the room's name. | New |
 | Walking, zoom, look around | Map | Map. | As today |
 | Bubbles, videos, screen share, lock | Over the map | Over the map. | As today |
 | Raise hand, emotes, say and think | The bar | The bar. | As today |
 | Follow someone | The bar, or the menu | The bar, or the map tools. | As today |
-| Events: stage, audience, go live, messages to everyone | Broadcast | Broadcast, in the bar or the map tools. People looking in can watch, and whoever broadcasts is told so. Not tried yet with the real voice and video servers. | As today |
+| Events: stage, audience, go live, messages to everyone | Broadcast | Broadcast, in the bar or the map tools. People looking in can watch both, and whoever speaks is told so. Not tried yet with the real voice and video servers. | As today |
 | Files dropped on the map | Map | Map. | As today |
 | Websites, sounds and pop-ups a map brings | Beside the map | Beside the map, never under the tabs. | As today |
 

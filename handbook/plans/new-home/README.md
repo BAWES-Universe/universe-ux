@@ -29,12 +29,18 @@ In the new home, opening Universe shows **your chats first**, with the room behi
 ## Looking in, and walking in
 
 - With the room on screen and before Walk in, you are **looking in**. People inside read "2 looking in", and never who.
-- You see who is there, how they move, and any broadcast to everyone; whoever broadcasts is told so. You get no chat, no voices of people standing near, and no words above heads. A talk on a stage is heard from its audience, so you walk in for it.
+- You see who is there and how they move. You also see and hear a broadcast to everyone, and a talk on a stage; whoever speaks is told so. You get no chat, no voices of people standing near, and no words above heads.
 - You read the names of friends and of people in your universes. Everyone else is a number.
 - Your camera and mic stay off until you walk in. Then they are as you left them last time. Leave takes one press, and your chats stay open.
 - If your computer slept, you are still in the room. A fresh start opens on chats, with your last room one press away.
 
 ![Three screens: a room's card with who is in it and Walk in, the same room after walking in, and the list of who is here.](../../../media/pitches/new-home/strip-look.webp)
+
+## The first visit
+
+One page asks your name and shows you standing in the room you are about to enter, with the avatar and the companion you pick. Then one look at your camera and mic, and you walk in. Guests get the same.
+
+![Four screens: your name with your avatar and companion in the room, all avatars, who comes along, and how you look and sound.](../../../media/pitches/new-home/pics-first.webp)
 
 ## People
 
@@ -63,7 +69,7 @@ In the new home, opening Universe shows **your chats first**, with the room behi
 ## What stays the same
 
 - **In a room:** bubbles, video, screen share, raise hand, stages and broadcasts, the map editor.
-- **Guests, and rooms embedded in other sites,** see Universe as today.
+- **Guests, and rooms embedded in other sites,** see Universe as today, after the new first visit.
 - **Every tool of today still has a place.** We listed 81 rows, checked against 619 things a person can do in Universe and all 72 pages of Orbit.
 
 ## Orbit
@@ -76,14 +82,10 @@ These still open today's screens. **Nothing merges while this list is open.**
 
 | What | The drawing |
 |---|---|
-| First visit | Name, avatar, companion, camera and mic on one new set of screens |
-| First steps for a new person | On You, until they are done |
 | New room, world or universe | One page with pictures of real maps |
 | Things you made, and sharing one | Where each thing is shared, on one page |
-| An AI key that stopped | What happened, and one press to fix it |
-| An app that is too old, or signed out | What to do next |
 
-![Drawings, not built: the first visit, making a room from pictures of real maps, and sharing a page.](../../../media/pitches/new-home/strip-drawn.webp)
+![Drawings, not built: picking a map from pictures of real maps, naming the new room, and sharing a page.](../../../media/pitches/new-home/strip-drawn.webp)
 
 ## What we know and what we do not
 

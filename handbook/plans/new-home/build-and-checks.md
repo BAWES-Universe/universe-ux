@@ -2,7 +2,7 @@
 
 [The plan](README.md) · [Pictures](pictures.md) · Every screen: [part 1](every-screen-1.md), [part 2](every-screen-2.md)
 
-State on 23 December 2026, for game `0fba04ad` and Orbit `40f69bcd`. The pull requests are always newer than this page.
+State on 23 December 2026, for game `0380eeb5` and Orbit `e42b50c9`. The pull requests are always newer than this page.
 
 ## Where the work is
 
@@ -27,13 +27,13 @@ State on 23 December 2026, for game `0fba04ad` and Orbit `40f69bcd`. The pull re
 | | A picture of a room | Looking in | In the room |
 |---|---|---|---|
 | How it starts | A card in Chats, Places or Discover | The room is on screen, and Walk in was not pressed | Walk in, or a link to the room |
-| What you get | Its map, how many are there, names of friends and of people in your universes | The same, live, with movement and any broadcast to everyone | Everything |
+| What you get | Its map, how many are there, names of friends and of people in your universes | The same, live, with movement, any broadcast to everyone, and a talk on a stage | Everything |
 | Chat, voices nearby, words above heads | No | No, the server does not send them | Yes |
 | What the people inside know | Nothing | How many look in, never who | You are there |
 | Your camera and mic | Off | Off, and cannot be turned on | As you left them |
 | Counted as a visit | No | No | Yes |
 
-A talk on a stage that stands on the map is heard from its audience area, so for that one walks in.
+A talk on a stage that stands on the map reaches people looking in when they could walk into its audience. They hear the stage nearest to what they look at, get none of its chat, and are not in the list of the people there. It stops when the room is out of view.
 
 ## Who sees whom
 
@@ -51,8 +51,8 @@ Bricks are always shown. Guests are only counted. Someone you blocked, or who bl
 
 | Check | Result |
 |---|---|
-| The app's own tests, about 8,400 | Pass on an earlier version of the same day. On the last one, the 1,900 around the changed parts pass |
-| Two people at once, phone and computer | Looking in shows "1" to the person inside, no name. Walk in, conversation, Leave. Editing a room and a broadcast to someone looking in: on an earlier version |
+| The app's own tests, 8,588 | Pass on this version, apart from two small changes to spacing on phones made after the run |
+| Two people at once, phone and computer | Looking in shows "1" to the person inside, no name. Walk in, conversation, Leave. A talk on a stage, heard while looking in, on a phone and a computer. Editing a room and a broadcast to someone looking in: on an earlier version |
 | Every new screen, on a phone, a small phone, a phone on its side, a computer, and in Arabic | Looked at one by one beside its drawing |
 | Speed on a slowed phone, app already installed, local, 22 December | Chats in 2.2 s. Today's first screen, which is the room, in 9.6 s. These are two different milestones, not a speed comparison. The room itself: 5.8 s against 9.3 s |
 | Browser tests with a real sign-in, 118, on 22 December | 108 pass. 7 fail in the same way on today's app in that test setup. 3 could not run there |

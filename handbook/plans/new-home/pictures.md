@@ -10,6 +10,14 @@ Taken on 23 December 2026 from the app running on a test machine, with made-up p
 
 Today a room opens first. Chat, Explore and the menu are buttons over it. Your universes, stars and memberships sit in Orbit, a second app.
 
+## The first visit
+
+![Four screens: your name with your avatar and companion in the room, all avatars, who comes along, and how you look and sound.](../../../media/pitches/new-home/pics-first.webp)
+
+![The first page on a computer, over the room.](../../../media/pitches/new-home/first-desktop.webp)
+
+![The same four screens in Arabic, right to left.](../../../media/pitches/new-home/pics-first-arabic.webp)
+
 ## Chats, the first screen
 
 ![Four screens: the chats with rooms that have people in them on top, your Bricks, the plus with everything new, and one chat that says which room the person is in.](../../../media/pitches/new-home/pics-chats.webp)
@@ -43,6 +51,10 @@ Every room is a picture of its own map, with visits, its busiest hour and its st
 
 Before Walk in you only look in. After it, microphone, camera and reactions appear, and Leave sits at the top.
 
+A talk on a stage, on the left for someone who only looks in, on the right for the speaker. The speaker reads that one person looks in.
+
+![On a phone: looking into a room and seeing the speaker of its stage, with Walk in above. On a computer: the speaker sees only themselves, and that one person looks in.](../../../media/pitches/new-home/stage.webp)
+
 ## When a room does not open
 
 ![Two screens: the chats go on as usual and the room's card says Didn't open, with Try again. The Room tab says the same, with Try again and See other rooms.](../../../media/pitches/new-home/pics-trouble.webp)
@@ -56,6 +68,12 @@ Only the room says what happened. Chats and the other tabs go on. A room that is
 ![Four screens: all avatars as pictures with yours large, building your own, choosing a companion, and camera, microphone and speaker with a test.](../../../media/pitches/new-home/pics-look.webp)
 
 ![Four screens of settings: general, sound and video, notifications, and the languages.](../../../media/pitches/new-home/pics-settings.webp)
+
+## First steps, and things that need you
+
+![Four screens: You with what waits and the steps still to do, an AI key that stopped, an App to sign in to again, and a page that is too old.](../../../media/pitches/new-home/pics-help.webp)
+
+Each says what happened, since when, and has one press that fixes it.
 
 ## On a computer
 
@@ -91,8 +109,6 @@ The five tabs stand on the left. The page of a tab opens beside the room, so the
 
 These still open today's screens in the experiment.
 
-![Drawings of a first visit: name, avatar, companion, camera and microphone, over the room you arrive in.](../../../media/pitches/new-home/pics-drawn-first.webp)
+![Drawings: choosing a map from pictures, naming the room, where it goes, and the room is ready.](../../../media/pitches/new-home/pics-drawn-room.webp)
 
-![Drawings: choosing a map from pictures, naming the room, the room is ready, and the first steps on You for someone new.](../../../media/pitches/new-home/pics-drawn-room.webp)
-
-![Drawings: things you made and where each is shared, sharing one, a key that stopped, and an app that is too old.](../../../media/pitches/new-home/pics-drawn-made.webp)
+![Drawings: a new universe, a new world, things you made and where each is shared, and sharing one.](../../../media/pitches/new-home/pics-drawn-made.webp)
