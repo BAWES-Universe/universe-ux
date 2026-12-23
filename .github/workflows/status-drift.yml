@@ -1,0 +1,48 @@
+name: Status drift
+
+# Reads GitHub for every pull request the status board (status/) names and lists the rows whose written state
+# disagrees with GitHub, in the run summary. Read-only: it writes nothing back and never fails on drift. It fails only when a board file
+# fails its own checks, because then its counts would leave that section out.
+# Event-based, never scheduled (the guide forbids clock-driven work): it runs when the board or its reader changes,
+# and on demand from the Actions tab, so any person, agent or Brick can ask for a fresh report.
+# The hosted site does the same read at every deploy, so the page itself stays current without this workflow.
+on:
+  pull_request:
+    paths:
+      - 'status/**'
+      - 'schema/status.schema.json'
+      - 'site/status-lib.mjs'
+      - 'tools/lib/status-github.mjs'
+      - 'tools/status-sync.mjs'
+      - 'tools/lib/rules.mjs'
+      - '.github/workflows/status-drift.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'status/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: read
+  issues: read # without it the issue list hides this repo's issues and each claim issue costs a read of its own
+
+concurrency:
+  group: status-drift-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  drift:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+      - name: Compare the board with GitHub
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node tools/status-sync.mjs --summary "$GITHUB_STEP_SUMMARY"

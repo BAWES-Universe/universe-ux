@@ -251,6 +251,37 @@ details.more>*:not(summary){margin-top:10px}
 .pair>section>h3{margin:0;display:flex;gap:8px;align-items:center;color:var(--ink);font-size:calc(14px*var(--ts));letter-spacing:0;text-transform:none}
 .pair .frames{flex:1}
 @media (max-width:620px){.gcard .shot{height:210px}.fr.dev-phone button.pic,.fr.dev-small-phone button.pic{width:min(260px,72vw,32vh)}}
+/* status board */
+tr.unclaimedrow td:first-child{box-shadow:inset 3px 0 0 #d9a400}
+.tag.unclaimed{background:#fff4cc;color:#6b5200;border:1px solid #e6c65c}
+table.board td{vertical-align:top;min-width:120px}
+table.board td:first-child{min-width:220px}
+.tag.bs-asked{background:#fee2e2;color:#7f1d1d}.tag.bs-mocked{background:#fef3c7;color:#78350f}.tag.bs-agreed{background:#ffedd5;color:#7c2d12}
+.tag.bs-building{background:#e0e7ff;color:#312e81}.tag.bs-in-review{background:#dbeafe;color:#1e3a8a}.tag.bs-merged{background:#dcfce7;color:#14532d}
+.tag.bs-released{background:#15803d;color:#fff}.tag.bs-parked{background:transparent;color:var(--mut);border:1px solid var(--line)}.tag.bs-dropped{background:transparent;color:var(--mut);border:1px dashed var(--mut)}
+.bsum{margin:6px 0}
+.bsum a{text-decoration:none;padding:4px 8px;border:1px solid var(--line);border-radius:8px;color:var(--ink);background:#fff}
+.bsum a.on{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.bsum a.lost,.small.lost{color:var(--bad)}
+tr.lostrow td:first-child{box-shadow:inset 3px 0 0 var(--bad)}
+.small.drift{color:var(--un)}
+.pr{display:block;white-space:nowrap}
+.mk{display:inline-block;margin-inline-end:10px}
+.tag.cur{background:transparent;border:1px solid var(--line);color:var(--mut);margin-inline-start:4px}
+.tag.cur-outdated{border-color:var(--bad);color:var(--bad)}.tag.cur-on-hold{border-color:var(--un);color:var(--un)}.tag.cur-built{border-color:var(--ex);color:#15803d}
+p.curnote{border:1px solid var(--line);border-inline-start:4px solid var(--un);border-radius:8px;padding:8px 12px;background:#fff}
+p.curnote.cur-outdated{border-inline-start-color:var(--bad)}
+details.mocks{margin:6px 0 10px}
+@media (max-width:760px){
+  table.board thead{display:none}
+  table.board,table.board tbody,table.board tr,table.board td{display:block;width:auto;min-width:0}
+  table.board td:first-child{min-width:0}
+  table.board tr{border-bottom:1px solid var(--line);padding:8px 0 8px 10px}
+  table.board td:empty{display:none}
+  table.board td{border:0;padding:3px 0}
+  table.board td[data-label]:not(:first-child)::before{content:attr(data-label);display:block;font-size:calc(11px*var(--ts));font-weight:600;text-transform:uppercase;letter-spacing:.04em;opacity:.6}
+}
+
 /* Text size (build checklist line 9). Every text size above is multiplied by --ts; pictures and the drawn Q-20 panels keep
    their size, so a screen picture never shrinks to make room. The choice is remembered on this device (site/app.js). */
 :root[data-text-size=large]{--ts:1.15}
@@ -269,5 +300,6 @@ details.more>*:not(summary){margin-top:10px}
 @media (max-width:620px){:root[data-text-size] .ctl .grp{flex-wrap:wrap;max-width:100%}:root[data-text-size] .ctl .seg{flex-wrap:wrap;max-width:100%}}
 /* Nothing is cut off at the edge: the search box takes its own line when its hint would not fit, and the journey steps wrap. */
 :root[data-text-size] .counts{grid-template-columns:repeat(2,1fr)}
+@media (min-width:761px){:root[data-text-size] table.board td{min-width:0}:root[data-text-size] table.board td:first-child{min-width:180px}}
 @media (max-width:620px){:root[data-text-size] header.top form{flex-wrap:wrap}:root[data-text-size] header.top input[type=search]{flex:1 1 calc(205px*var(--ts))}}
 @media (max-width:1100px){:root[data-text-size] .steps{flex-wrap:wrap}:root[data-text-size] .steps button{white-space:normal}}
