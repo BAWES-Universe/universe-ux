@@ -308,7 +308,7 @@ function journeyPage(id, stepId, query) {
   if (!steps.length) return recordPage(id);
   const idx = Math.max(0, steps.findIndex((s) => s.id === stepId));
   const step = steps[idx];
-  const values = controlValues(j);
+  const values = controlValues(j, query);
   const group = maturityGroup(BY_ID, id);
   const choice = {};
   for (const d of DIMENSIONS) {
