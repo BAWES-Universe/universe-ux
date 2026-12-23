@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { newsLists, newsReadNote, shortDay } from '../site/status-lib.mjs';
-import { journeyDays } from '../site/lib.mjs';
+import { journeyDays, redrawKeepingPlace } from '../site/lib.mjs';
 import { boardPrNumbers, readGithubState, scopeToBoard } from '../tools/lib/status-github.mjs';
 
 const row = (id, state, extra = {}) => ({ id, title: id, state, asked_on: '2026-12-01', owner: 'x', waiting_on: 'Khalid: yes on the picture.', ...extra });
@@ -46,13 +46,25 @@ test('newest first; the button goes to the picture PR, then this site, then GitH
   assert.equal(waiting[2].pictured, false, 'a claim issue is not a picture');
 });
 
-test('with no GitHub read the lists show the board as written', () => {
-  const b = board(row('SB-001', 'mocked', { mocks: ['ux#11'], prs: ['game#5'] }), row('SB-002', 'asked', { mocks: ['ux#11'] }));
+test('a row whose PR is not read yet is in neither list: it may be a draft, or moved on', () => {
+  const b = board(
+    row('SB-001', 'mocked', { mocks: ['ux#11'] }),
+    row('SB-002', 'mocked', { mocks: ['ux#10'], prs: ['game#5'] }),
+    row('SB-003', 'mocked', { mocks: ['artifact:abcdefghij1234'] }),
+    row('SB-004', 'mocked', { mocks: ['ux#10', 'ux#12'] }),
+    row('SB-005', 'asked', { mocks: ['ux#12'] }),
+  );
+  // Loading and a failed read know nothing: only the row that names no PR can be placed.
   for (const github of [null, undefined]) {
     const got = newsLists(b, github);
-    assert.deepEqual(ids(got.waiting), ['SB-001']);
+    assert.deepEqual(ids(got.waiting), ['SB-003']);
     assert.deepEqual(got.drawing, []);
   }
+  // A partial read that lacks ux#11 and game#5 holds back their rows. A draft that was read is known whatever else is not.
+  const partial = { ...gh({ 'ux#10': { state: 'open' }, 'ux#12': { state: 'draft' } }), complete: false };
+  const got = newsLists(b, partial);
+  assert.deepEqual(ids(got.waiting), ['SB-003']);
+  assert.deepEqual(ids(got.drawing).sort(), ['SB-004', 'SB-005']);
 });
 
 test('a mocked row is listed only when it waits on him', () => {
@@ -111,4 +123,67 @@ test('days read "9 Dec", with the year only when it differs', () => {
   assert.equal(shortDay('2026-12-09', '2026'), '9 Dec');
   assert.equal(shortDay('2025-01-31', '2026'), '31 Jan 2025');
   assert.equal(shortDay('', '2026'), '');
+});
+
+// Just enough of a DOM for the redraw: tags, attributes, containment, and the simple selectors the viewer passes.
+function dom() {
+  const doc = { activeElement: null };
+  const el = (tag, attrs = {}, ...kids) => {
+    const node = {
+      tagName: tag.toUpperCase(), attrs: { ...attrs }, kids: [], parent: null, text: '', open: false,
+      getAttribute: (k) => node.attrs[k] ?? null,
+      setAttribute: (k, v) => { node.attrs[k] = String(v); },
+      get textContent() { return node.text + node.kids.map((k) => k.textContent).join(''); },
+      matches: (selector) => selector.split(',').some((part) => {
+        const [, name, attr] = /^\s*([a-z]*)(?:\[([\w-]+)\])?\s*$/.exec(part);
+        return (!name || node.tagName === name.toUpperCase()) && (!attr || attr in node.attrs);
+      }),
+      closest: (selector) => (node.matches(selector) ? node : node.parent?.closest(selector) ?? null),
+      contains: (other) => other === node || node.kids.some((k) => k.contains(other)),
+      querySelectorAll: (selector) => node.kids.flatMap((k) => [...(k.matches(selector) ? [k] : []), ...k.querySelectorAll(selector)]),
+      querySelector: (selector) => node.querySelectorAll(selector)[0] ?? null,
+      focus: () => { doc.activeElement = node; },
+      replaceChildren: (...next) => { node.kids = []; for (const k of next) { if (typeof k === 'string') node.text = k; else { k.parent = node; node.kids.push(k); } } },
+    };
+    node.replaceChildren(...kids);
+    return node;
+  };
+  return { doc, el };
+}
+
+test('a keyboard reader keeps their place when the delayed GitHub read redraws the page', async () => {
+  const { doc, el } = dom();
+  const root = el('div');
+  const page = (cards) => [
+    el('header', {}, el('a', { href: '#/changes' }, 'What’s new')),
+    el('main', {}, cards.map ? el('ul', {}, ...cards.map(([key, href, text]) => el('li', { 'data-key': key }, el('a', { href }, text)))) : cards),
+  ];
+  const draw = (cards) => root.replaceChildren(...page(cards));
+  const before = [['SB-001', 'https://x/file', 'See it on GitHub'], ['SB-002', '#/journey/D-J01', 'Walk it']];
+  const focused = () => [doc.activeElement.closest('[data-key]')?.getAttribute('data-key') ?? null, doc.activeElement.getAttribute('href') ?? doc.activeElement.tagName];
+  const late = async (from, next) => {
+    draw(before);
+    from().focus();
+    await new Promise((resolve) => { setTimeout(resolve, 5); });
+    redrawKeepingPlace(root, doc, () => draw(next));
+  };
+  const card = (n) => () => root.querySelectorAll('a[href]')[n];
+  // The same link, though the cards above it moved.
+  await late(card(2), [['SB-009', '#/journey/D-J09', 'Walk it'], ...before]);
+  assert.deepEqual(focused(), ['SB-002', '#/journey/D-J01']);
+  // The card's link now goes somewhere else: still that card.
+  await late(card(1), [['SB-009', 'https://x/other', 'See it on GitHub'], ['SB-001', 'https://x/pull/13', 'See it on GitHub']]);
+  assert.deepEqual(focused(), ['SB-001', 'https://x/pull/13']);
+  // The row left the list: the page's main part, not the top of the document.
+  await late(card(1), [before[1]]);
+  assert.deepEqual(focused(), [null, 'MAIN']);
+  assert.equal(doc.activeElement.getAttribute('tabindex'), '-1');
+  // A navigation link stays itself.
+  await late(card(0), [before[1]]);
+  assert.deepEqual(focused(), [null, '#/changes']);
+  // Focus that was not in the page is left alone.
+  draw(before);
+  doc.activeElement = null;
+  redrawKeepingPlace(root, doc, () => draw(before));
+  assert.equal(doc.activeElement, null);
 });

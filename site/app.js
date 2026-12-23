@@ -2,7 +2,7 @@
 // Every piece of text from a record goes in with textContent. Record text is never parsed as HTML in this file.
 import {
   STATUSES, FLAGS, EVIDENCE_LABELS, MATURITIES, DIMENSIONS, DIMENSION_LABELS, REPO, parseHash, buildHash, buildSearchIndex, search,
-  controlValues, pickFrames, maturityGroup, switchMaturity, statusSegments, parseMarkdown, suggestionDraft, leakWarnings, issueUrl, issueUrlFits, draftAsText, journeyDays,
+  controlValues, pickFrames, maturityGroup, switchMaturity, statusSegments, parseMarkdown, suggestionDraft, leakWarnings, issueUrl, issueUrlFits, draftAsText, journeyDays, redrawKeepingPlace,
 } from './lib.mjs';
 import { comparePage } from './compare.js';
 import { BOARD_STATES, STATE_HELP, REPOS, parsePrRef, prUrl, parseMockRef, mergedOffMainLine, mergedIntoSideBranch, targetOf, TARGETS, effectiveState, looksLost, isUnclaimed, gatherMocks, countStates, sortSections, unreadNotice, readSummary, newsLists, newsReadNote, shortDay } from './status-lib.mjs';
@@ -389,8 +389,8 @@ function journeysPage() {
 
 // "What's new": what waits for a yes and what is being drawn come from the status board; what is new comes from the
 // journeys on this site. Work that is not on the site only links to GitHub: no preview is hosted here.
-function newsCard(title, meta, tag, action, shots) {
-  return h('li', { class: 'news' },
+function newsCard(key, title, meta, tag, action, shots) {
+  return h('li', { class: 'news', 'data-key': key },
     shots ? h('div', { class: 'thumbs' }, shots.map((f) => h('img', { src: f.image, alt: f.label ?? '', title: f.label, loading: 'lazy' }))) : null,
     h('div', { class: 'tx' }, h('b', { dir: 'auto' }, title), meta ? h('span', { dir: 'auto' }, meta) : null, tag),
     action);
@@ -398,6 +398,7 @@ function newsCard(title, meta, tag, action, shots) {
 function changesPage() {
   const { waiting, drawing } = newsLists(DATA.board ?? [], GITHUB, (id) => BY_ID.has(id));
   const note = newsReadNote(GITHUB);
+  const unread = 'Not known until GitHub is read in full.';
   const days = journeyDays(BY_ID);
   const year = days[0]?.date.slice(0, 4);
   const out = { rel: 'noopener noreferrer', target: '_blank' };
@@ -408,18 +409,18 @@ function changesPage() {
   };
   const rows = (list, label, tag, empty) => [
     h('h2', {}, label, ' ', h('span', { class: 'count' }, list.length)),
-    list.length ? h('ul', { class: 'newslist' }, list.map((x) => newsCard(x.item.title,
+    list.length ? h('ul', { class: 'newslist' }, list.map((x) => newsCard(x.item.id, x.item.title,
       `${tag === 'Draft' ? 'Draft' : x.pictured ? 'Pictures ready' : 'No picture linked yet'} · ${x.opened ? 'opened' : 'asked'} ${shortDay(x.date, year)}`,
       h('i', { class: `tag news-${tag === 'Draft' ? 'draft' : 'waiting'}` }, tag), action(x.target))))
       : h('p', { class: 'mut' }, empty)];
   chrome('changes', page(h('h1', {}, 'What’s new'),
     h('p', { class: 'mut' }, 'Newest first. Anything not on the site yet opens on GitHub.'),
     note ? h('p', { class: 'note' }, note) : null,
-    rows(waiting, 'Waiting for a yes', 'Waiting', 'Nothing waits for a yes right now.'),
-    rows(drawing, 'Being drawn', 'Draft', note ? 'Not known until GitHub is read in full.' : 'Nothing is being drawn right now.'),
+    rows(waiting, 'Waiting for a yes', 'Waiting', note ? unread : 'Nothing waits for a yes right now.'),
+    rows(drawing, 'Being drawn', 'Draft', note ? unread : 'Nothing is being drawn right now.'),
     h('h2', {}, 'New on this site'),
     days.length ? days.map((d) => [h('h3', {}, d.date ? shortDay(d.date, year) : 'No date'),
-      h('ul', { class: 'newslist' }, d.cards.map((c) => newsCard(c.journey.title,
+      h('ul', { class: 'newslist' }, d.cards.map((c) => newsCard(c.journey.id, c.journey.title,
         [c.journey.recorded_by ? `by ${c.journey.recorded_by}` : null, c.sides.join(' and ')].filter(Boolean).join(' · '),
         h('i', { class: 'tag news-site' }, 'On the site'), link(recordHref(c.journey), 'Walk it', { class: 'go' }), c.shots)))])
       : h('p', { class: 'mut' }, 'No journey has pictures yet.'),
@@ -532,7 +533,7 @@ function currencyNote(id, named = null) {
 function boardRow(it, e) {
   const lost = looksLost(it, e.state, e.tracking);
   const unclaimed = isUnclaimed(it, e.state, e.tracking);
-  return h('tr', { id: it.id, class: lost ? 'lostrow' : unclaimed ? 'unclaimedrow' : undefined },
+  return h('tr', { id: it.id, 'data-key': it.id, class: lost ? 'lostrow' : unclaimed ? 'unclaimedrow' : undefined },
     h('td', { dir: 'auto', 'data-label': 'Item' }, h('div', { class: 't' }, it.title), h('div', { class: 'small mut' }, `${it.id} · owner: ${it.owner}`),
       unclaimed && it.queue ? h('div', { class: 'small' }, h('span', { class: 'tag unclaimed' }, 'unclaimed'), ` queued: ${it.queue}`) : null,
       it.unverified ? h('div', { class: 'small' }, h('span', { class: 'tag unv' }, 'UNVERIFIED'), ` ${it.unverified}`) : null,
@@ -575,7 +576,7 @@ function statusPage(query) {
       body.push(h('h2', {}, sec.title), h('p', { class: 'small mut' }, `Checked by hand ${utc(sec.read_at)}.`), sec.intro ? h('p', { class: 'mut', dir: 'auto' }, sec.intro) : null,
         h('div', { class: 'scroll' }, h('table', { class: 'board' },
           h('thead', {}, h('tr', {}, ['Journey', 'Pictures', 'Why', 'Look at instead'].map((t) => h('th', {}, t)))),
-          h('tbody', {}, sec.journeys.map((j) => h('tr', {}, h('td', { 'data-label': 'Journey' }, mockLink(j.record)), h('td', { 'data-label': 'Pictures' }, h('span', { class: `tag cur cur-${cls(j.currency)}` }, j.currency)), h('td', { dir: 'auto', 'data-label': 'Why' }, j.why), h('td', { 'data-label': 'Look at instead' }, (j.see ?? []).map(mockLink))))))));
+          h('tbody', {}, sec.journeys.map((j) => h('tr', { 'data-key': j.record }, h('td', { 'data-label': 'Journey' }, mockLink(j.record)), h('td', { 'data-label': 'Pictures' }, h('span', { class: `tag cur cur-${cls(j.currency)}` }, j.currency)), h('td', { dir: 'auto', 'data-label': 'Why' }, j.why), h('td', { 'data-label': 'Look at instead' }, (j.see ?? []).map(mockLink))))))));
     }
   } else {
     for (const sec of sections) {
@@ -583,7 +584,7 @@ function statusPage(query) {
       const rows = (sec.items ?? []).map((it) => ({ it, e: effectiveState(it, GITHUB) })).filter(({ it, e }) => (!want || e.state === want) && (!lostOnly || looksLost(it, e.state, e.tracking)) && (!unclaimedOnly || isUnclaimed(it, e.state, e.tracking)));
       if (!rows.length) continue;
       const mocks = gatherMocks({ items: rows.map((r) => r.it) });
-      body.push(h('section', { class: 'bsec', id: `sec-${sec.id}` },
+      body.push(h('section', { class: 'bsec', id: `sec-${sec.id}`, 'data-key': sec.id },
         h('h2', {}, sec.area ? `${sec.area} · ${sec.title}` : sec.title),
         h('p', { class: 'small mut' }, `Rows checked by hand ${utc(sec.read_at)}.`),
         sec.intro ? h('p', { class: 'mut', dir: 'auto' }, sec.intro) : null,
@@ -645,15 +646,15 @@ async function loadGithub() {
   } catch { GITHUB = null; } finally { clearTimeout(timer); }
   if (!['status', 'changes'].includes(parseHash(location.hash).route)) return;
   // Loaded, missing or timed out: redraw the page so it stops saying "still loading", but keep what the reader was
-  // doing: the search box text, its focus and cursor, and the scroll position.
+  // doing: the focused link or control, the search box text and cursor, open lists, and the scroll position.
   const box = app.querySelector('form[role="search"] input');
   const keep = box ? { value: box.value, focused: document.activeElement === box, start: box.selectionStart, end: box.selectionEnd } : null;
   const y = window.scrollY;
-  render();
+  redrawKeepingPlace(app, document, render);
   const again = app.querySelector('form[role="search"] input');
   if (keep && again) {
     again.value = keep.value;
-    if (keep.focused) { again.focus(); try { again.setSelectionRange(keep.start, keep.end); } catch { /* not every input type allows it */ } }
+    if (keep.focused) { try { again.setSelectionRange(keep.start, keep.end); } catch { /* not every input type allows it */ } }
   }
   window.scrollTo(0, y);
 }

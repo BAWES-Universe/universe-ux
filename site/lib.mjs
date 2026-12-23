@@ -319,3 +319,46 @@ export function journeyDays(byId) {
   }
   return days;
 }
+
+// ---- keeping the reader's place when a page is drawn again ----
+const CONTROLS = 'a[href], button, input, select, textarea, summary';
+const keyOf = (el) => el.closest('[data-key]')?.getAttribute('data-key') ?? null;
+const regionOf = (el) => el.closest('header, main, footer')?.tagName ?? null;
+const groupOf = (el) => el.closest('[aria-label]')?.getAttribute('aria-label') ?? null;
+// The controls a redrawn `el` could be: same region, same card or row, same kind.
+const likely = (root, spot) => [...root.querySelectorAll(CONTROLS)].filter((el) => !el.disabled && regionOf(el) === spot.region && keyOf(el) === spot.key);
+const sameLink = (el, spot) => el.tagName === spot.tag && spot.href !== null && el.getAttribute('href') === spot.href;
+const sameText = (el, spot) => el.tagName === spot.tag && el.textContent === spot.text && groupOf(el) === spot.group;
+
+function focusSpot(root, el) {
+  if (!el || el === root || !root.contains(el)) return null;
+  const spot = { key: keyOf(el), region: regionOf(el), group: groupOf(el), tag: el.tagName, href: el.getAttribute('href'), text: el.textContent };
+  const same = spot.href !== null ? sameLink : sameText;
+  return { ...spot, n: Math.max(0, likely(root, spot).filter((x) => same(x, spot)).indexOf(el)) };
+}
+
+// The same link, else the same words, else (the card's button changed) the first control of the same card or row.
+function findSpot(root, spot) {
+  const all = likely(root, spot);
+  for (const same of [sameLink, sameText]) {
+    const hits = all.filter((el) => same(el, spot));
+    if (hits.length) return hits[Math.min(spot.n, hits.length - 1)];
+  }
+  return spot.key === null ? null : all[0] ?? null;
+}
+
+/**
+ * Runs `redraw` (which replaces what is inside `root`) and puts keyboard focus back where it was, with open lists left
+ * open. When the link or card it was on is gone, focus goes to the page's main part, never back to the top of the
+ * document. Nothing moves when focus was not inside the page.
+ */
+export function redrawKeepingPlace(root, doc, redraw) {
+  const spot = focusSpot(root, doc.activeElement);
+  const open = new Map([...root.querySelectorAll('details')].map((d) => [keyOf(d), d.open]));
+  redraw();
+  for (const d of root.querySelectorAll('details')) if (open.has(keyOf(d))) d.open = open.get(keyOf(d));
+  if (!spot) return;
+  let target = findSpot(root, spot);
+  if (!target) { target = root.querySelector('main'); target?.setAttribute('tabindex', '-1'); }
+  target?.focus({ preventScroll: true });
+}

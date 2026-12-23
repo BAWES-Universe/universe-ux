@@ -267,6 +267,8 @@ export function newsReadNote(github) {
  *   drawing  a row with no yes yet whose pictures are still a draft ux PR
  *   waiting  any other row in `mocked` that waits on him: a picture exists and his yes is what is missing
  * A row that is `asked` with no draft picture is in neither: nothing says anyone is drawing it.
+ * A row that names a PR the read does not hold yet is in neither too: that PR may be a draft, or may have moved the row
+ * on. The page says the read is not complete, so nothing is guessed.
  * Each entry: { item, pictured, date, opened, target }. `opened` is true when `date` is the day the linked picture PR
  * opened, else it is the day he asked. `target` is { record } (on this site) or { href } (on GitHub).
  * `hasRecord(id)` says whether this site holds that record.
@@ -276,10 +278,11 @@ export function newsLists(board, github, hasRecord = () => false) {
   const read = (p) => github?.prs?.[p.key];
   const newest = (refs) => [...refs].sort((a, b) => b.n - a.n)[0];
   for (const sec of board) for (const item of sec.items ?? []) {
-    const { state } = effectiveState(item, github);
-    if (!UNANSWERED.includes(state)) continue;
+    const { state, tracking } = effectiveState(item, github);
+    if (!UNANSWERED.includes(state) || tracking === 'unknown') continue;
     const ux = uxPictureRefs(item);
     const draft = newest(ux.filter((p) => read(p)?.state === 'draft'));
+    if (!draft && !github?.complete && ux.some((p) => !read(p))) continue;
     if (!draft && !(state === 'mocked' && waitsOnOwner(item))) continue;
     // Where the button goes, best first: the picture PR that is still draft or open, the journey on this site, a file or
     // a ux PR or issue holding the pictures, another GitHub reference, and last the row's own file on the board.
