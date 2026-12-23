@@ -1,8 +1,8 @@
 # Approvals index (generated)
 
-Generated at 2026-12-22T15:07:21Z by `tools/generate-approvals.mjs` from the issues labelled `decision` in BAWES-Universe/universe-ux. **Do not edit by hand**: run `npm run approvals`. This file is a navigation index only (decision ID, title, issue link). Status, verification, and corrections stay on the decision issue, which is the record (guide section 2 and section 5).
+Generated at 2026-12-23T05:58:32Z by `tools/generate-approvals.mjs` from the issues labelled `decision` in BAWES-Universe/universe-ux. **Do not edit by hand**: run `npm run approvals`. This file is a navigation index only (decision ID, title, issue link). Status, verification, and corrections stay on the decision issue, which is the record (guide section 2 and section 5).
 
-Decisions: 23.
+Decisions: 24.
 
 | Decision ID | What | Issue |
 |---|---|---|
@@ -28,4 +28,5 @@ Decisions: 23.
 | `DEC-2026-12-18-same-experience-for-everyone` | Decision: same generous experience for everyone, no pilot groups (DEC-2026-12-18-same-experience-for-everyone) | [#162](https://github.com/BAWES-Universe/universe-ux/issues/162) |
 | `DEC-2026-12-19-apps-money-rules-yes` | Decision: yes to the Apps money rules, with two conditions (DEC-2026-12-19-apps-money-rules-yes) | [#166](https://github.com/BAWES-Universe/universe-ux/issues/166) |
 | `DEC-2026-12-19-unlost-batch-1-pictures` | Decision: yes to the five unlost batch 1 pictures, option B for the hello (DEC-2026-12-19-unlost-batch-1-pictures) | [#167](https://github.com/BAWES-Universe/universe-ux/issues/167) |
+| `DEC-2026-12-22-new-home-experiment` | Decision: build the five-tab home as an experiment, try it on dev, then decide (DEC-2026-12-22-new-home-experiment) | [#174](https://github.com/BAWES-Universe/universe-ux/issues/174) |
 | `DEC-apps-list-infinite-scroll` | Apps list keeps infinite scroll, items moved above the list | [#56](https://github.com/BAWES-Universe/universe-ux/issues/56) |
