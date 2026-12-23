@@ -188,9 +188,9 @@ function lastSound(dir) {
 }
 /**
  * The sound version's board carried forward through the readable parts of every newer first-parent version (`newer`,
- * newest first), oldest to newest: a row a sound file of a newer commit lists moves to that file, and takes its ask
- * and date only through a step the numbering rule allows (unchanged, or a recorded correction), else keeps the last
- * verified ones; a row two entries of that commit list keeps its last
+ * newest first), oldest to newest: a row a sound file of a newer commit lists moves to that file and takes its ask and
+ * date when the numbering rule allows that step (unchanged, or a recorded correction); any other claim is unverified, so
+ * the row keeps its last verified ask, date and section; a row two entries of that commit list keeps its last
  * unambiguous ask, date and section, since that commit does not say which is the number's; a row no sound file lists is retired
  * when the section that last held it is readable there (sound, or gone); otherwise it is unknown and kept as it was.
  * Returns the board with those identities and the retired numbers left out, and the retired numbers.
@@ -206,9 +206,10 @@ function carryForward(board, newer) {
     for (const [id, now] of state) {
       const seen = listed.get(id);
       if (twice.has(id)) continue; // named twice there: that commit does not say which ask the number has, so keep the last one
-      // A readable entry follows a move, and takes a new ask or date only through a step the numbering rule allows (a
-      // recorded correction): a damaged commit never makes an unchecked reassignment the number's established ask.
-      if (seen) state.set(id, ['same', 'corrected'].includes(identityStep(now.row, seen.row).step) ? seen : { file: seen.file, row: now.row });
+      // A readable entry is followed (a move, a new ask or date) only through a step the numbering rule allows (unchanged,
+      // or a recorded correction). Any other claim is unverified: it neither becomes the number's ask nor takes the row
+      // over, so the row stays where and as it was last verified, and only that section can take it off.
+      if (seen) { if (['same', 'corrected'].includes(identityStep(now.row, seen.row).step)) state.set(id, seen); }
       else if (!ev.present.has(now.file) || ev.rows.has(now.file)) { retired.add(id); state.delete(id); }
     }
   }

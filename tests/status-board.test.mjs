@@ -1632,7 +1632,8 @@ test('recovery follows a row across sections and keeps a newer readable ask', ()
       assert.equal(back.status, 0, back.stdout);
     } finally { work.done(); base.done(); }
   }
-  // The refused reassignment still moves the row: once that readable section takes it off, the number is retired.
+  // The refused reassignment never takes the row over: that section taking its claim off says nothing about the row,
+  // which stays with its unreadable section, so a repair restoring it unchanged passes.
   {
     const work = tempRoot(); const base = tempRoot();
     try {
@@ -1648,8 +1649,8 @@ test('recovery follows a row across sections and keeps a newer readable ask', ()
       put(work.dir, 'status/test.md', sec('test', [row({ id: 'SB-001' }), row({ id: 'SB-002', asked: 'Old ask' })], 'next_id: "SB-003"\n'));
       put(work.dir, 'status/other.md', sec('other', []).replace('items:\n\n', 'items: []\n'));
       const r = validateBase(work.dir, base.dir);
-      assert.equal(r.status, 1, r.stdout);
-      assert.match(r.stdout, /SB-002 was taken off by a readable version newer than the sound one/);
+      assert.equal(r.status, 0, r.stdout);
+      assert.doesNotMatch(r.stdout, /SB-002 was taken off/);
     } finally { work.done(); base.done(); }
   }
 });
