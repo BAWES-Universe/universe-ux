@@ -52,7 +52,7 @@ if (args.includes('--base')) {
         blocked = true;
         problems.push({ level: 'error', file: 'base:status/', path: 'history', message: `the base is damaged and ${sound.error}, so row numbers cannot be compared: repair main under the manual exception (status/README.md rule 1)` });
       } else {
-        baseBoard = sound.board.map((f) => ({ ...f, data: { ...f.data, items: (f.data.items ?? []).filter((r) => !sound.retired.has(r?.id)) } }));
+        baseBoard = sound.board;
         if (sound.retired.size) problems.push({ level: 'warning', file: 'base:status/', path: 'items', message: `${[...sound.retired].sort().join(', ')} ${sound.retired.size === 1 ? 'was' : 'were'} taken off by a readable version newer than the sound one, so ${sound.retired.size === 1 ? 'it stays' : 'they stay'} retired` });
       }
     } else {
@@ -149,8 +149,9 @@ function lastSound(dir) {
   const work = mkdtempSync(join(tmpdir(), 'ux-sound-'));
   try {
     const commits = line.stdout.split('\n').filter(Boolean);
-    // Readable versions newer than the sound one: a row a sound file of theirs took off (or a deleted file took away)
-    // stays retired, so damage elsewhere in the same commit cannot bring it back through the older version.
+    // Readable versions newer than the sound one (carryForward): a row a sound file of theirs took off (or a deleted file
+    // took away) stays retired, and a newer readable ask or date is kept, so damage elsewhere in the same commit can
+    // neither bring a removed row back nor roll a correction back through the older version.
     const newer = [];
     for (const [back, commit] of commits.entries()) {
       // A version whose status is not a folder (a link, a file) keeps no board file git can show: not sound.
@@ -176,30 +177,37 @@ function lastSound(dir) {
         const why = baseDamage(texts.list[i], join(at, 'schema', 'status.schema.json'));
         if (why.damaged) continue;
         board.push({ ok: true, file: e.path, data: why.data });
-        held.set(e.path, new Set((why.data.items ?? []).map((r) => r?.id).filter((id) => typeof id === 'string')));
+        held.set(e.path, Array.isArray(why.data.items) ? why.data.items : []);
       }
       // A version that names one row number twice is not evidence of which ask that number belongs to.
-      if (board.length === files.length && !twiceNamed(board)) return { board, back, retired: retiredSince(board, newer) };
-      newer.push({ held, present: new Set(files.map((e) => e.path)) });
+      if (board.length === files.length && !twiceNamed(board)) return { back, ...carryForward(board, newer) };
+      newer.push({ rows: held, present: new Set(files.map((e) => e.path)) });
     }
     return { error: 'no version on its first-parent line has a sound board' };
   } finally { rmSync(work, { recursive: true, force: true }); }
 }
 /**
- * The row numbers of a sound version's board that a newer readable version took off: in a newer commit, the file that
- * held the row is sound and no longer lists it, or is gone, and no sound file of that commit lists it.
+ * The sound version's board carried forward through the readable parts of every newer first-parent version (`newer`,
+ * newest first), oldest to newest: a row a sound file of a newer commit lists takes that file's ask and date (a
+ * correction made there, or a move to another section, is kept); a row no sound file of that commit lists is retired
+ * when the section that last held it is readable there (sound, or gone); otherwise it is unknown and kept as it was.
+ * Returns the board with those identities and the retired numbers left out, and the retired numbers.
  */
-function retiredSince(board, newer) {
+function carryForward(board, newer) {
+  const state = new Map();
+  for (const f of board) for (const row of f.data?.items ?? []) if (typeof row?.id === 'string') state.set(row.id, { file: f.file, row });
   const retired = new Set();
-  for (const f of board) for (const row of f.data?.items ?? []) {
-    const id = row?.id;
-    if (typeof id !== 'string') continue;
-    for (const ev of newer) {
-      const readable = !ev.present.has(f.file) || ev.held.has(f.file);
-      if (readable && ![...ev.held.values()].some((ids) => ids.has(id))) { retired.add(id); break; }
+  for (const ev of [...newer].reverse()) {
+    const listed = new Map();
+    for (const [path, items] of ev.rows) for (const row of items) if (typeof row?.id === 'string' && !listed.has(row.id)) listed.set(row.id, { file: path, row });
+    for (const [id, now] of state) {
+      const seen = listed.get(id);
+      if (seen) state.set(id, seen);
+      else if (!ev.present.has(now.file) || ev.rows.has(now.file)) { retired.add(id); state.delete(id); }
     }
   }
-  return retired;
+  const carried = board.map((f) => ({ ...f, data: { ...f.data, items: (f.data.items ?? []).filter((r) => state.has(r?.id)).map((r) => state.get(r.id).row) } }));
+  return { board: carried, retired };
 }
 /** The contents of git blobs, in order, or why they could not be read. */
 function catBlobs(dir, blobs) {
