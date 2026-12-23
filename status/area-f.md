@@ -128,4 +128,17 @@ items:
     waiting_on: "Review and his merge."
     next: "Review."
     owner: "Assigned 23 Dec: Build artifact card and game warning thread"
+  - id: "SB-218"
+    title: "A list of your uploads, with \"Replace the picture\""
+    asked: "\"yes to all\" (23 Dec) on the decision list: uploads. It shows which rooms change, offers undo, and needs the same rights as deleting."
+    asked_on: "2026-12-23"
+    state: "agreed"
+    mocks: []
+    prs: []
+    related:
+      - "game#2358 open: must merge first"
+      - "orbit#1222 open: must merge first"
+    waiting_on: "Built and tested, not in a pull request yet: it opens once game#2358 and orbit#1222 merge."
+    next: "Open both pull requests, and release the game before Orbit."
+    owner: "Assigned 22 Dec: Finish half-built artifact and profile features thread"
 ---

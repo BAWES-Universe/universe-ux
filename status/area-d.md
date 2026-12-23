@@ -625,4 +625,24 @@ items:
     waiting_on: "Review and his merge."
     next: "Review."
     owner: "Assigned 23 Dec: Open Bricks and goals beside list thread"
+  - id: "SB-215"
+    title: "A Brick keeps lessons from your corrections, inside its Memory, with see, edit and forget"
+    asked: "\"yes to all\" (23 Dec) on the decision list: draw lessons from corrections first."
+    asked_on: "2026-12-23"
+    state: "mocked"
+    mocks: []
+    prs: []
+    waiting_on: "Khalid: yes on the redraw (asked 23 Dec). It starts on Ask me first."
+    next: "Build after game#2393, since it changes the same card. A native reader still has to check the Arabic."
+    owner: "Assigned 22 Dec: Fix old small bugs and email invites thread"
+  - id: "SB-216"
+    title: "A different AI model for each kind of work"
+    asked: "23 Dec, against it: \"bricks should stick to their one model without complicated configuration\"."
+    asked_on: "2026-12-23"
+    state: "dropped"
+    mocks: []
+    prs: []
+    waiting_on: "Nothing. The build was stopped the same day; a Brick keeps its one model and uses tools."
+    next: "Nothing."
+    owner: "none"
 ---

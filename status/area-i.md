@@ -130,8 +130,10 @@ items:
     prs: []
     related:
       - "orbit#317 issue"
-    waiting_on: "The assigned thread to start; no pull request yet. He said yes again on 23 Dec."
-    next: "Copy the room page behaviour to world and universe pages, with the exact worlds and roles, only for admins allowed to see them."
+      - "orbit#1194 open: must merge first"
+      - "orbit#1226 open: who may see visitors"
+    waiting_on: "Built and tested, not in a pull request yet: it opens once orbit#1194 merges. He said yes again on 23 Dec."
+    next: "Open the pull request after orbit#1194. It shows the exact worlds and roles, only to admins allowed to see them."
     owner: "Assigned 22 Dec: Finish Team Library and lost Orbit screens thread"
   - id: "SB-183"
     title: "Brick reports inbox: weekly sort, \"Needs you\", Lessons, told once when it is fixed, test chats"
@@ -159,4 +161,49 @@ items:
     waiting_on: "Review and his merge."
     next: "Merge Orbit first."
     owner: "Assigned 23 Dec: Show universe visitors and room roles thread"
+  - id: "SB-217"
+    title: "You are first in People online, tagged \"You\""
+    asked: "\"yes to all\" (23 Dec) on the decision list: \"You\" first."
+    asked_on: "2026-12-23"
+    state: "agreed"
+    mocks: []
+    prs: []
+    related:
+      - "orbit#1194 open: must merge first"
+    waiting_on: "Built and tested, not in a pull request yet: it opens once orbit#1194 merges."
+    next: "Open the pull request after orbit#1194, together with SB-182."
+    owner: "Assigned 22 Dec: Finish Team Library and lost Orbit screens thread"
+  - id: "SB-219"
+    title: "One Safety page for a whole universe, with the world named on each entry"
+    asked: "\"yes to all\" (23 Dec) on the decision list: one Safety page. Each admin sees only worlds where they may ban."
+    asked_on: "2026-12-23"
+    state: "agreed"
+    mocks:
+      - "ux#176"
+    prs: []
+    waiting_on: "Khalid: his look at the new Orbit pages (asked 23 Dec). None of the new look is built before that."
+    next: "Build it once he likes the drawn pages."
+    owner: "Assigned 23 Dec: Redesign Orbit to match new home thread"
+  - id: "SB-220"
+    title: "Universe admins get a page for each Brick standing there, and can remove it"
+    asked: "\"yes to all\" (23 Dec) on the decision list: a page for each Brick. Its private chats are never shown."
+    asked_on: "2026-12-23"
+    state: "agreed"
+    mocks:
+      - "ux#176"
+    prs: []
+    waiting_on: "Khalid: his look at the new Orbit pages (asked 23 Dec). None of the new look is built before that."
+    next: "Build it once he likes the drawn pages."
+    owner: "Assigned 23 Dec: Redesign Orbit to match new home thread"
+  - id: "SB-221"
+    title: "Orbit follows the app's light or dark look inside Universe, and your own choice outside"
+    asked: "\"yes to all\" (23 Dec) on the decision list: Orbit's look."
+    asked_on: "2026-12-23"
+    state: "agreed"
+    mocks:
+      - "ux#176"
+    prs: []
+    waiting_on: "Khalid: his look at the new Orbit pages (asked 23 Dec). None of the new look is built before that."
+    next: "Build it once he likes the drawn pages. The game has only a dark look today, so inside Universe it is dark."
+    owner: "Assigned 23 Dec: Redesign Orbit to match new home thread"
 ---
