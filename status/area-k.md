@@ -50,14 +50,15 @@ items:
     title: "\"What's new\" page on this site"
     asked: "Pitched 10 Dec."
     asked_on: "2026-12-10"
-    state: "agreed"
+    state: "in review"
     mocks:
       - "ux#170"
-    prs: []
+    prs:
+      - "ux#179 open"
     related:
       - "ux#129 issue: claim here"
-    waiting_on: "Khalid said yes on 23 Dec: built from the status board. Depends on: this board (PR #112) being merged."
-    next: "Build the \"What's new\" page on this site that links to GitHub (no hosted previews)."
+    waiting_on: "Review and his merge. He said yes on 23 Dec: built from the status board."
+    next: "Merge ux#178 first, so rows he has already answered leave the page's waiting list."
     owner: "Assigned 22 Dec: Build the lost items and website Brick fixes thread"
   - id: "SB-122"
     title: "Split the tall boards into one step per frame"
