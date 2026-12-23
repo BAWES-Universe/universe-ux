@@ -3,7 +3,7 @@ id: "discover"
 title: "Discover and the team Library"
 area: "H"
 order: 1
-next_id: "SB-222"
+next_id: "SB-227"
 read_at: "2026-12-20T15:30Z"
 intro: "Discover (find, keep and list what people made, checked automatically, no Submit button) and the members-only team Library, with daily publishing, which he wants launched together with them. Consensus closed 9 Dec. He asked why it kept slipping on 10 Dec: no build thread was started after the consensus, and the 7 Dec roadmap had parked it."
 items:
@@ -87,10 +87,10 @@ items:
       - "H-J04"
       - "H-J08"
     prs:
-      - "game#2292 open (stacked on the daily publishing branch)"
-      - "game#2340 the Discover window and Share flow as drawn in H-J13 (stacked on the collections branch)"
+      - "game#2292 open (stacked on game#2283)"
+      - "game#2340 the Discover window and Share flow as drawn in H-J13 (stacked on game#2293)"
     waiting_on: "Base PR game#2283 first; then review and his merge."
-    next: "Merge after game#2283. GPT (18 Dec): check which version shows on Discover after a change or a withdrawal."
+    next: "Merge game#2283 first, then game#2292, game#2293, game#2340. GPT (18 Dec): check which version shows on Discover after a change or a withdrawal."
     owner: "GPT built it; Sonnet fixes review findings"
     unverified: "His answers to the three ux#108 questions were taken from the recommendation (\"strike any you disagree with\", 17 Dec). No written yes from him was found."
   - id: "SB-007"
@@ -132,13 +132,13 @@ items:
       - "https://github.com/BAWES-Universe/universe-ux/blob/770d5dc9f2ce25731085e18c69a525eeb4ce2523/pitches/2026-12-10-library-discover/library/a17-ali-tabs-p-en.webp"
     prs:
       - "orbit#1194 open: release first"
-      - "game#2361 open: the Library screens"
+      - "game#2361 open: the Library screens, on top of game#2340"
     related:
       - "game#2283 open: adds only the empty Library slot"
       - "game#2300 open: decides who sees the tab"
       - "orbit#1099 merged: the Library server (SB-008)"
     waiting_on: "Review and his merge. He said yes on 23 Dec."
-    next: "Release Orbit first. On screen it is the universe's Library, never \"team\"."
+    next: "Release Orbit first; game#2361 goes after game#2340. On screen it is the universe's Library, never \"team\"."
     owner: "Assigned 22 Dec: Finish Team Library and lost Orbit screens thread"
   - id: "SB-010"
     title: "Daily publishing: personal and team days, Yours, a private calendar and team activity, launched together with Discover and the Library"
@@ -164,7 +164,7 @@ items:
     prs:
       - "game#2292 open"
     waiting_on: "Same as the Discover tab."
-    next: "Ships with game#2292."
+    next: "Ships with game#2292, which goes after game#2283."
     owner: "GPT built it"
     unverified: "That game#2292 holds this fix comes from the build brief, not from reading its diff."
   - id: "SB-012"
@@ -203,8 +203,8 @@ items:
     mocks:
       - "H-J13"
     prs:
-      - "orbit#1199 open (game#2355 is stacked on it)"
-      - "game#2355 open"
+      - "orbit#1199 open, on top of orbit#1145: merge first"
+      - "game#2355 open, on top of game#2340"
     related:
       - "ux#114 issue: claim here"
     waiting_on: "Review and his merge. Depends on: Orbit #1145 merged and an AI chosen for checks on the Decisions screen."

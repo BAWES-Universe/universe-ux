@@ -63,10 +63,10 @@ items:
       - "ux#43"
     prs:
       - "game#2301 open"
-      - "game#2302 open (stacked)"
+      - "game#2302 open (on game#2264)"
       - "game#2304 open"
       - "game#2305 merged 23 Dec (big files stay cached across releases)"
-      - "orbit#1148 open (stacked)"
+      - "orbit#1148 open (on orbit#1123)"
     waiting_on: "Reads, CodeRabbit slots, his merge of the other four."
     next: "Merge the measuring PR (game#2301) next."
     owner: "GPT built it; Sonnet fixes review findings"

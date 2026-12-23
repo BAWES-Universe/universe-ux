@@ -45,7 +45,7 @@ items:
     next: "Khalid words the policy from the fact list, keeping the October decisions (saved chats kept, no bot announcements about data handling). Retention and backups per deployment are still unknown."
     owner: "Khalid"
   - id: "SB-129"
-    title: "Linting debt (about 280 errors)"
+    title: "Linting debt, first part: 86 of the 277 Orbit errors"
     asked: "Queued, no objection recorded."
     asked_on: "2026-12-01"
     state: "in review"
@@ -57,7 +57,7 @@ items:
     related:
       - "ux#130 issue: counts 18 Dec (comment 7845689112): Orbit 277 errors; the three PRs clear 86; the other 191 sit in files other open PRs change. The game already lints in CI with none"
     waiting_on: "orbit#1161: review and his merge (orbit#1160 and #1162 merged 23 Dec)."
-    next: "After orbit#1161 merges: list the changed files again, clear the remaining errors, and at zero add the Orbit lint job. No rule is weakened."
+    next: "Merge orbit#1161. The other 191 errors are SB-226."
     owner: "Dev desk queue"
   - id: "SB-130"
     title: "Old-image clean-up for Orbit, like the game's"
@@ -129,11 +129,25 @@ items:
     title: "Download my data, and Delete my account"
     asked: "\"yes to all\" (23 Dec) on the decision list: both. When you delete, you choose whether your messages stay without your name or are erased."
     asked_on: "2026-12-23"
-    state: "building"
+    state: "agreed"
     mocks: []
-    prs:
-      - "orbit#1245 draft: the server side"
+    prs: []
+    related:
+      - "orbit#1245 draft: the server side only"
     waiting_on: "The rest of the build, then review and his merge."
-    next: "Finish the server side, then the screens."
+    next: "Finish the server side, build the screens, then list both under prs."
     owner: "Assigned 22 Dec: Add data download and account delete thread"
+  - id: "SB-226"
+    title: "Linting debt, the rest: the other 191 Orbit errors, then lint on every Orbit pull request"
+    asked: "Queued, no objection recorded; split from SB-129."
+    asked_on: "2026-12-01"
+    state: "asked"
+    mocks: []
+    prs: []
+    related:
+      - "ux#130 issue: counts 18 Dec; these errors sit in files other open pull requests change"
+      - "orbit#1161 open: the last of the first part (SB-129)"
+    waiting_on: "orbit#1161."
+    next: "List the changed files again, clear the remaining errors, and at zero add the Orbit lint job. No rule is weakened."
+    owner: "Dev desk queue"
 ---

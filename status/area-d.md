@@ -186,7 +186,7 @@ items:
     next: "Ready check."
     owner: "GPT built it; Sonnet fixes review findings"
   - id: "SB-053"
-    title: "Change a Brick's look by asking in chat, and a share card after a new look"
+    title: "Change a Brick's look by asking in chat"
     asked: "Muse comparison of 10 Dec."
     asked_on: "2026-12-15"
     state: "in review"
@@ -198,7 +198,7 @@ items:
       - "orbit#1216 open: merge first"
       - "game#2369 open: the Brick changes its own name, look and personality, with Undo"
     waiting_on: "Review and his merge. He said yes on 23 Dec."
-    next: "Merge Orbit first. The share card after a new look is not named in either pull request; build it after."
+    next: "Merge Orbit first. The share card after a new look is SB-223."
     owner: "Assigned 22 Dec: Let Bricks do things by asking thread"
   - id: "SB-054"
     title: "Show what a Brick is doing outside its chat"
@@ -339,31 +339,31 @@ items:
     title: "A Brick hands over when it is deleted (history, lessons, goodbyes, revive)"
     asked: "His requirement 28 Nov."
     asked_on: "2026-11-28"
-    state: "building"
+    state: "agreed"
     mocks:
       - "ux#170"
-    prs:
-      - "game#2393 draft: handover notes, with SB-064"
+    prs: []
     related:
+      - "game#2393 draft, the game half only: handover notes, with SB-064"
       - "ux#145 issue: claim here"
       - "orbit#1201 open: must merge first"
     waiting_on: "The Orbit half, which follows once orbit#1201 merges. He said yes on 23 Dec."
-    next: "Open the Orbit half, then mark game#2393 ready."
+    next: "Open the Orbit half, then list both halves under prs and mark game#2393 ready."
     owner: "Assigned 22 Dec: Build Brick memory choices and handover thread"
   - id: "SB-064"
     title: "Brick memory you choose to keep, and thinking overnight on its own chats"
     asked: "Design 1 Dec; three yes/no questions never brought back to him."
     asked_on: "2026-12-01"
-    state: "building"
+    state: "agreed"
     mocks:
       - "ux#170"
-    prs:
-      - "game#2393 draft: facts for all your Bricks and thinking overnight, with SB-063"
+    prs: []
     related:
+      - "game#2393 draft, the game half only: facts for all your Bricks and thinking overnight, with SB-063"
       - "ux#135 issue: claim here"
       - "orbit#1201 open: must merge first"
     waiting_on: "The Orbit half, which follows once orbit#1201 merges. He said yes on 23 Dec."
-    next: "Open the Orbit half, then mark game#2393 ready."
+    next: "Open the Orbit half, then list both halves under prs and mark game#2393 ready."
     owner: "Assigned 22 Dec: Build Brick memory choices and handover thread"
   - id: "SB-065"
     title: "Website Brick: a company puts its Brick on its own website"
@@ -488,7 +488,7 @@ items:
     owner: "Assigned 22 Dec: Restore lost chat and goals details thread"
     unverified: "The hours are in these pull requests. That checks are counted per run, and that the Brick knows it is paused, were not checked."
   - id: "SB-162"
-    title: "Everything Brick did: rows grouped by day, tap a row to open the chat at that moment, \"Late (due 8:00)\", amber \"Didn't work\" instead of red"
+    title: "Everything Brick did: tap a row for the full report with \"See it in chat\", \"Late (due 8:00)\", amber \"Didn't work\" instead of red"
     asked: "Goals screens sent 13 Nov; no yes on record, but they were built without these details."
     asked_on: "2026-11-13"
     state: "in review"
@@ -499,7 +499,7 @@ items:
     related:
       - "game#2317 open: fixes the overlapping titles only"
     waiting_on: "Review and his merge. He said yes on 23 Dec."
-    next: "Merge Orbit first, then game#2317, then game#2360. The layout he approved on 23 Dec has no day headings, and a tap opens the full report with \"See it in chat\"."
+    next: "Merge Orbit first, then game#2317, then game#2360. The layout he approved on 23 Dec has no day headings."
     owner: "Assigned 22 Dec: Restore lost chat and goals details thread"
   - id: "SB-163"
     title: "Not sure a goal is done: a question card in chat (Close it, Keep going, Change it) and an amber \"Needs you\" on the goals page"
@@ -586,7 +586,7 @@ items:
       - "orbit#1215 open: merge first"
       - "game#2373 open"
     waiting_on: "Review and his merge."
-    next: "Merge Orbit first. Replies to customers are a later step."
+    next: "Merge Orbit first. Replies to customers are SB-225."
     owner: "Assigned 22 Dec: Build a Brick two people share thread"
   - id: "SB-195"
     title: "A Brick that guides you takes you all the way, and you can call it back any time"
@@ -610,7 +610,7 @@ items:
       - "orbit#1216 open: merge first"
       - "game#2369 open"
     waiting_on: "Review and his merge."
-    next: "Merge Orbit first. Making a room, inviting and \"Show me\" by asking come after."
+    next: "Merge Orbit first. Making a room, inviting and \"Show me\" by asking are SB-224."
     owner: "Assigned 22 Dec: Let Bricks do things by asking thread"
   - id: "SB-197"
     title: "On a wide screen, the Brick or goal you choose opens beside the list"
@@ -645,4 +645,43 @@ items:
     waiting_on: "Nothing. The build was stopped the same day; a Brick keeps its one model and uses tools."
     next: "Nothing."
     owner: "none"
+  - id: "SB-223"
+    title: "A share card after a Brick gets a new look"
+    asked: "Muse comparison of 10 Dec; split from SB-053."
+    asked_on: "2026-12-15"
+    state: "agreed"
+    mocks:
+      - "ux#88"
+      - "ux#170"
+    prs: []
+    related:
+      - "game#2369 open: changing the look by asking (SB-053)"
+    waiting_on: "game#2369. He said yes on 23 Dec."
+    next: "Build the share card on top of game#2369."
+    owner: "Assigned 22 Dec: Let Bricks do things by asking thread"
+  - id: "SB-224"
+    title: "Ask a Brick to make a room, invite someone or show you where something is, and it does it"
+    asked: "His 22 Dec ask that Bricks know Universe and do things or guide him by talking; split from SB-196."
+    asked_on: "2026-12-22"
+    state: "asked"
+    mocks: []
+    prs: []
+    related:
+      - "game#2369 open: Bricks know Universe and answer how to do it (SB-196)"
+    waiting_on: "game#2369."
+    next: "Draw it for him, then build it on top of game#2369."
+    owner: "Assigned 22 Dec: Let Bricks do things by asking thread"
+  - id: "SB-225"
+    title: "Share a Brick with your team, step 2: it answers your customers"
+    asked: "\"yes to all\" (23 Dec) on the decision list: customer replies have limits against abuse, and customers are told it is AI and when a person will answer."
+    asked_on: "2026-12-23"
+    state: "agreed"
+    mocks: []
+    prs: []
+    related:
+      - "orbit#1215 open: step 1 (SB-194)"
+      - "game#2373 open: step 1 (SB-194)"
+    waiting_on: "Step 1 (SB-194)."
+    next: "Build it after step 1 merges."
+    owner: "Assigned 22 Dec: Build a Brick two people share thread"
 ---

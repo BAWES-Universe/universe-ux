@@ -160,7 +160,7 @@ items:
     next: "His call on ux#44."
     owner: "Khalid"
   - id: "SB-153"
-    title: "Reply cards beyond the shortlist: Compare, steps, facts, colours and room cards"
+    title: "Reply cards beyond the shortlist: Compare, steps, facts and colours"
     asked: "\"BUILD AS SHOWN\" (10 Dec) on the reply cards mock."
     asked_on: "2026-12-10"
     state: "in review"
@@ -171,7 +171,7 @@ items:
       - "orbit#1202 open: rooms the person may enter"
       - "game#2352 open: compare, steps, facts and colours cards"
     waiting_on: "Review and his merge."
-    next: "Orbit first. A Brick can still show only its own room until the game uses the new room lookup."
+    next: "Orbit first. Cards for any room the person may enter are SB-222."
     owner: "Assigned 22 Dec: Finish the missing Brick reply cards thread"
   - id: "SB-154"
     title: "Resize and move the chat and Orbit windows"
@@ -197,4 +197,18 @@ items:
     next: "Nothing."
     owner: "Assigned 22 Dec: Finish half-built artifact and profile features thread"
     unverified: "The day it was set aside is not known; 9 Oct is the week of the link preview mocks."
+  - id: "SB-222"
+    title: "Reply cards: a Brick can show a card for any room the person may enter, not only its own room"
+    asked: "\"BUILD AS SHOWN\" (10 Dec) on the reply cards mock; split from SB-153."
+    asked_on: "2026-12-10"
+    state: "agreed"
+    mocks:
+      - "artifact:Q8F2SK6qwbTVWokgkE3sga"
+    prs: []
+    related:
+      - "orbit#1202 open: looks up the rooms a person may enter"
+      - "game#2352 open: the room card says how many people are there, for the Brick's own room only"
+    waiting_on: "orbit#1202 and game#2352 (SB-153)."
+    next: "Make the game use the room lookup, so a Brick can show other rooms."
+    owner: "Assigned 22 Dec: Finish the missing Brick reply cards thread"
 ---

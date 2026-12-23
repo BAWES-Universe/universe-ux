@@ -149,7 +149,7 @@ items:
       - "game#2095 draft"
       - "game#2096 draft"
     waiting_on: "Review and his merge. He said yes on 23 Dec."
-    next: "Merge orbit#1195 first, then this. The November drafts are replaced."
+    next: "Merge orbit#1195 first, then orbit#1227; game#2391 goes after game#2322. The November drafts are replaced."
     owner: "Assigned 23 Dec: Build the Budget page thread"
     unverified: "Which of the title's parts (who asked for more, why something paused) the page covers was not checked."
   - id: "SB-186"
@@ -189,11 +189,12 @@ items:
     state: "in review"
     mocks: []
     prs:
-      - "orbit#1211 open"
+      - "orbit#1211 open, on top of orbit#1195"
     related:
+      - "orbit#1195 open: merge first (SB-109)"
       - "game#2349 open: asks Orbit to sweep every five minutes"
-    waiting_on: "Review and his merge."
-    next: "List what is paused before the merge, so nothing starts to spend by surprise."
+    waiting_on: "Review, his restart or retire choice for each paused item, and his merge."
+    next: "Merge orbit#1195 first. Before orbit#1211 is released, list everything paused, queued computer jobs included, let Khalid choose restart or retire for each, and carry out each choice: anything still paused starts again at release and can spend."
     owner: "Assigned 22 Dec: Remove the Pause now switch thread"
   - id: "SB-211"
     title: "A reply you stop records its real cost, and counts nothing when the fault is ours"
