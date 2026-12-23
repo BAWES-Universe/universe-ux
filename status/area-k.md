@@ -94,9 +94,9 @@ items:
     related:
       - "ux#101 merged 23 Dec: batch 6 lists the 32 mock and picture folders still outside this repository; nothing copied yet"
     waiting_on: "Someone to claim the import on ux#39."
-    next: "Redraw each folder listed in handbook/history/mocks-and-pictures-index.md with made-up data, then import it."
+    next: "Import the mock folders handbook/history/mocks-and-pictures-index.md marks awaiting import, each redrawn with made-up data first. The hosting folder stays out, and the brand and logo folders wait for Khalid."
     owner: "none"
-    queue: "Import queue ux#39: picture work (redraw with made-up data, then import); claim on ux#39"
+    queue: "Import queue ux#39: picture work on the folders awaiting import (redraw with made-up data, then import); claim on ux#39"
   - id: "SB-125"
     title: "Arabic pass on every journey"
     asked: "His word: Arabic is the next role, never a blocker."
