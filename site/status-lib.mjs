@@ -217,3 +217,21 @@ export const sortSections = (board) => [...board].sort((a, b) => (a.order ?? 99)
 
 // How current each pictured journey on this site is. The values a `journeys` entry may carry.
 export const CURRENCY = ['current', 'built', 'outdated', 'on hold', 'superseded', 'unverified'];
+
+/**
+ * The per-row note for a row whose state stays written because a PR it names was not read (its state, or for a merged
+ * PR its release). Shown once the GitHub read has settled: also after a failed read or one without a read time, never
+ * while it is still loading (`github` undefined), when the page header already says rows show their written state.
+ */
+export function unreadNotice(e, github) {
+  if (e.tracking !== 'unknown' || github === undefined) return null;
+  return `PR state or release not read (${e.unread.join(', ')}), so this is the written state`;
+}
+
+/** The page header's words for the GitHub read: loading, failed, read at a time (maybe partly), or saved without a time. */
+export function readSummary(github) {
+  if (github?.read_at) return `read from GitHub ${github.read_at.replace('T', ' ').replace('Z', ' UTC')}${github.complete ? '' : ' (partly: ' + (github.errors ?? []).join('; ') + ')'}`;
+  if (github === undefined) return 'is still loading, so rows show their written state for now';
+  if (Object.keys(github?.prs ?? {}).length) return 'was saved without a read time; a row shows GitHub state only when every PR it names was read and not all of them were closed';
+  return 'could not be read or loaded, so rows show their written state';
+}

@@ -257,10 +257,27 @@ test('a saved GitHub read inside the output folder is read before the folder is 
   } finally { t.done(); }
 });
 
-test('a row with an unread PR says so once the GitHub read has settled, also when it failed or has no read time', () => {
+test('a row with an unread PR says so once the GitHub read has settled, also when it failed or has no read time', async () => {
+  const { effectiveState, unreadNotice, readSummary } = await import('../site/status-lib.mjs');
+  const row = { state: 'building', prs: ['game#1'] };
+  const reads = {
+    loading: undefined,
+    failed: null,
+    'no read time': { complete: false, errors: [], repos: {}, prs: {} },
+    'read, PR missing': { read_at: '2026-12-20T10:00Z', complete: false, errors: ['x'], repos: {}, prs: {} },
+    'read, release unknown': { read_at: '2026-12-20T10:00Z', complete: true, errors: [], repos: {}, prs: { 'game#1': { state: 'merged', release: null, release_unknown: true } } },
+  };
+  for (const [label, gh] of Object.entries(reads)) {
+    const note = unreadNotice(effectiveState(row, gh), gh);
+    if (label === 'loading') assert.equal(note, null, 'while loading, only the page header speaks');
+    else assert.equal(note, 'PR state or release not read (game#1), so this is the written state', label);
+  }
+  assert.equal(unreadNotice(effectiveState(row, { read_at: 'x', complete: true, prs: { 'game#1': { state: 'open' } } }), {}), null, 'a row GitHub decided has no note');
   const app = readFileSync(new URL('../site/app.js', import.meta.url), 'utf8');
-  const line = app.split('\n').find((l) => l.includes('PR state not read ('));
-  assert.ok(line, 'the per-row notice exists');
-  assert.match(line, /e\.tracking === 'unknown' && GITHUB !== undefined \?/, 'the notice waits only for the read to settle, never for a read time');
-  assert.doesNotMatch(line, /read_at/);
+  assert.match(app, /unreadNotice\(e, GITHUB\)/, 'the board row uses the shared notice');
+  assert.match(app, /const read = readSummary\(GITHUB\);/, 'the page header uses the shared summary');
+  assert.match(readSummary(undefined), /still loading/);
+  assert.match(readSummary(null), /could not be read or loaded/);
+  assert.match(readSummary({ prs: { 'game#1': { state: 'open' } } }), /saved without a read time; a row shows GitHub state only when every PR it names was read/);
+  assert.match(readSummary({ read_at: '2026-12-20T10:00Z', complete: false, errors: ['e1'] }), /^read from GitHub 2026-12-20 10:00 UTC \(partly: e1\)$/);
 });

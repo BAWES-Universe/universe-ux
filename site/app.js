@@ -5,7 +5,7 @@ import {
   controlValues, pickFrames, maturityGroup, switchMaturity, statusSegments, parseMarkdown, suggestionDraft, leakWarnings, issueUrl, issueUrlFits, draftAsText,
 } from './lib.mjs';
 import { comparePage } from './compare.js';
-import { BOARD_STATES, STATE_HELP, REPOS, parsePrRef, prUrl, parseMockRef, mergedOffMainLine, mergedIntoSideBranch, targetOf, TARGETS, effectiveState, looksLost, isUnclaimed, gatherMocks, countStates, sortSections } from './status-lib.mjs';
+import { BOARD_STATES, STATE_HELP, REPOS, parsePrRef, prUrl, parseMockRef, mergedOffMainLine, mergedIntoSideBranch, targetOf, TARGETS, effectiveState, looksLost, isUnclaimed, gatherMocks, countStates, sortSections, unreadNotice, readSummary } from './status-lib.mjs';
 import { COMPARISONS } from './compare-lib.mjs';
 
 const app = document.getElementById('app');
@@ -512,7 +512,7 @@ function boardRow(it, e) {
       e.source === 'github' ? h('div', { class: 'small mut' }, 'from GitHub') : null,
       it.shipped && !(it.prs ?? []).length ? h('div', { class: 'small mut', dir: 'auto' }, `shipped: ${it.shipped}`) : null,
       e.tracking === 'closed' ? h('div', { class: 'small drift' }, 'every PR closed without merging') : null,
-      e.tracking === 'unknown' && GITHUB !== undefined ? h('div', { class: 'small mut' }, `PR state not read (${e.unread.join(', ')}), so this is the written state`) : null,
+      unreadNotice(e, GITHUB) ? h('div', { class: 'small mut' }, unreadNotice(e, GITHUB)) : null,
       lost ? h('div', { class: 'small lost' }, 'looks lost') : null),
     h('td', { 'data-label': 'Pull requests' }, [...(it.prs ?? []).map((r) => prChip(r, false)), ...(it.related ?? []).map((r) => prChip(r, true))]),
     h('td', { dir: 'auto', 'data-label': 'Waiting on' }, it.waiting_on),
@@ -527,7 +527,7 @@ function statusPage(query) {
   const unclaimedOnly = query.unclaimed === '1';
   const area = /^[A-L]$/.test(query.area ?? '') ? query.area : '';
   const c = countStates(sections, GITHUB);
-  const read = GITHUB?.read_at ? `read from GitHub ${GITHUB.read_at.replace('T', ' ').replace('Z', ' UTC')}${GITHUB.complete ? '' : ' (partly: ' + (GITHUB.errors ?? []).join('; ') + ')'}` : GITHUB === undefined ? 'is still loading, so rows show their written state for now' : 'could not be read or loaded, so rows show their written state';
+  const read = readSummary(GITHUB);
   const q = (extra) => buildHash('status', { query: { state: want, area, lost: lostOnly ? '1' : '', unclaimed: unclaimedOnly ? '1' : '', ...extra } });
   const chips = h('div', { class: 'chips bsum', 'aria-label': 'Rows by state' },
     link(q({ state: '', lost: '', unclaimed: '' }), `All ${c.rows}`, !want && !lostOnly && !unclaimedOnly ? { class: 'on' } : {}),
