@@ -2,7 +2,7 @@
 
 [The plan](README.md) · [Pictures](pictures.md) · Every screen: [part 1](every-screen-1.md), [part 2](every-screen-2.md)
 
-State on 23 December 2026, for game `b757b6a7` and Orbit `40f69bcd`. The pull requests are always newer than this page.
+State on 23 December 2026, for game `1c0e4b7c` and Orbit `40f69bcd`. The pull requests are always newer than this page.
 
 ## Where the work is
 
@@ -51,7 +51,7 @@ Bricks are always shown. Guests are only counted. Someone you blocked, or who bl
 
 | Check | Result |
 |---|---|
-| The app's own tests, about 8,400 | Pass on the version before the last. On the last one, the 1,900 around the changed parts pass |
+| The app's own tests, about 8,400 | Pass on an earlier version of the same day. On the last one, the 1,900 around the changed parts pass |
 | Two people at once, phone and computer | Looking in shows "1" to the person inside, no name. Walk in, conversation, Leave. Editing a room and a broadcast to someone looking in: on an earlier version |
 | Every new screen, on a phone, a small phone, a phone on its side, a computer, and in Arabic | Looked at one by one beside its drawing |
 | Speed on a slowed phone, app already installed, local, 22 December | Chats in 2.2 s. Today's first screen, which is the room, in 9.6 s. These are two different milestones, not a speed comparison. The room itself: 5.8 s against 9.3 s |
