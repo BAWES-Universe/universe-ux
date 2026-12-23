@@ -4,6 +4,7 @@
 
 import { createHash } from 'node:crypto';
 import { AREA_LETTERS, STATUSES, FLAGS, EVIDENCE_LABELS, MATURITIES, ALL_MATURITIES, CHECK_RESULTS, INDEX_VERSION } from './constants.mjs';
+import { sortSections, countStates, BOARD_STATES } from '../../site/status-lib.mjs';
 
 const KINDS = ['surface', 'state', 'transition', 'journey'];
 const PLURAL = { surface: 'surfaces', state: 'states', transition: 'transitions', journey: 'journeys' };
@@ -87,11 +88,12 @@ export function buildModel(loaded) {
 
   const queue = loaded.queue.map((q) => ({ ...q.data, path: q.file, body: q.body })).sort((a, b) => (a.id < b.id ? -1 : 1));
   const imports = loaded.imports.map((q) => ({ ...q.data, path: q.file, body: q.body })).sort((a, b) => (a.id < b.id ? -1 : 1));
-  return { areas, records, queue, imports, coverage };
+  const board = sortSections((loaded.board ?? []).filter((b) => b.ok).map((b) => ({ ...b.data, path: b.file, body: b.body })));
+  return { areas, records, queue, imports, board, coverage };
 }
 
 export function buildIndex(model) {
-  const fp = fingerprint({ areas: model.areas, records: model.records, queue: model.queue, imports: model.imports });
+  const fp = fingerprint({ areas: model.areas, records: model.records, queue: model.queue, imports: model.imports, board: model.board });
   return {
     index_version: INDEX_VERSION,
     fingerprint: fp,
@@ -108,11 +110,13 @@ export function buildIndex(model) {
     })),
     queue: model.queue.map(({ body, ...q }) => q),
     imports: model.imports.map(({ body, ...q }) => q),
+    // Hand-written states only: the site lays GitHub's state over them (data/status-github.json).
+    board: { sections: model.board.map((b) => ({ id: b.id, title: b.title, area: b.area ?? null, rows: (b.items ?? []).length, path: b.path })), ...countStates(model.board, null) },
   };
 }
 
 export function buildRecordsBundle(model, fp) {
-  return { index_version: INDEX_VERSION, fingerprint: fp, areas: model.areas, records: model.records, queue: model.queue, imports: model.imports };
+  return { index_version: INDEX_VERSION, fingerprint: fp, areas: model.areas, records: model.records, queue: model.queue, imports: model.imports, board: model.board };
 }
 
 // ---- the one markdown export -------------------------------------------------------------------------------
@@ -221,6 +225,32 @@ export function buildExport(model, index) {
         L.push('');
       }
       if (r.body) { L.push(demote(r.body, 3)); L.push(''); }
+    }
+  }
+
+  L.push('## Status board');
+  L.push('');
+  L.push('States as written by hand in status/*.md. The site lays the live GitHub state of each PR over them (data/status-github.json); this export does not.');
+  L.push('');
+  const bc = countStates(model.board, null);
+  L.push(`Rows: ${bc.rows}. ${BOARD_STATES.map((s) => `${s} ${bc.by_state[s]}`).join(', ')}. Unclaimed (no owner, no live PR): ${bc.unclaimed}. Looks lost (unclaimed and not queued): ${bc.lost}.`);
+  L.push('');
+  for (const sec of model.board) {
+    if (!(sec.items ?? []).length && !(sec.journeys ?? []).length) continue;
+    L.push(`### ${sec.title}${sec.area ? ` (area ${sec.area})` : ''}`);
+    L.push('');
+    if (sec.intro) { L.push(sec.intro); L.push(''); }
+    if ((sec.items ?? []).length) {
+      L.push('| Row | Item | Asked | State | Mocks | PRs | Waiting on | Next | Owner |');
+      L.push('|---|---|---|---|---|---|---|---|---|');
+      for (const it of sec.items) L.push(`| ${it.id} | ${cell(it.title)}${it.unverified ? ' (UNVERIFIED: ' + cell(it.unverified) + ')' : ''} | ${cell(it.asked)} (${it.asked_on}) | ${it.state} | ${cell(asList(it.mocks).join(', '))} | ${cell([...asList(it.prs), ...asList(it.related).map((r) => r + ' (related)')].join('; '))} | ${cell(it.waiting_on)} | ${cell(it.next)} | ${cell(it.owner)} |`);
+      L.push('');
+    }
+    if ((sec.journeys ?? []).length) {
+      L.push('| Journey | Currency | Why | See |');
+      L.push('|---|---|---|---|');
+      for (const j of sec.journeys) L.push(`| ${j.record} | ${j.currency} | ${cell(j.why)} | ${cell(asList(j.see).join(', '))} |`);
+      L.push('');
     }
   }
 

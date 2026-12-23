@@ -8,10 +8,10 @@ import { join, extname, sep } from 'node:path';
 import { checkModel } from './rules.mjs';
 
 export const PICTURE_EXT = new Set(['.png', '.jpg', '.jpeg', '.webp', '.gif', '.svg']);
-export const SITE_FILES = ['index.html', '404.html', 'app.js', 'lib.mjs', 'compare.js', 'compare-lib.mjs', 'style.css', 'sentry-config.js', 'logo.svg', 'favicon.svg', 'favicon.png', 'apple-touch-icon.png', 'universe-ux-social.png', 'inter.woff2', 'space-grotesk.woff2'];
+export const SITE_FILES = ['index.html', '404.html', 'app.js', 'lib.mjs', 'compare.js', 'compare-lib.mjs', 'status-lib.mjs', 'style.css', 'sentry-config.js', 'logo.svg', 'favicon.svg', 'favicon.png', 'apple-touch-icon.png', 'universe-ux-social.png', 'inter.woff2', 'space-grotesk.woff2'];
 // Written by the build from tools/lib/policy.mjs, not copied from site/.
 export const GENERATED_FILES = ['_headers'];
-export const DATA_FILES = ['index.json', 'coverage.json', 'records.json', 'export.md'];
+export const DATA_FILES = ['index.json', 'coverage.json', 'records.json', 'export.md', 'status-github.json'];
 
 /** A media path is safe only if it has no empty, `.` or `..` part and, once symlinks are resolved, is still inside the repository's media folder. */
 export function isSafeMedia(root, rel) {

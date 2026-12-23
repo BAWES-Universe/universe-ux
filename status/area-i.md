@@ -1,0 +1,150 @@
+---
+id: "area-i"
+title: "Orbit: account and administration"
+area: "I"
+order: 10
+read_at: "2026-12-18T17:55Z"
+items:
+  - id: "SB-105"
+    title: "Brick reports page shows what an operator needs; reports reach the error tracker"
+    asked: "\"useless\" (his message 11 Dec, 3:01 PM Kuwait, A8)."
+    asked_on: "2026-12-11"
+    state: "in review"
+    mocks:
+      - "ux#64"
+    prs:
+      - "orbit#1087 open"
+      - "orbit#1152 open (on orbit#1087)"
+      - "game#2322 open"
+    waiting_on: "One strict type error to fix; orbit#1087 stays open until he says; his merge."
+    next: "Fix the type error."
+    owner: "GPT built it; Sonnet fixes review findings"
+  - id: "SB-106"
+    title: "Orbit layout rethink, friends' home, custom uploads redesign"
+    asked: "Paused \"until v0.3.0 ships\" (October). v0.3.0 shipped in October; never brought back."
+    asked_on: "2026-10-01"
+    state: "mocked"
+    mocks:
+      - "ux#170"
+    prs: []
+    related:
+      - "ux#151 issue: claim here"
+    waiting_on: "Khalid: yes on the picture in ux#170 (asked 22 Dec)."
+    next: "Re-read the October Orbit layout, friends' home and uploads ideas against today's screens; pitch what still applies."
+    owner: "Assigned 22 Dec: Build the lost items and website Brick fixes thread"
+  - id: "SB-107"
+    title: "Pass a universe to another account"
+    asked: "Findings and a recommendation 5 Nov."
+    asked_on: "2026-11-05"
+    state: "released"
+    mocks: []
+    prs:
+      - "orbit#822 offer, then accept"
+      - "orbit#827 an owner cannot offer it to themselves"
+    related:
+      - "ux#128 issue: GitHub check 18 Dec (comments 7844258740 and 7845282711): built; claim released"
+    waiting_on: "Nothing for the hand-over itself. One outdated test is SB-138."
+    next: "See SB-138."
+    owner: "Done (5 Nov)"
+  - id: "SB-138"
+    title: "Fix the outdated hand-over test that expects the old answer"
+    asked: "Found in the 18 Dec GitHub check of SB-107 (ux#128): 26 of 27 cases pass; the one at line 313 expects success after the owner changed, where the route rightly refuses (409)."
+    asked_on: "2026-12-18"
+    state: "building"
+    mocks: []
+    prs:
+      - "orbit#1161 open (reported to fix this test; not checked here)"
+    related:
+      - "ux#128 issue: claim here (test run, comment 7845282711)"
+    waiting_on: "Review and his merge of orbit#1161."
+    next: "Change the outdated assertion to expect the refusal; keep the route's protection unchanged. One small Orbit PR."
+    owner: "Dev desk"
+  - id: "SB-108"
+    title: "Roles and memberships redesign (departments, end dates)"
+    asked: "His words 5 Oct: on hold, revisit later."
+    asked_on: "2026-10-05"
+    state: "parked"
+    mocks:
+      - "artifact:3V8AGPYGLYGESrFTtx3vZH"
+    prs: []
+    waiting_on: "Khalid lifts the hold."
+    next: "Nothing."
+    owner: "Khalid"
+  - id: "SB-178"
+    title: "Roles: \"Who can\", per place (which roles may enter a room or a world)"
+    asked: "\"Keep\" (18 Oct) on the roles plan; the mock was to be reworked and sent to him."
+    asked_on: "2026-10-18"
+    state: "mocked"
+    mocks:
+      - "artifact:HUYCB1uyZkyadgK3Y5SxvW"
+      - "artifact:63Z19kfniX7WNFkwTik2AF"
+    prs: []
+    related:
+      - "orbit#314 issue"
+    waiting_on: "The rework, never sent. A room still offers only public or members only."
+    next: "Rework the mock and show him once."
+    owner: "Assigned 22 Dec: Finish Team Library and lost Orbit screens thread"
+  - id: "SB-179"
+    title: "Roles: an access checker, \"Why can't I?\" explanations, and kick from a room"
+    asked: "Part of the roles plan he kept, 18 Oct; the screens were not approved by themselves."
+    asked_on: "2026-10-18"
+    state: "mocked"
+    mocks:
+      - "artifact:HUYCB1uyZkyadgK3Y5SxvW"
+      - "artifact:63Z19kfniX7WNFkwTik2AF"
+    prs: []
+    waiting_on: "The assigned thread to start; nothing of it is built yet."
+    next: "After the \"Who can\" rework: first check whether the kick permission has a working button on the map."
+    owner: "Assigned 22 Dec: Finish Team Library and lost Orbit screens thread"
+  - id: "SB-180"
+    title: "Who is here now, on the cards in Space"
+    asked: "He likes the idea (his note on orbit#477, filed 20 Oct)."
+    asked_on: "2026-10-20"
+    state: "parked"
+    mocks: []
+    prs: []
+    related:
+      - "orbit#477 issue"
+    waiting_on: "Khalid lifts the hold. Parked 20 Oct with the You and Orbit redesign: \"lets revisit design changes later\" (his note on orbit#477)."
+    next: "Nothing until he lifts the hold; then draw one before and after."
+    owner: "Khalid"
+  - id: "SB-181"
+    title: "Orbit top bar: the Super admin badge moves into the You card, a pull-down handle for the menu, a visible Ctrl/⌘ K"
+    asked: "His idea, 2 Oct (orbit#242)."
+    asked_on: "2026-10-02"
+    state: "parked"
+    mocks: []
+    prs: []
+    related:
+      - "orbit#242 issue"
+    waiting_on: "Khalid lifts the hold. On hold at his word (orbit#242 is marked on hold)."
+    next: "Nothing until he lifts the hold; then draw one before and after."
+    owner: "Khalid"
+  - id: "SB-182"
+    title: "Recent visitors on world and universe pages say who is a member, with Invite as member on tap"
+    asked: "Yes for rooms on the Tap a visitor mock; asked for worlds and universes in orbit#317 (10 Oct)."
+    asked_on: "2026-10-10"
+    state: "agreed"
+    mocks:
+      - "artifact:2LP23wo7pGwKCYd1EJktNC"
+    prs: []
+    related:
+      - "orbit#317 issue"
+    waiting_on: "The assigned thread to start; nothing of it is built yet."
+    next: "Copy the room page behaviour to world and universe pages."
+    owner: "Assigned 22 Dec: Finish Team Library and lost Orbit screens thread"
+  - id: "SB-183"
+    title: "Brick reports inbox: weekly sort, \"Needs you\", Lessons, told once when it is fixed, test chats"
+    asked: "Drawn 26 Nov; he said yes to the 22 Dec redraw (5:17 PM Kuwait)."
+    asked_on: "2026-11-26"
+    state: "agreed"
+    mocks:
+      - "artifact:WzNusKgfYPEupRMcG4jWC8"
+    prs: []
+    related:
+      - "orbit#1152 open"
+      - "game#2322 open"
+    waiting_on: "The assigned thread to start; nothing of it is built yet."
+    next: "Add these five parts to the reports work; sending, What was sent, Take it back and the New, Working, Fixed page are live."
+    owner: "Assigned 22 Dec: Revive the Sentry-like Brick reports page thread"
+---
