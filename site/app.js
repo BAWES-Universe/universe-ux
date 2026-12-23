@@ -5,7 +5,7 @@ import {
   controlValues, pickFrames, maturityGroup, switchMaturity, statusSegments, parseMarkdown, suggestionDraft, leakWarnings, issueUrl, issueUrlFits, draftAsText, journeyDays,
 } from './lib.mjs';
 import { comparePage } from './compare.js';
-import { BOARD_STATES, STATE_HELP, REPOS, parsePrRef, prUrl, parseMockRef, mergedOffMainLine, mergedIntoSideBranch, targetOf, TARGETS, effectiveState, looksLost, isUnclaimed, gatherMocks, countStates, sortSections, unreadNotice, readSummary, newsLists, shortDay } from './status-lib.mjs';
+import { BOARD_STATES, STATE_HELP, REPOS, parsePrRef, prUrl, parseMockRef, mergedOffMainLine, mergedIntoSideBranch, targetOf, TARGETS, effectiveState, looksLost, isUnclaimed, gatherMocks, countStates, sortSections, unreadNotice, readSummary, newsLists, newsReadNote, shortDay } from './status-lib.mjs';
 import { COMPARISONS } from './compare-lib.mjs';
 
 const app = document.getElementById('app');
@@ -397,6 +397,7 @@ function newsCard(title, meta, tag, action, shots) {
 }
 function changesPage() {
   const { waiting, drawing } = newsLists(DATA.board ?? [], GITHUB, (id) => BY_ID.has(id));
+  const note = newsReadNote(GITHUB);
   const days = journeyDays(BY_ID);
   const year = days[0]?.date.slice(0, 4);
   const out = { rel: 'noopener noreferrer', target: '_blank' };
@@ -413,9 +414,9 @@ function changesPage() {
       : h('p', { class: 'mut' }, empty)];
   chrome('changes', page(h('h1', {}, 'What’s new'),
     h('p', { class: 'mut' }, 'Newest first. Anything not on the site yet opens on GitHub.'),
-    GITHUB !== undefined && !GITHUB?.read_at ? h('p', { class: 'note' }, 'GitHub could not be read, so these lists show the status board as written.') : null,
+    note ? h('p', { class: 'note' }, note) : null,
     rows(waiting, 'Waiting for a yes', 'Waiting', 'Nothing waits for a yes right now.'),
-    rows(drawing, 'Being drawn', 'Draft', 'Nothing is being drawn right now.'),
+    rows(drawing, 'Being drawn', 'Draft', note ? 'Not known until GitHub is read in full.' : 'Nothing is being drawn right now.'),
     h('h2', {}, 'New on this site'),
     days.length ? days.map((d) => [h('h3', {}, d.date ? shortDay(d.date, year) : 'No date'),
       h('ul', { class: 'newslist' }, d.cards.map((c) => newsCard(c.journey.title,

@@ -245,9 +245,27 @@ export const UNANSWERED = ['asked', 'mocked'];
 export const uxPictureRefs = (item) => (item.mocks ?? []).map(parsePrRef).filter((p) => p && p.repo === 'ux');
 
 /**
+ * True when the row waits on the owner. `waiting_on` is where a row says who or what it waits on, and the board names him
+ * first: "Khalid ..." or "His ...". Anything else first (a redraw, a thread, a check) means the row waits on that.
+ */
+export const waitsOnOwner = (item) => /^(Khalid|His)\b/.test(String(item.waiting_on ?? '').trim());
+
+/**
+ * What "What's new" says above its lists while the GitHub read is not complete (loading, refused or partial), else null.
+ * A refused read still carries a read time, so only `complete` tells. A refused read can list hundreds of errors, so
+ * only the first is named here.
+ */
+export function newsReadNote(github) {
+  if (github?.complete && github.read_at) return null;
+  const errors = github?.errors ?? [];
+  const brief = errors.length > 1 ? { ...github, errors: [errors[0], `and ${errors.length - 1} more`] } : github;
+  return `Pull request state ${readSummary(brief)}. These lists may be wrong or incomplete.`;
+}
+
+/**
  * The two lists, newest first, built from the board and the GitHub read; nothing is typed for the page.
  *   drawing  a row with no yes yet whose pictures are still a draft ux PR
- *   waiting  any other row in `mocked`: a picture exists and he has not said yes
+ *   waiting  any other row in `mocked` that waits on him: a picture exists and his yes is what is missing
  * A row that is `asked` with no draft picture is in neither: nothing says anyone is drawing it.
  * Each entry: { item, pictured, date, opened, target }. `opened` is true when `date` is the day the linked picture PR
  * opened, else it is the day he asked. `target` is { record } (on this site) or { href } (on GitHub).
@@ -262,7 +280,7 @@ export function newsLists(board, github, hasRecord = () => false) {
     if (!UNANSWERED.includes(state)) continue;
     const ux = uxPictureRefs(item);
     const draft = newest(ux.filter((p) => read(p)?.state === 'draft'));
-    if (!draft && state !== 'mocked') continue;
+    if (!draft && !(state === 'mocked' && waitsOnOwner(item))) continue;
     // Where the button goes, best first: the picture PR that is still draft or open, the journey on this site, a file or
     // a ux PR or issue holding the pictures, another GitHub reference, and last the row's own file on the board.
     const pr = draft ?? newest(ux.filter((p) => read(p)?.state === 'open'));

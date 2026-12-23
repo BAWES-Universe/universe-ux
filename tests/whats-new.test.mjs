@@ -1,11 +1,11 @@
 // "What's new": the two lists come from the status board and the GitHub read, the days from the pictured journeys.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { newsLists, shortDay } from '../site/status-lib.mjs';
+import { newsLists, newsReadNote, shortDay } from '../site/status-lib.mjs';
 import { journeyDays } from '../site/lib.mjs';
 import { boardPrNumbers, readGithubState, scopeToBoard } from '../tools/lib/status-github.mjs';
 
-const row = (id, state, extra = {}) => ({ id, title: id, state, asked_on: '2026-12-01', owner: 'x', ...extra });
+const row = (id, state, extra = {}) => ({ id, title: id, state, asked_on: '2026-12-01', owner: 'x', waiting_on: 'Khalid: yes on the picture.', ...extra });
 const board = (...items) => [{ id: 'area-k', path: 'status/area-k.md', items }];
 const gh = (prs) => ({ read_at: '2026-12-23T00:00Z', prs });
 const ids = (list) => list.map((x) => x.item.id);
@@ -53,6 +53,32 @@ test('with no GitHub read the lists show the board as written', () => {
     assert.deepEqual(ids(got.waiting), ['SB-001']);
     assert.deepEqual(got.drawing, []);
   }
+});
+
+test('a mocked row is listed only when it waits on him', () => {
+  const b = board(
+    row('SB-001', 'mocked', { waiting_on: 'Khalid: yes on the redraw.' }),
+    row('SB-002', 'mocked', { waiting_on: 'His answer on each card.' }),
+    row('SB-003', 'mocked', { waiting_on: 'A new drawing. He said yes on 23 Dec to restarting this.' }),
+    row('SB-004', 'mocked', { waiting_on: 'A thread to claim ux#120.' }),
+    row('SB-005', 'mocked', { waiting_on: 'The assigned thread to start; nothing of it is built yet.' }),
+  );
+  assert.deepEqual(ids(newsLists(b, gh({})).waiting), ['SB-002', 'SB-001']);
+});
+
+test('a refused or partial read is said on the page, though it has a read time', async () => {
+  const b = board(row('SB-001', 'mocked', { mocks: ['ux#10'] }));
+  const read = async (fetchImpl) => scopeToBoard(await readGithubState(b, { fetchImpl, token: '' }), b);
+  const refused = await read(async () => ({ ok: false, status: 403, json: async () => ({}) }));
+  assert.ok(refused.read_at);
+  assert.equal(refused.complete, false);
+  assert.match(newsReadNote(refused), /^Pull request state read from GitHub .*\(partly: GitHub answered 403 .*may be wrong or incomplete\.$/);
+  const many = { ...refused, errors: ['GitHub answered 403 for a', 'GitHub answered 403 for b', 'GitHub answered 403 for c'] };
+  assert.match(newsReadNote(many), /\(partly: GitHub answered 403 for a; and 2 more\)/);
+  assert.match(newsReadNote(undefined), /still loading/);
+  assert.match(newsReadNote(null), /could not be read or loaded/);
+  const whole = await read(async () => ({ ok: true, json: async () => [{ number: 10, state: 'open', created_at: '2026-12-19T08:00:00Z', base: { ref: 'main' } }] }));
+  assert.equal(newsReadNote(whole), null);
 });
 
 test('the build reads the ux pictures of unanswered rows, and publishes the day a ux PR opened', async () => {

@@ -29,7 +29,7 @@
           "mocks": { "type": "array", "items": { "type": "string", "maxLength": 300 } },
           "prs": { "type": "array", "items": { "type": "string", "pattern": "^(game|orbit|ux)#\\d{1,6}(\\s+.*)?$", "maxLength": 200, "description": "game#N, orbit#N or ux#N, then a short note. These drive the row's state from GitHub" } },
           "related": { "type": "array", "items": { "type": "string", "pattern": "^(game|orbit|ux)#\\d{1,6}(\\s+.*)?$", "maxLength": 200, "description": "PRs that are context only; they do not drive the state" } },
-          "waiting_on": { "type": "string", "minLength": 1, "maxLength": 600 },
+          "waiting_on": { "type": "string", "minLength": 1, "maxLength": 600, "description": "who or what the row waits on; start with Khalid or His when it is the owner (What's new lists a mocked row only then)" },
           "next": { "type": "string", "minLength": 1, "maxLength": 400 },
           "owner": { "type": "string", "minLength": 1, "maxLength": 120, "description": "who drives it now; none when nobody does" },
           "shipped": { "type": "string", "minLength": 1, "maxLength": 200, "description": "for a released row with no PR on the board (work that shipped before the board tracked PRs): the version, date and where it was checked" },

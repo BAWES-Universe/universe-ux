@@ -43,6 +43,6 @@ To claim a row: comment on its issue, then in a PR set `owner` to who now drives
 
 ## What's new
 
-[`#/changes`](https://ux.bawes.net/#/changes) takes its first two lists from these rows, so nothing is typed for it. **Waiting for a yes** is every row in `mocked`. **Being drawn** is every `asked` or `mocked` row whose `mocks` name a ux PR that GitHub shows as a draft. To move a picture from one list to the other, mark its PR ready for review. For that, the build also reads the ux PRs and issues named in the `mocks` of `asked` and `mocked` rows.
+[`#/changes`](https://ux.bawes.net/#/changes) takes its first two lists from these rows, so nothing is typed for it. **Waiting for a yes** is every row in `mocked` that waits on him: its `waiting_on` starts with `Khalid` or `His`. A row that starts with anything else (a redraw, a thread, a check) is not listed. **Being drawn** is every `asked` or `mocked` row whose `mocks` name a ux PR that GitHub shows as a draft. A draft picture moves from Being drawn to Waiting for a yes when its PR is marked ready for review and the row waits on him. For that, the build also reads the ux PRs and issues named in the `mocks` of `asked` and `mocked` rows.
 
 The site refreshes PR state at each deploy of this repository. A merge in the game or Orbit shows after the next deploy here.
