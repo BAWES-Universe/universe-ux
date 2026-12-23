@@ -117,6 +117,23 @@ test('a row whose PRs were all closed without merging keeps its written state, i
   assert.equal(effectiveState(row({ state: 'agreed', prs: ['game#3'] }), gh).drift, false, 'not built and no live PR: nothing to correct');
 });
 
+test('picture references are read after every work PR, without listing a page twice', async () => {
+  const board = [{ id: 'test', items: [row({ state: 'mocked', mocks: ['ux#10'] }), row({ id: 'SB-002', state: 'in review', prs: ['ux#11'] }), row({ id: 'SB-003', state: 'in review', prs: ['game#2'] })] }];
+  const asked = [];
+  const fetchImpl = async (url) => {
+    const path = url.replace(/^.*\/repos\/[^/]+\//, '');
+    asked.push(path.replace(/\?.*$/, ''));
+    const pr = { number: Number(path.split('/').pop()), state: 'open', draft: true, base: { ref: 'main' } };
+    return { ok: true, status: 200, json: async () => (path.includes('?') ? [] : { ...pr, pull_request: {} }) };
+  };
+  const out = await readGithubState(board, { fetchImpl, token: '' });
+  assert.deepEqual(Object.keys(out.prs).sort(), ['game#2', 'ux#10', 'ux#11']);
+  const picture = asked.findIndex((p) => p.endsWith('/issues/10'));
+  assert.ok(picture > asked.findIndex((p) => p.endsWith('/issues/2')) && picture > asked.findIndex((p) => p.endsWith('/issues/11')), asked.join(' '));
+  assert.equal(asked.filter((p) => p === 'universe-ux/pulls').length, 1);
+  assert.equal(out.complete, true);
+});
+
 test('a row with one unread PR says so and never takes a state from the PRs that were read', () => {
   const gh = { prs: { 'orbit#1': { state: 'merged', release: 'v0.5.8' } } };
   const e = effectiveState(row({ state: 'in review', prs: ['orbit#1', 'game#9'] }), gh);

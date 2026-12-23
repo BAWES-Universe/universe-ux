@@ -18,12 +18,13 @@ const SEMVER = /^v(\d+)\.(\d+)\.(\d+)$/;
 /**
  * Every PR key the board names, grouped by repo: { game: Set(2292, ...), ... }. That is `prs` and `related`, plus the
  * ux picture references of rows with no yes yet, so "What's new" can tell a draft picture from a ready one.
+ * `pictures: false` leaves those out: the work PRs alone.
  */
-export function boardPrNumbers(board) {
+export function boardPrNumbers(board, { pictures = true } = {}) {
   const by = {};
   for (const sec of board) for (const it of (sec.data ?? sec).items ?? []) {
     const refs = [...(it.prs ?? []), ...(it.related ?? [])].map(parsePrRef);
-    if (UNANSWERED.includes(it.state)) refs.push(...uxPictureRefs(it));
+    if (pictures && UNANSWERED.includes(it.state)) refs.push(...uxPictureRefs(it));
     for (const p of refs) if (p) (by[p.repo] ??= new Set()).add(p.n);
   }
   return by;
@@ -49,10 +50,16 @@ export async function readGithubState(board, opts = {}) {
   const deadline = Date.now() + (opts.totalMs ?? 120000);
   const OUT_OF_TIME = 'GitHub read stopped: its time budget ran out, so the rest was not read';
   const out = { reader: READER, read_at: (opts.now ?? new Date()).toISOString().slice(0, 16) + 'Z', complete: true, calls: 0, calls_by: {}, errors: [], repos: {}, prs: {} };
-  const wanted = boardPrNumbers(board);
+  // Work PRs first, then what only a picture reference names, so a picture read can never use up time or requests
+  // that the board's states rest on.
+  const work = boardPrNumbers(board, { pictures: false });
+  const pictureOnly = Object.fromEntries(Object.entries(boardPrNumbers(board))
+    .map(([repo, ns]) => [repo, new Set([...ns].filter((n) => !work[repo]?.has(n)))]).filter(([, ns]) => ns.size));
+  const listed = new Map(); // a page the first pass listed is not asked for again
 
   let current = '';
   const get = async (path) => {
+    if (listed.has(path)) return listed.get(path);
     const left = deadline - Date.now();
     if (left <= 0) throw new Error(OUT_OF_TIME);
     out.calls++;
@@ -68,7 +75,9 @@ export async function readGithubState(board, opts = {}) {
     try {
       const res = await fetchImpl(`${API}${path}`, { signal: ctrl.signal, headers: { accept: 'application/vnd.github+json', 'x-github-api-version': '2022-11-28', 'user-agent': 'universe-ux-status-board', ...(token ? { authorization: `Bearer ${token}` } : {}) } });
       if (!res.ok) throw new Error(`GitHub answered ${res.status} for ${shown(path)}`);
-      return await res.json();
+      const body = await res.json();
+      if (kind === 'list') listed.set(path, body);
+      return body;
     } catch (e) {
       if (!ctrl.signal.aborted) throw e;
       throw new Error(byBudget ? OUT_OF_TIME : `GitHub did not answer within ${Math.round(timeoutMs / 1000)} s for ${shown(path)}`);
@@ -80,7 +89,7 @@ export async function readGithubState(board, opts = {}) {
     if (!out.errors.includes(msg)) out.errors.push(msg); // the time-budget stop is listed once, not once per read
   };
 
-  for (const [repo, numbers] of Object.entries(wanted)) {
+  for (const [repo, numbers] of [work, pictureOnly].flatMap((by) => Object.entries(by))) {
     current = repo;
     const r = REPOS[repo];
     const found = new Map();
