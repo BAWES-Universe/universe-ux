@@ -21,13 +21,15 @@ items:
     title: "Logs and errors agents can read"
     asked: "Agreed with reviewers 4 Dec; his word 4 Dec: no builds until he reviews the mocks."
     asked_on: "2026-12-04"
-    state: "mocked"
+    state: "agreed"
     mocks: []
     prs: []
     related:
       - "ux#143 issue: claim here"
-    waiting_on: "Khalid: one look at the compare page, which is not on this site yet."
-    next: "Answer it as part of the one Issues page for all failures; his one look before any build."
+      - "orbit#1193 open: keeps why AI replies fail"
+      - "game#2354 open: says why model calls fail"
+    waiting_on: "The Issues page itself, which he said yes to on 22 Dec. The first two parts are in review."
+    next: "Release orbit#1193, then game#2354, then open the page on top of orbit#1152."
     owner: "Assigned 22 Dec: Build one Issues page for all failures thread"
   - id: "SB-128"
     title: "Privacy policy written from what the product really stores"
@@ -112,4 +114,26 @@ items:
     waiting_on: "Nothing. game#2205 still names a switch in its title and must lose it."
     next: "Remove the switch from game#2205."
     owner: "Rule"
+  - id: "SB-212"
+    title: "Nightly encrypted backups with restore tests, shown in Orbit"
+    asked: "\"yes to all\" (23 Dec) on the decision list: backups, with one copy kept elsewhere and an alert when one fails."
+    asked_on: "2026-12-23"
+    state: "in review"
+    mocks: []
+    prs:
+      - "orbit#1223 open"
+    waiting_on: "Review and his merge."
+    next: "Merge, then prove one restore on the live setup."
+    owner: "Assigned 22 Dec: Set up nightly encrypted backups thread"
+  - id: "SB-213"
+    title: "Download my data, and Delete my account"
+    asked: "\"yes to all\" (23 Dec) on the decision list: both. When you delete, you choose whether your messages stay without your name or are erased."
+    asked_on: "2026-12-23"
+    state: "building"
+    mocks: []
+    prs:
+      - "orbit#1245 draft: the server side"
+    waiting_on: "The rest of the build, then review and his merge."
+    next: "Finish the server side, then the screens."
+    owner: "Assigned 22 Dec: Add data download and account delete thread"
 ---

@@ -16,6 +16,7 @@ items:
       - "orbit#1141 merged to develop 18 Dec (a Brick asks for more)"
       - "orbit#1150 open"
       - "game#2320 open"
+      - "orbit#1195 open: change every spending limit, and see who it stopped"
     waiting_on: "Seeing is built. Changing a limit waits on four decisions and his yes on a picture."
     next: "Rewrite the four questions on ux#71 plainly."
     owner: "GPT built it; Sonnet fixes review findings"
@@ -135,19 +136,22 @@ items:
     title: "Budget page: warnings before money runs out, one-tap Raise, balances at each paid service, who asked for more, why something paused"
     asked: "Drawn 18 Nov; it waited for his look and no yes was recorded."
     asked_on: "2026-11-18"
-    state: "mocked"
+    state: "in review"
     mocks:
       - "artifact:8x4FkxgbdoKjuBfVSv9wot"
-    prs: []
+    prs:
+      - "orbit#1227 open: the Budget page, on top of orbit#1195"
+      - "game#2391 open: warnings in the super admin's own Brick chat"
     related:
       - "orbit#998 draft"
       - "orbit#1005 draft"
       - "orbit#1006 draft"
       - "game#2095 draft"
       - "game#2096 draft"
-    waiting_on: "A check against the 4 Dec money plan. The drafts are untouched since 18 Nov."
-    next: "Compare it with the 4 Dec money plan, which replaced part of it, before anyone redraws."
-    owner: "Assigned 22 Dec: Lift the Brick's monthly App limit thread"
+    waiting_on: "Review and his merge. He said yes on 23 Dec."
+    next: "Merge orbit#1195 first, then this. The November drafts are replaced."
+    owner: "Assigned 23 Dec: Build the Budget page thread"
+    unverified: "Which of the title's parts (who asked for more, why something paused) the page covers was not checked."
   - id: "SB-186"
     title: "Ask for more, for everything, in one place: \"Want to use more?\", one sheet, \"Request sent\", a \"Brick is waiting\" banner; in Orbit, People and limits with Waiting, Requests, Exceptions, Give more, Decline, Reply"
     asked: "\"mocks look fine\", \"build it\" (11 Dec), held until after the release."
@@ -171,7 +175,36 @@ items:
     mocks:
       - "artifact:4GrUHrUiHxepTBNs7bWDHQ"
     prs: []
-    waiting_on: "Today only two choices show. His 19 Dec yes on the run-out wording covers most choices, still in drafts; the other two lines have nobody."
-    next: "Finish the run-out choices with the 19 Dec wording, and build the two missing lines."
+    related:
+      - "orbit#1200 open"
+      - "game#2356 open: says when a run is being checked"
+      - "game#2339 draft: the run-out choices"
+    waiting_on: "Review. He agreed to the run-out notice as drawn on 23 Dec; it is still in drafts."
+    next: "Finish the run-out choices with the 19 Dec wording, and the most a costly job can cost while it runs."
     owner: "Assigned 22 Dec: Lift the Brick's monthly App limit thread"
+  - id: "SB-210"
+    title: "Remove the Pause now switch; Instant Apps stops and comes back by itself"
+    asked: "\"yes to all\" (23 Dec) on the decision list: remove Pause. What is paused is listed first, and each is restarted or retired by choice."
+    asked_on: "2026-12-23"
+    state: "in review"
+    mocks: []
+    prs:
+      - "orbit#1211 open"
+    related:
+      - "game#2349 open: asks Orbit to sweep every five minutes"
+    waiting_on: "Review and his merge."
+    next: "List what is paused before the merge, so nothing starts to spend by surprise."
+    owner: "Assigned 22 Dec: Remove the Pause now switch thread"
+  - id: "SB-211"
+    title: "A reply you stop records its real cost, and counts nothing when the fault is ours"
+    asked: "\"yes to all\" (23 Dec) on the decision list: stopped replies."
+    asked_on: "2026-12-23"
+    state: "in review"
+    mocks: []
+    prs:
+      - "orbit#1224 open: merge first"
+      - "game#2388 open"
+    waiting_on: "Review and his merge."
+    next: "Merge Orbit first."
+    owner: "Assigned 23 Dec: Fix stopped reply cost thread"
 ---

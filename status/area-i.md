@@ -50,14 +50,14 @@ items:
     title: "Fix the outdated hand-over test that expects the old answer"
     asked: "Found in the 18 Dec GitHub check of SB-107 (ux#128): 26 of 27 cases pass; the one at line 313 expects success after the owner changed, where the route rightly refuses (409)."
     asked_on: "2026-12-18"
-    state: "building"
+    state: "in review"
     mocks: []
     prs:
       - "orbit#1161 open (reported to fix this test; not checked here)"
     related:
       - "ux#128 issue: claim here (test run, comment 7845282711)"
     waiting_on: "Review and his merge of orbit#1161."
-    next: "Change the outdated assertion to expect the refusal; keep the route's protection unchanged. One small Orbit PR."
+    next: "Review orbit#1161, and check that the route still refuses."
     owner: "Dev desk"
   - id: "SB-108"
     title: "Roles and memberships redesign (departments, end dates)"
@@ -81,9 +81,9 @@ items:
     prs: []
     related:
       - "orbit#314 issue"
-    waiting_on: "The rework, never sent. A room still offers only public or members only."
+    waiting_on: "A new drawing that shows what happens to people already inside. He said yes on 23 Dec to restarting this."
     next: "Rework the mock and show him once."
-    owner: "Assigned 22 Dec: Finish Team Library and lost Orbit screens thread"
+    owner: "Assigned 23 Dec: Show universe visitors and room roles thread"
   - id: "SB-179"
     title: "Roles: an access checker, \"Why can't I?\" explanations, and kick from a room"
     asked: "Part of the roles plan he kept, 18 Oct; the screens were not approved by themselves."
@@ -130,8 +130,8 @@ items:
     prs: []
     related:
       - "orbit#317 issue"
-    waiting_on: "The assigned thread to start; nothing of it is built yet."
-    next: "Copy the room page behaviour to world and universe pages."
+    waiting_on: "The assigned thread to start; no pull request yet. He said yes again on 23 Dec."
+    next: "Copy the room page behaviour to world and universe pages, with the exact worlds and roles, only for admins allowed to see them."
     owner: "Assigned 22 Dec: Finish Team Library and lost Orbit screens thread"
   - id: "SB-183"
     title: "Brick reports inbox: weekly sort, \"Needs you\", Lessons, told once when it is fixed, test chats"
@@ -147,4 +147,16 @@ items:
     waiting_on: "The assigned thread to start; nothing of it is built yet."
     next: "Add these five parts to the reports work; sending, What was sent, Take it back and the New, Working, Fixed page are live."
     owner: "Assigned 22 Dec: Revive the Sentry-like Brick reports page thread"
+  - id: "SB-209"
+    title: "Admins see who visited their universe, with a \"See visitors\" permission, and visitors are told"
+    asked: "\"yes to all\" (23 Dec) on the decision list: visitors. Old records are deleted after a time he sets."
+    asked_on: "2026-12-23"
+    state: "in review"
+    mocks: []
+    prs:
+      - "orbit#1226 open: merge first"
+      - "game#2390 open: tells visitors"
+    waiting_on: "Review and his merge."
+    next: "Merge Orbit first."
+    owner: "Assigned 23 Dec: Show universe visitors and room roles thread"
 ---

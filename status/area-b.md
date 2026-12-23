@@ -110,6 +110,7 @@ items:
     mocks: []
     prs:
       - "game#2316 open"
+      - "game#2381 open: runs in the side window"
     waiting_on: "Its own Safari safety test fails; test fix and an Opus read first."
     next: "Fix the Safari test."
     owner: "GPT built it; Sonnet fixes review findings"
@@ -162,35 +163,38 @@ items:
     title: "Reply cards beyond the shortlist: Compare, steps, facts, colours and room cards"
     asked: "\"BUILD AS SHOWN\" (10 Dec) on the reply cards mock."
     asked_on: "2026-12-10"
-    state: "agreed"
+    state: "in review"
     mocks:
       - "artifact:Q8F2SK6qwbTVWokgkE3sga"
       - "ux#53"
-    prs: []
-    waiting_on: "The assigned thread to start; nothing of it is built yet."
-    next: "Build the remaining cards; the shortlist card is already merged (SB-031)."
+    prs:
+      - "orbit#1202 open: rooms the person may enter"
+      - "game#2352 open: compare, steps, facts and colours cards"
+    waiting_on: "Review and his merge."
+    next: "Orbit first. A Brick can still show only its own room until the game uses the new room lookup."
     owner: "Assigned 22 Dec: Finish the missing Brick reply cards thread"
   - id: "SB-154"
     title: "Resize and move the chat and Orbit windows"
     asked: "Filed 2 Oct as game#603."
     asked_on: "2026-10-02"
-    state: "asked"
+    state: "in review"
     mocks: []
-    prs: []
+    prs:
+      - "game#2398 open"
     related:
       - "game#603 issue"
-    waiting_on: "The assigned thread to start; nothing of it is built yet."
-    next: "Draw it once (no mock exists), show him, then build."
+    waiting_on: "Review and his merge. He said yes on 23 Dec."
+    next: "Review; both panels move, resize and reset, with keyboard controls."
     owner: "Assigned 22 Dec: Finish half-built artifact and profile features thread"
   - id: "SB-155"
     title: "Video length on link cards"
     asked: "Set aside to ask him later during the link preview work; never asked."
     asked_on: "2026-10-09"
-    state: "asked"
+    state: "dropped"
     mocks: []
     prs: []
-    waiting_on: "The assigned thread to start; nothing of it is built yet."
-    next: "Ask him once, with a before and after picture."
+    waiting_on: "Nothing. On 23 Dec he agreed to leave the video length out."
+    next: "Nothing."
     owner: "Assigned 22 Dec: Finish half-built artifact and profile features thread"
     unverified: "The day it was set aside is not known; 9 Oct is the week of the link preview mocks."
 ---

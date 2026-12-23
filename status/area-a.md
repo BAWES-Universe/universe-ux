@@ -44,13 +44,15 @@ items:
     title: "Fast front door: talk to a Brick from a light page before name, avatar or map"
     asked: "Plan 1 Dec, three yes/no questions open."
     asked_on: "2026-12-01"
-    state: "mocked"
+    state: "in review"
     mocks:
       - "ux#42"
       - "ux#170"
-    prs: []
-    waiting_on: "Khalid: yes on the picture in ux#170 (asked 22 Dec)."
-    next: "Ask his three yes/no questions on ux #42 once; measure today's cold open first (ux #43)."
+    prs:
+      - "orbit#1233 open: what the guest Brick says"
+      - "game#2401 open: the guest screen, on top of game#2341"
+    waiting_on: "Review and his merge. He said yes on 23 Dec."
+    next: "Merge Orbit first, then game#2341, then this one."
     owner: "Assigned 22 Dec: Build the lost items and website Brick fixes thread"
   - id: "SB-021"
     title: "Faster game loading (measure first, load chat encryption after sign-in, keep big files cached across releases)"

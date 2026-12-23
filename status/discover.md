@@ -3,7 +3,7 @@ id: "discover"
 title: "Discover and the team Library"
 area: "H"
 order: 1
-next_id: "SB-194"
+next_id: "SB-215"
 read_at: "2026-12-20T15:30Z"
 intro: "Discover (find, keep and list what people made, checked automatically, no Submit button) and the members-only team Library, with daily publishing, which he wants launched together with them. Consensus closed 9 Dec. He asked why it kept slipping on 10 Dec: no build thread was started after the consensus, and the 7 Dec roadmap had parked it."
 items:
@@ -125,18 +125,20 @@ items:
     title: "Library tab in the game and \"Add team copy\" in Share"
     asked: "Same 10 Dec ask: first-class, in the same release as Discover."
     asked_on: "2026-12-10"
-    state: "mocked"
+    state: "in review"
     mocks:
       - "ux#60"
       - "https://github.com/BAWES-Universe/universe-ux/blob/770d5dc9f2ce25731085e18c69a525eeb4ce2523/pitches/2026-12-10-library-discover/library/a02-home-p-en.webp"
       - "https://github.com/BAWES-Universe/universe-ux/blob/770d5dc9f2ce25731085e18c69a525eeb4ce2523/pitches/2026-12-10-library-discover/library/a17-ali-tabs-p-en.webp"
-    prs: []
+    prs:
+      - "orbit#1194 open: release first"
+      - "game#2361 open: the Library screens"
     related:
       - "game#2283 open: adds only the empty Library slot"
       - "game#2300 open: decides who sees the tab"
       - "orbit#1099 merged: the Library server (SB-008)"
-    waiting_on: "A build in the game. The 22 Dec mock check found the Library screens were never started: the open PRs add only an empty tab and who sees it, and no PR fills it or calls the Library server (the builder stopped before pushing, 17 Dec). Without it Discover ships with an empty Library tab."
-    next: "Build the Library tab (team switcher, Start here, Collections, Recently added, empty state, search), Add team copy and Update team copy in Share, About this copy, removing, and the refusal pages, on top of game#2300."
+    waiting_on: "Review and his merge. He said yes on 23 Dec."
+    next: "Release Orbit first. On screen it is the universe's Library, never \"team\"."
     owner: "Assigned 22 Dec: Finish Team Library and lost Orbit screens thread"
   - id: "SB-010"
     title: "Daily publishing: personal and team days, Yours, a private calendar and team activity, launched together with Discover and the Library"
@@ -197,7 +199,7 @@ items:
     title: "Card pictures (covers) on Discover cards"
     asked: "Agreed design shows pictures on cards (H-J06)."
     asked_on: "2026-12-08"
-    state: "building"
+    state: "in review"
     mocks:
       - "H-J13"
     prs:

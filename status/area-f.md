@@ -46,14 +46,14 @@ items:
     title: "Stage and Audience settings explained"
     asked: "His own report 16 Oct; first mock rejected as confusing."
     asked_on: "2026-10-16"
-    state: "mocked"
+    state: "agreed"
     mocks: []
     prs: []
     related:
       - "ux#123 issue: claim here"
       - "game#1089 issue: Stage and Audience help (context)"
-    waiting_on: "A thread to claim ux#123 (batch 2 of 5)."
-    next: "Put the simpler 21 Nov Stage and Audience mock on this site as a journey."
+    waiting_on: "He said yes on 23 Dec. Built and tested, not in a pull request yet: it goes on top of game#2364 and orbit#1206."
+    next: "Open the second voice and rooms pull request once game#2364 and orbit#1206 merge."
     owner: "Assigned 22 Dec: Voice build thread"
   - id: "SB-095"
     title: "Quests (Welcome tour led by a Brick; hosts make quests)"
@@ -70,27 +70,28 @@ items:
     title: "Kick for game hosts (musical chairs)"
     asked: "His \"later idea\" (4 Oct)."
     asked_on: "2026-10-04"
-    state: "mocked"
+    state: "agreed"
     mocks:
       - "ux#170"
     prs: []
     related:
       - "ux#148 issue: claim here"
-    waiting_on: "Khalid: yes on the picture in ux#170 (asked 22 Dec)."
-    next: "Write the \"kick for game hosts\" pitch."
+    waiting_on: "The first hosted game: none exists yet, so there is nothing to build it into."
+    next: "On 23 Dec he agreed it is a rule for the first hosted game. Build it with that game."
     owner: "Assigned 22 Dec: Build the lost items and website Brick fixes thread"
   - id: "SB-152"
     title: "Change your name, avatar or companion without leaving the room"
     asked: "Filed 2 Oct as game#601."
     asked_on: "2026-10-02"
-    state: "asked"
+    state: "in review"
     mocks: []
-    prs: []
+    prs:
+      - "game#2403 open: closes game#601"
     related:
       - "game#601 issue"
-    waiting_on: "The assigned thread to start; nothing of it is built yet."
-    next: "Draw it once (no mock exists), show him, then build."
-    owner: "Assigned 22 Dec: Finish half-built artifact and profile features thread"
+    waiting_on: "Review and his merge. He said yes on 23 Dec."
+    next: "Review; everyone in the room sees the change when you save."
+    owner: "Assigned 23 Dec: Change your avatar in place thread"
   - id: "SB-189"
     title: "The avatar can move again after closing the map editor on a newly drawn area"
     asked: "His finding 15 Dec, filed as game#2259."
@@ -104,4 +105,27 @@ items:
     waiting_on: "The next game release."
     next: "Ships with the next game release."
     owner: "Ship open pull requests faster thread"
+  - id: "SB-203"
+    title: "Easy building: a new room from a map picture, doors by tapping, your own place"
+    asked: "\"yes to all\" (23 Dec) on the decision list: easy building. New places never start open to anyone."
+    asked_on: "2026-12-23"
+    state: "agreed"
+    mocks: []
+    prs: []
+    related:
+      - "orbit#1238 open: real maps in the room template list"
+    waiting_on: "Review of the first part (orbit#1238). The other parts have no pull request yet."
+    next: "Merge orbit#1238, then open the doors and the own place."
+    owner: "Assigned 23 Dec: Build easy rooms, doors and places thread"
+  - id: "SB-204"
+    title: "Game warnings on one card near the top, with a count"
+    asked: "\"yes to all\" (23 Dec) on the decision list: the game's warning messages. Routine ones clear alone; ones you must act on stay."
+    asked_on: "2026-12-23"
+    state: "in review"
+    mocks: []
+    prs:
+      - "game#2389 open"
+    waiting_on: "Review and his merge."
+    next: "Review."
+    owner: "Assigned 23 Dec: Build artifact card and game warning thread"
 ---
