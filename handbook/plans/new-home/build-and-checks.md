@@ -43,7 +43,9 @@ The server decides, so a name that may not be shown is never sent.
 |---|---|---|---|
 | Your name in a room you are in, seen from outside it | Yes, unless you chose "no one" | Yes, unless you chose "friends" or "no one" | No, a number. Yes only if you chose "everyone" |
 | In the same room | Yes | Yes | Yes |
-| Write to you, invite you over | Right away | Right away | One message without links, which you accept, ignore, block or report. Accepting allows messages, not invitations |
+| Write to you | Right away | Right away. In a universe above a size the owner sets, they ask first, like anyone else. Until a size is set, no universe counts as big | One message without links, which you accept, ignore, block or report. Your yes is for messages only |
+| Invite you over | Yes, and you answer each invitation yourself | The same, but not from a universe above that size | No, and accepting a message does not allow it. Only a guest who is in the same world can be asked by anyone, as today |
+| Call you from outside a room | Nobody can: Universe has no such call between people today. If it comes, it needs its own yes, apart from messages and invitations | The same | The same |
 
 On cards and in lists, Bricks and guests are only counted. Looking into a room shows its Bricks with their names, and guests stay a number. Someone you blocked, or who blocked you, is never named to you. The owner set these rules on 23 December. How long a first message may be, how many of them can wait, and how often you can ask the same person are settings that administrators change.
 

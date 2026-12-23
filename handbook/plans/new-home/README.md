@@ -44,8 +44,9 @@ One page asks your name and shows you standing in the room you are about to ente
 
 ## People
 
-- Friends and people in your universes: write to them or invite them over right away.
-- Anyone else: **one message, without links**. They accept, ignore, block or report it. A chat you already have goes on.
+- Friends and people in your universes: write to them right away. In a universe above a size the owner sets, members ask first. No size is set yet.
+- Inviting someone over: friends and people in your universes, but not from a universe above that size. They answer each invitation themselves.
+- Anyone else: **one message, without links**. They accept, ignore, block or report it. Their yes is for messages only, not for inviting or calling. A chat you already have goes on.
 - There is no list of strangers. You find someone by name, if they allow it.
 - You choose who sees which room you are in: everyone, friends and people in your universes, only friends, or no one. People in the same room always see you.
 
