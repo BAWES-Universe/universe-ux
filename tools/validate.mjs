@@ -9,6 +9,9 @@ import { tmpdir } from 'node:os';
 import { loadAndCheck, printProblems } from './lib/problems.mjs';
 import { loadAll, notRegular, boardRootProblem, MAX_TEXT } from './lib/load.mjs';
 import { checkNumbering, checkWatermark, checkHistoryIdentity, issuedInFiles, boardNamedIn } from './lib/rules.mjs';
+// History is read a bounded batch at a time (see eachBlob): at most this many blobs, and about this many bytes, per git call.
+const BATCH_BLOBS = 64;
+const BATCH_BYTES = 32 * 1024 * 1024;
 import { parseFrontMatter } from './lib/yaml.mjs';
 import { validate } from './lib/schema.mjs';
 import { spawnSync } from 'node:child_process';
@@ -48,7 +51,10 @@ if (args.includes('--base')) {
       if (sound.error) {
         blocked = true;
         problems.push({ level: 'error', file: 'base:status/', path: 'history', message: `the base is damaged and ${sound.error}, so row numbers cannot be compared: repair main under the manual exception (status/README.md rule 1)` });
-      } else baseBoard = sound.board;
+      } else {
+        baseBoard = sound.board.map((f) => ({ ...f, data: { ...f.data, items: (f.data.items ?? []).filter((r) => !sound.retired.has(r?.id)) } }));
+        if (sound.retired.size) problems.push({ level: 'warning', file: 'base:status/', path: 'items', message: `${[...sound.retired].sort().join(', ')} ${sound.retired.size === 1 ? 'was' : 'were'} taken off by a readable version newer than the sound one, so ${sound.retired.size === 1 ? 'it stays' : 'they stay'} retired` });
+      }
     } else {
       const badFiles = new Set((base.problems ?? []).filter((p) => p.level === 'error' && /^status\/[^/]+\.md$/.test(String(p.file))).map((p) => String(p.file)));
       for (const p of (base.problems ?? []).filter((x) => badFiles.has(String(x.file)))) {
@@ -143,6 +149,9 @@ function lastSound(dir) {
   const work = mkdtempSync(join(tmpdir(), 'ux-sound-'));
   try {
     const commits = line.stdout.split('\n').filter(Boolean);
+    // Readable versions newer than the sound one: a row a sound file of theirs took off (or a deleted file took away)
+    // stays retired, so damage elsewhere in the same commit cannot bring it back through the older version.
+    const newer = [];
     for (const [back, commit] of commits.entries()) {
       // A version whose status is not a folder (a link, a file) keeps no board file git can show: not sound.
       const top = git('ls-tree', '-z', '--full-tree', commit, '--', 'status');
@@ -155,43 +164,81 @@ function lastSound(dir) {
       const schemas = entries.filter((e) => /^schema\/[^/]+\.json$/.test(e.path) && e.type === 'blob');
       // A board file that is not a regular file in this version (a link, a folder) cannot be read: not sound. Git
       // records a regular file as 100644 or, with the executable bit, 100755; the loader reads both.
-      if (files.some((e) => e.type !== 'blob' || !/^100(?:644|755)$/.test(e.mode))) continue;
-      const texts = catBlobs(dir, [...files, ...schemas].map((e) => e.blob));
+      const regular = files.filter((e) => e.type === 'blob' && /^100(?:644|755)$/.test(e.mode));
+      const texts = catBlobs(dir, [...regular, ...schemas].map((e) => e.blob));
       if (texts.error) return { error: `its history could not be read (${texts.error})` };
       const at = join(work, String(back));
       mkdirSync(join(at, 'schema'), { recursive: true });
-      schemas.forEach((e, i) => writeFileSync(join(at, e.path), texts.list[files.length + i]));
+      schemas.forEach((e, i) => writeFileSync(join(at, e.path), texts.list[regular.length + i]));
       const board = [];
-      let sound = true;
-      for (const [i, e] of files.entries()) {
+      const held = new Map();
+      for (const [i, e] of regular.entries()) {
         const why = baseDamage(texts.list[i], join(at, 'schema', 'status.schema.json'));
-        if (why.damaged) { sound = false; break; }
+        if (why.damaged) continue;
         board.push({ ok: true, file: e.path, data: why.data });
+        held.set(e.path, new Set((why.data.items ?? []).map((r) => r?.id).filter((id) => typeof id === 'string')));
       }
       // A version that names one row number twice is not evidence of which ask that number belongs to.
-      if (sound && !twiceNamed(board)) return { board, back };
+      if (board.length === files.length && !twiceNamed(board)) return { board, back, retired: retiredSince(board, newer) };
+      newer.push({ held, present: new Set(files.map((e) => e.path)) });
     }
     return { error: 'no version on its first-parent line has a sound board' };
   } finally { rmSync(work, { recursive: true, force: true }); }
 }
+/**
+ * The row numbers of a sound version's board that a newer readable version took off: in a newer commit, the file that
+ * held the row is sound and no longer lists it, or is gone, and no sound file of that commit lists it.
+ */
+function retiredSince(board, newer) {
+  const retired = new Set();
+  for (const f of board) for (const row of f.data?.items ?? []) {
+    const id = row?.id;
+    if (typeof id !== 'string') continue;
+    for (const ev of newer) {
+      const readable = !ev.present.has(f.file) || ev.held.has(f.file);
+      if (readable && ![...ev.held.values()].some((ids) => ids.has(id))) { retired.add(id); break; }
+    }
+  }
+  return retired;
+}
 /** The contents of git blobs, in order, or why they could not be read. */
 function catBlobs(dir, blobs) {
-  if (!blobs.length) return { list: [] };
-  const cat = spawnSync('git', ['-C', dir, 'cat-file', '--batch'], { input: blobs.join('\n') + '\n', maxBuffer: 256 * 1024 * 1024 });
-  if (cat.status !== 0) return { error: 'git cat-file failed' };
   const list = [];
-  const out = cat.stdout;
-  let at = 0;
-  for (let n = 0; n < blobs.length; n++) {
-    if (at >= out.length) return { error: 'a board file version could not be read (missing)' };
-    const nl = out.indexOf(10, at);
-    const head = out.subarray(at, nl).toString('utf8').split(' ');
-    if (head[1] !== 'blob') return { error: `a board file version could not be read (${head[1] ?? 'unknown'})` };
-    const size = Number(head[2]);
-    list.push(out.subarray(nl + 1, nl + 1 + size).toString('utf8'));
-    at = nl + 1 + size + 1;
+  const read = eachBlob(dir, blobs, (text) => { list.push(text); });
+  return read.error ? read : { list };
+}
+/**
+ * Reads git blobs in order, a bounded batch at a time (at most BATCH_BLOBS blobs and about BATCH_BYTES bytes per git
+ * call; a larger blob is read alone), handing each one's text to `each`: a history of any length never needs one
+ * output buffer for all of it. Returns why it could not be read, or {}.
+ */
+function eachBlob(dir, blobs, each) {
+  if (!blobs.length) return {};
+  const sizes = spawnSync('git', ['-C', dir, 'cat-file', '--batch-check=%(objecttype) %(objectsize)'], { input: blobs.join('\n') + '\n', encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+  if (sizes.status !== 0) return { error: 'git cat-file failed' };
+  const kinds = sizes.stdout.split('\n').slice(0, blobs.length).map((l) => l.split(' '));
+  for (const k of kinds) if (k[0] !== 'blob') return { error: `a board file version could not be read (${k[1] === 'missing' ? 'missing' : k[0] || 'unknown'})` };
+  let from = 0;
+  while (from < blobs.length) {
+    let to = from; let bytes = 0;
+    while (to < blobs.length && to - from < BATCH_BLOBS && (to === from || bytes + Number(kinds[to][1]) <= BATCH_BYTES)) { bytes += Number(kinds[to][1]); to++; }
+    const part = blobs.slice(from, to);
+    const cat = spawnSync('git', ['-C', dir, 'cat-file', '--batch'], { input: part.join('\n') + '\n', maxBuffer: bytes + part.length * 128 + 1024 });
+    if (cat.status !== 0) return { error: 'git cat-file failed' };
+    const out = cat.stdout;
+    let at = 0;
+    for (let n = 0; n < part.length; n++) {
+      if (at >= out.length) return { error: 'a board file version could not be read (missing)' };
+      const nl = out.indexOf(10, at);
+      const head = out.subarray(at, nl).toString('utf8').split(' ');
+      if (head[1] !== 'blob') return { error: `a board file version could not be read (${head[1] ?? 'unknown'})` };
+      const size = Number(head[2]);
+      each(out.subarray(nl + 1, nl + 1 + size).toString('utf8'));
+      at = nl + 1 + size + 1;
+    }
+    from = to;
   }
-  return { list };
+  return {};
 }
 /**
  * Whether a base board file is damaged by the base's own rules: it does not parse, or breaks the base's own status
@@ -234,8 +281,7 @@ function readHistory(dir) {
   if (shallow) return { error: shallow };
   const read = readVersions(dir, []);
   if (read.error) return read;
-  const watermarkSeen = read.texts.some((t) => boardNamedIn(t).nexts.length > 0);
-  return { issued: read.issued, watermarkSeen };
+  return { issued: read.issued, watermarkSeen: read.watermarkSeen };
 }
 /**
  * The bound read from the versions of the board in the commits the checked-out head adds to the base commit (the
@@ -276,13 +322,13 @@ function readAdmitted(dir, baseDir) {
       }
     }
   }
-  return readVersions(dir, [`${base}..HEAD`], snapshots);
+  return readVersions(dir, [`${base}..HEAD`], snapshots, { keep: true });
 }
 /**
  * The bound read from every version of a board file in `range` (all of history when empty), and from the blobs in
  * `extra` (board files read from whole commit trees), or why it could not be read.
  */
-function readVersions(dir, range, extra = []) {
+function readVersions(dir, range, extra = [], { keep = false } = {}) {
   const git = gitIn(dir);
   // Every version a board file had: the new side of every change to status/, merges included (each merge against each
   // parent, so a version made only while resolving a merge counts), with no history simplification.
@@ -300,10 +346,17 @@ function readVersions(dir, range, extra = []) {
     if (!/^0+$/.test(m[2]) && /^100(?:644|755)$/.test(m[1]) && BOARD_FILE(path)) blobs.add(m[2]);
   }
   for (const blob of extra) blobs.add(blob);
-  const read = catBlobs(dir, [...blobs]);
+  // Read a batch at a time: the bound and whether a watermark was ever seen are kept as it goes, and the texts only
+  // when asked (the commits a change brings in, for the identity check).
+  let issued = 0; let watermarkSeen = false;
+  const texts = keep ? [] : undefined;
+  const read = eachBlob(dir, [...blobs], (text) => {
+    issued = Math.max(issued, issuedInFiles([text]));
+    if (!watermarkSeen && boardNamedIn(text).nexts.length > 0) watermarkSeen = true;
+    if (keep) texts.push(text);
+  });
   if (read.error) return read;
-  const texts = read.list;
-  return { issued: issuedInFiles(texts), texts };
+  return { issued, watermarkSeen, texts };
 }
 
 printProblems(problems);

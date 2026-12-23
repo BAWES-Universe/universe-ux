@@ -1511,3 +1511,44 @@ test('a base board file the loader refuses for its size is never a sound version
     assert.match(r.stdout, /SB-002 is new in this change but below the base's next_id \(SB-003\)/);
   } finally { work.done(); base.done(); }
 });
+
+test('damage beside a readable removal never brings the removed row back through the older sound version', () => {
+  const work = tempRoot(); const base = tempRoot();
+  try {
+    const c = gitBase(base.dir);
+    put(base.dir, 'status/test.md', section([row({ id: 'SB-001' })], 'next_id: "SB-004"\n'));
+    put(base.dir, 'status/other.md', section([row({ id: 'SB-002' }), row({ id: 'SB-003' })], '').replace('id: "test"', 'id: "other"'));
+    c('sound');
+    // One commit takes SB-002 off a sound section and damages the other section.
+    put(base.dir, 'status/other.md', section([row({ id: 'SB-003' })], '').replace('id: "test"', 'id: "other"'));
+    put(base.dir, 'status/test.md', '---\nid: "test"\nitems: [\n---\n');
+    c('SB-002 retired, test.md damaged');
+    // The repair puts SB-002 back with its old ask and date.
+    put(work.dir, 'status/test.md', section([row({ id: 'SB-001' })], 'next_id: "SB-004"\n'));
+    put(work.dir, 'status/other.md', section([row({ id: 'SB-002' }), row({ id: 'SB-003' })], '').replace('id: "test"', 'id: "other"'));
+    const r = validateBase(work.dir, base.dir);
+    assert.equal(r.status, 1, r.stdout);
+    assert.match(r.stdout, /SB-002 was taken off by a readable version newer than the sound one, so it stays retired/);
+    assert.match(r.stdout, /SB-002 is new in this change but below the base's next_id \(SB-004\)/);
+    // Without SB-002 the repair passes.
+    put(work.dir, 'status/other.md', section([row({ id: 'SB-003' })], '').replace('id: "test"', 'id: "other"'));
+    assert.equal(validateBase(work.dir, base.dir).status, 0);
+  } finally { work.done(); base.done(); }
+});
+
+test('a long history is read a batch at a time, and every batch counts toward the bound', () => {
+  const work = tempRoot(); const base = tempRoot();
+  try {
+    const c = gitBase(base.dir);
+    // The oldest version holds the highest number; seventy later versions follow (more than one batch).
+    put(base.dir, 'status/test.md', section([row({ id: 'SB-800' })], 'next_id: "SB-801"\n'));
+    c('old high');
+    for (let i = 0; i < 70; i++) { put(base.dir, 'status/test.md', section([row({ id: 'SB-001', title: `T${i}` })], 'next_id: "SB-002"\n')); c(`v${i}`); }
+    rmSync(join(base.dir, 'status'), { recursive: true, force: true });
+    c('board removed');
+    put(work.dir, 'status/test.md', section([row({ id: 'SB-001' })], 'next_id: "SB-100"\n'));
+    const r = validateBase(work.dir, base.dir);
+    assert.equal(r.status, 1, r.stdout);
+    assert.match(r.stdout, /went down from SB-801 to SB-100/);
+  } finally { work.done(); base.done(); }
+});
