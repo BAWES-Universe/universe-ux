@@ -42,7 +42,7 @@ test('T1: a clean build writes dist/_headers from the one policy, within the hos
     const rules = text.split('\n').filter((l) => l && !/^\s/.test(l));
     assert.ok(rules.length <= 100);
     assert.ok(text.split('\n').every((l) => l.length < 2000));
-    assert.deepEqual(rules, ['/*', '/app.js', '/lib.mjs', '/compare.js', '/compare-lib.mjs', '/sentry-config.js', '/data/export.md']);
+    assert.deepEqual(rules, ['/*', '/app.js', '/lib.mjs', '/compare.js', '/compare-lib.mjs', '/status-lib.mjs', '/sentry-config.js', '/data/export.md']);
     // The limits check does fail when they are broken.
     assert.match(checkHeadersFile('/*\n  X: ' + 'a'.repeat(2000)).join(), /2000|2,000|line/);
     assert.match(checkHeadersFile(Array.from({ length: 101 }, (_, i) => `/p${i}\n  X: y`).join('\n')).join(), /101 rules/);
@@ -229,7 +229,7 @@ test('T7: the build holds exactly the expected files, and one planted extra file
   try {
     const dist = build(t.dir);
     const view = publicView(loadAndCheck(t.dir).loaded, t.dir);
-    const expected = [...SITE_FILES, '_headers', 'data/coverage.json', 'data/export.md', 'data/index.json', 'data/records.json', ...view.media].sort();
+    const expected = [...SITE_FILES, '_headers', 'data/coverage.json', 'data/export.md', 'data/index.json', 'data/records.json', 'data/status-github.json', ...view.media].sort();
     assert.deepEqual(listAll(dist).sort(), expected);
     assert.ok(SITE_FILES.includes('404.html'));
     assert.deepEqual(verifyBuild(dist, { media: view.media, withheld: [] }), []);

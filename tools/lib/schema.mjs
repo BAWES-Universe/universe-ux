@@ -7,7 +7,7 @@
 // `additionalProperties: "warn"` is ours: unknown keys are reported as warnings, never errors.
 
 import { readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { dirname, isAbsolute, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const SCHEMA_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'schema');
@@ -15,14 +15,17 @@ const SUPPORTED = new Set(['$schema', '$id', 'title', 'description', '$defs', 't
   'minItems', 'maxItems', 'uniqueItems', 'items', 'properties', 'required', 'additionalProperties', 'anyOf', '$ref', 'format']);
 
 const cache = new Map();
+// `file` is a name in schema/, or an absolute path to a schema file elsewhere (validate --base checks a base file by the
+// base's own schema); a $ref inside it resolves next to it.
 export function loadSchema(file) {
-  if (!cache.has(file)) cache.set(file, JSON.parse(readFileSync(join(SCHEMA_DIR, file), 'utf8')));
-  return cache.get(file);
+  const at = isAbsolute(file) ? file : join(SCHEMA_DIR, file);
+  if (!cache.has(at)) cache.set(at, JSON.parse(readFileSync(at, 'utf8')));
+  return cache.get(at);
 }
 
 function resolveRef(ref, currentFile) {
   const [filePart, pointer] = ref.split('#');
-  const file = filePart || currentFile;
+  const file = !filePart ? currentFile : isAbsolute(currentFile) ? join(dirname(currentFile), filePart) : filePart;
   let node = loadSchema(file);
   for (const seg of (pointer || '').split('/').filter(Boolean)) {
     node = node?.[seg];

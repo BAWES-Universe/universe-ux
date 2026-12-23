@@ -1,0 +1,177 @@
+---
+id: "area-j"
+title: "Money, keys and usage"
+area: "J"
+order: 11
+read_at: "2026-12-18T12:50Z"
+items:
+  - id: "SB-109"
+    title: "The owner sees and controls every limit, for each player and across players"
+    asked: "His message 11 Dec, 7:18 PM Kuwait; mocks \"look fine\" (8:12 PM) (A6)."
+    asked_on: "2026-12-11"
+    state: "in review"
+    mocks:
+      - "ux#71"
+    prs:
+      - "orbit#1141 merged to develop 18 Dec (a Brick asks for more)"
+      - "orbit#1150 open"
+      - "game#2320 open"
+    waiting_on: "Seeing is built. Changing a limit waits on four decisions and his yes on a picture."
+    next: "Rewrite the four questions on ux#71 plainly."
+    owner: "GPT built it; Sonnet fixes review findings"
+  - id: "SB-110"
+    title: "See what uses my storage, per Brick"
+    asked: "His message 11 Dec, 2:53 PM Kuwait (A7)."
+    asked_on: "2026-12-11"
+    state: "in review"
+    mocks:
+      - "ux#65"
+    prs:
+      - "orbit#1151 open (on orbit#1150)"
+      - "game#2321 open (on game#2286)"
+    waiting_on: "Review and his merge. No way to free space from the page yet."
+    next: "Ready check."
+    owner: "GPT built it; Sonnet fixes review findings"
+  - id: "SB-111"
+    title: "Person-to-person files up to 20 MB; every cap is the owner's to set"
+    asked: "His words 15 Dec, 10:27 and 11:03 PM Kuwait (A10, decision ux#81)."
+    asked_on: "2026-12-15"
+    state: "in review"
+    mocks:
+      - "ux#81"
+    prs:
+      - "orbit#1154 open"
+      - "game#2324 open (on game#2316)"
+    waiting_on: "A cross-site read fix (CI red); the release desk must confirm the live upload path takes 20 MB."
+    next: "Fix the read route."
+    owner: "GPT built it; Sonnet fixes review findings"
+  - id: "SB-112"
+    title: "Brick answers \"how much do I have left?\" in chat and asks for more"
+    asked: "Muse comparison of 10 Dec."
+    asked_on: "2026-12-15"
+    state: "in review"
+    mocks:
+      - "ux#93"
+    prs:
+      - "game#2286 open"
+    waiting_on: "Review and his merge."
+    next: "Ready check."
+    owner: "GPT built it; Sonnet fixes review findings"
+  - id: "SB-113"
+    title: "\"Use my AI key\" opens the Brick's key setup, not the room's Bot editor"
+    asked: "His bug 28 Nov (phone)."
+    asked_on: "2026-11-28"
+    state: "in review"
+    mocks:
+      - "J-J01"
+    prs:
+      - "game#2297 open"
+    waiting_on: "Review and his merge."
+    next: "Ready check."
+    owner: "Dev desk queue"
+  - id: "SB-114"
+    title: "Money stage 2, after the read-only stage 1"
+    asked: "v5 money flow approved 4 Dec, read-only first."
+    asked_on: "2026-12-04"
+    state: "agreed"
+    mocks:
+      - "J-J03"
+      - "J-J04"
+    prs: []
+    related:
+      - "ux#139 issue: claim here"
+    waiting_on: "Khalid: every amount and every switch-on is his."
+    next: "Report what money stage 1 shows; every amount and switch-on is his."
+    owner: "Assigned 22 Dec: Build the lost items and website Brick fixes thread"
+  - id: "SB-115"
+    title: "A fixed-price App asked first (the music App as the first)"
+    asked: "Memo 3 Dec."
+    asked_on: "2026-12-03"
+    state: "asked"
+    mocks: []
+    prs: []
+    related:
+      - "ux#140 issue: claim here"
+    waiting_on: "Khalid: money question."
+    next: "Reviewer votes on the 3 Dec fixed-price App memo, then his money question."
+    owner: "Assigned 22 Dec: Build the lost items and website Brick fixes thread"
+  - id: "SB-116"
+    title: "Linked billing for AI providers"
+    asked: "Reminder kept since November."
+    asked_on: "2026-11-20"
+    state: "asked"
+    mocks: []
+    prs: []
+    waiting_on: "Khalid: money and access."
+    next: "His call."
+    owner: "Khalid"
+  - id: "SB-117"
+    title: "Bot compute tiers (charge heavy bots on own keys)"
+    asked: "His idea 19 Oct."
+    asked_on: "2026-10-19"
+    state: "asked"
+    mocks: []
+    prs: []
+    related:
+      - "ux#141 issue: claim here"
+    waiting_on: "Khalid: money."
+    next: "Write the pitch for bot compute tiers; the money part is his."
+    owner: "Assigned 22 Dec: Build the lost items and website Brick fixes thread"
+  - id: "SB-184"
+    title: "Research Apps extras: a \"running low\" card, \"about N searches\" on Usage, \"on for all your Bricks\" with Use my own on each row, more search Apps"
+    asked: "26 Nov: \"I'm willing to fund whatever works\"; no yes on each picture found."
+    asked_on: "2026-11-26"
+    state: "mocked"
+    mocks:
+      - "artifact:VTTP3yGQKigo9wVzR63Sc9"
+    prs: []
+    related:
+      - "game#2318 open: Use my own account"
+      - "orbit#1157 open"
+    waiting_on: "The assigned thread to start; nothing of it is built yet."
+    next: "Build the parts not in game#2318: the running-low card, the searches count and the all-Bricks section."
+    owner: "Assigned 22 Dec: Lift the Brick's monthly App limit thread"
+  - id: "SB-185"
+    title: "Budget page: warnings before money runs out, one-tap Raise, balances at each paid service, who asked for more, why something paused"
+    asked: "Drawn 18 Nov; it waited for his look and no yes was recorded."
+    asked_on: "2026-11-18"
+    state: "mocked"
+    mocks:
+      - "artifact:8x4FkxgbdoKjuBfVSv9wot"
+    prs: []
+    related:
+      - "orbit#998 draft"
+      - "orbit#1005 draft"
+      - "orbit#1006 draft"
+      - "game#2095 draft"
+      - "game#2096 draft"
+    waiting_on: "A check against the 4 Dec money plan. The drafts are untouched since 18 Nov."
+    next: "Compare it with the 4 Dec money plan, which replaced part of it, before anyone redraws."
+    owner: "Assigned 22 Dec: Lift the Brick's monthly App limit thread"
+  - id: "SB-186"
+    title: "Ask for more, for everything, in one place: \"Want to use more?\", one sheet, \"Request sent\", a \"Brick is waiting\" banner; in Orbit, People and limits with Waiting, Requests, Exceptions, Give more, Decline, Reply"
+    asked: "\"mocks look fine\", \"build it\" (11 Dec), held until after the release."
+    asked_on: "2026-12-11"
+    state: "agreed"
+    mocks:
+      - "ux#71"
+    prs: []
+    related:
+      - "orbit#1141 merged: Ask for more"
+      - "game#2320 open: spent, held and left amounts"
+      - "orbit#1150 open: spent, held and left amounts"
+    waiting_on: "The assigned thread to start; nothing of it is built yet."
+    next: "Build the banner and the Orbit People and limits page; the amounts work in game#2320 and orbit#1150 does not cover them."
+    owner: "Assigned 22 Dec: Lift the Brick's monthly App limit thread"
+  - id: "SB-187"
+    title: "When credit runs out: the choices (use another App you connected, connect another, ask for more, wait), the most a costly job can cost while it runs, and \"Checking whether it was made\""
+    asked: "Approved 15 Nov: \"if it's how we got consensus sure\" (Paying mock)."
+    asked_on: "2026-11-15"
+    state: "agreed"
+    mocks:
+      - "artifact:4GrUHrUiHxepTBNs7bWDHQ"
+    prs: []
+    waiting_on: "Today only two choices show. His 19 Dec yes on the run-out wording covers most choices, still in drafts; the other two lines have nobody."
+    next: "Finish the run-out choices with the 19 Dec wording, and build the two missing lines."
+    owner: "Assigned 22 Dec: Lift the Brick's monthly App limit thread"
+---
