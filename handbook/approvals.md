@@ -1,6 +1,6 @@
 # Approvals index (generated)
 
-Generated at 2026-12-20T15:09:39Z by `tools/generate-approvals.mjs` from the issues labelled `decision` in BAWES-Universe/universe-ux. **Do not edit by hand**: run `npm run approvals`. This file is a navigation index only (decision ID, title, issue link). Status, verification, and corrections stay on the decision issue, which is the record (guide section 2 and section 5).
+Generated at 2026-12-22T15:07:21Z by `tools/generate-approvals.mjs` from the issues labelled `decision` in BAWES-Universe/universe-ux. **Do not edit by hand**: run `npm run approvals`. This file is a navigation index only (decision ID, title, issue link). Status, verification, and corrections stay on the decision issue, which is the record (guide section 2 and section 5).
 
 Decisions: 23.
 

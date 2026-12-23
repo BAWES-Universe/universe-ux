@@ -7,7 +7,8 @@ export const EVIDENCE_LABELS = ['CAPTURED', 'BUILT RENDER', 'RECONSTRUCTED', 'MO
 export const MATURITIES = ['Today', 'Proposed', 'Candidate'];
 export const REPO = 'BAWES-Universe/universe-ux';
 export const DIMENSIONS = ['device', 'lang', 'role', 'state', 'network'];
-export const DIMENSION_LABELS = { device: 'Width', lang: 'Language', role: 'Role', state: 'State', network: 'Network' };
+export const DIMENSION_LABELS = { device: 'Width', lang: 'Picture language', role: 'Role', state: 'State', network: 'Network' };
+const LANGUAGE_NAMES = { en: 'English', ar: 'Arabic' };
 
 // ---- routes: #/ , #/area/D , #/r/<id> , #/j/<id>/step?device=phone , #/search?q=x , #/changes , #/propose?... ----
 
@@ -113,10 +114,11 @@ export function search(entries, query, filters = {}) {
 
 // ---- journeys: pictures for a step under the chosen controls, and switching between Today / Proposed / Candidate ----
 
-/** Values seen across a journey's frames for each control, in first-seen order. */
-export function controlValues(journey) {
+/** Values seen across a journey's frames for each control, in first-seen order. A picture language already chosen stays offered on a journey that has no picture in it, so switching version does not drop it. */
+export function controlValues(journey, chosen = {}) {
   const out = Object.fromEntries(DIMENSIONS.map((d) => [d, []]));
   for (const s of journey.steps ?? []) for (const f of s.frames ?? []) for (const d of DIMENSIONS) if (f[d] && !out[d].includes(f[d])) out[d].push(f[d]);
+  if (Object.hasOwn(LANGUAGE_NAMES, chosen.lang) && !out.lang.includes(chosen.lang)) out.lang.push(chosen.lang);
   return out;
 }
 
@@ -124,10 +126,23 @@ export function controlValues(journey) {
 export function pickFrames(step, choice) {
   const frames = step?.frames ?? [];
   const fits = (f, strict) => DIMENSIONS.every((d) => !choice[d] || (strict ? f[d] === choice[d] : !f[d] || f[d] === choice[d]));
+  const name = (lang) => (Object.hasOwn(LANGUAGE_NAMES, lang) ? LANGUAGE_NAMES[lang] : lang);
+  // A frame with no language marked stays usable, but it is never passed off as a picture in the chosen language.
+  const unmarked = (shown) => (choice.lang && shown.some((f) => !f.lang) ? `A picture shown here has no language marked, so it may not be in ${name(choice.lang)}.` : null);
+  const say = (...notes) => notes.filter(Boolean).join(' ') || null;
   const exact = frames.filter((f) => fits(f, false));
-  if (exact.length) return { frames: exact, note: null };
-  if (frames.length) return { frames, note: 'There is no picture for this combination, so every picture for this step is shown.' };
-  return { frames: [], note: null };
+  if (exact.length) return { frames: exact, note: unmarked(exact) };
+  if (!frames.length) return { frames: [], note: null };
+  // A missing translation is named, with the language shown in its place. The choice itself is left as it is for the next step.
+  const inLang = frames.filter((f) => !choice.lang || !f.lang || f.lang === choice.lang);
+  if (!inLang.length) {
+    const shown = frames.some((f) => f.lang === 'en') ? 'en' : frames[0].lang;
+    const other = pickFrames(step, { ...choice, lang: shown });
+    return { frames: other.frames, note: say(`No ${name(choice.lang)} picture for this step. Showing ${name(shown)}.`, other.note) };
+  }
+  const which = choice.lang && inLang.every((f) => f.lang === choice.lang) ? `${name(choice.lang)} ` : '';
+  const left = !which && inLang.length < frames.length ? ' that is not marked as another language' : '';
+  return { frames: inLang, note: say(`There is no picture for this combination, so every ${which}picture for this step${left} is shown.`, unmarked(inLang)) };
 }
 
 /** The journeys that make up one journey across maturities: itself plus its counterparts, keyed by maturity. */

@@ -76,7 +76,7 @@ steps:
         role: guest         # optional: role, state, network (normal, slow, offline)
 ```
 
-The viewer's Switch, Language, Role, State and Network controls come from the values the frames carry. Where a step has no equal in the other maturity, the page says what moved.
+The viewer's Width, Picture language, Role, State and Network controls come from the values the frames carry. Where a step has no picture in the chosen language, the page says so and names the language it shows instead; the choice stays for the next step. Where a step has no equal in the other maturity, the page says what moved.
 
 ## Pictures
 
