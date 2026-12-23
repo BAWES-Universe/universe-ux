@@ -134,6 +134,19 @@ test('picture references are read after every work PR, without listing a page tw
   assert.equal(out.complete, true);
 });
 
+test('a work-only read asks nothing about pictures and still reads complete', async () => {
+  const board = [{ id: 'test', items: [row({ state: 'mocked', mocks: ['ux#10'] }), row({ id: 'SB-002', state: 'in review', prs: ['game#2'] })] }];
+  const asked = [];
+  const fetchImpl = async (url) => {
+    asked.push(url);
+    const pr = { number: 2, state: 'open', draft: false, base: { ref: 'universe-develop' } };
+    return { ok: true, status: 200, json: async () => (url.includes('?') ? [pr] : pr) };
+  };
+  const gh = scopeToBoard(await readGithubState(board, { fetchImpl, token: '', pictures: false }), board, { pictures: false });
+  assert.equal(asked.some((u) => u.includes('universe-ux')), false);
+  assert.deepEqual([gh.complete, gh.errors, Object.keys(gh.prs)], [true, [], ['game#2']]);
+});
+
 test('a row with one unread PR says so and never takes a state from the PRs that were read', () => {
   const gh = { prs: { 'orbit#1': { state: 'merged', release: 'v0.5.8' } } };
   const e = effectiveState(row({ state: 'in review', prs: ['orbit#1', 'game#9'] }), gh);
@@ -179,12 +192,15 @@ test('a failed picture read does not stop the drift report from comparing work P
     const fetchImpl = async (url) => {
       if (broken(url)) return { ok: false, status: 403, json: async () => ({}) };
       const pr = { number: 2, state: 'open', draft: false, base: { ref: 'universe-develop' } };
-      return { ok: true, status: 200, json: async () => (url.includes('universe-ux') ? [] : url.includes('?') ? [pr] : pr) };
+      const body = url.includes('?') ? (url.includes('universe-ux') ? [] : [pr]) : url.includes('universe-ux') ? { ...pr, number: 10, draft: true, base: { ref: 'main' }, pull_request: {} } : pr;
+      return { ok: true, status: 200, json: async () => body };
     };
     const gh = await readGithubState(board, { fetchImpl, token: '' });
     return scopeToBoard(JSON.parse(JSON.stringify(gh)), board); // as a saved read is used
   };
   const text = (gh) => driftReport(board, gh, effectiveState, countStates).join('\n');
+  const whole = await read(() => false);
+  assert.deepEqual([whole.complete, whole.work_complete, whole.prs['ux#10'].state], [true, true, 'draft']);
   for (const broken of [(u) => u.includes('/issues/10'), (u) => u.includes('universe-ux')]) { // named or not
     const gh = await read(broken);
     assert.deepEqual([gh.complete, gh.work_complete], [false, true]);

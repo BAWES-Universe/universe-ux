@@ -38,7 +38,8 @@ function prState(pr) {
 
 /**
  * @param board   loaded status sections (as from loadAll().board, or plain section objects)
- * @param opts    { token, fetchImpl, maxTags (default 4), maxListPages (default 5), timeoutMs (default 15000), now }
+ * @param opts    { token, fetchImpl, maxTags (default 4), maxListPages (default 5), timeoutMs (default 15000), now,
+ *                  pictures (default true; false reads only the work PRs) }
  */
 export async function readGithubState(board, opts = {}) {
   const token = opts.token ?? process.env.GITHUB_TOKEN ?? process.env.GH_TOKEN ?? '';
@@ -53,7 +54,7 @@ export async function readGithubState(board, opts = {}) {
   // Work PRs first, then what only a picture reference names, so a picture read can never use up time or requests
   // that the board's states rest on.
   const work = boardPrNumbers(board, { pictures: false });
-  const pictureOnly = Object.fromEntries(Object.entries(boardPrNumbers(board))
+  const pictureOnly = Object.fromEntries(Object.entries(boardPrNumbers(board, { pictures: opts.pictures ?? true }))
     .map(([repo, ns]) => [repo, new Set([...ns].filter((n) => !work[repo]?.has(n)))]).filter(([, ns]) => ns.size));
   const listed = new Map(); // a page the first pass listed is not asked for again
 
@@ -307,8 +308,8 @@ const PR_FIELDS = ['state', 'issue_state', 'merged_at', 'target', 'on_integratio
  * PR was added cannot claim to be complete: the missing PR is listed under `errors` and `complete` becomes false.
  * Every repo the board can name (REPOS) is public, so nothing here is more than an anonymous visitor can read.
  */
-export function scopeToBoard(gh, board) {
-  const wanted = boardPrNumbers(board);
+export function scopeToBoard(gh, board, opts = {}) {
+  const wanted = boardPrNumbers(board, { pictures: opts.pictures ?? true });
   // A saved diagnostic that names a reference the board no longer holds is left out, so taking a reference off the
   // board withdraws it from the next build too. The board's own gaps are worked out again below.
   const named = new Set(Object.entries(wanted).flatMap(([repo, ns]) => [...ns].map((n) => `${repo}#${n}`)));
