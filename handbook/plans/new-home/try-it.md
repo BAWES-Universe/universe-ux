@@ -2,12 +2,12 @@
 
 [The plan](README.md) · [Pictures](pictures.md) · [How it is built, checked and undone](build-and-checks.md)
 
-It is on **[dev.bawes.net](https://dev.bawes.net)** since 23 December 2026, 9:13 PM Kuwait time. Dev is a test place: its rooms, people and chats are not those of the live site. The live site has not changed.
+It is on **[dev.bawes.net](https://dev.bawes.net)** since 23 December 2026, 9:13 PM Kuwait time. The newest version, game `2f6450d0`, is there since 24 December, 1:49 AM. Dev is a test place: its rooms, people and chats are not those of the live site. The live site has not changed.
 
 **Sign in first, or you will see no difference.** The five tabs are for people with an account. A guest gets the new first visit, and then Universe as it is today.
 
 1. Open [dev.bawes.net](https://dev.bawes.net) and press **Login** in the bar, on the same sign-in page as always. You come back to the room, with the five tabs.
-2. Open [dev.bawes.net](https://dev.bawes.net) in a new tab. Now your chats come first.
+2. Open [dev.bawes.net](https://dev.bawes.net) again. Now your chats come first.
 
 Most of this list needs two people. A phone and a computer with two accounts also work.
 
@@ -39,8 +39,6 @@ In both, nobody looking in should hear people who only stand near each other.
 ## Known on this version
 
 - Making a room, a world or a universe, and the page of things you made, still open today's screens.
-- If you press Next on the first visit before the avatars have loaded, today's avatar page opens. A fix is coming.
-- If you walked into a room and open Universe again in the same tab, you are back in that room instead of on your chats. A fix is coming.
 - In the default room you arrive in a silent zone. Step out of it to talk.
 
 ## Not checked by the builder
