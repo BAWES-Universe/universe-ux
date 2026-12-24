@@ -2,13 +2,13 @@
 
 [The plan](README.md) · [Pictures](pictures.md) · Every screen: [part 1](every-screen-1.md), [part 2](every-screen-2.md)
 
-State on 23 December 2026, for game `2f6450d0` and Orbit `e42b50c9`. The pull requests are always newer than this page.
+On hold since 24 December 2026, until the releases that are waiting are out. State on 23 December, for game `2f6450d0` and Orbit `e42b50c9`. The pull requests are always newer than this page.
 
 ## Where the work is
 
 | What | Where | State |
 |---|---|---|
-| The experiment | [game #2375](https://github.com/BAWES-Universe/workadventure-universe/pull/2375) and [Orbit #1218](https://github.com/BAWES-Universe/workadventure-universe-admin/pull/1218) | Drafts, for trying on the dev server only. The two go up together |
+| The experiment | [game #2375](https://github.com/BAWES-Universe/workadventure-universe/pull/2375) and [Orbit #1218](https://github.com/BAWES-Universe/workadventure-universe-admin/pull/1218) | Drafts, on hold since 24 December and off the dev server. The two go up together |
 | Orbit's pages beside today's | [ux #176](https://github.com/BAWES-Universe/universe-ux/pull/176) | Drawings. Nothing built before they are agreed |
 | Looking in is not a visit | [Orbit #1123](https://github.com/BAWES-Universe/workadventure-universe-admin/pull/1123) | Has to be released before the experiment could ever merge |
 | Discover screens | [game #2340](https://github.com/BAWES-Universe/workadventure-universe/pull/2340) | Its own release. Inside the experiment to be tried |
@@ -21,6 +21,13 @@ State on 23 December 2026, for game `2f6450d0` and Orbit `e42b50c9`. The pull re
 3. Nothing is removed. A tool that moves keeps working in its old place until its new place works.
 4. Nothing merges while a row in [the list](every-screen-1.md) still opens an old screen or is missing, and not before the owner has tried it and said yes.
 5. Every new screen has its Arabic, right to left view checked before it is built.
+
+## When the work starts again
+
+1. Settle the names first, on pictures, with [what the owner said](README.md) on 24 December.
+2. Bring today's Universe into both branches, so every fix made in the meantime is in them.
+3. Run every check on this page again. The numbers below are for the versions named above only.
+4. Put the label `on-dev` on both pull requests, and check signing in, voice and video on dev.
 
 ## Three ways to be near a room
 

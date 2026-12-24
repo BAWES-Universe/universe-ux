@@ -9,12 +9,12 @@ items:
     title: "This status board, kept in step with GitHub automatically"
     asked: "\"we're still not utilizing the ux site we built\" (18 Dec, 3:45 PM Kuwait). Same day: it must stay synchronized automatically, and universe-ux becomes the shared workspace where every feature has its request, mock, PRs, release state, owner, blocker and next step."
     asked_on: "2026-12-18"
-    state: "in review"
+    state: "merged"
     mocks: []
     prs:
       - "ux#112 open"
-    waiting_on: "His merge of this pull request."
-    next: "Every thread updates its row (see status/README.md)."
+    waiting_on: "Two settings of this repository that only Khalid can turn on: the merge queue that requires the numbering check, and review by code owners."
+    next: "Every thread updates its own rows in its own pull request."
     owner: "Claude"
   - id: "SB-119"
     title: "Contributions page, and when Bricks may write code"
@@ -36,28 +36,31 @@ items:
     title: "Bricks can suggest and help, not only report"
     asked: "Same 4 Dec rule."
     asked_on: "2026-12-04"
-    state: "agreed"
+    state: "in review"
     mocks:
       - "K-J01"
       - "K-J02"
-    prs: []
+    prs:
+      - "orbit#1244 open, with orbit#1152"
+      - "game#2409 open, on top of game#2322"
     related:
       - "ux#119 issue: claim here"
-    waiting_on: "Being built in the lost items thread since 22 Dec; the state moves to building when its pull request opens."
-    next: "List what of \"suggest and help\" shipped (report intake is built); file the rest as build issues from K-J01 and K-J02."
+    waiting_on: "Review and his merge. He said yes on 23 Dec."
+    next: "Merge game#2322 and orbit#1152 first, then these two together."
     owner: "Assigned 22 Dec: Build the lost items and website Brick fixes thread"
   - id: "SB-121"
     title: "\"What's new\" page on this site"
     asked: "Pitched 10 Dec."
     asked_on: "2026-12-10"
-    state: "agreed"
+    state: "in review"
     mocks:
       - "ux#170"
-    prs: []
+    prs:
+      - "ux#179 open"
     related:
       - "ux#129 issue: claim here"
-    waiting_on: "Khalid said yes on 23 Dec: built from the status board. Depends on: this board (PR #112) being merged."
-    next: "Build the \"What's new\" page on this site that links to GitHub (no hosted previews)."
+    waiting_on: "Review and his merge. He said yes on 23 Dec: built from the status board."
+    next: "His merge."
     owner: "Assigned 22 Dec: Build the lost items and website Brick fixes thread"
   - id: "SB-122"
     title: "Split the tall boards into one step per frame"
@@ -75,13 +78,13 @@ items:
     title: "Text-size control on this site"
     asked: "Build checklist line 9."
     asked_on: "2026-12-06"
-    state: "building"
+    state: "in review"
     mocks:
       - "ux#30"
     prs:
-      - "ux#104 draft"
-    waiting_on: "Builder."
-    next: "Finish the draft."
+      - "ux#104 open"
+    waiting_on: "Review and his merge."
+    next: "Review."
     owner: "open draft"
   - id: "SB-124"
     title: "Import of the December mocks that are still outside this repository"
@@ -114,4 +117,14 @@ items:
     waiting_on: "The assigned thread to start the fixes (the findings PR ux#172 merged 23 Dec)."
     next: "Fix ux#158, ux#159 and ux#160; then add Arabic pictures for the proposed steps, starting with the journeys Khalid reviews next. Records and pictures are unchanged so far."
     owner: "Assigned 22 Dec: Build the lost items and website Brick fixes thread"
+  - id: "SB-214"
+    title: "bawes.net pass in English and Arabic, with the contact form and the Legal page fixed"
+    asked: "\"yes to all\" (23 Dec) on the decision list: the website pass."
+    asked_on: "2026-12-23"
+    state: "agreed"
+    mocks: []
+    prs: []
+    waiting_on: "The assigned thread; its work is in the website's own repository, which this board does not read."
+    next: "Say here when it is live."
+    owner: "Assigned 23 Dec: Build the bawes.net website pass thread"
 ---

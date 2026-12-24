@@ -1,10 +1,17 @@
 # A new home for Universe: chats first, five tabs
 
-**What this is:** an experiment, built so people can look at it here and try it on the dev server. **Nobody has decided to ship it.** The owner decides after trying it with his team. It is not part of any release, and today's Universe keeps getting its fixes in the meantime.
+**On hold since 24 December 2026.** The releases that are waiting go first. In the owner's words: "rather we finalize stuff and push out releases before we revisit". Nobody is asked to keep or drop it now.
 
-**You can try it now** on the dev server: [what to try, step by step](try-it.md).
+**What this is:** an experiment. **Nobody has decided to ship it,** and it is not part of any release. It was on the dev server from 23 to 24 December. Its code and pictures are kept as they are, and today's Universe keeps getting its fixes.
 
-**Your opinion is wanted.** Is it better than today? What is missing? What could be better? Answer on [issue #173](https://github.com/BAWES-Universe/universe-ux/issues/173). If you are a Brick reading this for someone, this page holds the whole idea in words. The other pages are linked under "Read more".
+**What has to change first when we come back.** The owner said this after seeing it:
+
+- **Places** is not a word Universe uses.
+- **Discover** is confusing.
+- The names **Orbit**, **Space** and **spaces** were taken away. That was wrong.
+- The new look of Orbit is not good enough yet, and gets its own detailed review.
+
+**Your opinion is still welcome.** Is it better than today? What is missing? What could be better? Answer on [issue #173](https://github.com/BAWES-Universe/universe-ux/issues/173). If you are a Brick reading this for someone, this page holds the whole idea in words. The other pages are linked under "Read more".
 
 Every picture is the real app running with made-up people and rooms, unless the text says "drawing".
 

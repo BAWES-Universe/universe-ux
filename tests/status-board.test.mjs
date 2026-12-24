@@ -117,6 +117,36 @@ test('a row whose PRs were all closed without merging keeps its written state, i
   assert.equal(effectiveState(row({ state: 'agreed', prs: ['game#3'] }), gh).drift, false, 'not built and no live PR: nothing to correct');
 });
 
+test('picture references are read after every work PR, without listing a page twice', async () => {
+  const board = [{ id: 'test', items: [row({ state: 'mocked', mocks: ['ux#10'] }), row({ id: 'SB-002', state: 'in review', prs: ['ux#11'] }), row({ id: 'SB-003', state: 'in review', prs: ['game#2'] })] }];
+  const asked = [];
+  const fetchImpl = async (url) => {
+    const path = url.replace(/^.*\/repos\/[^/]+\//, '');
+    asked.push(path.replace(/\?.*$/, ''));
+    const pr = { number: Number(path.split('/').pop()), state: 'open', draft: true, base: { ref: 'main' } };
+    return { ok: true, status: 200, json: async () => (path.includes('?') ? [] : { ...pr, pull_request: {} }) };
+  };
+  const out = await readGithubState(board, { fetchImpl, token: '' });
+  assert.deepEqual(Object.keys(out.prs).sort(), ['game#2', 'ux#10', 'ux#11']);
+  const picture = asked.findIndex((p) => p.endsWith('/issues/10'));
+  assert.ok(picture > asked.findIndex((p) => p.endsWith('/issues/2')) && picture > asked.findIndex((p) => p.endsWith('/issues/11')), asked.join(' '));
+  assert.equal(asked.filter((p) => p === 'universe-ux/pulls').length, 1);
+  assert.equal(out.complete, true);
+});
+
+test('a work-only read asks nothing about pictures and still reads complete', async () => {
+  const board = [{ id: 'test', items: [row({ state: 'mocked', mocks: ['ux#10'] }), row({ id: 'SB-002', state: 'in review', prs: ['game#2'] })] }];
+  const asked = [];
+  const fetchImpl = async (url) => {
+    asked.push(url);
+    const pr = { number: 2, state: 'open', draft: false, base: { ref: 'universe-develop' } };
+    return { ok: true, status: 200, json: async () => (url.includes('?') ? [pr] : pr) };
+  };
+  const gh = scopeToBoard(await readGithubState(board, { fetchImpl, token: '', pictures: false }), board, { pictures: false });
+  assert.equal(asked.some((u) => u.includes('universe-ux')), false);
+  assert.deepEqual([gh.complete, gh.errors, Object.keys(gh.prs)], [true, [], ['game#2']]);
+});
+
 test('a row with one unread PR says so and never takes a state from the PRs that were read', () => {
   const gh = { prs: { 'orbit#1': { state: 'merged', release: 'v0.5.8' } } };
   const e = effectiveState(row({ state: 'in review', prs: ['orbit#1', 'game#9'] }), gh);
@@ -153,6 +183,37 @@ test('a partial GitHub read never says every row agrees', () => {
   const drifted = { ...partial, prs: { 'game#2': { state: 'merged', target: 'integration', release: null } } };
   const t2 = driftReport(board, drifted, effectiveState, countStates).join('\n');
   assert.match(t2, /SB-001/); assert.match(t2, /may be more/);
+});
+
+test('a failed picture read does not stop the drift report from comparing work PRs', async () => {
+  const board = [{ id: 'test', items: [row({ state: 'in review', prs: ['game#2'] }), row({ id: 'SB-002', state: 'mocked', mocks: ['ux#10'] })] }];
+  // `broken` picks the requests GitHub refuses. The single read of ux#10 is a picture read; the game reads are work.
+  const read = async (broken) => {
+    const fetchImpl = async (url) => {
+      if (broken(url)) return { ok: false, status: 403, json: async () => ({}) };
+      const pr = { number: 2, state: 'open', draft: false, base: { ref: 'universe-develop' } };
+      const body = url.includes('?') ? (url.includes('universe-ux') ? [] : [pr]) : url.includes('universe-ux') ? { ...pr, number: 10, draft: true, base: { ref: 'main' }, pull_request: {} } : pr;
+      return { ok: true, status: 200, json: async () => body };
+    };
+    const gh = await readGithubState(board, { fetchImpl, token: '' });
+    return scopeToBoard(JSON.parse(JSON.stringify(gh)), board); // as a saved read is used
+  };
+  const text = (gh) => driftReport(board, gh, effectiveState, countStates).join('\n');
+  const whole = await read(() => false);
+  assert.deepEqual([whole.complete, whole.work_complete, whole.prs['ux#10'].state], [true, true, 'draft']);
+  for (const broken of [(u) => u.includes('/issues/10'), (u) => u.includes('universe-ux')]) { // named or not
+    const gh = await read(broken);
+    assert.deepEqual([gh.complete, gh.work_complete], [false, true]);
+    assert.match(text(gh), /INCOMPLETE/);
+    assert.match(text(gh), /Every row with a PR agrees with GitHub/);
+    assert.match(text(gh), /Not read:/);
+  }
+  const gh = await read((u) => u.includes('workadventure-universe'));
+  assert.equal(gh.work_complete, false);
+  assert.doesNotMatch(text(gh), /agrees with GitHub/);
+  // A work reference the saved read lacks leaves the comparison partial too.
+  const added = [{ id: 'test', items: [...board[0].items, row({ id: 'SB-003', state: 'in review', related: ['game#3'] })] }];
+  assert.equal(scopeToBoard(await read(() => false), added).work_complete, false);
 });
 
 test('counts cover every state and mocks are gathered once per section', () => {

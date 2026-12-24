@@ -2,7 +2,9 @@
 
 [The plan](README.md) · [Pictures](pictures.md) · [How it is built, checked and undone](build-and-checks.md)
 
-It is on **[dev.bawes.net](https://dev.bawes.net)** since 23 December 2026, 9:13 PM Kuwait time. The newest version, game `2f6450d0`, is there since 24 December, 1:49 AM. Dev is a test place: its rooms, people and chats are not those of the live site. The live site has not changed.
+**On hold since 24 December 2026.** The new home is not on the dev server at the moment, so these steps show today's Universe. They are kept for when the work starts again.
+
+It was on [dev.bawes.net](https://dev.bawes.net) from 23 December 2026, 9:13 PM Kuwait time, last with game `2f6450d0`. Dev is a test place: its rooms, people and chats are not those of the live site. The live site has not changed.
 
 **Sign in first, or you will see no difference.** The five tabs are for people with an account. A guest gets the new first visit, and then Universe as it is today.
 

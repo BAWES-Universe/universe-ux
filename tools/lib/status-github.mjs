@@ -4,7 +4,7 @@
 // an hour, which this stays under for a board of this size. Nothing is written to GitHub. Never throws: a failed read is
 // listed under `errors` and the board shows the hand-written state for those rows.
 
-import { REPOS, parsePrRef, baseKind, targetOf } from '../../site/status-lib.mjs';
+import { REPOS, UNANSWERED, parsePrRef, uxPictureRefs, baseKind, targetOf } from '../../site/status-lib.mjs';
 
 const API = 'https://api.github.com';
 /**
@@ -15,14 +15,17 @@ const API = 'https://api.github.com';
 export const READER = 3;
 const SEMVER = /^v(\d+)\.(\d+)\.(\d+)$/;
 
-/** Every PR key the board names (prs and related), grouped by repo: { game: Set(2292, ...), ... }. */
-export function boardPrNumbers(board) {
+/**
+ * Every PR key the board names, grouped by repo: { game: Set(2292, ...), ... }. That is `prs` and `related`, plus the
+ * ux picture references of rows with no yes yet, so "What's new" can tell a draft picture from a ready one.
+ * `pictures: false` leaves those out: the work PRs alone.
+ */
+export function boardPrNumbers(board, { pictures = true } = {}) {
   const by = {};
   for (const sec of board) for (const it of (sec.data ?? sec).items ?? []) {
-    for (const ref of [...(it.prs ?? []), ...(it.related ?? [])]) {
-      const p = parsePrRef(ref);
-      if (p) (by[p.repo] ??= new Set()).add(p.n);
-    }
+    const refs = [...(it.prs ?? []), ...(it.related ?? [])].map(parsePrRef);
+    if (pictures && UNANSWERED.includes(it.state)) refs.push(...uxPictureRefs(it));
+    for (const p of refs) if (p) (by[p.repo] ??= new Set()).add(p.n);
   }
   return by;
 }
@@ -35,7 +38,8 @@ function prState(pr) {
 
 /**
  * @param board   loaded status sections (as from loadAll().board, or plain section objects)
- * @param opts    { token, fetchImpl, maxTags (default 4), maxListPages (default 5), timeoutMs (default 15000), now }
+ * @param opts    { token, fetchImpl, maxTags (default 4), maxListPages (default 5), timeoutMs (default 15000), now,
+ *                  pictures (default true; false reads only the work PRs) }
  */
 export async function readGithubState(board, opts = {}) {
   const token = opts.token ?? process.env.GITHUB_TOKEN ?? process.env.GH_TOKEN ?? '';
@@ -47,10 +51,16 @@ export async function readGithubState(board, opts = {}) {
   const deadline = Date.now() + (opts.totalMs ?? 120000);
   const OUT_OF_TIME = 'GitHub read stopped: its time budget ran out, so the rest was not read';
   const out = { reader: READER, read_at: (opts.now ?? new Date()).toISOString().slice(0, 16) + 'Z', complete: true, calls: 0, calls_by: {}, errors: [], repos: {}, prs: {} };
-  const wanted = boardPrNumbers(board);
+  // Work PRs first, then what only a picture reference names, so a picture read can never use up time or requests
+  // that the board's states rest on.
+  const work = boardPrNumbers(board, { pictures: false });
+  const pictureOnly = Object.fromEntries(Object.entries(boardPrNumbers(board, { pictures: opts.pictures ?? true }))
+    .map(([repo, ns]) => [repo, new Set([...ns].filter((n) => !work[repo]?.has(n)))]).filter(([, ns]) => ns.size));
+  const listed = new Map(); // a page the first pass listed is not asked for again
 
   let current = '';
   const get = async (path) => {
+    if (listed.has(path)) return listed.get(path);
     const left = deadline - Date.now();
     if (left <= 0) throw new Error(OUT_OF_TIME);
     out.calls++;
@@ -66,7 +76,9 @@ export async function readGithubState(board, opts = {}) {
     try {
       const res = await fetchImpl(`${API}${path}`, { signal: ctrl.signal, headers: { accept: 'application/vnd.github+json', 'x-github-api-version': '2022-11-28', 'user-agent': 'universe-ux-status-board', ...(token ? { authorization: `Bearer ${token}` } : {}) } });
       if (!res.ok) throw new Error(`GitHub answered ${res.status} for ${shown(path)}`);
-      return await res.json();
+      const body = await res.json();
+      if (kind === 'list') listed.set(path, body);
+      return body;
     } catch (e) {
       if (!ctrl.signal.aborted) throw e;
       throw new Error(byBudget ? OUT_OF_TIME : `GitHub did not answer within ${Math.round(timeoutMs / 1000)} s for ${shown(path)}`);
@@ -78,7 +90,10 @@ export async function readGithubState(board, opts = {}) {
     if (!out.errors.includes(msg)) out.errors.push(msg); // the time-budget stop is listed once, not once per read
   };
 
-  for (const [repo, numbers] of Object.entries(wanted)) {
+  const passes = [work, pictureOnly].flatMap((by, pass) => Object.entries(by).map(([repo, numbers]) => [repo, numbers, pass]));
+  for (const [repo, numbers, pass] of passes) {
+    // Whether the work PRs were all read, whatever happens to the picture reads after them.
+    if (pass === 1) out.work_complete ??= out.complete;
     current = repo;
     const r = REPOS[repo];
     const found = new Map();
@@ -250,12 +265,15 @@ export async function readGithubState(board, opts = {}) {
         target: baseKind(pr.base?.ref, repo),
         // The live head of an open or draft PR, so evidence can be compared with the revision it covered.
         head: state === 'open' || state === 'draft' ? String(pr.head?.sha ?? '').slice(0, 7) || null : null,
+        // The day a ux PR opened: "What's new" says it beside a picture that waits.
+        ...(repo === 'ux' && /^\d{4}-\d{2}-\d{2}T/.test(String(pr.created_at)) ? { opened: String(pr.created_at).slice(0, 10) } : {}),
         release: state === 'merged' && repo !== 'ux' ? releaseLabel(release.get(pr.merge_commit_sha), firstProven) : null,
         ...(state === 'merged' && unknown.has(n) ? { release_unknown: true } : {}),
         ...(onIntegration.has(n) ? { on_integration: onIntegration.get(n) } : {}),
       };
     }
   }
+  out.work_complete ??= out.complete;
   return out;
 }
 
@@ -282,7 +300,7 @@ function releaseLabel(tag, firstProven) {
   return firstProven || tag.endsWith(' or earlier') ? tag : `${tag} or earlier`;
 }
 
-const PR_FIELDS = ['state', 'issue_state', 'merged_at', 'target', 'on_integration', 'head', 'release', 'release_unknown'];
+const PR_FIELDS = ['state', 'issue_state', 'merged_at', 'target', 'on_integration', 'head', 'opened', 'release', 'release_unknown'];
 
 /**
  * A GitHub read cut down to what the current board names, field by field, before it is published or trusted.
@@ -290,8 +308,8 @@ const PR_FIELDS = ['state', 'issue_state', 'merged_at', 'target', 'on_integratio
  * PR was added cannot claim to be complete: the missing PR is listed under `errors` and `complete` becomes false.
  * Every repo the board can name (REPOS) is public, so nothing here is more than an anonymous visitor can read.
  */
-export function scopeToBoard(gh, board) {
-  const wanted = boardPrNumbers(board);
+export function scopeToBoard(gh, board, opts = {}) {
+  const wanted = boardPrNumbers(board, { pictures: opts.pictures ?? true });
   // A saved diagnostic that names a reference the board no longer holds is left out, so taking a reference off the
   // board withdraws it from the next build too. The board's own gaps are worked out again below.
   const named = new Set(Object.entries(wanted).flatMap(([repo, ns]) => [...ns].map((n) => `${repo}#${n}`)));
@@ -325,6 +343,10 @@ export function scopeToBoard(gh, board) {
     out.complete = false;
     out.errors.push(`made by an older reader: make a fresh read. ${stale.length} merged PR(s) not trusted: ${stale.join(', ')}`.slice(0, 200));
   }
+  // The same for the work PRs alone, which the drift report compares: a gap in picture references does not count.
+  const work = boardPrNumbers(board, { pictures: false });
+  const unread = [...missing, ...stale].some((key) => { const [repo, n] = key.split('#'); return work[repo]?.has(Number(n)); });
+  out.work_complete = Boolean(gh?.work_complete ?? gh?.complete) && !unread;
   // Any read that claims to be one (a read time, or complete) is incomplete when the board names a PR it lacks.
   if (missing.length && (gh?.read_at || gh?.complete)) {
     out.complete = false;
@@ -347,12 +369,12 @@ export function driftRows(board, github, effectiveState) {
 export function driftReport(board, gh, effectiveState, countStates, boardProblems = []) {
   const drift = driftRows(board, gh, effectiveState);
   const c = countStates(board.map((b) => b.data ?? b), gh);
-  const partial = !gh.complete;
+  const partial = !(gh.work_complete ?? gh.complete);
   const broken = boardProblems.length > 0;
   // Rows whose PR state is unknown (not read, or read but inconclusive) were not compared, whatever `complete` says.
   const uncompared = board.flatMap((sec) => ((sec.data ?? sec).items ?? []).filter((it) => effectiveState(it, gh).tracking === 'unknown').map((it) => it.id));
   return [
-    `### Status board, GitHub read at ${gh.read_at ?? 'never'} (${gh.calls ?? 0} reads${partial ? ', INCOMPLETE' : ''})`,
+    `### Status board, GitHub read at ${gh.read_at ?? 'never'} (${gh.calls ?? 0} reads${gh.complete ? '' : ', INCOMPLETE'})`,
     '',
     ...(Object.keys(gh.calls_by ?? {}).length ? [`Reads: ${Object.entries(gh.calls_by).map(([repo, k]) => `${repo} ${Object.entries(k).map(([a, b]) => `${a} ${b}`).join(', ')}`).join('; ')}.`, ''] : []),
     `Rows ${c.rows}: ${Object.entries(c.by_state).map(([k, v]) => `${k} ${v}`).join(', ')}. Unclaimed: ${c.unclaimed} (queued ${c.unclaimed - c.lost}). Looks lost: ${c.lost}.`,
