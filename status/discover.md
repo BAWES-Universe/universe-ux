@@ -218,9 +218,10 @@ items:
     mocks: []
     prs: []
     related:
+      - "orbit#1236 open: add a checking company in Orbit"
       - "ux#132 issue: claim here"
-    waiting_on: "Khalid: the spending limit for the test (his number; none is suggested here)."
-    next: "The paid check test runs after he types the spending limit (no number suggested)."
+    waiting_on: "orbit#1236 (SB-098), which adds the checking companies. Khalid said yes to the test on 23 Dec."
+    next: "When it is ready to run, he types the amount, and gives a second yes before real items are used."
     owner: "Assigned 22 Dec: Build the lost items and website Brick fixes thread"
   - id: "SB-015"
     title: "A named backup person for urgent Discover alerts"
@@ -229,7 +230,7 @@ items:
     state: "asked"
     mocks: []
     prs: []
-    waiting_on: "Khalid (optional)."
+    waiting_on: "Nothing. It is optional."
     next: "Nothing waits on it."
     owner: "Khalid"
   - id: "SB-016"
@@ -268,7 +269,7 @@ items:
       - "orbit#1199 open: the first part (SB-013)"
       - "game#2355 open: the first part (SB-013)"
       - "ux#114 issue: claim here"
-    waiting_on: "A check for pictures. Until one exists, cards keep the plain cover."
+    waiting_on: "A check for pictures. On 23 Dec he said to skip pictures for now, so cards keep the plain cover."
     next: "Once pictures can be checked, draw them on the cards as in H-J13."
     owner: "Assigned 22 Dec: Build the lost items and website Brick fixes thread"
 ---

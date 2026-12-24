@@ -81,7 +81,7 @@ items:
     prs: []
     related:
       - "ux#139 issue: claim here"
-    waiting_on: "Khalid: every amount and every switch-on is his."
+    waiting_on: "Our report on what stage 1 shows. Every amount and switch-on after that is Khalid's."
     next: "Report what money stage 1 shows; every amount and switch-on is his."
     owner: "Assigned 22 Dec: Build the lost items and website Brick fixes thread"
   - id: "SB-115"
@@ -92,9 +92,10 @@ items:
     mocks: []
     prs: []
     related:
+      - "orbit#1251 open: Apps with their prices, added from Orbit (SB-191)"
       - "ux#140 issue: claim here"
-    waiting_on: "Khalid: money question."
-    next: "Reviewer votes on the 3 Dec fixed-price App memo, then his money question."
+    waiting_on: "Reviewer votes on what is left once SB-191 (your own tools, with prices, from Orbit) merges."
+    next: "Compare the 3 Dec memo with SB-191 and SB-193, and close what they already cover."
     owner: "Assigned 22 Dec: Build the lost items and website Brick fixes thread"
   - id: "SB-116"
     title: "Linked billing for AI providers"
@@ -115,7 +116,7 @@ items:
     prs: []
     related:
       - "ux#141 issue: claim here"
-    waiting_on: "Khalid: money."
+    waiting_on: "The pitch, which nobody has written yet. Only its money part is for Khalid."
     next: "Write the pitch for bot compute tiers; the money part is his."
     owner: "Assigned 22 Dec: Build the lost items and website Brick fixes thread"
   - id: "SB-184"
@@ -165,7 +166,7 @@ items:
       - "game#2320 open: spent, held and left amounts"
       - "orbit#1150 open: spent, held and left amounts"
     waiting_on: "The assigned thread to start; nothing of it is built yet."
-    next: "Build the banner and the Orbit People and limits page; the amounts work in game#2320 and orbit#1150 does not cover them."
+    next: "Build the banner and the Orbit People and limits page; the amounts work in game#2320 and orbit#1150 does not cover them. The parked App drafts (SB-137) already draw part of this, so read orbit#1188 and game#2339 first."
     owner: "Assigned 22 Dec: Lift the Brick's monthly App limit thread"
   - id: "SB-187"
     title: "When credit runs out: the choices (use another App you connected, connect another, ask for more, wait), the most a costly job can cost while it runs, and \"Checking whether it was made\""

@@ -142,7 +142,7 @@ items:
       - "game#2365 open"
     related:
       - "ux#117 issue: claim here"
-    waiting_on: "Khalid: yes on the wording, then review and his merge. Depends on: game #2284 (step 3)."
+    waiting_on: "Reviewers check the wording (small wording is not put to Khalid, his word 19 Dec), then his merge. Depends on: game #2284 (step 3)."
     next: "Merge game#2284 first, then this, then game#2371."
     owner: "Assigned 22 Dec: Build the lost items and website Brick fixes thread"
   - id: "SB-050"
@@ -209,7 +209,7 @@ items:
       - "ux#92"
       - "ux#170"
     prs:
-      - "orbit#1232 open: who stopped the job"
+      - "orbit#1232 merged: who stopped the job"
       - "game#2399 open: the pill, and one line after Stop"
     waiting_on: "Review and his merge. He said yes on 23 Dec."
     next: "Merge Orbit first."
@@ -362,7 +362,7 @@ items:
       - "game#2393 draft, the game half only: facts for all your Bricks and thinking overnight, with SB-063"
       - "ux#135 issue: claim here"
       - "orbit#1201 open: must merge first"
-    waiting_on: "The Orbit half, which follows once orbit#1201 merges. He said yes on 23 Dec."
+    waiting_on: "The Orbit half, which follows once orbit#1201 merges. He said yes on 23 Dec, and on 24 Dec yes to SB-215, which replaces the card that asks."
     next: "Open the Orbit half, then list both halves under prs and mark game#2393 ready."
     owner: "Assigned 22 Dec: Build Brick memory choices and handover thread"
   - id: "SB-065"
@@ -621,7 +621,7 @@ items:
     prs:
       - "game#2395 open"
     related:
-      - "game#2291 open: the chat beside a Brick's settings (SB-034)"
+      - "game#2291 open: a Brick's settings take the chat's space (SB-034); the two merge together"
     waiting_on: "Review and his merge."
     next: "Review."
     owner: "Assigned 23 Dec: Open Bricks and goals beside list thread"
@@ -629,11 +629,11 @@ items:
     title: "A Brick keeps lessons from your corrections, inside its Memory, with see, edit and forget"
     asked: "\"yes to all\" (23 Dec) on the decision list: draw lessons from corrections first."
     asked_on: "2026-12-23"
-    state: "mocked"
+    state: "agreed"
     mocks: []
     prs: []
-    waiting_on: "Khalid: yes on the redraw (asked 23 Dec). It starts on Ask me first."
-    next: "Build after game#2393, since it changes the same card. A native reader still has to check the Arabic."
+    waiting_on: "The builder. Khalid said yes to the second drawing on 24 Dec (\"yes to memory mock\"): it saves by itself, with one quiet line to undo, edit or use for all your Bricks, and never asks."
+    next: "Build it with game#2393, whose card that asks it replaces. A native reader still has to check the Arabic."
     owner: "Assigned 22 Dec: Fix old small bugs and email invites thread"
   - id: "SB-216"
     title: "A different AI model for each kind of work"

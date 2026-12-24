@@ -23,14 +23,16 @@ items:
     title: "Orbit layout rethink, friends' home, custom uploads redesign"
     asked: "Paused \"until v0.3.0 ships\" (October). v0.3.0 shipped in October; never brought back."
     asked_on: "2026-10-01"
-    state: "mocked"
+    state: "parked"
     mocks:
       - "ux#170"
-    prs: []
+    prs:
+      - "game#2375 draft: the new home, which holds both (SB-190); not on dev, not for merging"
+      - "orbit#1218 draft: Orbit's half; not on dev, not for merging"
     related:
       - "ux#151 issue: claim here"
-    waiting_on: "Khalid: yes on the picture in ux#170 (asked 22 Dec)."
-    next: "Re-read the October Orbit layout, friends' home and uploads ideas against today's screens; pitch what still applies."
+    waiting_on: "The releases, with the new home (SB-190), which he parked on 24 Dec. Most of the October list is live already. His yes of 23 Dec to what was left stands: the phone Space screen (rooms first, no list of strangers) and one set of choices for who sees where you are."
+    next: "After the releases, go through both with him together with the new home. If the new home is dropped, build them on today's screens."
     owner: "Assigned 22 Dec: Build the lost items and website Brick fixes thread"
   - id: "SB-107"
     title: "Pass a universe to another account"
@@ -177,33 +179,33 @@ items:
     title: "One Safety page for a whole universe, with the world named on each entry"
     asked: "\"yes to all\" (23 Dec) on the decision list: one Safety page. Each admin sees only worlds where they may ban."
     asked_on: "2026-12-23"
-    state: "agreed"
+    state: "parked"
     mocks:
       - "ux#176"
     prs: []
-    waiting_on: "Khalid: his look at the new Orbit pages (asked 23 Dec). None of the new look is built before that."
-    next: "Build it once he likes the drawn pages."
+    waiting_on: "The releases. On 24 Dec he said the new Orbit look \"isnt good enough\" and parked it: \"id rather we finalize stuff and push out releases before we revisit the new orbit or the chat experience on dev\". His yes of 23 Dec to this part stands."
+    next: "After the releases, go through the new Orbit with him in detail, then build this in the look he picks."
     owner: "Assigned 23 Dec: Redesign Orbit to match new home thread"
   - id: "SB-220"
     title: "Universe admins get a page for each Brick standing there, and can remove it"
     asked: "\"yes to all\" (23 Dec) on the decision list: a page for each Brick. Its private chats are never shown."
     asked_on: "2026-12-23"
-    state: "agreed"
+    state: "parked"
     mocks:
       - "ux#176"
     prs: []
-    waiting_on: "Khalid: his look at the new Orbit pages (asked 23 Dec). None of the new look is built before that."
-    next: "Build it once he likes the drawn pages."
+    waiting_on: "The releases. On 24 Dec he said the new Orbit look \"isnt good enough\" and parked it: \"id rather we finalize stuff and push out releases before we revisit the new orbit or the chat experience on dev\". His yes of 23 Dec to this part stands."
+    next: "After the releases, go through the new Orbit with him in detail, then build this in the look he picks."
     owner: "Assigned 23 Dec: Redesign Orbit to match new home thread"
   - id: "SB-221"
     title: "Orbit follows the app's light or dark look inside Universe, and your own choice outside"
     asked: "\"yes to all\" (23 Dec) on the decision list: Orbit's look."
     asked_on: "2026-12-23"
-    state: "agreed"
+    state: "parked"
     mocks:
       - "ux#176"
     prs: []
-    waiting_on: "Khalid: his look at the new Orbit pages (asked 23 Dec). None of the new look is built before that."
-    next: "Build it once he likes the drawn pages. The game has only a dark look today, so inside Universe it is dark."
+    waiting_on: "The releases. On 24 Dec he said the new Orbit look \"isnt good enough\" and parked it: \"id rather we finalize stuff and push out releases before we revisit the new orbit or the chat experience on dev\". His yes of 23 Dec to this part stands."
+    next: "After the releases, go through the new Orbit with him in detail, then build this in the look he picks."
     owner: "Assigned 23 Dec: Redesign Orbit to match new home thread"
 ---

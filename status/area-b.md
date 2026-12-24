@@ -115,7 +115,7 @@ items:
     next: "Fix the Safari test."
     owner: "GPT built it; Sonnet fixes review findings"
   - id: "SB-034"
-    title: "Wide window: the chat stays open beside a Brick's settings (not \"Open a conversation\")"
+    title: "Wide window: a Brick's settings take the chat's space, and Back returns to that chat (not \"Open a conversation\")"
     asked: "His reports 5 Dec and again 17 Dec, 5:26 PM Kuwait."
     asked_on: "2026-12-17"
     state: "in review"
@@ -123,8 +123,9 @@ items:
       - "ux#14"
     prs:
       - "game#2291 open"
-    waiting_on: "Review and his merge."
-    next: "Ready check."
+      - "game#2395 open"
+    waiting_on: "Review and his merge of both together. He said yes to the new picture on 24 Dec, 8:22 AM Kuwait: the chat is covered, not closed, and comes back with Back. The change is in game#2395."
+    next: "Merge game#2291 together with game#2395, never alone: on its own it still shows the chat beside the settings."
     owner: "Dev desk queue"
   - id: "SB-035"
     title: "A call with no tools never prints a tool call or a page as chat text"
@@ -156,9 +157,9 @@ items:
     mocks:
       - "ux#44"
     prs: []
-    waiting_on: "Khalid."
-    next: "His call on ux#44."
-    owner: "Khalid"
+    waiting_on: "Votes on ux#44. One reviewer has voted so far (11 Dec): keep our own chat as the baseline."
+    next: "Collect the other votes, then record the outcome. A separate app stays parked."
+    owner: "Reviewers"
   - id: "SB-153"
     title: "Reply cards beyond the shortlist: Compare, steps, facts and colours"
     asked: "\"BUILD AS SHOWN\" (10 Dec) on the reply cards mock."
@@ -177,15 +178,15 @@ items:
     title: "Resize and move the chat and Orbit windows"
     asked: "Filed 2 Oct as game#603."
     asked_on: "2026-10-02"
-    state: "in review"
+    state: "dropped"
     mocks: []
-    prs:
-      - "game#2398 open"
+    prs: []
     related:
+      - "game#2398 closed without merging, 24 Dec; its branch is kept"
       - "game#603 issue"
-    waiting_on: "Review and his merge. He said yes on 23 Dec."
-    next: "Review; both panels move, resize and reset, with keyboard controls."
-    owner: "Assigned 22 Dec: Finish half-built artifact and profile features thread"
+    waiting_on: "Nothing. He dropped it on 24 Dec: \"i dont want the movable panels. our current experience feels better\"."
+    next: "None. The chat and Orbit stay as they are today."
+    owner: "Khalid (dropped 24 Dec)"
   - id: "SB-155"
     title: "Video length on link cards"
     asked: "Set aside to ask him later during the link preview work; never asked."
