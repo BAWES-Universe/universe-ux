@@ -21,13 +21,15 @@ items:
     title: "Logs and errors agents can read"
     asked: "Agreed with reviewers 4 Dec; his word 4 Dec: no builds until he reviews the mocks."
     asked_on: "2026-12-04"
-    state: "mocked"
+    state: "agreed"
     mocks: []
     prs: []
     related:
       - "ux#143 issue: claim here"
-    waiting_on: "Khalid: one look at the compare page, which is not on this site yet."
-    next: "Answer it as part of the one Issues page for all failures; his one look before any build."
+      - "orbit#1193 open: keeps why AI replies fail"
+      - "game#2354 open: says why model calls fail"
+    waiting_on: "The Issues page itself, which he said yes to on 22 Dec. The first two parts are in review."
+    next: "Release orbit#1193, then game#2354, then open the page on top of orbit#1152."
     owner: "Assigned 22 Dec: Build one Issues page for all failures thread"
   - id: "SB-128"
     title: "Privacy policy written from what the product really stores"
@@ -43,7 +45,7 @@ items:
     next: "Khalid words the policy from the fact list, keeping the October decisions (saved chats kept, no bot announcements about data handling). Retention and backups per deployment are still unknown."
     owner: "Khalid"
   - id: "SB-129"
-    title: "Linting debt (about 280 errors)"
+    title: "Linting debt, first part: 86 of the 277 Orbit errors"
     asked: "Queued, no objection recorded."
     asked_on: "2026-12-01"
     state: "in review"
@@ -55,7 +57,7 @@ items:
     related:
       - "ux#130 issue: counts 18 Dec (comment 7845689112): Orbit 277 errors; the three PRs clear 86; the other 191 sit in files other open PRs change. The game already lints in CI with none"
     waiting_on: "orbit#1161: review and his merge (orbit#1160 and #1162 merged 23 Dec)."
-    next: "After orbit#1161 merges: list the changed files again, clear the remaining errors, and at zero add the Orbit lint job. No rule is weakened."
+    next: "Merge orbit#1161. The other 191 errors are SB-226."
     owner: "Dev desk queue"
   - id: "SB-130"
     title: "Old-image clean-up for Orbit, like the game's"
@@ -112,4 +114,40 @@ items:
     waiting_on: "Nothing. game#2205 still names a switch in its title and must lose it."
     next: "Remove the switch from game#2205."
     owner: "Rule"
+  - id: "SB-212"
+    title: "Nightly encrypted backups with restore tests, shown in Orbit"
+    asked: "\"yes to all\" (23 Dec) on the decision list: backups, with one copy kept elsewhere and an alert when one fails."
+    asked_on: "2026-12-23"
+    state: "in review"
+    mocks: []
+    prs:
+      - "orbit#1223 open"
+    waiting_on: "Review and his merge."
+    next: "Merge, then prove one restore on the live setup."
+    owner: "Assigned 22 Dec: Set up nightly encrypted backups thread"
+  - id: "SB-213"
+    title: "Download my data, and Delete my account"
+    asked: "\"yes to all\" (23 Dec) on the decision list: both. When you delete, you choose whether your messages stay without your name or are erased."
+    asked_on: "2026-12-23"
+    state: "agreed"
+    mocks: []
+    prs: []
+    related:
+      - "orbit#1245 draft: the server side only"
+    waiting_on: "The rest of the build, then review and his merge."
+    next: "Finish the server side, build the screens, then list both under prs."
+    owner: "Assigned 22 Dec: Add data download and account delete thread"
+  - id: "SB-226"
+    title: "Linting debt, the rest: the other 191 Orbit errors, then lint on every Orbit pull request"
+    asked: "Queued, no objection recorded; split from SB-129."
+    asked_on: "2026-12-01"
+    state: "asked"
+    mocks: []
+    prs: []
+    related:
+      - "ux#130 issue: counts 18 Dec; these errors sit in files other open pull requests change"
+      - "orbit#1161 open: the last of the first part (SB-129)"
+    waiting_on: "orbit#1161."
+    next: "List the changed files again, clear the remaining errors, and at zero add the Orbit lint job. No rule is weakened."
+    owner: "Dev desk queue"
 ---

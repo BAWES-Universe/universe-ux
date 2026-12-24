@@ -44,13 +44,15 @@ items:
     title: "Fast front door: talk to a Brick from a light page before name, avatar or map"
     asked: "Plan 1 Dec, three yes/no questions open."
     asked_on: "2026-12-01"
-    state: "mocked"
+    state: "in review"
     mocks:
       - "ux#42"
       - "ux#170"
-    prs: []
-    waiting_on: "Khalid: yes on the picture in ux#170 (asked 22 Dec)."
-    next: "Ask his three yes/no questions on ux #42 once; measure today's cold open first (ux #43)."
+    prs:
+      - "orbit#1233 open: what the guest Brick says"
+      - "game#2401 open: the guest screen, on top of game#2341"
+    waiting_on: "Review and his merge. He said yes on 23 Dec."
+    next: "Merge Orbit first, then game#2341, then this one."
     owner: "Assigned 22 Dec: Build the lost items and website Brick fixes thread"
   - id: "SB-021"
     title: "Faster game loading (measure first, load chat encryption after sign-in, keep big files cached across releases)"
@@ -61,10 +63,10 @@ items:
       - "ux#43"
     prs:
       - "game#2301 open"
-      - "game#2302 open (stacked)"
+      - "game#2302 open (on game#2264)"
       - "game#2304 open"
       - "game#2305 merged 23 Dec (big files stay cached across releases)"
-      - "orbit#1148 open (stacked)"
+      - "orbit#1148 open (on orbit#1123)"
     waiting_on: "Reads, CodeRabbit slots, his merge of the other four."
     next: "Merge the measuring PR (game#2301) next."
     owner: "GPT built it; Sonnet fixes review findings"
@@ -107,6 +109,6 @@ items:
       - "ux#173 proposal: votes go here"
       - "ux#174 decision"
     waiting_on: "Khalid: try it on dev. Reviewers: votes on ux#173."
-    next: "His try-out on dev plus the reviewers' votes, then keep or drop."
+    next: "His try-out on dev plus the reviewers' votes, then keep or drop. It includes the phone Space screen he approved on 23 Dec (rooms first, no list of strangers, who sees where I am): if the new home is dropped, that screen needs a row and an owner of its own."
     owner: "New home thread (Make entry and navigation much faster)"
 ---
