@@ -27,13 +27,13 @@ async function open(run) {
 }
 const focused = (tab) => tab.evaluate(() => document.activeElement?.dataset?.do ?? document.activeElement?.tagName);
 
-test('after the membership ends, Tuesday is a neutral earned mark and never the quiz cover', { skip: !chromium }, async () => {
+test('after the membership ends, Tuesday is a neutral mark and never the quiz cover', { skip: !chromium }, async () => {
   await open(async (tab) => {
     await tab.selectOption('#jump', '9');
     await tab.click('[data-do="tab-yours"]');
     const week = tab.locator('.week');
     assert.equal(await week.locator('[data-do="day-1"] .cover').count(), 0, 'Tuesday shows no cover');
-    assert.equal(await week.locator('[data-do="day-1"] .earned[role="img"]').count(), 1, 'Tuesday shows the earned mark');
+    assert.equal(await week.locator('[data-do="day-1"] .marked[role="img"]').count(), 1, 'Tuesday shows the neutral mark');
     assert.equal(await week.locator('[data-do="day-0"] .cover').count(), 1, 'Monday keeps its accessible version');
     await tab.click('[data-do="day-1"]');
     assert.match(await tab.locator('dialog').innerText(), /No accessible work/);
@@ -45,7 +45,7 @@ test('before it ends, Tuesday still shows its cover', { skip: !chromium }, async
   await open(async (tab) => {
     await tab.selectOption('#jump', '4');
     assert.equal(await tab.locator('.week [data-do="day-1"] .cover').count(), 1);
-    assert.equal(await tab.locator('.week .earned').count(), 0);
+    assert.equal(await tab.locator('.week .marked').count(), 0);
   });
 });
 
@@ -96,5 +96,34 @@ test('the team copy shows Monday\u2019s artwork until it is improved', { skip: !
     await tab.selectOption('#jump', '4');
     if (!(await tab.locator(team).count())) await tab.click('[data-do="tab-library"]');
     assert.notEqual(await sky(team), before, 'the artwork changes once it is improved');
+  });
+});
+
+test('no scene shows quests, points or streaks, in either language', { skip: !chromium }, async () => {
+  await open(async (tab) => {
+    const banned = /\bquests?\b|\bpoints?\b|streak|\bearned\b|extra credit|freeze|مهمة|مهمت|نقاط|سلسلة|إنجاز/i;
+    const check = async (where) => {
+      const shown = await tab.evaluate(() =>
+        [document.body.innerText, ...[...document.querySelectorAll('[aria-label]')].map((e) => e.ariaLabel), ...[...document.querySelectorAll('option')].map((e) => e.textContent)].join('\n')
+      );
+      assert.doesNotMatch(shown, banned, where);
+    };
+    for (const lang of ['en', 'ar']) {
+      for (let scene = 0; scene <= 10; scene++) {
+        await tab.selectOption('#jump', String(scene));
+        for (const name of ['yours', 'library', 'discover']) {
+          await tab.click(`[data-do="tab-${name}"]`);
+          await check(`${lang} scene ${scene} ${name}`);
+          for (const action of ['status', 'retry', 'recap', 'day-0', 'day-1', 'brick', 'pin']) {
+            const control = tab.locator(`#scroll [data-do="${action}"]`).first();
+            if (!(await control.count())) continue;
+            await control.click();
+            await check(`${lang} scene ${scene} ${name} ${action}`);
+            await tab.keyboard.press('Escape');
+          }
+        }
+      }
+      await tab.click('[data-do="lang"]');
+    }
   });
 });

@@ -28,7 +28,7 @@ const library = () => t('Library', 'المكتبة');
 const discover = () => t('Discover', 'استكشف');
 const yours = () => t('Yours', 'أعمالك');
 const keep = () => t('Continue with Brick', 'تابع مع بريك');
-const done = () => t('Done today', 'أنجزت مهمة اليوم');
+const done = () => t('Published today', 'نُشرت اليوم');
 const teamNotice = () =>
   t(
     'Falcon Studio keeps this copy if you leave. Your own sharing settings stay the same.',
@@ -42,7 +42,7 @@ const listingNotice = () =>
 const days = () =>
   t(['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], ['اثن', 'ثلا', 'أرب', 'خمي', 'جمع', 'سبت', 'أحد']);
 const day = () => [0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 0][scene];
-const earned = () => [1, 4, 5].includes(scene);
+const published = () => [1, 4, 5].includes(scene);
 const improved = () => scene >= 4 && scene <= 9;
 const inTeam = () => scene >= 3 && scene <= 8;
 const script = () => [
@@ -54,10 +54,10 @@ const script = () => [
     ),
   ],
   [
-    t('A private win', 'إنجاز شخصي'),
+    t('Her link is live', 'الرابط يعمل'),
     t(
-      'Monday is complete. Her team sees nothing. Try the calendar.',
-      'اكتملت مهمة الإثنين. لا يرى الفريق شيئًا. افتح التقويم.'
+      'Monday’s quiz is published. Her team sees nothing. Try the calendar.',
+      'نُشرت مسابقة الإثنين. لا يرى الفريق شيئًا. افتح التقويم.'
     ),
   ],
   [
@@ -67,15 +67,15 @@ const script = () => [
   [
     t('Two calendars', 'تقويمان'),
     t(
-      'A day for the team. Sara still needs a new version. Go to the Library or ask Brick.',
-      'يُحتسب اليوم للفريق. تحتاج سارة إلى نسخة جديدة. افتح المكتبة أو اطلب من بريك.'
+      'Tuesday shows on the team’s week, not on Sara’s own. Go to the Library or ask Brick.',
+      'يظهر الثلاثاء في تقويم الفريق، لا في تقويم سارة. افتح المكتبة أو اطلب من بريك.'
     ),
   ],
   [
     t('A better quiz', 'مسابقة أفضل'),
     t(
-      'Brick added another question. Tuesday counts once for each calendar.',
-      'أضاف بريك سؤالًا. يُحتسب الثلاثاء مرة لكل تقويم.'
+      'Brick added another question. Tuesday shows once on each calendar.',
+      'أضاف بريك سؤالًا. يظهر الثلاثاء مرة في كل تقويم.'
     ),
   ],
   [
@@ -88,19 +88,19 @@ const script = () => [
   [
     t('Live on Discover', 'ظهرت في استكشف'),
     t(
-      'Find Sara’s card and play. The listing gives no extra day.',
-      'اعثر على بطاقة سارة والعب. الظهور لا يمنح يومًا إضافيًا.'
+      'Find Sara’s card and play. Listing adds no new day to her week.',
+      'اعثر على بطاقة سارة والعب. الإدراج لا يضيف يومًا جديدًا إلى أسبوعها.'
     ),
   ],
   [
     t('Listing failed', 'تعذّر الإدراج'),
-    t('The check failed. Tuesday still counts.', 'لم ينجح الفحص. ما زال الثلاثاء محسوبًا.'),
+    t('The check failed. Tuesday stays on her week.', 'لم ينجح الفحص. يبقى الثلاثاء في أسبوعها.'),
   ],
   [
     t('Retry after midnight', 'إعادة المحاولة بعد منتصف الليل'),
     t(
-      'Replay Tuesday’s saved result on Wednesday. No extra credit.',
-      'استرجع نتيجة الثلاثاء يوم الأربعاء دون نقاط إضافية.'
+      'Replay Tuesday’s saved result on Wednesday. Wednesday stays empty.',
+      'استرجع نتيجة الثلاثاء يوم الأربعاء. يبقى يوم الأربعاء فارغًا.'
     ),
   ],
   [
@@ -182,10 +182,10 @@ function calendar(team = false) {
         ? i === 1 && inTeam()
         : scene !== 10 && ((i === 0 && scene >= 1) || (i === 1 && improved()));
       const cls = i === day() ? 'today' : '';
-      // After the membership ends Tuesday stays earned, but its work is no longer accessible: a neutral mark, never its cover.
+      // After the membership ends Tuesday stays marked, but its work is no longer accessible: a neutral mark, never its cover.
       const ended = !team && scene === 9 && i === 1;
       const mark = ended
-        ? `<span class="blank earned" role="img" aria-label="${t('Day earned', 'يوم مكتمل')}"></span>`
+        ? `<span class="blank marked" role="img" aria-label="${t('Published that day', 'نُشر في هذا اليوم')}"></span>`
         : has
         ? cover(0, true, i === 1 && improved())
         : '<span class="blank"></span>';
@@ -256,8 +256,8 @@ function personal() {
   ];
   const help = [
     t(
-      'Try the quiz, then publish it to finish your daily quest.',
-      'جرّب المسابقة ثم انشرها لإنجاز مهمتك اليومية.'
+      'Try the quiz, then publish it.',
+      'جرّب المسابقة ثم انشرها.'
     ),
     t(
       'Anyone with the link can open it. Only you see your calendar.',
@@ -265,16 +265,16 @@ function personal() {
     ),
     t('A team copy stays separate from your link.', 'نسخة الفريق مستقلة عن رابطك.'),
     t(
-      'Your team has the quiz. Publish a new version for today’s quest.',
-      'المسابقة الآن لدى فريقك. انشر نسخة جديدة لمهمة اليوم.'
+      'Your team has the quiz. Publish a new version of your own when it’s ready.',
+      'المسابقة الآن لدى فريقك. انشر نسخة جديدة خاصة بك عندما تكون جاهزة.'
     ),
     t(
       'The team can play the new round. Your own page still has the earlier quiz.',
       'يمكن للفريق لعب الجولة الجديدة. لا تزال صفحتك تعرض المسابقة السابقة.'
     ),
-    t('Your link works now. Today’s quest is complete.', 'الرابط يعمل الآن. اكتملت مهمة اليوم.'),
-    t('Published yesterday. Today’s quest is still open.', 'نُشرت أمس. مهمة اليوم لا تزال مفتوحة.'),
-    t('It’s off Discover. Tuesday’s publishing day is safe.', 'ليست في استكشف. بقي إنجاز الثلاثاء محفوظًا.'),
+    t('Your link works now.', 'الرابط يعمل الآن.'),
+    t('Published yesterday. Nothing new today.', 'نُشرت أمس. لا جديد اليوم.'),
+    t('It’s off Discover. Tuesday stays on your week.', 'ليست في استكشف. يبقى الثلاثاء في أسبوعك.'),
     t(
       'The update was saved just before midnight. Try sending the same request again.',
       'حُفظ التحديث قبل منتصف الليل. جرّب إرسال الطلب نفسه مجددًا.'
@@ -282,11 +282,7 @@ function personal() {
   ];
   return `<div class="block">${draft}
   <article class="card hero">${button('play-0', cover(0), 'artwork')}
-   <section class="block"><b class="tag ${earned() ? 'good' : ''}">${earned() ? '✓ ' : ''}${t(
-    'Daily quest',
-    'المهمة اليومية'
-  )} · ${days()[day()]}</b>
-   <h2>${lines[scene]}</h2><p class="muted">${help[scene]}</p><div class="actions">${intent()}</div></section>
+   <section class="block"><h2>${lines[scene]}</h2><p class="muted">${help[scene]}</p><div class="actions">${intent()}</div></section>
   </article>
   <div class="block card">
    <div class="split"><h3>${t('Your week', 'أسبوعك')}</h3>${button(
@@ -294,10 +290,7 @@ function personal() {
     t('Weekly recap', 'ملخص الأسبوع'),
     'quiet'
   )}</div>
-   ${calendar()}<div class="split"><small>${t(
-    'Only you · N points · N-day streak',
-    'لك فقط · N نقاط · سلسلة من N أيام'
-  )}</small>${earned() ? button('note', t('Learning note', 'ملاحظة خاصة'), 'quiet') : ''}</div>
+   ${calendar()}<div class="split"><small>${t('Only you', 'لك فقط')}</small>${published() ? button('note', t('Learning note', 'ملاحظة خاصة'), 'quiet') : ''}</div>
   </div>
   <div class="split summary"><div class="identity">${face(0)}<div><b>${title(0)}</b><br><small>${t(
     'Latest draft',
@@ -343,13 +336,10 @@ function gallery(team) {
          'Publishing activity',
          'نشاط النشر'
        )}</h3><span class="tag">${t('Members', 'الأعضاء')}</span></div>
- <div class="identity">${face(0)}<div><b>${maker(0)}</b><br><small>${t(
-         'N team points · N-day streak',
-         'N نقاط للفريق · سلسلة من N أيام'
-       )}</small></div></div>
+ <div class="identity">${face(0)}<div><b>${maker(0)}</b></div></div>
  ${calendar(true)}<small>${t(
-         'Only days shared with this team count here.',
-         'تُحتسب أيام المشاركة مع هذا الفريق فقط.'
+         'Only days shared with this team show here.',
+         'تظهر هنا أيام المشاركة مع هذا الفريق فقط.'
        )}</small></div>
  <h3>${t('Friday Arcade', 'ألعاب الجمعة')}</h3>${cards([2, 1, 0])}`
      : `<h3>${t('Picked for you', 'مختارات لك')}</h3>${cards([3, 5, 2])}`
@@ -385,8 +375,8 @@ function render(animate = false) {
           'لم يعد هذا الرابط متاحًا'
         )}</h2>
   <p>${t(
-    'Your membership ended. Your earned days are still yours.',
-    'انتهت عضويتك. ما زالت أيام إنجازك محفوظة.'
+    'Your membership ended. Your week still shows the days you published.',
+    'انتهت عضويتك. ما زال أسبوعك يعرض أيام نشرك.'
   )}</p>
   ${primary('tab-yours', yours())}</section>`
       : tab === 'yours'
@@ -524,7 +514,7 @@ function action(s) {
   if (kind === 'play') return play(Number(id));
   if (kind === 'teamday' || kind === 'day') {
     if (scene === 9 && id === '1')
-      return modal(days()[1], t('Day earned · No accessible work', 'يوم مكتمل · لا أعمال متاحة'));
+      return modal(days()[1], t('Published that day · No accessible work', 'نُشر في هذا اليوم · لا أعمال متاحة'));
     return modal(
       days()[Number(id)],
       cover(0, false, id === '1' && improved()) +
@@ -615,8 +605,8 @@ function action(s) {
         discover(),
         scene === 7
           ? t(
-              'Check your page and try again. Your day stays earned.',
-              'راجع صفحتك وحاول مجددًا. يبقى إنجازك محفوظًا.'
+              'Check your page and try again. Tuesday stays on your week.',
+              'راجع صفحتك وحاول مجددًا. يبقى الثلاثاء في أسبوعك.'
             )
           : t(
               'Checking your page. Your team copy will never be listed.',
@@ -627,7 +617,7 @@ function action(s) {
     case 'retry':
       modal(
         t('Already published on Tuesday', 'نُشرت بالفعل يوم الثلاثاء'),
-        t('Same version. Wednesday’s quest is still open.', 'النسخة نفسها. لا تزال مهمة الأربعاء مفتوحة.')
+        t('Same version. Nothing new was added to Wednesday.', 'النسخة نفسها. لم يُضف شيء إلى يوم الأربعاء.')
       );
       break;
     case 'note':
@@ -649,8 +639,8 @@ function action(s) {
         calendar() +
           '<p>' +
           t(
-            'Publishing days are marked with your work. A freeze keeps your streak and leaves that day empty.',
-            'تظهر أعمالك في أيام النشر. يحافظ التجميد على السلسلة ويترك اليوم فارغًا.'
+            'Publishing days are marked with your work.',
+            'تظهر أعمالك في أيام النشر.'
           ) +
           '</p>'
       );

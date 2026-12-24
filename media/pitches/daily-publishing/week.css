@@ -203,9 +203,6 @@ aside p {
   letter-spacing: 0.1em;
   font-weight: 700;
 }
-.good {
-  color: var(--green);
-}
 .big {
   font-size: 16px;
 }
@@ -403,11 +400,11 @@ aside select {
 .week .blank:before {
   content: '·';
 }
-.week .earned {
+.week .marked {
   color: #d8ccff;
   background: #8259ec20;
 }
-.week .earned:before {
+.week .marked:before {
   content: '✓';
 }
 .week small {
