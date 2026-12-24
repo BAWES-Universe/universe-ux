@@ -235,3 +235,79 @@ export function readSummary(github) {
   if (Object.keys(github?.prs ?? {}).length) return 'was saved without a read time; a row shows GitHub state only when every PR it names was read and not all of them were closed';
   return 'could not be read or loaded, so rows show their written state';
 }
+
+// ---- "What's new": what waits for a yes and what is being drawn, from the same rows ----
+
+/** The states with no yes yet. Only a row in one of these can wait for a yes or be being drawn. */
+export const UNANSWERED = ['asked', 'mocked'];
+
+/** The ux issues and PRs a row names as its pictures. */
+export const uxPictureRefs = (item) => (item.mocks ?? []).map(parsePrRef).filter((p) => p && p.repo === 'ux');
+
+/**
+ * True when the row waits on the owner. `waiting_on` is where a row says who or what it waits on, and the board names him
+ * first: "Khalid ..." or "His ...". Anything else first (a redraw, a thread, a check) means the row waits on that.
+ */
+export const waitsOnOwner = (item) => /^(Khalid|His)\b/.test(String(item.waiting_on ?? '').trim());
+
+/**
+ * What "What's new" says above its lists while the GitHub read is not complete (loading, refused or partial), else null.
+ * A refused read still carries a read time, so only `complete` tells. A refused read can list hundreds of errors, so
+ * only the first is named here.
+ */
+export function newsReadNote(github) {
+  if (github?.complete && github.read_at) return null;
+  const errors = github?.errors ?? [];
+  const brief = errors.length > 1 ? { ...github, errors: [errors[0], `and ${errors.length - 1} more`] } : github;
+  return `Pull request state ${readSummary(brief)}. These lists may be wrong or incomplete.`;
+}
+
+/**
+ * The two lists, newest first, built from the board and the GitHub read; nothing is typed for the page.
+ *   drawing  a row with no yes yet whose pictures are still a draft ux PR
+ *   waiting  any other row in `mocked` that waits on him: a picture exists and his yes is what is missing
+ * A row that is `asked` with no draft picture is in neither: nothing says anyone is drawing it.
+ * A row that names a PR the read does not hold yet is in neither too: that PR may be a draft, or may have moved the row
+ * on. The page says the read is not complete, so nothing is guessed.
+ * Each entry: { item, pictured, date, opened, target }. `opened` is true when `date` is the day the linked picture PR
+ * opened, else it is the day he asked. `target` is { record } (on this site) or { href } (on GitHub).
+ * `hasRecord(id)` says whether this site holds that record.
+ */
+export function newsLists(board, github, hasRecord = () => false) {
+  const waiting = []; const drawing = [];
+  const read = (p) => github?.prs?.[p.key];
+  const newest = (refs) => [...refs].sort((a, b) => b.n - a.n)[0];
+  for (const sec of board) for (const item of sec.items ?? []) {
+    const { state, tracking } = effectiveState(item, github);
+    if (!UNANSWERED.includes(state) || tracking === 'unknown') continue;
+    const ux = uxPictureRefs(item);
+    const draft = newest(ux.filter((p) => read(p)?.state === 'draft'));
+    if (!draft && !github?.complete && ux.some((p) => !read(p))) continue;
+    if (!draft && !(state === 'mocked' && waitsOnOwner(item))) continue;
+    // Where the button goes, best first: the picture PR that is still draft or open, the journey on this site, a file or
+    // a ux PR or issue holding the pictures, another GitHub reference, and last the row's own file on the board.
+    const pr = draft ?? newest(ux.filter((p) => read(p)?.state === 'open'));
+    const record = (item.mocks ?? []).map((m) => parseMockRef(m)).find((m) => m?.kind === 'record' && hasRecord(m.id));
+    const file = (item.mocks ?? []).find((m) => GITHUB_URL.test(String(m).trim()));
+    const other = newest(ux) ?? (item.mocks ?? []).map(parsePrRef).find(Boolean)
+      ?? (item.related ?? []).map(parsePrRef).find((p) => p && p.repo === 'ux');
+    let linked = pr ?? null; let target;
+    if (pr) target = { href: prUrl(pr) };
+    else if (record) target = { record: record.id };
+    else if (file) target = { href: String(file).trim() };
+    else if (other) { linked = other; target = { href: prUrl(other, other.repo === 'ux' ? 'issues' : 'pull') }; }
+    else target = { href: `https://github.com/${REPOS.ux.full}/blob/main/${sec.path ?? `status/${sec.id}.md`}` };
+    const opened = linked ? read(linked)?.opened : undefined;
+    (draft ? drawing : waiting).push({ item, pictured: (item.mocks ?? []).length > 0, date: opened ?? item.asked_on, opened: Boolean(opened), target });
+  }
+  const order = (a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : a.item.id < b.item.id ? 1 : -1);
+  return { waiting: waiting.sort(order), drawing: drawing.sort(order) };
+}
+
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+/** "2026-12-09" -> "9 Dec" (with the year when it is not `thisYear`). */
+export function shortDay(date, thisYear) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(date));
+  if (!m || !MONTHS[Number(m[2]) - 1]) return String(date);
+  return `${Number(m[3])} ${MONTHS[Number(m[2]) - 1]}${thisYear && m[1] !== thisYear ? ` ${m[1]}` : ''}`;
+}
