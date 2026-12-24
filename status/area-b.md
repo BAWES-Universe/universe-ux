@@ -118,14 +118,14 @@ items:
     title: "Wide window: the chat stays open beside a Brick's settings (not \"Open a conversation\")"
     asked: "His reports 5 Dec and again 17 Dec, 5:26 PM Kuwait."
     asked_on: "2026-12-17"
-    state: "asked"
+    state: "in review"
     mocks:
       - "ux#14"
-    prs: []
-    related:
-      - "game#2291 open: not for merging, it went another way than he wants"
-    waiting_on: "A new picture. On 24 Dec game#2291 was taken off the merge list: on a wide window the settings should take the chat's space, and Back returns to the chat."
-    next: "Draw it before and after, show him once, then build it."
+    prs:
+      - "game#2291 open"
+      - "game#2395 open"
+    waiting_on: "The change in game#2395, then review and his merge of both together. He said yes to the new picture on 24 Dec, 8:22 AM Kuwait: on a wide window the settings take the chat's space, and Back returns to the chat."
+    next: "Finish the change in game#2395. Merge it together with game#2291, never game#2291 alone."
     owner: "Dev desk queue"
   - id: "SB-035"
     title: "A call with no tools never prints a tool call or a page as chat text"

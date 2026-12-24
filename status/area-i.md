@@ -27,8 +27,8 @@ items:
     mocks:
       - "ux#170"
     prs:
-      - "game#2375 draft: the new home, which holds both (SB-190); on dev only, not for merging"
-      - "orbit#1218 draft: Orbit's half; on dev only, not for merging"
+      - "game#2375 draft: the new home, which holds both (SB-190); not on dev, not for merging"
+      - "orbit#1218 draft: Orbit's half; not on dev, not for merging"
     related:
       - "ux#151 issue: claim here"
     waiting_on: "The releases, with the new home (SB-190), which he parked on 24 Dec. Most of the October list is live already. His yes of 23 Dec to what was left stands: the phone Space screen (rooms first, no list of strangers) and one set of choices for who sees where you are."

@@ -621,7 +621,7 @@ items:
     prs:
       - "game#2395 open"
     related:
-      - "game#2291 open: not for merging (SB-034)"
+      - "game#2291 open: the chat beside a Brick's settings (SB-034); the two merge together"
     waiting_on: "Review and his merge."
     next: "Review."
     owner: "Assigned 23 Dec: Open Bricks and goals beside list thread"

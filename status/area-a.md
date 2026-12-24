@@ -95,7 +95,7 @@ items:
     owner: "open PR"
     unverified: "Who asked for it was not traced."
   - id: "SB-190"
-    title: "New five-tab home, chats first (experiment on dev)"
+    title: "New five-tab home, chats first (experiment)"
     asked: "Decision 22 Dec: build the five-tab home as an experiment, try it on dev, then decide (ux#174)."
     asked_on: "2026-12-22"
     state: "parked"
@@ -103,12 +103,12 @@ items:
       - "ux#175"
       - "ux#176"
     prs:
-      - "game#2375 open (on dev only, not for merging)"
-      - "orbit#1218 draft (on dev only, not for merging)"
+      - "game#2375 draft (kept as it is, not on dev, not for merging)"
+      - "orbit#1218 draft (kept as it is, not on dev, not for merging)"
     related:
       - "ux#173 proposal: votes go here"
       - "ux#174 decision"
     waiting_on: "The releases. He parked it on 24 Dec: \"id rather we finalize stuff and push out releases before we revisit the new orbit or the chat experience on dev\". Nothing is asked of him now."
-    next: "After the releases, go through it with him in detail. What he said is missing or wrong: Universe has no \"places\", Discover is confusing, and Orbit, Space and spaces must not disappear. The two pull requests stay on dev only. They include the phone Space screen he approved on 23 Dec: if the new home is dropped, it is built from SB-106 instead."
+    next: "After the releases, go through it with him in detail. What he said is missing or wrong: Universe has no \"places\", Discover is confusing, and Orbit, Space and spaces must not disappear. The two pull requests are kept as drafts, off dev. They include the phone Space screen he approved on 23 Dec: if the new home is dropped, it is built from SB-106 instead."
     owner: "New home thread (Make entry and navigation much faster)"
 ---
