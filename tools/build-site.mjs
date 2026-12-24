@@ -3,6 +3,7 @@
 // Refuses to build from records that fail validation. Deploying dist/ is a separate step (not done here).
 // The status board's pull request states are read from GitHub here (read-only, best effort), so every deploy shows
 // GitHub's current state. --no-sync (or UX_STATUS_SYNC=off) skips the read; --github <file> uses a saved read instead.
+// Save that read without status-sync's --work-only: such a read lacks the pictures What's new needs.
 //   node tools/build-site.mjs [--root <dir>] [--out <dir>] [--no-sync] [--github <file>]
 import { mkdirSync, writeFileSync, cpSync, copyFileSync, rmSync, statSync, readFileSync } from 'node:fs';
 import { resolve, join, dirname, extname } from 'node:path';

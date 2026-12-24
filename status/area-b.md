@@ -110,11 +110,12 @@ items:
     mocks: []
     prs:
       - "game#2316 open"
+      - "game#2381 open: runs in the side window"
     waiting_on: "Its own Safari safety test fails; test fix and an Opus read first."
     next: "Fix the Safari test."
     owner: "GPT built it; Sonnet fixes review findings"
   - id: "SB-034"
-    title: "Wide window: the chat stays open beside a Brick's settings (not \"Open a conversation\")"
+    title: "Wide window: a Brick's settings take the chat's space, and Back returns to that chat (not \"Open a conversation\")"
     asked: "His reports 5 Dec and again 17 Dec, 5:26 PM Kuwait."
     asked_on: "2026-12-17"
     state: "in review"
@@ -122,8 +123,9 @@ items:
       - "ux#14"
     prs:
       - "game#2291 open"
-    waiting_on: "Review and his merge."
-    next: "Ready check."
+      - "game#2395 open"
+    waiting_on: "Review and his merge of both together. He said yes to the new picture on 24 Dec, 8:22 AM Kuwait: the chat is covered, not closed, and comes back with Back. The change is in game#2395."
+    next: "Merge game#2291 together with game#2395, never alone: on its own it still shows the chat beside the settings."
     owner: "Dev desk queue"
   - id: "SB-035"
     title: "A call with no tools never prints a tool call or a page as chat text"
@@ -155,42 +157,59 @@ items:
     mocks:
       - "ux#44"
     prs: []
-    waiting_on: "Khalid."
-    next: "His call on ux#44."
-    owner: "Khalid"
+    waiting_on: "Votes on ux#44. One reviewer has voted so far (11 Dec): keep our own chat as the baseline."
+    next: "Collect the other votes, then record the outcome. A separate app stays parked."
+    owner: "Reviewers"
   - id: "SB-153"
-    title: "Reply cards beyond the shortlist: Compare, steps, facts, colours and room cards"
+    title: "Reply cards beyond the shortlist: Compare, steps, facts and colours"
     asked: "\"BUILD AS SHOWN\" (10 Dec) on the reply cards mock."
     asked_on: "2026-12-10"
-    state: "agreed"
+    state: "in review"
     mocks:
       - "artifact:Q8F2SK6qwbTVWokgkE3sga"
       - "ux#53"
-    prs: []
-    waiting_on: "The assigned thread to start; nothing of it is built yet."
-    next: "Build the remaining cards; the shortlist card is already merged (SB-031)."
+    prs:
+      - "orbit#1202 open: rooms the person may enter"
+      - "game#2352 open: compare, steps, facts and colours cards"
+    waiting_on: "Review and his merge."
+    next: "Orbit first. Cards for any room the person may enter are SB-222."
     owner: "Assigned 22 Dec: Finish the missing Brick reply cards thread"
   - id: "SB-154"
     title: "Resize and move the chat and Orbit windows"
     asked: "Filed 2 Oct as game#603."
     asked_on: "2026-10-02"
-    state: "asked"
+    state: "dropped"
     mocks: []
     prs: []
     related:
+      - "game#2398 closed without merging, 24 Dec; its branch is kept"
       - "game#603 issue"
-    waiting_on: "The assigned thread to start; nothing of it is built yet."
-    next: "Draw it once (no mock exists), show him, then build."
-    owner: "Assigned 22 Dec: Finish half-built artifact and profile features thread"
+    waiting_on: "Nothing. He dropped it on 24 Dec: \"i dont want the movable panels. our current experience feels better\"."
+    next: "None. The chat and Orbit stay as they are today."
+    owner: "Khalid (dropped 24 Dec)"
   - id: "SB-155"
     title: "Video length on link cards"
     asked: "Set aside to ask him later during the link preview work; never asked."
     asked_on: "2026-10-09"
-    state: "asked"
+    state: "dropped"
     mocks: []
     prs: []
-    waiting_on: "The assigned thread to start; nothing of it is built yet."
-    next: "Ask him once, with a before and after picture."
+    waiting_on: "Nothing. On 23 Dec he agreed to leave the video length out."
+    next: "Nothing."
     owner: "Assigned 22 Dec: Finish half-built artifact and profile features thread"
     unverified: "The day it was set aside is not known; 9 Oct is the week of the link preview mocks."
+  - id: "SB-222"
+    title: "Reply cards: a Brick can show a card for any room the person may enter, not only its own room"
+    asked: "\"BUILD AS SHOWN\" (10 Dec) on the reply cards mock; split from SB-153."
+    asked_on: "2026-12-10"
+    state: "agreed"
+    mocks:
+      - "artifact:Q8F2SK6qwbTVWokgkE3sga"
+    prs: []
+    related:
+      - "orbit#1202 open: looks up the rooms a person may enter"
+      - "game#2352 open: the room card says how many people are there, for the Brick's own room only"
+    waiting_on: "orbit#1202 and game#2352 (SB-153)."
+    next: "Make the game use the room lookup, so a Brick can show other rooms."
+    owner: "Assigned 22 Dec: Finish the missing Brick reply cards thread"
 ---

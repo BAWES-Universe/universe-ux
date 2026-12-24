@@ -45,4 +45,4 @@ jobs:
       - name: Compare the board with GitHub
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: node tools/status-sync.mjs --summary "$GITHUB_STEP_SUMMARY"
+        run: node tools/status-sync.mjs --work-only --summary "$GITHUB_STEP_SUMMARY"

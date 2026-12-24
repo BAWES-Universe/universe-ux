@@ -16,8 +16,8 @@ a{color:var(--acc)}
 a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #4156f6;outline-offset:2px}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
-.skip{position:absolute;left:-999px;top:0;background:#fff;color:#000;padding:8px 12px;z-index:100}
-.skip:focus{left:8px;top:8px}
+.skip{position:absolute;inset-inline-start:-999px;top:0;background:#fff;color:#000;padding:8px 12px;z-index:100}
+.skip:focus{inset-inline-start:8px;top:8px}
 header.top{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding:10px 16px;border-bottom:1px solid var(--line);background:#fff}
 header.top .brand{display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none}
 header.top .brand img{display:block;height:38px;width:auto}
@@ -282,6 +282,21 @@ details.mocks{margin:6px 0 10px}
   table.board td[data-label]:not(:first-child)::before{content:attr(data-label);display:block;font-size:calc(11px*var(--ts));font-weight:600;text-transform:uppercase;letter-spacing:.04em;opacity:.6}
 }
 
+/* What's new: one card a row; the thumbnails sit left of the words and the button wraps under them when narrow. */
+.count{display:inline-block;font:700 calc(12px*var(--ts))/1.4 Inter,system-ui,sans-serif;letter-spacing:0;background:var(--game);color:#fff;border-radius:99px;padding:2px 8px;vertical-align:3px}
+.newslist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.newslist+h3{margin-top:18px}
+.news{display:flex;flex-wrap:wrap;gap:14px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-width:0}
+.news .thumbs{display:flex;gap:6px}
+.news .thumbs img{width:62px;height:112px;object-fit:cover;object-position:bottom;border-radius:8px;background:var(--game)}
+.news .tx{flex:1;min-width:190px;overflow-wrap:anywhere}
+.news .tx b{display:block;font-size:calc(16px*var(--ts))}
+.news .tx>span{display:block;color:var(--mut);font-size:calc(13.5px*var(--ts))}
+.news .tx .tag{font-style:normal;font-size:calc(12px*var(--ts));letter-spacing:0;margin-top:5px}
+.tag.news-waiting{background:var(--e-rec)}.tag.news-draft{background:var(--panel2)}.tag.news-site{background:#dcfce7;color:#14532d}
+.news a.go{font-weight:600;font-size:calc(14px*var(--ts));color:var(--ink);text-decoration:none;border:1px solid var(--line);border-radius:99px;padding:8px 14px;min-height:38px;display:inline-flex;align-items:center}
+.news a.go:hover{border-color:var(--acc)}
+
 /* Text size (build checklist line 9). Every text size above is multiplied by --ts; pictures and the drawn Q-20 panels keep
    their size, so a screen picture never shrinks to make room. The choice is remembered on this device (site/app.js). */
 :root[data-text-size=large]{--ts:1.15}
@@ -290,16 +305,23 @@ details.mocks{margin:6px 0 10px}
 .u-panel{--ts:1}
 .tsize{display:flex;align-items:center;gap:6px}
 .tsize>span{font-size:calc(11px*var(--ts));letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
-.tsize .seg button{padding:4px 10px;min-width:38px;min-height:34px;line-height:1}
+.tsize .seg button{padding:4px 6px;min-width:34px;min-height:34px;line-height:1}
 .tsize .seg button.ts-large{font-size:calc(17px*var(--ts))}
 .tsize .seg button.ts-larger{font-size:calc(19px*var(--ts))}
 @media (max-width:620px){.tsize{order:3}}
+/* On laptop widths the word "Text" steps aside so the top bar stays one row, as it is without the control. */
+@media (min-width:621px) and (max-width:1439px){.tsize>span{display:none}}
 /* Only at Large and Larger: let rows wrap so bigger text never pushes a phone page sideways. Normal keeps today's layout exactly. */
 :root[data-text-size] .plist a{flex-wrap:wrap}
 :root[data-text-size] .ctl>input,:root[data-text-size] .ctl>select{max-width:100%;min-width:0}
 @media (max-width:620px){:root[data-text-size] .ctl .grp{flex-wrap:wrap;max-width:100%}:root[data-text-size] .ctl .seg{flex-wrap:wrap;max-width:100%}}
 /* Nothing is cut off at the edge: the search box takes its own line when its hint would not fit, and the journey steps wrap. */
 :root[data-text-size] .counts{grid-template-columns:repeat(2,1fr)}
+:root[data-text-size] .gcard .sub{overflow-wrap:anywhere}
+/* Tables: let PR links and chips wrap so a column is not pushed past the edge. */
+:root[data-text-size] td .pr,:root[data-text-size] td .tag{white-space:normal}
+:root[data-text-size] th{letter-spacing:0}
+:root[data-text-size] th,:root[data-text-size] td{padding-inline:4px}
 @media (min-width:761px){:root[data-text-size] table.board td{min-width:0}:root[data-text-size] table.board td:first-child{min-width:180px}}
 @media (max-width:620px){:root[data-text-size] header.top form{flex-wrap:wrap}:root[data-text-size] header.top input[type=search]{flex:1 1 calc(205px*var(--ts))}}
 @media (max-width:1100px){:root[data-text-size] .steps{flex-wrap:wrap}:root[data-text-size] .steps button{white-space:normal}}

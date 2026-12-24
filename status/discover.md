@@ -3,7 +3,7 @@ id: "discover"
 title: "Discover and the team Library"
 area: "H"
 order: 1
-next_id: "SB-194"
+next_id: "SB-228"
 read_at: "2026-12-20T15:30Z"
 intro: "Discover (find, keep and list what people made, checked automatically, no Submit button) and the members-only team Library, with daily publishing, which he wants launched together with them. Consensus closed 9 Dec. He asked why it kept slipping on 10 Dec: no build thread was started after the consensus, and the 7 Dec roadmap had parked it."
 items:
@@ -87,10 +87,10 @@ items:
       - "H-J04"
       - "H-J08"
     prs:
-      - "game#2292 open (stacked on the daily publishing branch)"
-      - "game#2340 the Discover window and Share flow as drawn in H-J13 (stacked on the collections branch)"
+      - "game#2292 open (stacked on game#2283)"
+      - "game#2340 the Discover window and Share flow as drawn in H-J13 (stacked on game#2293)"
     waiting_on: "Base PR game#2283 first; then review and his merge."
-    next: "Merge after game#2283. GPT (18 Dec): check which version shows on Discover after a change or a withdrawal."
+    next: "Merge game#2283 first, then game#2292, game#2293, game#2340. GPT (18 Dec): check which version shows on Discover after a change or a withdrawal."
     owner: "GPT built it; Sonnet fixes review findings"
     unverified: "His answers to the three ux#108 questions were taken from the recommendation (\"strike any you disagree with\", 17 Dec). No written yes from him was found."
   - id: "SB-007"
@@ -125,18 +125,20 @@ items:
     title: "Library tab in the game and \"Add team copy\" in Share"
     asked: "Same 10 Dec ask: first-class, in the same release as Discover."
     asked_on: "2026-12-10"
-    state: "mocked"
+    state: "in review"
     mocks:
       - "ux#60"
       - "https://github.com/BAWES-Universe/universe-ux/blob/770d5dc9f2ce25731085e18c69a525eeb4ce2523/pitches/2026-12-10-library-discover/library/a02-home-p-en.webp"
       - "https://github.com/BAWES-Universe/universe-ux/blob/770d5dc9f2ce25731085e18c69a525eeb4ce2523/pitches/2026-12-10-library-discover/library/a17-ali-tabs-p-en.webp"
-    prs: []
+    prs:
+      - "orbit#1194 open: release first"
+      - "game#2361 open: the Library screens, on top of game#2340"
     related:
       - "game#2283 open: adds only the empty Library slot"
       - "game#2300 open: decides who sees the tab"
       - "orbit#1099 merged: the Library server (SB-008)"
-    waiting_on: "A build in the game. The 22 Dec mock check found the Library screens were never started: the open PRs add only an empty tab and who sees it, and no PR fills it or calls the Library server (the builder stopped before pushing, 17 Dec). Without it Discover ships with an empty Library tab."
-    next: "Build the Library tab (team switcher, Start here, Collections, Recently added, empty state, search), Add team copy and Update team copy in Share, About this copy, removing, and the refusal pages, on top of game#2300."
+    waiting_on: "Review and his merge. He said yes on 23 Dec."
+    next: "Release Orbit first; game#2361 goes after game#2340. On screen it is the universe's Library, never \"team\"."
     owner: "Assigned 22 Dec: Finish Team Library and lost Orbit screens thread"
   - id: "SB-010"
     title: "Daily publishing: personal and team days, Yours, a private calendar and team activity, launched together with Discover and the Library"
@@ -162,7 +164,7 @@ items:
     prs:
       - "game#2292 open"
     waiting_on: "Same as the Discover tab."
-    next: "Ships with game#2292."
+    next: "Ships with game#2292, which goes after game#2283."
     owner: "GPT built it"
     unverified: "That game#2292 holds this fix comes from the build brief, not from reading its diff."
   - id: "SB-012"
@@ -194,19 +196,19 @@ items:
     next: "Nothing. H-J03 to H-J11 are marked superseded by H-J13 in pictures.md."
     owner: "Done (19 Dec)"
   - id: "SB-013"
-    title: "Card pictures (covers) on Discover cards"
+    title: "Discover cards, first part: a Brick's plain cover shows its \"first thing to try\""
     asked: "Agreed design shows pictures on cards (H-J06)."
     asked_on: "2026-12-08"
-    state: "building"
+    state: "in review"
     mocks:
       - "H-J13"
     prs:
-      - "orbit#1199 open (game#2355 is stacked on it)"
-      - "game#2355 open"
+      - "orbit#1199 open, on top of orbit#1145: merge first"
+      - "game#2355 open, on top of game#2340"
     related:
       - "ux#114 issue: claim here"
     waiting_on: "Review and his merge. Depends on: Orbit #1145 merged and an AI chosen for checks on the Decisions screen."
-    next: "Review the two stacked pull requests against H-J13 (H-J06 is outdated as a whole); cards keep the plain kind picture until a picture check exists."
+    next: "Merge orbit#1145 and game#2340 first, then these two. Real pictures on the cards are SB-227."
     owner: "Assigned 22 Dec: Build the lost items and website Brick fixes thread"
   - id: "SB-014"
     title: "Paid side-by-side test of the check AI"
@@ -216,9 +218,10 @@ items:
     mocks: []
     prs: []
     related:
+      - "orbit#1236 open: add a checking company in Orbit"
       - "ux#132 issue: claim here"
-    waiting_on: "Khalid: the spending limit for the test (his number; none is suggested here)."
-    next: "The paid check test runs after he types the spending limit (no number suggested)."
+    waiting_on: "orbit#1236 (SB-098), which adds the checking companies. Khalid said yes to the test on 23 Dec."
+    next: "When it is ready to run, he types the amount, and gives a second yes before real items are used."
     owner: "Assigned 22 Dec: Build the lost items and website Brick fixes thread"
   - id: "SB-015"
     title: "A named backup person for urgent Discover alerts"
@@ -227,7 +230,7 @@ items:
     state: "asked"
     mocks: []
     prs: []
-    waiting_on: "Khalid (optional)."
+    waiting_on: "Nothing. It is optional."
     next: "Nothing waits on it."
     owner: "Khalid"
   - id: "SB-016"
@@ -253,5 +256,20 @@ items:
       - "ux#125 issue: claim here"
     waiting_on: "A thread to claim ux#125 (batch 3 of 5). Depends on: Discover on production."
     next: "Re-read the bawes.net pages that say Discover and Quests are live; correct them when Discover ships."
+    owner: "Assigned 22 Dec: Build the lost items and website Brick fixes thread"
+  - id: "SB-227"
+    title: "Discover cards, second part: real pictures and each Brick's own look on the cards"
+    asked: "Agreed design shows pictures on cards (H-J06); split from SB-013."
+    asked_on: "2026-12-08"
+    state: "agreed"
+    mocks:
+      - "H-J13"
+    prs: []
+    related:
+      - "orbit#1199 open: the first part (SB-013)"
+      - "game#2355 open: the first part (SB-013)"
+      - "ux#114 issue: claim here"
+    waiting_on: "A check for pictures. On 23 Dec he said to skip pictures for now, so cards keep the plain cover."
+    next: "Once pictures can be checked, draw them on the cards as in H-J13."
     owner: "Assigned 22 Dec: Build the lost items and website Brick fixes thread"
 ---
