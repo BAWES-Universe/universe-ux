@@ -60,14 +60,18 @@ test('keyboard focus stays on the control that was used when the screen is rebui
 });
 
 test('making a private copy leaves focus on the draft, not on the page', { skip: !chromium }, async () => {
-  await open(async (tab) => {
-    await tab.click('[data-do="tab-discover"]');
-    await tab.focus('[data-do="play-3"]');
-    await tab.keyboard.press('Enter');
-    await tab.focus('[data-do="copydraft-3"]');
-    await tab.keyboard.press('Enter');
-    assert.equal(await focused(tab), 'draft-3');
-  });
+  // Project 0 (on Discover in scene 6) is also the large picture on Yours, which must not take the focus
+  for (const [scene, n] of [['6', 0], ['0', 3]]) {
+    await open(async (tab) => {
+      await tab.selectOption('#jump', scene);
+      await tab.click('[data-do="tab-discover"]');
+      await tab.focus(`[data-do="play-${n}"]`);
+      await tab.keyboard.press('Enter');
+      await tab.focus(`[data-do="copydraft-${n}"]`);
+      await tab.keyboard.press('Enter');
+      assert.equal(await focused(tab), 'draft-' + n);
+    });
+  }
 });
 
 test('a private copy made after the membership ended still appears in Yours, beside the restricted week', { skip: !chromium }, async () => {

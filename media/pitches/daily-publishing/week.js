@@ -507,9 +507,7 @@ function action(s) {
     tab = 'yours';
     render();
     // The copy button is gone from the new screen: focus the private draft's own action
-    if (!document.activeElement || document.activeElement === document.body) {
-      $(`[data-do="draft-${copied.n}"]`)?.focus({ preventScroll: true });
-    }
+    $(`[data-do="draft-${copied.n}"]`)?.focus({ preventScroll: true });
     announce(t('Private draft · Original maker credited', 'مسودة خاصة · محفوظة باسم الصانع الأصلي'));
     return;
   }
