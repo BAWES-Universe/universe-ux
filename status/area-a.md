@@ -95,20 +95,20 @@ items:
     owner: "open PR"
     unverified: "Who asked for it was not traced."
   - id: "SB-190"
-    title: "New five-tab home, chats first (experiment)"
+    title: "New five-tab home, chats first (experiment on dev)"
     asked: "Decision 22 Dec: build the five-tab home as an experiment, try it on dev, then decide (ux#174)."
     asked_on: "2026-12-22"
-    state: "parked"
+    state: "building"
     mocks:
       - "ux#175"
       - "ux#176"
     prs:
-      - "game#2375 draft (kept as it is, not on dev, not for merging)"
-      - "orbit#1218 draft (kept as it is, not on dev, not for merging)"
+      - "game#2375 open (on dev only, not for merging)"
+      - "orbit#1218 draft (on dev only, not for merging)"
     related:
       - "ux#173 proposal: votes go here"
       - "ux#174 decision"
-    waiting_on: "Khalid lifts the hold. His words 24 Dec, 8:21 AM Kuwait: \"rather we finalize stuff and push out releases before we revisit\"."
-    next: "Come back to it after the releases that are waiting, starting with the names (Places, Discover, and where Orbit and spaces went). The phone Space screen he approved on 23 Dec (rooms first, no list of strangers, who sees where I am) is part of it: if the new home is dropped, that screen needs a row and an owner of its own."
+    waiting_on: "Khalid: try it on dev. Reviewers: votes on ux#173."
+    next: "His try-out on dev plus the reviewers' votes, then keep or drop. It includes the phone Space screen he approved on 23 Dec (rooms first, no list of strangers, who sees where I am): if the new home is dropped, that screen needs a row and an owner of its own."
     owner: "New home thread (Make entry and navigation much faster)"
 ---
