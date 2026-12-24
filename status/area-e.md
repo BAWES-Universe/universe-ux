@@ -293,7 +293,7 @@ items:
       - "game#2232 merged, on universe (v0.5.7)"
       - "game#2234 merged, on universe (v0.5.7)"
     waiting_on: "game#2358 to merge first. The feature is live with three small differences from the mock he approved (game#2232): one card with one tap, no button to the computer settings, and no line on how much of the month is left. The fix for all three is built and tested, not in a pull request yet."
-    next: "Review of the fix, then open its pull request after game#2358 merges. The fix matches the approved mock in all three places, so no choice is left for Khalid."
+    next: "Review the three differences against the approved mock, then open the pull request after game#2358 merges. It returns to Khalid only if a new visible choice remains."
     owner: "Assigned 24 Dec: Finish half-built features from old mocks thread"
   - id: "SB-088"
     title: "Bricks: guide the owner when GitHub says no (permission card)"
