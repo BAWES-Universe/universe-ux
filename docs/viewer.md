@@ -22,8 +22,17 @@ Universe's own look, as in Orbit's light theme and on bawes.net: a light ground,
 - **Explore**: the twelve areas A to L, with counts made from the records (never typed in), the status ladder (Discovered, Observed, Interactive, Checked, Verified live) and the flags (Missing, Stale, Approved exception, Unclassified). A record whose evidence is only written down is marked Unverified.
 - **Try a journey**: step by step, with width, language, role and state controls where the pictures differ. **Today / Proposed / Candidate** switch lands on the same step, a step that moved, or says plainly that the step has no equal. Pictures carry their evidence label: CAPTURED, BUILT RENDER, RECONSTRUCTED or MOCK. Arrow keys move between steps.
 - **Search** in ordinary words: every word must appear, a word may be the start of a longer one, accents are ignored.
-- **See what changed** and the open queue, links to the one generated markdown export and the machine index.
+- **What's new** (`#/changes`): what waits for a yes and what is being drawn, from the status board, then the pictured journeys on this site by day. A link to the open queue sits under the page; the footer links the one generated markdown export and the machine index.
+- **Text size**: Normal, Large or Larger (A, A+, A++) in the top bar (each button has a spoken name and `aria-pressed`), remembered on the device (`localStorage` key `ux-text-size`). Every text size in `site/style.css` is multiplied by `--ts`; pictures, phone frames and the drawn Q-20 panels keep their size. If the browser refuses storage, the size holds for that visit only.
 - **Propose a change**: shows the exact public text first, warns about keys or real email addresses, then opens a prefilled GitHub issue. Nothing is sent from the page.
+
+## Status board
+
+`#/status` shows the board kept in `status/` (how to keep it current: [`status/README.md`](../status/README.md)). One row per item Khalid asked for, Discover first, then areas A to L, with each part's pictures gathered in one place. Filters: `state=`, `area=`, `unclaimed=1` (no owner and no live PR, queued or not), `lost=1` (unclaimed and not queued), and `view=pictures` (which pictured journeys are current or outdated; an outdated journey also says so above its pictures).
+
+- Pull request state is never typed. `tools/build-site.mjs` reads the public GitHub API at every build (`tools/lib/status-github.mjs`: the PR lists, then the version tags on each production branch) and writes `data/status-github.json`. The page shows GitHub's state for rows with PRs and marks a row whose written state disagrees. The read is best effort: if GitHub cannot be reached the build still succeeds and the page says the rows show their written state. `--no-sync` or `UX_STATUS_SYNC=off` skips it; `--github <file>` uses a saved read (save one without `--work-only`, which leaves out the pictures What's new needs, so rows could be missing from that page); one made by an older reader (`reader` mark) is not trusted for merged PRs.
+- The page only fetches its own files (`connect-src 'self'`); GitHub is read at build time, not by the visitor's browser.
+- The logic is `site/status-lib.mjs` (pure, tested in `tests/status-board.test.mjs`).
 
 ## Compare the options (Q-20)
 
@@ -60,6 +69,6 @@ The viewer reports its own runtime errors and traces to Sentry through the **Loa
 
 ## Known gaps
 
-- No text-size control yet, and no per-area export (only the one whole export).
+- No per-area export yet (only the one whole export).
 - The related GitHub issues list is not built.
 - The viewer was driven with a headless browser by hand; there is no browser test in CI yet. `tests/viewer-lib.test.mjs` covers the logic and `tests/build-site.test.mjs` the build.

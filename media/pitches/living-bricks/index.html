@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Living Bricks · Universe UX</title>
+<meta name="description" content="An interactive text chat study of the Universe video tile. Compare Brick’s reactions in the same conversation.">
+<link rel="icon" href="favicon.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div class="wrap top">
+  <img class="logo" src="logo.svg" alt="BAWES Universe"><i class="divider"></i><h1>Living Bricks</h1>
+  <button class="plain" id="about" aria-label="About this demo"><i data-i="info"></i><span>About</span></button>
+  <button id="adjust" class="outlined"><i data-i="sliders"></i><span>Customize</span></button>
+</div></header>
+<main class="wrap">
+  <div class="bar">
+    <div class="seg" id="mode" role="group" aria-label="Conversation mode">
+      <button data-v="text" aria-pressed="true"><i data-i="text"></i>Text chat</button><button data-v="voice"><i data-i="talk"></i>Voice</button>
+    </div>
+    <div class="views">
+      <button class="toggle" id="silent" title="Play ten turns with chat covered"><i data-i="off"></i>Silent test</button>
+      <button class="toggle" id="strip" aria-label="Phone strip" aria-pressed="false"><i data-i="phone"></i><span>Phone strip</span></button>
+      <button class="toggle" id="compare" aria-label="Compare Today and Proposed" aria-pressed="false"><i data-i="split"></i>Compare</button>
+    </div>
+  </div>
+  <div class="workspace">
+    <section class="left">
+      <div id="stage" aria-label="Participant video tile mock">
+        <div id="tiles"></div>
+        <p id="fallback" role="alert" hidden>Proposed preview unavailable: serve this folder</p>
+        <div id="player">
+          <button class="round" id="play" aria-label="Pause"></button>
+          <button class="round" id="replay" aria-label="Replay scene" title="Replay scene"><i data-i="replay"></i></button>
+          <input type="range" id="time" min="0" step=".01" max="12.6" value="0" aria-label="Scene time">
+          <span id="counter" aria-hidden="true"></span>
+          <button id="sound" class="round" aria-label="Toggle preview audio" hidden></button>
+        </div>
+      </div>
+      <div class="timeline" id="timeline">
+        <div class="heading"><h2>Ten turns</h2><button class="plain" id="demo"><i data-i="replay"></i>Replay exchange</button></div>
+        <div class="moments" id="moments" role="group" aria-label="Replay a moment"></div>
+      </div>
+      <div class="voice" id="voicepanel" hidden>
+        <div class="heading"><h2>Voice reply</h2><span>Scripted audio</span><button id="interrupt" class="outlined"><i data-i="cut"></i>Interrupt</button></div>
+      </div>
+    </section>
+    <section class="chat">
+      <div class="chathead"><i data-i="text"></i><h2>Proximity chat</h2><button class="plain" id="cover" aria-pressed="false">Cover chat</button><button class="round" aria-label="New chat" title="New chat" id="clear"><i data-i="new"></i></button></div>
+      <div id="blind" hidden><i data-i="idle"></i><h2>Chat covered</h2><p id="turnNumber"></p><button id="uncover" class="outlined">Reveal chat</button></div>
+      <div id="messages" role="log" aria-label="Conversation" aria-live="polite" tabindex="0"></div>
+      <div id="suggestions" role="group" aria-label="Suggested messages"></div>
+      <form id="composer" autocomplete="off">
+        <input id="input" placeholder="Message Brick…" aria-label="Message Brick" dir="auto" maxlength="360" autocomplete="off">
+        <button class="round" id="send" type="submit" aria-label="Send message"><i data-i="send"></i></button>
+      </form>
+    </section>
+  </div>
+  <section class="scenarios" id="demos"><h2>Send a message</h2><div id="scenes"></div></section>
+  <footer>Universe UX <span>·</span> Fictional project <span>·</span> Replies run locally in this browser</footer>
+</main>
+<dialog id="settings">
+  <div class="heading"><h2>Customize Brick</h2><button class="round" aria-label="Close" data-close><i data-i="close"></i></button></div>
+  <div id="portraitDemo"><img alt="" id="swatch"><span id="look"></span></div>
+  <div class="heading"><h3>Colour</h3><span id="colourName">Orange</span></div>
+  <div id="palette" role="group" aria-label="Brick colour"></div>
+  <div class="heading"><label for="woka">Try a Woka outfit</label><button class="switch" id="woka" role="switch" aria-checked="false"></button></div>
+  <p>Woka outfits keep their original portrait. Only native Bricks get the new eyes and whole-body animation.</p>
+  <button class="done" data-close>Back to chat</button>
+</dialog>
+<dialog id="details"><div class="heading"><h2 id="docTitle"></h2><button class="round" data-close aria-label="Close"><i data-i="close"></i></button></div><p id="docBody"></p><div id="docText"></div><button class="done" data-close>Back to chat</button></dialog>
+<dialog id="info"><div class="heading"><h2>About this demo</h2><button class="round" data-close aria-label="Close"><i data-i="close"></i></button></div>
+  <p>Try a suggested message or type one in English or Arabic. Brick knows a fictional launch project, some jokes and a few common phrases. All replies use local rules. Closing this page clears the chat. No messages leave the demo.</p>
+  <h3>Try the silent test</h3><p>Watch ten messages with the conversation hidden. Spot the moment Brick finishes working, runs into trouble or waits for you. Reveal the chat to check. Switch to Phone strip and replay the same exchange.</p>
+  <h3>What’s simulated</h3><p>Today reconstructs Game’s portrait and cues. Proposed adds motion to native Bricks. Both use the same local messages, permissions and tool events. Nova wears a Woka outfit and Sam has the camera off. Neither portrait moves.</p>
+  <p>The device’s reduced motion setting keeps today’s still picture and cues. Voice uses an optional synthetic recording. No camera or microphone is used.</p>
+  <p>Artwork from <a href="https://github.com/BAWES-Universe/workadventure-universe/tree/e612c0b38594d523eb6033849ed20595eb8a9661/play/public/resources" target="_blank" rel="noopener">Universe</a>. Brand and type from <a href="https://github.com/BAWES-Universe/universe-ux" target="_blank" rel="noopener">Universe UX</a>.</p>
+</dialog>
+<audio id="clip" preload="none" src="voice.mp4"></audio>
+<script src="brick-eyes.js"></script><script src="motion.js"></script><script src="performance.js"></script><script src="dialogue.js"></script><script src="policy.js"></script><script src="preview.js"></script>
+</body></html>

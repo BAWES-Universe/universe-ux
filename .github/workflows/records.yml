@@ -6,13 +6,19 @@ on:
   pull_request:
   push:
     branches: [main]
+  # With GitHub's merge queue turned on for main (a repository setting), each queued merge is checked against the exact
+  # main it lands on, so two allocations can never both pass against an older main.
+  merge_group:
 
 permissions:
   contents: read
 
+# A pull request's older run is cancelled by its newer one. A push to main never is: each push gets its own group,
+# because only its run compares it with the main it replaced (the row-number check below), and a later push compares
+# only with its own predecessor.
 concurrency:
-  group: records-${{ github.ref }}
-  cancel-in-progress: true
+  group: records-${{ github.event_name == 'push' && github.sha || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   records:
@@ -37,6 +43,55 @@ jobs:
         run: |
           echo '### Coverage' >> "$GITHUB_STEP_SUMMARY"
           node -e "const c=require('./generated/coverage.json');const t=c.total;console.log('Surfaces '+t.surfaces+', states '+t.states+', transitions '+t.transitions+', journeys '+t.journeys+', unknown '+t.unknown+', unverified '+t.unverified)" | tee -a "$GITHUB_STEP_SUMMARY"
+
+  # Row numbers are checked against the board being replaced: next_id never goes down, and a new row never takes a
+  # number below the base's next_id. On a pull request the base is the base branch; on a push to main it is main as it
+  # was just before, so two pull requests checked against the same older main cannot both land unnoticed. This is its
+  # own job, so a failing test or build never keeps a push's comparison from running. The base is only read as data
+  # here (records, no code from it runs).
+  numbering:
+    if: github.event_name == 'pull_request' || github.event_name == 'merge_group' || (github.event_name == 'push' && github.event.before != '0000000000000000000000000000000000000000')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+          # Full history: the commits this change brings in are read, as every number they name becomes issued.
+          fetch-depth: 0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+      - name: Check out the records being replaced
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha || github.event.before }}
+          persist-credentials: false
+          path: .base
+          # Full history: every number ever issued on the base is in it, so a broken next_id can be repaired safely.
+          fetch-depth: 0
+      - name: Check status row numbers against them
+        run: node tools/validate.mjs --base .base
+
+  # The generated files and the viewer are kept as artifacts only once the row numbers passed (or had nothing to compare
+  # with: the first push to a new main), so a board the numbering check refused is never packaged. It builds them again
+  # from the same commit rather than trusting the records job's files.
+  artifacts:
+    needs: [records, numbering]
+    if: ${{ !cancelled() && needs.records.result == 'success' && (needs.numbering.result == 'success' || needs.numbering.result == 'skipped') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+      - name: Generate index, coverage and the one export
+        run: npm run generate
+      - name: Build the viewer
+        run: npm run build
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: generated

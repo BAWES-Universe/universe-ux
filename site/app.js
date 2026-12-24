@@ -2,13 +2,23 @@
 // Every piece of text from a record goes in with textContent. Record text is never parsed as HTML in this file.
 import {
   STATUSES, FLAGS, EVIDENCE_LABELS, MATURITIES, DIMENSIONS, DIMENSION_LABELS, REPO, parseHash, buildHash, buildSearchIndex, search,
-  controlValues, pickFrames, maturityGroup, switchMaturity, statusSegments, parseMarkdown, suggestionDraft, leakWarnings, issueUrl, issueUrlFits, draftAsText,
+  controlValues, pickFrames, TEXT_SIZES, TEXT_SIZE_KEY, textSizeOf, maturityGroup, switchMaturity, statusSegments, parseMarkdown, suggestionDraft, leakWarnings, issueUrl, issueUrlFits, draftAsText, journeyDays, referenceYear, redrawKeepingPlace,
 } from './lib.mjs';
 import { comparePage } from './compare.js';
+import { BOARD_STATES, STATE_HELP, REPOS, parsePrRef, prUrl, parseMockRef, mergedOffMainLine, mergedIntoSideBranch, targetOf, TARGETS, effectiveState, looksLost, isUnclaimed, gatherMocks, countStates, sortSections, unreadNotice, readSummary, newsLists, newsReadNote, shortDay } from './status-lib.mjs';
 import { COMPARISONS } from './compare-lib.mjs';
 
 const app = document.getElementById('app');
-let DATA; let INDEX; let SEARCH; let BY_ID;
+
+// ---- text size (build checklist line 9): remembered on this device, set before the first page is drawn ----
+// Storage can be refused (private browsing, blocked site data); the size then works for this visit only.
+function readTextSize() { try { return textSizeOf(localStorage.getItem(TEXT_SIZE_KEY)); } catch { return 'normal'; } }
+function applyTextSize(id) {
+  if (id === 'normal') delete document.documentElement.dataset.textSize; else document.documentElement.dataset.textSize = id;
+}
+let TEXT_SIZE = readTextSize();
+applyTextSize(TEXT_SIZE);
+let DATA; let INDEX; let SEARCH; let BY_ID; let GITHUB; const CURRENCY = new Map(); // GITHUB: undefined while loading, null when it could not be read
 
 // ---- tiny DOM helper ----
 function h(tag, attrs, ...kids) {
@@ -76,12 +86,13 @@ function idLink(id) { const r = BY_ID.get(id); return r ? link(buildHash('record
 // ---- page chrome ----
 function chrome(active, ...content) {
   const q = parseHash(location.hash).route === 'search' ? (parseHash(location.hash).query.q ?? '') : '';
-  const nav = [['home', 'Explore', '#/'], ['journeys', 'Try a journey', '#/journeys'], ['changes', 'See what changed', '#/changes'], ['propose', 'Propose a change', '#/propose']];
+  const nav = [['home', 'Explore', '#/'], ['status', 'Status board', '#/status'], ['journeys', 'Try a journey', '#/journeys'], ['changes', 'What’s new', '#/changes'], ['propose', 'Propose a change', '#/propose']];
   const input = h('input', { type: 'search', name: 'q', placeholder: 'Search in ordinary words', 'aria-label': 'Search', value: q, autocomplete: 'off' });
   const form = h('form', { role: 'search', onsubmit: (e) => { e.preventDefault(); go(buildHash('search', { query: { q: input.value.trim() } })); } }, input, h('button', { class: 'btn', type: 'submit' }, 'Search'));
   const header = h('header', { class: 'top' },
     h('a', { href: '#/', class: 'brand', 'aria-label': 'Universe UX, home' }, h('img', { src: 'logo.svg', alt: 'BAWES Universe', width: 122, height: 38 }), h('b', {}, 'UX')),
     h('nav', { 'aria-label': 'Main' }, nav.map(([k, t, href]) => link(href, t, active === k ? { 'aria-current': 'page' } : {}))),
+    textSizeControl(),
     form);
   const foot = h('footer', { class: 'foot' },
     h('span', {}, `Records revision ${INDEX.fingerprint} · index v${INDEX.index_version}`),
@@ -99,6 +110,22 @@ function chrome(active, ...content) {
   }
 }
 const page = (...c) => h('div', { class: 'page' }, c);
+// Three sizes. Changing it only sets the --ts multiplier in style.css, so the page is not redrawn and nothing typed is lost.
+function textSizeControl() {
+  const seg = h('div', { class: 'seg', role: 'group', 'aria-label': 'Text size' });
+  for (const t of TEXT_SIZES) {
+    seg.append(h('button', {
+      type: 'button', class: `ts-${t.id}`, title: t.name, 'aria-label': t.name, 'aria-pressed': String(t.id === TEXT_SIZE),
+      onclick: () => {
+        try { localStorage.setItem(TEXT_SIZE_KEY, t.id); } catch { /* not remembered; still applies to this visit */ }
+        TEXT_SIZE = t.id;
+        applyTextSize(t.id);
+        for (const b of seg.querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.title === t.name));
+      },
+    }, t.label));
+  }
+  return h('div', { class: 'tsize' }, h('span', { 'aria-hidden': 'true' }, 'Text'), seg);
+}
 
 // ---- pages ----
 // The screens of a journey that has pictures: its first frames, for the gallery card.
@@ -144,7 +171,7 @@ function homePage() {
   }
   const quick = h('div', { class: 'quick' },
     link('#/journeys', '', { class: 'main' }), link('#/', ''), link('#/propose', ''), link('#/changes', ''));
-  const q = [['Try a journey', 'Walk it step by step, Today beside Proposed.'], ['Explore Universe', 'Every part of the product, A to L.'], ['Propose a change', 'Say what is wrong and what you want.'], ['See what changed', 'The newest records and the open queue.']];
+  const q = [['Try a journey', 'Walk it step by step, Today beside Proposed.'], ['Explore Universe', 'Every part of the product, A to L.'], ['Propose a change', 'Say what is wrong and what you want.'], ['What’s new', 'What waits for a yes, what is being drawn, what is new.']];
   [...quick.children].forEach((a, i) => { a.append(h('b', {}, q[i][0]), h('span', {}, q[i][1])); });
   quick.children[1].addEventListener('click', (e) => { e.preventDefault(); document.getElementById('areas-h')?.scrollIntoView({ behavior: 'smooth' }); });
   const totals = h('div', { class: 'totals', 'aria-label': 'Totals across the whole product' },
@@ -282,7 +309,7 @@ function journeyPage(id, stepId, query) {
   if (!steps.length) return recordPage(id);
   const idx = Math.max(0, steps.findIndex((s) => s.id === stepId));
   const step = steps[idx];
-  const values = controlValues(j);
+  const values = controlValues(j, query);
   const group = maturityGroup(BY_ID, id);
   const choice = {};
   for (const d of DIMENSIONS) {
@@ -349,6 +376,9 @@ function journeyPage(id, stepId, query) {
 
   chrome('journeys', h('div', { class: 'jv' },
     h('div', { class: 'bar2' }, h('h1', { dir: 'auto' }, `${j.id} · ${j.title}`), j.maturity ? matTag(j.maturity) : null, statusTag(j.status), j.unverified ? unvTag() : null, (j.flags ?? []).map(flagTag)),
+    currencyNote(j.id, view === 'pair' && other ? j.id : null),
+    // In side by side the other journey's pictures show too, so its own note shows as well.
+    view === 'pair' && other ? currencyNote(other.id, other.id) : null,
     // Read left to right: pick a step, read about it, then look at the pictures.
     ctl, h('div', { class: 'main3' }, nav, side, stage)));
   document.title = `${j.title} · step ${idx + 1} · Universe UX`;
@@ -383,13 +413,45 @@ function journeysPage() {
   document.title = 'Try a journey · Universe UX';
 }
 
+// "What's new": what waits for a yes and what is being drawn come from the status board; what is new comes from the
+// journeys on this site. Work that is not on the site only links to GitHub: no preview is hosted here.
+function newsCard(key, title, meta, tag, action, shots) {
+  return h('li', { class: 'news', 'data-key': key },
+    shots ? h('div', { class: 'thumbs' }, shots.map((f) => h('img', { src: f.image, alt: f.label ?? '', title: f.label, loading: 'lazy' }))) : null,
+    h('div', { class: 'tx' }, h('b', { dir: 'auto' }, title), meta ? h('span', { dir: 'auto' }, meta) : null, tag),
+    action);
+}
 function changesPage() {
-  const dated = [...DATA.records].map((r) => ({ r, d: r.updated ?? r.recorded ?? '' })).sort((a, b) => (a.d < b.d ? 1 : a.d > b.d ? -1 : a.r.id < b.r.id ? -1 : 1)).slice(0, 40);
-  chrome('changes', page(h('h1', {}, 'See what changed'),
-    h('p', { class: 'mut' }, 'The newest records, then the open queue. A record has a date when its editor wrote one.'),
-    h('h2', {}, 'Newest records'), h('ul', { class: 'list' }, dated.map(({ r, d }) => h('li', {}, link(buildHash('record', { id: r.id }), `${r.id} · ${r.title}`, { class: 't' }), h('div', { class: 'chips' }, statusTag(r.status), r.maturity ? matTag(r.maturity) : null, h('span', { class: 'small mut' }, d || 'no date'))))),
-    h('h2', {}, `Queue (${(DATA.queue ?? []).length})`), queueList()));
-  document.title = 'See what changed · Universe UX';
+  const { waiting, drawing } = newsLists(DATA.board ?? [], GITHUB, (id) => BY_ID.has(id));
+  const note = newsReadNote(GITHUB);
+  const unread = 'Not known until GitHub is read in full.';
+  const days = journeyDays(BY_ID);
+  const year = referenceYear(days);
+  const out = { rel: 'noopener noreferrer', target: '_blank' };
+  const action = (target) => {
+    if (target.href) return link(target.href, 'See it on GitHub', { class: 'go', ...out });
+    const r = BY_ID.get(target.record);
+    return link(recordHref(r), r.kind === 'journey' && (r.steps ?? []).length ? 'Walk it' : 'See it', { class: 'go' });
+  };
+  const rows = (list, label, tag, empty) => [
+    h('h2', {}, label, ' ', h('span', { class: 'count' }, list.length)),
+    list.length ? h('ul', { class: 'newslist' }, list.map((x) => newsCard(x.item.id, x.item.title,
+      `${tag === 'Draft' ? 'Draft' : x.pictured ? 'Pictures ready' : 'No picture linked yet'} · ${x.opened ? 'opened' : 'asked'} ${shortDay(x.date, year)}`,
+      h('i', { class: `tag news-${tag === 'Draft' ? 'draft' : 'waiting'}` }, tag), action(x.target))))
+      : h('p', { class: 'mut' }, empty)];
+  chrome('changes', page(h('h1', {}, 'What’s new'),
+    h('p', { class: 'mut' }, 'Newest first. Anything not on the site yet opens on GitHub.'),
+    note ? h('p', { class: 'note' }, note) : null,
+    rows(waiting, 'Waiting for a yes', 'Waiting', note ? unread : 'Nothing waits for a yes right now.'),
+    rows(drawing, 'Being drawn', 'Draft', note ? unread : 'Nothing still waiting for a yes has a draft picture linked right now.'),
+    h('h2', {}, 'New on this site'),
+    days.length ? days.map((d) => [h('h3', {}, d.date ? shortDay(d.date, year) : 'No date'),
+      h('ul', { class: 'newslist' }, d.cards.map((c) => newsCard(c.journey.id, c.journey.title,
+        [c.journey.recorded_by ? `by ${c.journey.recorded_by}` : null, c.sides.join(' and ')].filter(Boolean).join(' · '),
+        h('i', { class: 'tag news-site' }, 'On the site'), link(recordHref(c.journey), 'Walk it', { class: 'go' }), c.shots)))])
+      : h('p', { class: 'mut' }, 'No journey has pictures yet.'),
+    h('p', { class: 'small' }, link('#/queue', `The open queue (${(DATA.queue ?? []).length}) →`))));
+  document.title = 'What’s new · Universe UX';
 }
 function queueList() {
   const q = DATA.queue ?? [];
@@ -454,6 +516,125 @@ function proposePage(query) {
   document.title = 'Propose a change · Universe UX';
 }
 
+// ---- status board ----
+// The hand-written part of every row comes from status/*.md; the state of each pull request comes from GitHub, read when
+// the site was built (data/status-github.json). A row whose written state disagrees with GitHub says so.
+const stTag = (s) => h('span', { class: `tag bs bs-${cls(s)}`, title: STATE_HELP[s] ?? s }, s);
+const utc = (t) => (t ? String(t).replace('T', ' ').replace('Z', ' UTC') : 'never');
+function ghLabel(p) {
+  const g = GITHUB?.prs?.[p.key];
+  if (!g) return 'not read';
+  if (g.state === 'merged') return g.release ? (g.release.endsWith(' or earlier') ? `released: in ${g.release.replace(/ or earlier$/, '')}, first in it or an earlier tag (deploy not checked)` : `released: first in ${g.release} (deploy not checked)`) : g.release_unknown ? 'merged, release not read'
+    : !TARGETS.includes(targetOf(g, p.repo)) ? (g.on_integration === true ? `merged: git shows it on ${REPOS[p.repo].integration} (target branch not known)` : 'merged, target branch not known: read again')
+    : mergedOffMainLine(g, p.repo) ? `merged into a side branch only, not yet into ${REPOS[p.repo].integration}`
+      : mergedIntoSideBranch(g, p.repo) && g.on_integration !== true ? `merged into a side branch; whether it reached ${REPOS[p.repo].integration} was not read`
+      : p.repo === 'ux' ? 'merged into main (deploy not checked)' : 'merged, not in a release tag';
+  if (g.state === 'closed') return 'closed without merging';
+  if (g.state === 'issue') return `issue, ${g.issue_state}`;
+  return g.head ? `${g.state} at ${g.head}` : g.state;
+}
+function prChip(ref, related) {
+  const p = parsePrRef(ref);
+  if (!p) return h('span', {}, ref);
+  return h('span', { class: `pr${related ? ' rel' : ''}` },
+    h('a', { href: prUrl(p), rel: 'noopener noreferrer', target: '_blank' }, `${REPOS[p.repo].name} #${p.n}`),
+    h('span', { class: 'small mut' }, ` ${ghLabel(p)}${related ? ' · related' : ''}`));
+}
+function mockLink(ref) {
+  const m = parseMockRef(ref);
+  if (!m) return h('span', {}, ref);
+  if (m.kind === 'record') {
+    const r = BY_ID.get(m.id);
+    const cur = CURRENCY.get(m.id);
+    const flag = cur && cur.currency !== 'current' && cur.currency !== 'built' ? h('span', { class: `tag cur cur-${cls(cur.currency)}`, title: cur.why }, cur.currency) : null;
+    return h('span', { class: 'mk' }, r ? recordLink(r, `${m.id} · ${r.title}`) : h('span', { class: 'mut' }, m.id), flag);
+  }
+  return h('span', { class: 'mk' }, h('a', { href: m.href, rel: 'noopener noreferrer', target: '_blank' }, m.label));
+}
+function currencyNote(id, named = null) {
+  const c = CURRENCY.get(id);
+  if (!c || c.currency === 'current') return null;
+  return h('p', { class: `curnote cur-${cls(c.currency)}`, dir: 'auto' }, h('strong', {}, `${named ? named + ' ' : ''}Pictures ${c.currency}: `), c.why, ' ', link(buildHash('status', { query: { view: 'pictures' } }), 'All pictured journeys'));
+}
+function boardRow(it, e) {
+  const lost = looksLost(it, e.state, e.tracking);
+  const unclaimed = isUnclaimed(it, e.state, e.tracking);
+  return h('tr', { id: it.id, 'data-key': it.id, class: lost ? 'lostrow' : unclaimed ? 'unclaimedrow' : undefined },
+    h('td', { dir: 'auto', 'data-label': 'Item' }, h('div', { class: 't' }, it.title), h('div', { class: 'small mut' }, `${it.id} · owner: ${it.owner}`),
+      unclaimed && it.queue ? h('div', { class: 'small' }, h('span', { class: 'tag unclaimed' }, 'unclaimed'), ` queued: ${it.queue}`) : null,
+      it.unverified ? h('div', { class: 'small' }, h('span', { class: 'tag unv' }, 'UNVERIFIED'), ` ${it.unverified}`) : null,
+      (it.mocks ?? []).length ? h('div', { class: 'small' }, (it.mocks ?? []).map(mockLink)) : null),
+    h('td', { dir: 'auto', 'data-label': 'What he asked' }, it.asked, h('div', { class: 'small mut' }, it.asked_on)),
+    h('td', { 'data-label': 'State' }, stTag(e.state),
+      e.drift ? h('div', { class: 'small drift', title: 'The row says one thing and GitHub another. Update the row.' }, `written: ${e.handState}`) : null,
+      e.source === 'github' ? h('div', { class: 'small mut' }, 'from GitHub') : null,
+      it.shipped && !(it.prs ?? []).length ? h('div', { class: 'small mut', dir: 'auto' }, `shipped: ${it.shipped}`) : null,
+      e.tracking === 'closed' ? h('div', { class: 'small drift' }, 'every PR closed without merging') : null,
+      unreadNotice(e, GITHUB) ? h('div', { class: 'small mut' }, unreadNotice(e, GITHUB)) : null,
+      lost ? h('div', { class: 'small lost' }, 'looks lost') : null),
+    h('td', { 'data-label': 'Pull requests' }, [...(it.prs ?? []).map((r) => prChip(r, false)), ...(it.related ?? []).map((r) => prChip(r, true))]),
+    h('td', { dir: 'auto', 'data-label': 'Waiting on' }, it.waiting_on),
+    h('td', { dir: 'auto', 'data-label': 'Next step' }, it.next));
+}
+function statusPage(query) {
+  const board = sortSections(DATA.board ?? []);
+  const sections = board.filter((s) => (s.items ?? []).length);
+  const pictures = board.filter((s) => (s.journeys ?? []).length);
+  const want = BOARD_STATES.includes(query.state) ? query.state : '';
+  const lostOnly = query.lost === '1';
+  const unclaimedOnly = query.unclaimed === '1';
+  const area = /^[A-L]$/.test(query.area ?? '') ? query.area : '';
+  const c = countStates(sections, GITHUB);
+  const read = readSummary(GITHUB);
+  const q = (extra) => buildHash('status', { query: { state: want, area, lost: lostOnly ? '1' : '', unclaimed: unclaimedOnly ? '1' : '', ...extra } });
+  const chips = h('div', { class: 'chips bsum', 'aria-label': 'Rows by state' },
+    link(q({ state: '', lost: '', unclaimed: '' }), `All ${c.rows}`, !want && !lostOnly && !unclaimedOnly ? { class: 'on' } : {}),
+    BOARD_STATES.map((s) => link(q({ state: s, lost: '', unclaimed: '' }), h('span', {}, stTag(s), ` ${c.by_state[s]}`), want === s ? { class: 'on' } : {})),
+    link(q({ state: '', lost: '', unclaimed: '1' }), `Unclaimed ${c.unclaimed}`, unclaimedOnly ? { class: 'on lost' } : { class: 'lost', title: 'Nobody has accepted these. Queued rows say what they need and which issue to claim.' }),
+    link(q({ state: '', lost: '1', unclaimed: '' }), `Looks lost ${c.lost}`, lostOnly ? { class: 'on lost' } : { class: 'lost', title: 'Unclaimed and not even queued.' }),
+    c.drift ? h('span', { class: 'small drift', title: 'The written state of these rows disagrees with GitHub; the page shows GitHub\'s.' }, `${c.drift} row(s) to update`) : null);
+  const letters = sections.map((s) => s.area).filter((a, i, all) => a && all.indexOf(a) === i).sort();
+  const areas = h('div', { class: 'chips bsum', 'aria-label': 'Part of the product' }, link(q({ area: '' }), 'Every part', !area ? { class: 'on' } : {}),
+    letters.map((a) => link(q({ area: a }), a, area === a ? { class: 'on' } : {})));
+  const body = [];
+  if (query.view === 'pictures') {
+    for (const sec of pictures) {
+      body.push(h('h2', {}, sec.title), h('p', { class: 'small mut' }, `Checked by hand ${utc(sec.read_at)}.`), sec.intro ? h('p', { class: 'mut', dir: 'auto' }, sec.intro) : null,
+        h('div', { class: 'scroll' }, h('table', { class: 'board' },
+          h('thead', {}, h('tr', {}, ['Journey', 'Pictures', 'Why', 'Look at instead'].map((t) => h('th', {}, t)))),
+          h('tbody', {}, sec.journeys.map((j) => h('tr', { 'data-key': j.record }, h('td', { 'data-label': 'Journey' }, mockLink(j.record)), h('td', { 'data-label': 'Pictures' }, h('span', { class: `tag cur cur-${cls(j.currency)}` }, j.currency)), h('td', { dir: 'auto', 'data-label': 'Why' }, j.why), h('td', { 'data-label': 'Look at instead' }, (j.see ?? []).map(mockLink))))))));
+    }
+  } else {
+    for (const sec of sections) {
+      if (area && sec.area !== area) continue;
+      const rows = (sec.items ?? []).map((it) => ({ it, e: effectiveState(it, GITHUB) })).filter(({ it, e }) => (!want || e.state === want) && (!lostOnly || looksLost(it, e.state, e.tracking)) && (!unclaimedOnly || isUnclaimed(it, e.state, e.tracking)));
+      if (!rows.length) continue;
+      const mocks = gatherMocks({ items: rows.map((r) => r.it) });
+      body.push(h('section', { class: 'bsec', id: `sec-${sec.id}`, 'data-key': sec.id },
+        h('h2', {}, sec.area ? `${sec.area} · ${sec.title}` : sec.title),
+        h('p', { class: 'small mut' }, `Rows checked by hand ${utc(sec.read_at)}.`),
+        sec.intro ? h('p', { class: 'mut', dir: 'auto' }, sec.intro) : null,
+        mocks.length ? h('details', { class: 'mocks', open: sec.order === 1 ? true : undefined },
+          h('summary', {}, `Pictures and mocks for this part, in one place (${mocks.length})`),
+          h('ul', { class: 'list' }, mocks.map((m) => h('li', {}, mockLink(m.ref), h('span', { class: 'small mut' }, ` (${m.items.join(', ')})`))))) : null,
+        h('div', { class: 'scroll' }, h('table', { class: 'board' },
+          h('thead', {}, h('tr', {}, ['Item', 'What he asked', 'State', 'Pull requests', 'Waiting on', 'Next step'].map((t) => h('th', {}, t)))),
+          h('tbody', {}, rows.map(({ it, e }) => boardRow(it, e)))))));
+    }
+    if (!body.length) body.push(h('p', { class: 'mut' }, 'No row matches.'));
+  }
+  const total = pictures.reduce((n, s) => n + s.journeys.length, 0);
+  chrome('status', page(
+    h('h1', {}, 'Status board'),
+    h('p', { dir: 'auto' }, 'Every item Khalid asked for: where it stands, its pictures and pull requests, what it waits on and the next step. Discover first, then each part of the product.'),
+    h('p', { class: 'small mut' }, `Rows are written by hand; each part says when its rows were last checked. Pull request state ${read}. `,
+      link(`https://github.com/${REPO}/blob/main/status/README.md`, 'How to keep a row current', { rel: 'noopener noreferrer', target: '_blank' })),
+    chips, areas,
+    h('p', { class: 'small' }, query.view === 'pictures' ? link(buildHash('status', {}), '← Back to the board') : link(buildHash('status', { query: { view: 'pictures' } }), `Which pictured journeys are current or outdated (${total})`)),
+    body));
+  document.title = 'Status board · Universe UX';
+}
+
 function notFound(msg) { chrome('home', page(h('h1', {}, 'Not found'), h('p', {}, msg), link('#/', 'Back to the start'))); document.title = 'Not found · Universe UX'; }
 
 function render() {
@@ -469,6 +650,7 @@ function render() {
     case 'queue': return queuePage(r.id);
     case 'compare': return comparePage({ h, link, chrome, labelTag, buildHash, notFound, REPO, suggestion: { asText: draftAsText, leak: leakWarnings, fits: issueUrlFits, url: issueUrl } }, r.id, r.query);
     case 'propose': return proposePage(r.query);
+    case 'status': return statusPage(r.query);
     default: return homePage();
   }
 }
@@ -479,16 +661,40 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'ArrowRight') window.__step.next?.(); else if (e.key === 'ArrowLeft') window.__step.prev?.();
 });
 
+// GitHub's state for the board, read at build time. Optional: a slow or missing file only delays the board's PR labels,
+// never another page. Until it arrives (or after 8 seconds without it) the board shows written states and says so.
+async function loadGithub() {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 8000);
+  try {
+    const r = await fetch('data/status-github.json', { signal: ctrl.signal });
+    GITHUB = r.ok ? await r.json() : null;
+  } catch { GITHUB = null; } finally { clearTimeout(timer); }
+  if (!['status', 'changes'].includes(parseHash(location.hash).route)) return;
+  // Loaded, missing or timed out: redraw the page so it stops saying "still loading", but keep what the reader was
+  // doing: the focused link or control, the search box text and cursor, open lists, and the scroll position.
+  const box = app.querySelector('form[role="search"] input');
+  const keep = box ? { value: box.value, focused: document.activeElement === box, start: box.selectionStart, end: box.selectionEnd } : null;
+  redrawKeepingPlace(app, document, render);
+  const again = app.querySelector('form[role="search"] input');
+  if (keep && again) {
+    again.value = keep.value;
+    if (keep.focused) { try { again.setSelectionRange(keep.start, keep.end); } catch { /* not every input type allows it */ } }
+  }
+}
+
 async function boot() {
   try {
     const [records, index] = await Promise.all([fetch('data/records.json').then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }), fetch('data/index.json').then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })]);
     DATA = records; INDEX = index;
+    for (const sec of DATA.board ?? []) for (const j of sec.journeys ?? []) CURRENCY.set(j.record, j);
     const unverified = new Map(index.records.map((r) => [r.id, r.unverified]));
     DATA.records.forEach((r) => { r.unverified = unverified.get(r.id) ?? false; });
     BY_ID = new Map(DATA.records.map((r) => [r.id, r]));
     SEARCH = buildSearchIndex(DATA);
     window.addEventListener('hashchange', render);
     render();
+    loadGithub(); // only the status board and What's new use it, and no page waits for it
   } catch (e) {
     app.replaceChildren(h('main', { class: 'page' }, h('h1', {}, 'Could not load the records'), h('p', {}, 'The viewer reads data/records.json and data/index.json. Open it through a web server (npm run serve), not as a file.'), h('p', { class: 'mut small' }, String(e.message ?? e))));
   }

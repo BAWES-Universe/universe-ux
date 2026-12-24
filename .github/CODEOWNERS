@@ -8,3 +8,9 @@
 /.uxscan.json        @BAWES
 /tests/scan*          @BAWES
 /tests/links.test.mjs @BAWES
+# The status board numbering check runs the change's own validator, so its decision logic needs the owner's review.
+/tools/validate.mjs  @BAWES
+/tools/lib/          @BAWES
+/site/status-lib.mjs @BAWES
+/schema/status.schema.json @BAWES
+/tests/status-board.test.mjs @BAWES

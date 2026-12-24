@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseHash, buildHash, tokenize, buildSearchIndex, search, pickFrames, maturityGroup, switchMaturity, parseMarkdown, parseInline, suggestionDraft, leakWarnings, issueUrl, issueUrlFits, ISSUE_URL_LIMIT, statusSegments } from '../site/lib.mjs';
+import { parseHash, buildHash, tokenize, buildSearchIndex, search, controlValues, pickFrames, maturityGroup, switchMaturity, parseMarkdown, parseInline, suggestionDraft, leakWarnings, issueUrl, issueUrlFits, ISSUE_URL_LIMIT, statusSegments, TEXT_SIZES, textSizeOf } from '../site/lib.mjs';
 
 test('routes round trip and bad input falls back to home', () => {
   for (const [route, p] of [['journey', { id: 'A-J01', step: 's1', query: { device: 'phone' } }], ['area', { id: 'B' }], ['record', { id: 'A-S01' }], ['queue', { id: 'Q-01' }]]) {
@@ -36,6 +36,44 @@ test('pictures: a frame with no value fits any choice, and a missing match says 
   assert.equal(r.frames.length, 1);
   assert.match(r.note, /no picture/);
   assert.deepEqual(pickFrames({}, {}), { frames: [], note: null });
+});
+
+test('pictures: a missing translation is named, with the language shown in its place', () => {
+  const step = { frames: [{ image: 'a', device: 'desktop', lang: 'en' }, { image: 'b', device: 'phone', lang: 'en' }] };
+  const r = pickFrames(step, { device: 'phone', lang: 'ar' });
+  assert.deepEqual(r.frames.map((f) => f.image), ['b']);
+  assert.equal(r.note, 'No Arabic picture for this step. Showing English.');
+  const arabicOnly = { frames: [{ image: 'c', device: 'desktop', lang: 'ar' }] };
+  const other = pickFrames(arabicOnly, { device: 'phone', lang: 'en' });
+  assert.deepEqual(other.frames.map((f) => f.image), ['c']);
+  assert.equal(other.note, 'No English picture for this step. Showing Arabic. There is no picture for this combination, so every Arabic picture for this step is shown.');
+});
+
+test('pictures: a missing width keeps the chosen language and never mixes in another', () => {
+  const step = { frames: [{ image: 'a', device: 'phone', lang: 'en' }, { image: 'b', device: 'desktop', lang: 'ar' }] };
+  const r = pickFrames(step, { device: 'phone', lang: 'ar' });
+  assert.deepEqual(r.frames.map((f) => f.image), ['b']);
+  assert.equal(r.note, 'There is no picture for this combination, so every Arabic picture for this step is shown.');
+});
+
+test('pictures: a frame with no language marked is shown, but never passed off as the chosen language', () => {
+  const step = { frames: [{ image: 'u', device: 'phone' }, { image: 'e', device: 'desktop', lang: 'en' }] };
+  const same = pickFrames(step, { device: 'phone', lang: 'ar' });
+  assert.deepEqual(same.frames.map((f) => f.image), ['u']);
+  assert.equal(same.note, 'A picture shown here has no language marked, so it may not be in Arabic.');
+  const other = pickFrames(step, { device: 'wide', lang: 'ar' });
+  assert.deepEqual(other.frames.map((f) => f.image), ['u']);
+  assert.equal(other.note, 'There is no picture for this combination, so every picture for this step that is not marked as another language is shown. A picture shown here has no language marked, so it may not be in Arabic.');
+  assert.equal(pickFrames(step, { device: 'phone' }).note, null);
+});
+
+test('pictures: a chosen language stays offered on a journey that has none in it', () => {
+  const journey = { steps: [{ frames: [{ image: 'a', lang: 'en' }] }] };
+  assert.deepEqual(controlValues(journey).lang, ['en']);
+  assert.deepEqual(controlValues(journey, { lang: 'ar' }).lang, ['en', 'ar']);
+  assert.deepEqual(controlValues(journey, { lang: '<b>' }).lang, ['en']);
+  assert.deepEqual(controlValues({ steps: [{}] }, { lang: 'ar' }).lang, ['ar']);
+  assert.deepEqual(controlValues({ steps: [{}] }).lang, []);
 });
 
 test('switching Today / Proposed lands on the same step, a moved step, or says there is no equal', () => {
@@ -100,4 +138,15 @@ test('words in other scripts are not cut at combining marks, and optional marks 
   assert.deepEqual(tokenize(dev), [dev.toLowerCase().normalize('NFKD')]);
   assert.deepEqual(tokenize('مَكْتَبٌ'), tokenize('مكتب'));
   assert.deepEqual(tokenize('café'), ['cafe']);
+});
+
+test('text size: only a known size is used from storage, anything else is normal', () => {
+  assert.deepEqual(TEXT_SIZES.map((t) => t.id), ['normal', 'large', 'larger']);
+  for (const t of TEXT_SIZES) assert.equal(textSizeOf(t.id), t.id);
+  for (const bad of [null, undefined, '', 'LARGE', 'huge', '1.3', 'large ', '__proto__']) assert.equal(textSizeOf(bad), 'normal');
+});
+test('text size: each size has its own spoken name, since A, A+ and A++ say nothing to a screen reader', () => {
+  const names = TEXT_SIZES.map((t) => t.name);
+  assert.equal(new Set(names).size, names.length);
+  for (const n of names) assert.match(n, /text$/);
 });

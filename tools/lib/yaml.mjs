@@ -24,7 +24,8 @@ function quoteCanStart(raw, i) {
   return (last === ':' || last === '-') && /\s/.test(raw[i - 1] ?? '');
 }
 
-function stripComment(raw) {
+/** A line without its comment, by the loader's rule: a `#` at the start or after a space, outside quotes. */
+export function stripComment(raw) {
   let inS = false, inD = false;
   for (let i = 0; i < raw.length; i++) {
     const ch = raw[i];
