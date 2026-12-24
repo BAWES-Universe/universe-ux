@@ -226,10 +226,10 @@ function intent() {
 const draftRow = () =>
   copied === null
     ? ''
-    : `<div class="row summary">${face(copied % 4)}<div><b>${title(copied)}</b><br><small>${t(
+    : `<div class="row summary">${face(copied.n % 4)}<div><b>${title(copied.n)}</b><br><small>${t(
         'Private draft · Copied from ',
         'مسودة خاصة · من أعمال '
-      )}${maker(copied)}</small></div>${button('play-' + copied, t('Try it', 'جرّبها'), 'quiet')}</div>`;
+      )}${maker(copied.n)}</small></div>${button('draft-' + copied.n, t('Try it', 'جرّبها'), 'quiet')}</div>`;
 function personal() {
   const draft = draftRow();
   if (scene === 10)
@@ -440,7 +440,8 @@ function modal(heading, content) {
   dlg.showModal();
   return dlg;
 }
-function play(n, old = false) {
+// `updated` is the version to open: the current one, unless a saved draft or an older link says otherwise
+function play(n, updated = improved()) {
   const answers = [
     [
       t('Which boat once carried pearl divers?', 'أي قارب كان ينقل الغواصين بحثًا عن اللؤلؤ؟'),
@@ -458,10 +459,10 @@ function play(n, old = false) {
     ],
   ];
   const [q, a, b] = answers[n];
-  const extra = n === 0 && improved() && !old;
+  const extra = n === 0 && updated;
   modal(
     title(n),
-    cover(n, true, improved() && !old) +
+    cover(n, true, updated) +
       '<b>' +
       q +
       '</b>' +
@@ -501,17 +502,19 @@ function action(s) {
     return;
   }
   if (kind === 'copydraft') {
-    copied = Number(id);
+    // The draft keeps the version that was copied, whatever scene it is opened from
+    copied = { n: Number(id), updated: improved() };
     tab = 'yours';
     render();
     // The copy button is gone from the new screen: focus the private draft's own action
     if (!document.activeElement || document.activeElement === document.body) {
-      $(`[data-do="play-${copied}"]`)?.focus({ preventScroll: true });
+      $(`[data-do="draft-${copied.n}"]`)?.focus({ preventScroll: true });
     }
     announce(t('Private draft · Original maker credited', 'مسودة خاصة · محفوظة باسم الصانع الأصلي'));
     return;
   }
   if (kind === 'play') return play(Number(id));
+  if (kind === 'draft') return play(copied.n, copied.updated);
   if (kind === 'teamday' || kind === 'day') {
     if (scene === 9 && id === '1')
       return modal(days()[1], t('Published that day · No accessible work', 'نُشر في هذا اليوم · لا أعمال متاحة'));
@@ -669,7 +672,7 @@ function action(s) {
       );
       break;
     case 'older':
-      play(0, true);
+      play(0, false);
       break;
     case 'round':
       modal(

@@ -66,7 +66,7 @@ test('making a private copy leaves focus on the draft, not on the page', { skip:
     await tab.keyboard.press('Enter');
     await tab.focus('[data-do="copydraft-3"]');
     await tab.keyboard.press('Enter');
-    assert.equal(await focused(tab), 'play-3');
+    assert.equal(await focused(tab), 'draft-3');
   });
 });
 
@@ -76,10 +76,10 @@ test('a private copy made after the membership ended still appears in Yours, bes
     await tab.click('[data-do="tab-discover"]');
     await tab.click('[data-do="play-3"]');
     await tab.click('[data-do="copydraft-3"]');
-    assert.equal(await tab.locator('.summary [data-do="play-3"]').count(), 1, 'the draft is listed');
+    assert.equal(await tab.locator('.summary [data-do="draft-3"]').count(), 1, 'the draft is listed');
     assert.equal(await tab.locator('.week').count(), 1, 'the week is still there');
     assert.equal(await tab.locator('.week [data-do="day-1"] .cover').count(), 0);
-    assert.equal(await focused(tab), 'play-3');
+    assert.equal(await focused(tab), 'draft-3');
   });
 });
 
@@ -125,5 +125,19 @@ test('no scene shows quests, points or streaks, in either language', { skip: !ch
       }
       await tab.click('[data-do="lang"]');
     }
+  });
+});
+
+test('a private copy keeps the version it was copied from, in any scene', { skip: !chromium }, async () => {
+  await open(async (tab) => {
+    await tab.selectOption('#jump', '6');
+    await tab.click('[data-do="tab-discover"]');
+    await tab.click('#scroll [data-do="play-0"]');
+    const copied = await tab.locator('dialog .cover stop').first().getAttribute('stop-color');
+    await tab.click('[data-do="copydraft-0"]');
+    await tab.selectOption('#jump', '3');
+    await tab.click('[data-do="draft-0"]');
+    assert.equal(await tab.locator('dialog .cover stop').first().getAttribute('stop-color'), copied, 'same artwork');
+    assert.equal(await tab.locator('dialog [data-do="round"]').count(), 1, 'the second question is still there');
   });
 });
