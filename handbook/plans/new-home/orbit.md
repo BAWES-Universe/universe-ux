@@ -2,9 +2,17 @@
 
 [The plan for the new home](README.md) · [Every Orbit page and where it goes](orbit-pages.md)
 
-**What this is:** drawings of every Orbit page for the new five-tab home, beside a real picture of today. **None of it is built.** The owner has settled the rules listed below. The look itself is still open.
+**Parked on 24 December 2026.** The owner looked at these drawings and the look is not good enough yet. It will be revisited in detail after the coming releases. Nothing here is to be built.
 
-**Your opinion is wanted.** Is each page better than today? What did it lose? Answer on [issue #173](https://github.com/BAWES-Universe/universe-ux/issues/173).
+What the revisit starts from, in the owner's points:
+
+- Universe has no such thing as "Places".
+- Discover is confusing.
+- "Orbit", "Space" and spaces were lost, and should not have been.
+
+**What this is:** drawings of every Orbit page for the new five-tab home, beside a real picture of today. None of it is built.
+
+Opinions for the revisit are welcome on [issue #173](https://github.com/BAWES-Universe/universe-ux/issues/173).
 
 Orbit is where people run a place: members, roles, visitors, safety, settings. Today it is a second app with its own bar, its own menu and its own look. In the new home it becomes pages that open from the tab you are in.
 
