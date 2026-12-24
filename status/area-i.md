@@ -23,12 +23,13 @@ items:
     title: "Orbit layout rethink, friends' home, custom uploads redesign"
     asked: "Paused \"until v0.3.0 ships\" (October). v0.3.0 shipped in October; never brought back."
     asked_on: "2026-10-01"
-    state: "agreed"
+    state: "building"
     mocks:
       - "ux#170"
-    prs: []
+    prs:
+      - "game#2375 draft: the new home, which holds both (SB-190); on dev only, not for merging"
+      - "orbit#1218 draft: Orbit's half; on dev only, not for merging"
     related:
-      - "game#2375 draft: the new home, which holds both (SB-190)"
       - "ux#151 issue: claim here"
     waiting_on: "The new home (SB-190). Most of the October list is live already; on 23 Dec he said yes to what was left, the phone Space screen (rooms first, no list of strangers) and one set of choices for who sees where you are."
     next: "Both are built inside the new home. If the new home is dropped, build them on today's screens."

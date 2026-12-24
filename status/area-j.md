@@ -166,7 +166,7 @@ items:
       - "game#2320 open: spent, held and left amounts"
       - "orbit#1150 open: spent, held and left amounts"
     waiting_on: "The assigned thread to start; nothing of it is built yet."
-    next: "Build the banner and the Orbit People and limits page; the amounts work in game#2320 and orbit#1150 does not cover them."
+    next: "Build the banner and the Orbit People and limits page; the amounts work in game#2320 and orbit#1150 does not cover them. The parked App drafts (SB-137) already draw part of this, so read orbit#1188 and game#2339 first."
     owner: "Assigned 22 Dec: Lift the Brick's monthly App limit thread"
   - id: "SB-187"
     title: "When credit runs out: the choices (use another App you connected, connect another, ask for more, wait), the most a costly job can cost while it runs, and \"Checking whether it was made\""

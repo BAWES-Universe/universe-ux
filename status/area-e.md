@@ -197,7 +197,7 @@ items:
     owner: "Assigned 22 Dec: Build the lost items and website Brick fixes thread"
   - id: "SB-081"
     title: "GitHub \"G\" tile in Apps"
-    asked: "Asked \"Build this?\" 9 Dec; built with the other App logos."
+    asked: "Asked \"Build this?\" 9 Dec, unanswered."
     asked_on: "2026-12-09"
     state: "merged"
     mocks:
@@ -207,7 +207,7 @@ items:
       - "game#2348 merged 23 Dec"
     related:
       - "ux#136 issue: claim here"
-    waiting_on: "The next release."
+    waiting_on: "The next release. It was built together with the other App logos."
     next: "After the release, check that a connected GitHub shows its logo on the Apps page."
     owner: "Fix app connecting and Brick settings thread"
   - id: "SB-082"

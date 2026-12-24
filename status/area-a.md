@@ -109,6 +109,6 @@ items:
       - "ux#173 proposal: votes go here"
       - "ux#174 decision"
     waiting_on: "Khalid: try it on dev. Reviewers: votes on ux#173."
-    next: "His try-out on dev plus the reviewers' votes, then keep or drop. It includes the phone Space screen he approved on 23 Dec (rooms first, no list of strangers, who sees where I am): if the new home is dropped, that screen needs a row and an owner of its own."
+    next: "His try-out on dev plus the reviewers' votes, then keep or drop. It includes the phone Space screen he approved on 23 Dec (rooms first, no list of strangers, who sees where I am): if the new home is dropped, that screen is built from SB-106 instead."
     owner: "New home thread (Make entry and navigation much faster)"
 ---
