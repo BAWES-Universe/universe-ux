@@ -156,9 +156,9 @@ items:
     mocks:
       - "ux#44"
     prs: []
-    waiting_on: "Khalid."
-    next: "His call on ux#44."
-    owner: "Khalid"
+    waiting_on: "Votes on ux#44. One reviewer has voted so far (11 Dec): keep our own chat as the baseline."
+    next: "Collect the other votes, then record the outcome. A separate app stays parked."
+    owner: "Reviewers"
   - id: "SB-153"
     title: "Reply cards beyond the shortlist: Compare, steps, facts and colours"
     asked: "\"BUILD AS SHOWN\" (10 Dec) on the reply cards mock."

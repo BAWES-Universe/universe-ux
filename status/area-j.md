@@ -81,7 +81,7 @@ items:
     prs: []
     related:
       - "ux#139 issue: claim here"
-    waiting_on: "Khalid: every amount and every switch-on is his."
+    waiting_on: "Our report on what stage 1 shows. Every amount and switch-on after that is Khalid's."
     next: "Report what money stage 1 shows; every amount and switch-on is his."
     owner: "Assigned 22 Dec: Build the lost items and website Brick fixes thread"
   - id: "SB-115"
@@ -92,9 +92,10 @@ items:
     mocks: []
     prs: []
     related:
+      - "orbit#1251 open: Apps with their prices, added from Orbit (SB-191)"
       - "ux#140 issue: claim here"
-    waiting_on: "Khalid: money question."
-    next: "Reviewer votes on the 3 Dec fixed-price App memo, then his money question."
+    waiting_on: "Reviewer votes on what is left once SB-191 (your own tools, with prices, from Orbit) merges."
+    next: "Compare the 3 Dec memo with SB-191 and SB-193, and close what they already cover."
     owner: "Assigned 22 Dec: Build the lost items and website Brick fixes thread"
   - id: "SB-116"
     title: "Linked billing for AI providers"
@@ -115,7 +116,7 @@ items:
     prs: []
     related:
       - "ux#141 issue: claim here"
-    waiting_on: "Khalid: money."
+    waiting_on: "The pitch, which nobody has written yet. Only its money part is for Khalid."
     next: "Write the pitch for bot compute tiers; the money part is his."
     owner: "Assigned 22 Dec: Build the lost items and website Brick fixes thread"
   - id: "SB-184"

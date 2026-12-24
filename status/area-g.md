@@ -32,9 +32,9 @@ items:
       - "orbit#1236 open: choose the check in Orbit"
       - "game#2418 open: \"Were you talking to Nova?\", joins game#2315 and game#2327 to game#2329"
     related:
-      - "game#2326 issue: his three questions"
-    waiting_on: "Khalid: three questions (game#2326). No picture of the \"check this line\" card was found."
-    next: "His answers, then finish the drafts."
+      - "game#2326 issue: his three questions, answered 23 Dec"
+    waiting_on: "Review of orbit#1236 and game#2418. Khalid answered the three questions on 23 Dec: checking is a setting on each Brick, today's Bricks stay as they are, and tests use agreed recordings only."
+    next: "Merge and release orbit#1236 before game#2418. The company is chosen when he adds its key; the paid voice test waits for an amount he types."
     owner: "Consensus thread"
   - id: "SB-099"
     title: "Walkie-talkie linked areas"
@@ -57,8 +57,8 @@ items:
     prs: []
     related:
       - "ux#138 issue: claim here"
-    waiting_on: "Khalid: a short test needs a vendor key of his."
-    next: "Spike plan is written; a short test needs a vendor key of his."
+    waiting_on: "Nothing urgent: his own word on 8 Nov. The drawn Brick faces are in review separately."
+    next: "Reviewers say whether to park it. A short test would need a vendor key."
     owner: "Assigned 22 Dec: Voice build thread"
   - id: "SB-139"
     title: "Living Bricks: a Brick's own face in the video tile, calm or playful by the moment"
@@ -84,8 +84,8 @@ items:
     prs: []
     related:
       - "ux#127 issue: claim here"
-    waiting_on: "Khalid: his look at the drawing (Stay or Leave, and Delete). Not on this site yet."
-    next: "Show him the drawing once, then build it. On 23 Dec he agreed that everyone chooses before being recorded and only the recorder can delete."
+    waiting_on: "Khalid: his look at the drawing (Stay or Leave, and Delete), shown to him 24 Dec. Not on this site yet."
+    next: "Build it after his yes. On 23 Dec he agreed that everyone chooses before being recorded and only the recorder can delete."
     owner: "Assigned 22 Dec: Voice build thread"
   - id: "SB-169"
     title: "What a voice bot says on a long answer (today: \"I've put the rest in the chat\")"

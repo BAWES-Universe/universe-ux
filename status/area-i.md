@@ -23,14 +23,15 @@ items:
     title: "Orbit layout rethink, friends' home, custom uploads redesign"
     asked: "Paused \"until v0.3.0 ships\" (October). v0.3.0 shipped in October; never brought back."
     asked_on: "2026-10-01"
-    state: "mocked"
+    state: "agreed"
     mocks:
       - "ux#170"
     prs: []
     related:
+      - "game#2375 draft: the new home, which holds both (SB-190)"
       - "ux#151 issue: claim here"
-    waiting_on: "Khalid: yes on the picture in ux#170 (asked 22 Dec)."
-    next: "Re-read the October Orbit layout, friends' home and uploads ideas against today's screens; pitch what still applies."
+    waiting_on: "The new home (SB-190). Most of the October list is live already; on 23 Dec he said yes to what was left, the phone Space screen (rooms first, no list of strangers) and one set of choices for who sees where you are."
+    next: "Both are built inside the new home. If the new home is dropped, build them on today's screens."
     owner: "Assigned 22 Dec: Build the lost items and website Brick fixes thread"
   - id: "SB-107"
     title: "Pass a universe to another account"

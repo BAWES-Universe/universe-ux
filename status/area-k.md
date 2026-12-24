@@ -12,15 +12,15 @@ items:
     state: "merged"
     mocks: []
     prs:
-      - "ux#112 open"
+      - "ux#112 merged 23 Dec"
     waiting_on: "Two settings of this repository that only Khalid can turn on: the merge queue that requires the numbering check, and review by code owners."
     next: "Every thread updates its own rows in its own pull request."
     owner: "Claude"
   - id: "SB-119"
-    title: "Contributions page, and when Bricks may write code"
+    title: "When Bricks may write code for Universe"
     asked: "His rule 4 Dec: reporting, suggesting and helping for every Brick owner from release."
     asked_on: "2026-12-04"
-    state: "mocked"
+    state: "agreed"
     mocks:
       - "K-J04"
       - "K-J05"
@@ -28,9 +28,10 @@ items:
       - "ux#170"
     prs: []
     related:
+      - "orbit#1244 open: pass on an idea and hear back (SB-120)"
       - "ux#142 issue: claim here"
-    waiting_on: "Khalid: yes on the picture in ux#170 (asked 22 Dec)."
-    next: "Build the report and suggest parts he already ruled on; the code-writing step waits on his licence call."
+    waiting_on: "The licence change, which comes before any outside code. The other half of this item, passing on an idea and hearing back, got his yes on 23 Dec and is SB-120."
+    next: "After the licence change and written contribution rules, open code-writing to verified owners in stages, as he ruled on 4 Dec."
     owner: "Assigned 22 Dec: Build the lost items and website Brick fixes thread"
   - id: "SB-120"
     title: "Bricks can suggest and help, not only report"
@@ -52,15 +53,15 @@ items:
     title: "\"What's new\" page on this site"
     asked: "Pitched 10 Dec."
     asked_on: "2026-12-10"
-    state: "in review"
+    state: "merged"
     mocks:
       - "ux#170"
     prs:
-      - "ux#179 open"
+      - "ux#179 merged 24 Dec"
     related:
       - "ux#129 issue: claim here"
-    waiting_on: "Review and his merge. He said yes on 23 Dec: built from the status board."
-    next: "His merge."
+    waiting_on: "Nothing."
+    next: "It reads the board on every build."
     owner: "Assigned 22 Dec: Build the lost items and website Brick fixes thread"
   - id: "SB-122"
     title: "Split the tall boards into one step per frame"

@@ -362,7 +362,7 @@ items:
       - "game#2393 draft, the game half only: facts for all your Bricks and thinking overnight, with SB-063"
       - "ux#135 issue: claim here"
       - "orbit#1201 open: must merge first"
-    waiting_on: "The Orbit half, which follows once orbit#1201 merges. He said yes on 23 Dec."
+    waiting_on: "The Orbit half, which follows once orbit#1201 merges, and Khalid's answer on SB-215, which replaces the card that asks. He said yes on 23 Dec."
     next: "Open the Orbit half, then list both halves under prs and mark game#2393 ready."
     owner: "Assigned 22 Dec: Build Brick memory choices and handover thread"
   - id: "SB-065"
@@ -632,7 +632,7 @@ items:
     state: "mocked"
     mocks: []
     prs: []
-    waiting_on: "Khalid: yes on the redraw (asked 23 Dec). It starts on Ask me first."
+    waiting_on: "Khalid: yes on the second drawing (asked 23 Dec, shown again 24 Dec). After his comment it saves by itself, with one quiet line to undo or edit, and never asks."
     next: "Build after game#2393, since it changes the same card. A native reader still has to check the Arabic."
     owner: "Assigned 22 Dec: Fix old small bugs and email invites thread"
   - id: "SB-216"
