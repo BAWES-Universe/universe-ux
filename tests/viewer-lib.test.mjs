@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseHash, buildHash, tokenize, buildSearchIndex, search, controlValues, pickFrames, maturityGroup, switchMaturity, parseMarkdown, parseInline, suggestionDraft, leakWarnings, issueUrl, issueUrlFits, ISSUE_URL_LIMIT, statusSegments } from '../site/lib.mjs';
+import { parseHash, buildHash, tokenize, buildSearchIndex, search, controlValues, pickFrames, maturityGroup, switchMaturity, parseMarkdown, parseInline, suggestionDraft, leakWarnings, issueUrl, issueUrlFits, ISSUE_URL_LIMIT, statusSegments, TEXT_SIZES, textSizeOf } from '../site/lib.mjs';
 
 test('routes round trip and bad input falls back to home', () => {
   for (const [route, p] of [['journey', { id: 'A-J01', step: 's1', query: { device: 'phone' } }], ['area', { id: 'B' }], ['record', { id: 'A-S01' }], ['queue', { id: 'Q-01' }]]) {
@@ -138,4 +138,15 @@ test('words in other scripts are not cut at combining marks, and optional marks 
   assert.deepEqual(tokenize(dev), [dev.toLowerCase().normalize('NFKD')]);
   assert.deepEqual(tokenize('مَكْتَبٌ'), tokenize('مكتب'));
   assert.deepEqual(tokenize('café'), ['cafe']);
+});
+
+test('text size: only a known size is used from storage, anything else is normal', () => {
+  assert.deepEqual(TEXT_SIZES.map((t) => t.id), ['normal', 'large', 'larger']);
+  for (const t of TEXT_SIZES) assert.equal(textSizeOf(t.id), t.id);
+  for (const bad of [null, undefined, '', 'LARGE', 'huge', '1.3', 'large ', '__proto__']) assert.equal(textSizeOf(bad), 'normal');
+});
+test('text size: each size has its own spoken name, since A, A+ and A++ say nothing to a screen reader', () => {
+  const names = TEXT_SIZES.map((t) => t.name);
+  assert.equal(new Set(names).size, names.length);
+  for (const n of names) assert.match(n, /text$/);
 });
