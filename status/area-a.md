@@ -86,12 +86,12 @@ items:
     title: "Sign-in name field: iPhone Chrome stops offering a saved card"
     asked: "Fix PR opened 17 Dec."
     asked_on: "2026-12-17"
-    state: "in review"
+    state: "merged"
     mocks: []
     prs:
-      - "game#2307 open"
-    waiting_on: "Review and his merge."
-    next: "Review."
+      - "game#2307 merged"
+    waiting_on: "The next release. He merged it on 24 Dec."
+    next: "Release it, then check a saved card is no longer offered in Chrome on an iPhone."
     owner: "open PR"
     unverified: "Who asked for it was not traced."
   - id: "SB-190"

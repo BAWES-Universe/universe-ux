@@ -209,7 +209,7 @@ items:
       - "ux#92"
       - "ux#170"
     prs:
-      - "orbit#1232 open: who stopped the job"
+      - "orbit#1232 merged: who stopped the job"
       - "game#2399 open: the pill, and one line after Stop"
     waiting_on: "Review and his merge. He said yes on 23 Dec."
     next: "Merge Orbit first."
