@@ -79,14 +79,15 @@ items:
     title: "Meeting recording from upstream"
     asked: "His ask 2 Nov."
     asked_on: "2026-11-02"
-    state: "mocked"
+    state: "parked"
     mocks: []
     prs: []
     related:
       - "ux#127 issue: claim here"
-    waiting_on: "Khalid: his look at the drawing (Stay or Leave, and Delete), shown to him 24 Dec. Not on this site yet."
-    next: "Build it after his yes. On 23 Dec he agreed that everyone chooses before being recorded and only the recorder can delete."
-    owner: "Assigned 22 Dec: Voice build thread"
+    waiting_on: "Nothing. He parked it on 24 Dec: \"park the recording for future when theres demand for it if theres ever demand for it. they can still use third party apps to record if they want\"."
+    next: "None until people ask for it. It is heavy to host and few would use it. The drawing (Stay or Leave, and Delete) is kept."
+    owner: "Khalid (parked 24 Dec)"
+    unverified: "Whether he asked for it: the row said 2 Nov, and on 24 Dec he said he does not think he did."
   - id: "SB-169"
     title: "What a voice bot says on a long answer (today: \"I've put the rest in the chat\")"
     asked: "8 Nov: he called the options page unrealistic, disliked \"I've put the rest in the chat\", and asked for research first, then one decision at a time."

@@ -142,7 +142,7 @@ items:
       - "game#2365 open"
     related:
       - "ux#117 issue: claim here"
-    waiting_on: "Khalid: yes on the wording, then review and his merge. Depends on: game #2284 (step 3)."
+    waiting_on: "Reviewers check the wording (small wording is not put to Khalid, his word 19 Dec), then his merge. Depends on: game #2284 (step 3)."
     next: "Merge game#2284 first, then this, then game#2371."
     owner: "Assigned 22 Dec: Build the lost items and website Brick fixes thread"
   - id: "SB-050"

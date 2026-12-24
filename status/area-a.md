@@ -98,7 +98,7 @@ items:
     title: "New five-tab home, chats first (experiment on dev)"
     asked: "Decision 22 Dec: build the five-tab home as an experiment, try it on dev, then decide (ux#174)."
     asked_on: "2026-12-22"
-    state: "building"
+    state: "parked"
     mocks:
       - "ux#175"
       - "ux#176"
@@ -108,7 +108,7 @@ items:
     related:
       - "ux#173 proposal: votes go here"
       - "ux#174 decision"
-    waiting_on: "Khalid: try it on dev. Reviewers: votes on ux#173."
-    next: "His try-out on dev plus the reviewers' votes, then keep or drop. It includes the phone Space screen he approved on 23 Dec (rooms first, no list of strangers, who sees where I am): if the new home is dropped, that screen is built from SB-106 instead."
+    waiting_on: "The releases. He parked it on 24 Dec: \"id rather we finalize stuff and push out releases before we revisit the new orbit or the chat experience on dev\". Nothing is asked of him now."
+    next: "After the releases, go through it with him in detail. What he said is missing or wrong: Universe has no \"places\", Discover is confusing, and Orbit, Space and spaces must not disappear. The two pull requests stay on dev only."
     owner: "New home thread (Make entry and navigation much faster)"
 ---
