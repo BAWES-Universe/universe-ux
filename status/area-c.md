@@ -68,8 +68,8 @@ items:
     mocks:
       - "artifact:GnbrPxGhRwkgpsrDVxJF5z"
     prs: []
-    waiting_on: "The assigned thread to start; nothing of it is built yet."
-    next: "Make the friend buttons 44 px on phones."
+    waiting_on: "Built, not pushed yet: it is in the voice thread's second game change, which follows game#2364."
+    next: "Open it after game#2364 merges."
     owner: "Assigned 22 Dec: Voice build thread"
   - id: "SB-150"
     title: "\"Worlds in common\" and the \"Owns / Member of\" line on a person's profile"
