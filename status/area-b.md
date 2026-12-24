@@ -118,13 +118,14 @@ items:
     title: "Wide window: the chat stays open beside a Brick's settings (not \"Open a conversation\")"
     asked: "His reports 5 Dec and again 17 Dec, 5:26 PM Kuwait."
     asked_on: "2026-12-17"
-    state: "in review"
+    state: "asked"
     mocks:
       - "ux#14"
-    prs:
-      - "game#2291 open"
-    waiting_on: "Review and his merge."
-    next: "Ready check."
+    prs: []
+    related:
+      - "game#2291 open: not for merging, it went another way than he wants"
+    waiting_on: "A new picture. On 24 Dec game#2291 was taken off the merge list: on a wide window the settings should take the chat's space, and Back returns to the chat."
+    next: "Draw it before and after, show him once, then build it."
     owner: "Dev desk queue"
   - id: "SB-035"
     title: "A call with no tools never prints a tool call or a page as chat text"
@@ -177,15 +178,15 @@ items:
     title: "Resize and move the chat and Orbit windows"
     asked: "Filed 2 Oct as game#603."
     asked_on: "2026-10-02"
-    state: "in review"
+    state: "dropped"
     mocks: []
-    prs:
-      - "game#2398 open"
+    prs: []
     related:
+      - "game#2398 closed without merging, 24 Dec; its branch is kept"
       - "game#603 issue"
-    waiting_on: "Review and his merge. He said yes on 23 Dec."
-    next: "Review; both panels move, resize and reset, with keyboard controls."
-    owner: "Assigned 22 Dec: Finish half-built artifact and profile features thread"
+    waiting_on: "Nothing. He dropped it on 24 Dec: \"i dont want the movable panels. our current experience feels better\"."
+    next: "None. The chat and Orbit stay as they are today."
+    owner: "Khalid (dropped 24 Dec)"
   - id: "SB-155"
     title: "Video length on link cards"
     asked: "Set aside to ask him later during the link preview work; never asked."
