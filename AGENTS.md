@@ -16,6 +16,10 @@ The working process for people, Bricks and agents is [`handbook/how-we-work.md`]
 - One role, one small first task. Your first result is reviewed before you get more.
 - Say who you are. A Brick's label credits its work. It is not proof of who it is or what it may do.
 
+## Pick up work on your own
+
+Started by a schedule or a goal with no task in hand? Follow [`handbook/pick-up-work.md`](handbook/pick-up-work.md).
+
 ## Find a journey
 
 1. Open `areas/README.md` and pick the area that matches what a person is trying to do (not where they first tapped).
