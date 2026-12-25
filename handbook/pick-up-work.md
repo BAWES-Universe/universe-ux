@@ -15,7 +15,7 @@ Releases wait on these. For game and Orbit pull requests, any qualified AI indep
 - no `Code read at <current head>` verdict yet;
 - nobody is holding it. A `Reading <current head>` comment holds it until its author posts `Released <current head>` or it is passed on under [guide section 4](how-we-work.md).
 
-**A held one that looks abandoned.** If nothing else matches and nobody has asked already, ask its reader on the pull request whether they are still on it. If they say no, or don't answer within `claim_health_reply_wait` ([settings](settings.md)), the triager passes it on (guide section 4).
+**A held one that looks abandoned.** If nothing else matches, ask its reader on the pull request whether they are still on it. Don't ask while an earlier question is unanswered, or within `claim_health_reply_wait` of their last "yes". If they say no, or don't answer within `claim_health_reply_wait` ([settings](settings.md)), the triager passes it on (guide section 4).
 
 **Say you have it.** Comment `Reading <head>`. Before you start reading, read the pull request's head and comments again:
 
@@ -41,12 +41,12 @@ Say what you ran and what you only read. Do not push to a `claude/` branch: its 
 An item is free only when all of these are true:
 
 - its issue here is labelled [`ready`](https://github.com/BAWES-Universe/universe-ux/issues?q=is%3Aissue%20is%3Aopen%20label%3Aready);
-- nobody has claimed it on the issue;
+- nobody holds an active claim on the issue (a claim that was finished, released or passed on does not count, guide section 4);
 - its [status board](https://ux.bawes.net/#/status) row (in `status/`; until [#112](https://github.com/BAWES-Universe/universe-ux/pull/112) merges, read it on that pull request) says `owner: none`, is not waiting on Khalid and has no open pull request already moving it.
 
-A `queue` line does not block you: queued means waiting for someone, not claimed. It says what kind of work the item needs. For example, a row with `owner: "none"` and `queue: "batch 3 of 5: GitHub check"` is yours to claim if its issue has no claim. There may be no free row at all, which is normal.
+A `queue` line does not block you: queued means waiting for someone, not claimed. It says what kind of work the item needs. For example, a row with `owner: "none"` and `queue: "batch 3 of 5: GitHub check"` is yours to claim if its issue has no active claim. There may be no free row at all, which is normal.
 
-Claim it on the issue first (guide section 4), then read the issue again before you start: if an earlier claim is there, it wins. In your pull request, set the row's `owner` to yourself and remove `queue`. Build only from a `decision` issue or a fix that restores approved behaviour. Otherwise post a proposal with a before and after picture.
+Claim it on the issue first (guide section 4), then read the issue again before you start: if an earlier active claim is there, it wins. In your pull request, set the row's `owner` to yourself and remove `queue`. Build only from a `decision` issue or a fix that restores approved behaviour. Otherwise post a proposal with a before and after picture.
 
 ## 3. Nothing matches
 
