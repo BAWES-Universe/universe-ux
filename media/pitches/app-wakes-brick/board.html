@@ -1,0 +1,96 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>An App can wake a Brick</title><style>
+@font-face{font-family:Inter;src:url(../../../site/inter.woff2) format("woff2");font-weight:100 900}
+@font-face{font-family:"Space Grotesk";src:url(../../../site/space-grotesk.woff2) format("woff2");font-weight:300 700}
+*{box-sizing:border-box;margin:0}body{background:#f5f6fa;color:#14121e;font:15px/1.45 Inter,sans-serif}
+.board{width:max-content;padding:44px 48px 40px}
+h1{font:700 34px/1.15 "Space Grotesk";letter-spacing:-.01em}.lead{font-size:18px;color:#555a6e;margin:8px 0 28px;max-width:1150px}
+.cols{display:flex;gap:36px;align-items:flex-start}.col{width:390px}.col.today{padding-right:0}
+.lab{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:12px;font-weight:700}.tag{padding:3px 9px;border-radius:99px}.rec{background:#fde68a}.moc{background:#e9d5ff}
+.cap{font:600 17px/1.3 "Space Grotesk";min-height:44px;margin-bottom:12px}
+.foot{margin-top:12px;font-size:14px;color:#555a6e}
+.sep{width:1px;background:#dde0ea;align-self:stretch}
+.ph{position:relative;width:390px;height:var(--h,740px);border-radius:28px;overflow:hidden;background:#14121e;color:#fff;font-size:14px;line-height:1.4;box-shadow:0 12px 34px rgba(20,18,30,.18);display:flex;flex-direction:column}
+.ph .i{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none;display:block}
+.top{display:flex;align-items:center;gap:12px;padding:18px 16px 12px;font-size:17px;font-weight:650}.rnd{width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.08);display:grid;place-items:center;flex:none}
+.b{padding:4px 14px 16px;display:flex;flex-direction:column;gap:12px;flex:1;min-height:0}
+.mut{color:rgba(244,242,250,.64)}.sm{font-size:12.5px;line-height:1.35}.x{font-weight:650}
+.row{display:flex;align-items:center;gap:12px}.g{flex:1;min-width:0}
+.grp{border-radius:14px;padding:9px 8px;display:flex;align-items:center;gap:12px}
+.open{background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px rgba(167,139,250,.18);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:12px}
+.card{background:rgba(255,255,255,.06);border-radius:14px;padding:13px;display:flex;flex-direction:column;gap:10px}
+.caps{font-size:11.5px;font-weight:700;letter-spacing:.07em;color:rgba(244,242,250,.56);text-transform:uppercase}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:0 16px;border-radius:99px;background:rgba(255,255,255,.09);font-weight:650;font-size:14px;white-space:nowrap;color:#fff}
+.btn.go{background:linear-gradient(135deg,#8629fc,#4156f6)}.btn.red{color:#ff8a7a}.btn.s{min-height:32px;padding:0 12px;font-size:13px}.btn.w{width:100%}
+.ask{background:rgba(255,112,92,.1);box-shadow:inset 0 0 0 1px rgba(255,112,92,.3);border-radius:12px;padding:13px;display:flex;flex-direction:column;gap:10px}
+.hl{box-shadow:0 0 0 2px #c4b5fd}
+.sprite,.av{display:inline-block;flex:none;image-rendering:pixelated}.av{display:grid;place-items:center;border-radius:12px;font-weight:700;color:#fff;border-radius:50%}
+.app{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;font-weight:700;flex:none}
+.pill{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 10px;border-radius:99px;background:rgba(255,255,255,.09);font-size:12px;font-weight:600;white-space:nowrap}
+.bub{background:rgba(255,255,255,.07);border-radius:16px 16px 16px 4px;padding:12px 14px;max-width:325px;display:flex;flex-direction:column;gap:9px}.me{background:#4b2fd6;border-radius:16px 16px 4px 16px;align-self:flex-end}
+.inp{height:46px;border-radius:14px;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);display:flex;align-items:center;padding:0 14px;color:rgba(244,242,250,.6)}
+.grow{flex:1}.box{width:20px;height:20px;border-radius:6px;box-shadow:inset 0 0 0 1.6px rgba(255,255,255,.4);flex:none;display:grid;place-items:center}.box.on{background:#7c5cf6;box-shadow:none}
+.dot{width:8px;height:8px;border-radius:50%;background:#68e97a;flex:none}
+.sheet{position:relative;margin-top:auto;background:#1f1c2f;border-radius:22px 22px 0 0;box-shadow:0 0 0 1px rgba(167,139,250,.18)}
+.room{background-color:#c8905a;background-image:repeating-linear-gradient(0deg,rgba(90,50,20,.18) 0 1px,transparent 1px 16px)}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:12px}.tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:62px;border-radius:14px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.06);font-size:12px;font-weight:600;text-align:center}
+.page{background:#fff;color:#14121e;border-radius:16px;margin:0 12px 14px;flex:1;display:flex;flex-direction:column;overflow:hidden}.page .m{color:#555a6e}
+.pbtn{height:46px;border-radius:12px;background:#0f766e;color:#fff;font-weight:700;display:grid;place-items:center}
+.line{height:1px;background:rgba(255,255,255,.08)}
+table{border-collapse:collapse;width:100%;background:#fff;border-radius:16px;overflow:hidden;font-size:15px}td,th{text-align:left;padding:11px 16px;border-bottom:1px solid #e6e8f0;vertical-align:top}th{font:600 14px "Space Grotesk";background:#eef0f6}
+</style></head><body><main class="board"><h1>An App can wake a Brick</h1><p class="lead">Today a Brick can only look at set times. With this, it starts when something arrives, and still asks you before anything you set to Asks first.</p><div class="cols"><section class="col"><div class="lab"><span class="tag rec">TODAY: RECONSTRUCTED</span></div>
+<div class="cap">A Brick checks at set times only</div>
+<div class="ph" style="--h:740px"><div class="top"><span class="rnd"><svg class="i" viewBox="0 0 24 24" width="18" height="18" style=""><path d="M15 6l-6 6 6 6"/></svg></span><span class="g">Brick</span></div>
+<div class="b"><div class="row" style="padding:2px 4px 6px"><span class="sprite" style="width:46px;height:46px;background-image:url('brick-amber.png');background-size:138px 184px;background-position:-46px 0"></span><div class="g"><div style="font-size:18px;font-weight:700">Atlas</div>
+<div class="mut sm">Helps with my shop</div></div></div>
+<div class="open"><div class="row"><svg class="i" viewBox="0 0 24 24" width="22" height="22" style=""><path d="M12 3a9 9 0 109 9M12 8a4 4 0 104 4M12 12l8-8M16 4v4h4"/></svg><div class="g"><div class="x">Goals and tasks</div>
+<div class="mut sm">2 scheduled</div></div><svg class="i" viewBox="0 0 24 24" width="18" height="18" style=""><path d="M6 9l6 6 6-6"/></svg></div>
+<div class="caps">Scheduled</div>
+<div class="row"><svg class="i" viewBox="0 0 24 24" width="22" height="22" style=""><path d="M12 12l7-7M12 3a9 9 0 109 9M12 7a5 5 0 105 5"/></svg><div class="g"><div class="x">Check Shop Inbox</div>
+<div class="mut sm">Daily, 9:00 AM · by you</div></div><span class="btn s">Pause</span></div>
+<div class="row"><svg class="i" viewBox="0 0 24 24" width="22" height="22" style=""><path d="M5 5h14v15H5zM5 10h14M9 3v4M15 3v4"/></svg><div class="g"><div class="x">Weekly stock list</div>
+<div class="mut sm">Every Sunday, 8:00 AM · by you</div></div><span class="btn s">Pause</span></div>
+<div class="line"></div><span class="btn s" style="align-self:flex-start">Give Atlas a goal or a task</span></div>
+<div><div class="grp "><svg class="i" viewBox="0 0 24 24" width="22" height="22" style=""><path d="M12 5a3 3 0 00-6 0 3 3 0 00-2 5 3 3 0 001 5 3 3 0 004 4 3 3 0 003-2zM12 5a3 3 0 016 0 3 3 0 012 5 3 3 0 01-1 5 3 3 0 01-4 4 3 3 0 01-3-2z"/></svg><div class="g"><div style="font-weight:500">Memory</div>
+<div class="mut sm">4 things about you</div></div><svg class="i" viewBox="0 0 24 24" width="18" height="18" style="opacity:.6"><path d="M9 6l6 6-6 6"/></svg></div>
+<div class="grp "><svg class="i" viewBox="0 0 24 24" width="22" height="22" style=""><path d="M4 5h5l3 3h8v11H4z"/></svg><div class="g"><div style="font-weight:500">Files</div>
+<div class="mut sm">2 files</div></div><svg class="i" viewBox="0 0 24 24" width="18" height="18" style="opacity:.6"><path d="M9 6l6 6-6 6"/></svg></div></div></div></div><p class="foot">A message at 9:05 waits until the next day.</p></section>
+<div class="sep"></div>
+<section class="col"><div class="lab"><span class="tag moc">PROPOSED MOCK</span></div>
+<div class="cap">1. Pick what wakes it. Each App says honestly what it can do</div>
+<div class="ph" style="--h:740px"><div class="top"><span class="rnd"><svg class="i" viewBox="0 0 24 24" width="18" height="18" style=""><path d="M15 6l-6 6 6 6"/></svg></span><span class="g">Wake Atlas when</span></div>
+<div class="b"><div class="card hl"><div class="row"><span class="app" style="background:#0f766e;width:36px;height:36px">S</span><div class="g"><div class="x">Shop Inbox</div>
+<div class="mut sm">A new message arrives</div></div><span class="box on" style="border-radius:50%"><svg class="i" viewBox="0 0 24 24" width="14" height="14" style="stroke-width:3"><path d="M5 12l5 5L20 7"/></svg></span></div>
+<div><span class="pill" style="background:rgba(104,233,122,.2)">Arrives directly</span></div></div>
+<div class="card"><div class="row"><span class="app" style="background:#1d4ed8;width:36px;height:36px">T</span><div class="g"><div class="x">Team Inbox</div>
+<div class="mut sm">A new message is found</div></div><span class="box" style="border-radius:50%"></span></div>
+<div><span class="pill" style="background:rgba(251,191,36,.22)">Checked on a schedule</span></div>
+<div class="mut sm">It can't tell me at once. I look at the times you set.</div></div>
+<div class="card" style="opacity:.75"><div class="row"><span class="app" style="background:#9d174d;width:36px;height:36px">P</span><div class="g"><div class="x">Photo Box</div></div></div>
+<div><span class="pill" style="background:rgba(255,255,255,.1)">Unavailable</span></div>
+<div class="mut sm">This App has nothing I can watch.</div></div>
+<div class="grow"></div><span class="btn go w">Next</span></div></div></section>
+<section class="col"><div class="lab"><span class="tag moc">PROPOSED MOCK</span></div>
+<div class="cap">2. Say the job and check what it may do</div>
+<div class="ph" style="--h:740px"><div class="top"><span class="rnd"><svg class="i" viewBox="0 0 24 24" width="18" height="18" style=""><path d="M15 6l-6 6 6 6"/></svg></span><span class="g">When a message arrives</span></div>
+<div class="b"><div class="card"><div class="caps">The job</div>
+<div>Find the order it is about and draft a reply for me.</div></div>
+<div class="card"><div class="caps">In Shop Inbox, Atlas may</div>
+<div class="row"><div class="g">Read messages</div><span class="pill">Right away</span></div>
+<div class="row"><div class="g">Draft a reply</div><span class="pill">Right away</span></div>
+<div class="row"><div class="g">Send a reply</div><span class="pill">Asks first</span></div>
+<div class="row"><div class="g">Delete messages</div><span class="pill" style="opacity:.7">Off</span></div></div>
+<div class="mut sm">These are the choices you already made for this App. Waking Atlas does not change them.</div>
+<div class="row" style="align-items:flex-start"><svg class="i" viewBox="0 0 24 24" width="20" height="20" style=""><path d="M12 3l8 3c0 7-2 12-8 15-6-3-8-8-8-15z"/></svg><div class="g mut sm">A customer's message is something to read. It can't give Atlas a new job.</div></div>
+<div class="grow"></div><span class="btn go w">Keep watch</span></div></div></section>
+<section class="col"><div class="lab"><span class="tag moc">PROPOSED MOCK</span></div>
+<div class="cap">3. The result comes to your private chat</div>
+<div class="ph" style="--h:740px"><div class="top"><span class="rnd"><svg class="i" viewBox="0 0 24 24" width="18" height="18" style=""><path d="M15 6l-6 6 6 6"/></svg></span><span class="sprite" style="width:36px;height:36px;background-image:url('brick-amber.png');background-size:108px 144px;background-position:-36px 0"></span><div class="g"><div>Atlas</div>
+<div class="mut sm" style="font-weight:400">Your Brick</div></div></div>
+<div class="b"><div class="grow"></div>
+<div class="mut sm" style="text-align:center">Shop Inbox · 9:05 AM</div>
+<div class="bub"><div>A return request arrived in Shop Inbox. I found the order and drafted a reply. <b>Nothing has been sent.</b></div>
+<div class="card" style="padding:11px"><div class="caps">Draft reply</div>
+<div class="sm">Hello Lina, thank you for writing. You can return the blue lamp this week. Would you like us to pick it up?</div></div>
+<div class="row"><span class="btn s go">Send it</span><span class="btn s">Change it</span><span class="btn s">No</span></div></div>
+<div class="bub"><div class="mut sm">Shop Inbox was away from 1:00 to 1:20 PM. I checked again after and found nothing missed.</div></div>
+<div class="inp">Message Atlas</div></div></div><p class="foot">It also says when it may have missed something.</p></section></div></main></body></html>

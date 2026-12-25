@@ -1,0 +1,103 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Orbit rethink: what is left</title><style>
+@font-face{font-family:Inter;src:url(../../../site/inter.woff2) format("woff2");font-weight:100 900}
+@font-face{font-family:"Space Grotesk";src:url(../../../site/space-grotesk.woff2) format("woff2");font-weight:300 700}
+*{box-sizing:border-box;margin:0}body{background:#f5f6fa;color:#14121e;font:15px/1.45 Inter,sans-serif}
+.board{width:max-content;padding:44px 48px 40px}
+h1{font:700 34px/1.15 "Space Grotesk";letter-spacing:-.01em}.lead{font-size:18px;color:#555a6e;margin:8px 0 28px;max-width:1150px}
+.cols{display:flex;gap:36px;align-items:flex-start}.col{width:390px}.col.today{padding-right:0}
+.lab{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:12px;font-weight:700}.tag{padding:3px 9px;border-radius:99px}.rec{background:#fde68a}.moc{background:#e9d5ff}
+.cap{font:600 17px/1.3 "Space Grotesk";min-height:44px;margin-bottom:12px}
+.foot{margin-top:12px;font-size:14px;color:#555a6e}
+.sep{width:1px;background:#dde0ea;align-self:stretch}
+.ph{position:relative;width:390px;height:var(--h,740px);border-radius:28px;overflow:hidden;background:#14121e;color:#fff;font-size:14px;line-height:1.4;box-shadow:0 12px 34px rgba(20,18,30,.18);display:flex;flex-direction:column}
+.ph .i{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none;display:block}
+.top{display:flex;align-items:center;gap:12px;padding:18px 16px 12px;font-size:17px;font-weight:650}.rnd{width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.08);display:grid;place-items:center;flex:none}
+.b{padding:4px 14px 16px;display:flex;flex-direction:column;gap:12px;flex:1;min-height:0}
+.mut{color:rgba(244,242,250,.64)}.sm{font-size:12.5px;line-height:1.35}.x{font-weight:650}
+.row{display:flex;align-items:center;gap:12px}.g{flex:1;min-width:0}
+.grp{border-radius:14px;padding:9px 8px;display:flex;align-items:center;gap:12px}
+.open{background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px rgba(167,139,250,.18);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:12px}
+.card{background:rgba(255,255,255,.06);border-radius:14px;padding:13px;display:flex;flex-direction:column;gap:10px}
+.caps{font-size:11.5px;font-weight:700;letter-spacing:.07em;color:rgba(244,242,250,.56);text-transform:uppercase}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:0 16px;border-radius:99px;background:rgba(255,255,255,.09);font-weight:650;font-size:14px;white-space:nowrap;color:#fff}
+.btn.go{background:linear-gradient(135deg,#8629fc,#4156f6)}.btn.red{color:#ff8a7a}.btn.s{min-height:32px;padding:0 12px;font-size:13px}.btn.w{width:100%}
+.ask{background:rgba(255,112,92,.1);box-shadow:inset 0 0 0 1px rgba(255,112,92,.3);border-radius:12px;padding:13px;display:flex;flex-direction:column;gap:10px}
+.hl{box-shadow:0 0 0 2px #c4b5fd}
+.sprite,.av{display:inline-block;flex:none;image-rendering:pixelated}.av{display:grid;place-items:center;border-radius:12px;font-weight:700;color:#fff;border-radius:50%}
+.app{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;font-weight:700;flex:none}
+.pill{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 10px;border-radius:99px;background:rgba(255,255,255,.09);font-size:12px;font-weight:600;white-space:nowrap}
+.bub{background:rgba(255,255,255,.07);border-radius:16px 16px 16px 4px;padding:12px 14px;max-width:325px;display:flex;flex-direction:column;gap:9px}.me{background:#4b2fd6;border-radius:16px 16px 4px 16px;align-self:flex-end}
+.inp{height:46px;border-radius:14px;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);display:flex;align-items:center;padding:0 14px;color:rgba(244,242,250,.6)}
+.grow{flex:1}.box{width:20px;height:20px;border-radius:6px;box-shadow:inset 0 0 0 1.6px rgba(255,255,255,.4);flex:none;display:grid;place-items:center}.box.on{background:#7c5cf6;box-shadow:none}
+.dot{width:8px;height:8px;border-radius:50%;background:#68e97a;flex:none}
+.sheet{position:relative;margin-top:auto;background:#1f1c2f;border-radius:22px 22px 0 0;box-shadow:0 0 0 1px rgba(167,139,250,.18)}
+.room{background-color:#c8905a;background-image:repeating-linear-gradient(0deg,rgba(90,50,20,.18) 0 1px,transparent 1px 16px)}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:12px}.tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:62px;border-radius:14px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.06);font-size:12px;font-weight:600;text-align:center}
+.page{background:#fff;color:#14121e;border-radius:16px;margin:0 12px 14px;flex:1;display:flex;flex-direction:column;overflow:hidden}.page .m{color:#555a6e}
+.pbtn{height:46px;border-radius:12px;background:#0f766e;color:#fff;font-weight:700;display:grid;place-items:center}
+.line{height:1px;background:rgba(255,255,255,.08)}
+table{border-collapse:collapse;width:100%;background:#fff;border-radius:16px;overflow:hidden;font-size:15px}td,th{text-align:left;padding:11px 16px;border-bottom:1px solid #e6e8f0;vertical-align:top}th{font:600 14px "Space Grotesk";background:#eef0f6}
+</style></head><body><main class="board"><h1>Orbit rethink: what is left</h1><p class="lead">Most of this old list has shipped. Two small things are still worth doing: the Space page on a phone, and one Friends setting in the game.</p><div class="cols"><section class="col"><div class="lab"><span class="tag rec">TODAY: RECONSTRUCTED</span></div>
+<div class="cap">Space: people online first, rooms far down the page</div>
+<div class="ph" style="--h:800px"><div class="top" style="padding-bottom:8px"><span class="btn s" style="min-height:38px"><svg class="i" viewBox="0 0 24 24" width="17" height="17" style=""><path d="M4 6h16M4 12h16M4 18h16"/></svg>Orbit Menu</span></div>
+<div class="b"><div class="inp" style="border-radius:99px;gap:10px;flex:none"><svg class="i" viewBox="0 0 24 24" width="18" height="18" style=""><path d="M10 4a6 6 0 100 12 6 6 0 000-12M15 15l5 5"/></svg><span>Search universes, worlds, rooms...</span></div>
+<div class="row"><div class="g" style="font-size:16px;font-weight:700">Live now <span class="mut sm">6</span></div><span class="btn s">See all</span></div>
+<div class="row"><span class="btn s go">Everywhere</span><span class="btn s">Friends</span></div>
+<div class="card" style="padding:11px 13px"><div class="row"><svg class="i" viewBox="0 0 24 24" width="20" height="20" style="color:#fbbf24"><path d="M5 21h14M7 21V4l8-1v18M15 6h3v15M11 12h.01"/></svg><div class="g"><div class="x">Reading Room</div>
+<div class="mut sm">Maple Universe</div></div><span class="row sm x" style="gap:6px"><span class="dot"></span>4 here</span></div></div>
+<div class="row"><div class="g" style="font-size:16px;font-weight:700">People online <span class="mut sm">4</span></div><span class="btn s">See all</span></div>
+<div class="card" style="padding:9px 13px"><div class="row"><span class="av" style="width:34px;height:34px;font-size:14px;background:#7c3aed">L</span><div class="g"><div class="x">Lina</div>
+<div class="mut sm">Reading Room</div></div><span class="btn s">Go</span></div></div>
+<div class="card" style="padding:9px 13px"><div class="row"><span class="av" style="width:34px;height:34px;font-size:14px;background:#b45309">O</span><div class="g"><div class="x">Omar</div>
+<div class="mut sm">Reading Room</div></div><span class="btn s">Go</span></div></div>
+<div class="card" style="padding:9px 13px"><div class="row"><span class="av" style="width:34px;height:34px;font-size:14px;background:#be185d">D</span><div class="g"><div class="x">Dana</div>
+<div class="mut sm">Studio</div></div><span class="btn s">Go</span></div></div>
+<div class="card" style="padding:9px 13px"><div class="row"><span class="av" style="width:34px;height:34px;font-size:14px;background:#0e7490">S</span><div class="g"><div class="x">Sami</div>
+<div class="mut sm">Studio</div></div><span class="btn s">Go</span></div></div></div>
+<div style="position:absolute;left:12px;right:12px;bottom:12px;background:#1f1c2f;border:1px solid rgba(255,255,255,.1);border-radius:99px;padding:6px;display:flex"><span class="btn g " style="background:none;min-height:40px"><svg class="i" viewBox="0 0 24 24" width="18" height="18" style=""><path d="M12 11a4 4 0 100-8 4 4 0 000 8M5 21v-2a4 4 0 014-4h6a4 4 0 014 4v2"/></svg>You</span><span class="btn g " style="background:none;min-height:40px"><svg class="i" viewBox="0 0 24 24" width="18" height="18" style=""><path d="M12 7a5 5 0 100 10 5 5 0 000-10M17 8c3-2 5-2 5-1 0 3-15 12-19 11-2-1 0-4 4-7"/></svg>Orbit</span><span class="btn g go" style=";min-height:40px"><svg class="i" viewBox="0 0 24 24" width="18" height="18" style=""><path d="M3 15l13-9 3 5-14 6zM12 14l3 7M11 14l-3 7"/></svg>Space</span></div></div><p class="foot">Below this: Universes, Worlds, Rooms, then a People list of everyone.</p></section>
+<section class="col"><div class="lab"><span class="tag moc">PROPOSED MOCK</span></div>
+<div class="cap">Space: one live line, rooms first, people only when you search</div>
+<div class="ph" style="--h:800px"><div class="top" style="padding-bottom:8px"><span class="btn s" style="min-height:38px"><svg class="i" viewBox="0 0 24 24" width="17" height="17" style=""><path d="M4 6h16M4 12h16M4 18h16"/></svg>Orbit Menu</span></div>
+<div class="b"><div class="inp" style="border-radius:99px;gap:10px;flex:none"><svg class="i" viewBox="0 0 24 24" width="18" height="18" style=""><path d="M10 4a6 6 0 100 12 6 6 0 000-12M15 15l5 5"/></svg><span>Search universes, worlds, rooms...</span></div>
+<div class="card" style="background:rgba(34,197,94,.12);box-shadow:inset 0 0 0 1px rgba(34,197,94,.35)"><div class="row"><span class="dot"></span><div class="g"><div class="x">6 people live in 2 rooms</div>
+<div class="mut sm">Reading Room and Studio</div></div><svg class="i" viewBox="0 0 24 24" width="17" height="17" style="opacity:.6"><path d="M7 17L17 7M8 7h9v9"/></svg></div></div>
+<div class="row"><div class="g" style="font-size:16px;font-weight:700">Rooms <span class="mut sm">12</span></div><span class="btn s">See all</span></div>
+<div class="card" style="padding:11px 13px"><div class="row"><svg class="i" viewBox="0 0 24 24" width="20" height="20" style="color:#fbbf24"><path d="M5 21h14M7 21V4l8-1v18M15 6h3v15M11 12h.01"/></svg><div class="g"><div class="x">Reading Room</div>
+<div class="mut sm">Maple Universe</div></div><span class="row sm x" style="gap:6px"><span class="dot"></span>4 here</span></div></div>
+<div class="card" style="padding:11px 13px"><div class="row"><svg class="i" viewBox="0 0 24 24" width="20" height="20" style="color:#fbbf24"><path d="M5 21h14M7 21V4l8-1v18M15 6h3v15M11 12h.01"/></svg><div class="g"><div class="x">Studio</div>
+<div class="mut sm">Harbour Universe</div></div><span class="row sm x" style="gap:6px"><span class="dot"></span>2 here</span></div></div>
+<div class="card" style="padding:11px 13px"><div class="row"><svg class="i" viewBox="0 0 24 24" width="20" height="20" style="color:#fbbf24"><path d="M5 21h14M7 21V4l8-1v18M15 6h3v15M11 12h.01"/></svg><div class="g"><div class="x">Garden</div>
+<div class="mut sm">Maple Universe</div></div><svg class="i" viewBox="0 0 24 24" width="17" height="17" style="opacity:.6"><path d="M7 17L17 7M8 7h9v9"/></svg></div></div>
+<div class="row"><div class="g" style="font-size:16px;font-weight:700">Worlds <span class="mut sm">5</span></div><span class="btn s">See all</span></div>
+<div class="card" style="padding:11px 13px"><div class="row"><svg class="i" viewBox="0 0 24 24" width="20" height="20" style="color:#2dd4bf"><path d="M12 3a9 9 0 100 18 9 9 0 000-18M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg><div class="g"><div class="x">Maple Town</div>
+<div class="mut sm">4 rooms</div></div><span class="row sm x" style="gap:6px"><span class="dot"></span>4 here</span></div></div>
+<div class="card" style="padding:11px 13px"><div class="row"><svg class="i" viewBox="0 0 24 24" width="20" height="20" style="color:#2dd4bf"><path d="M12 3a9 9 0 100 18 9 9 0 000-18M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg><div class="g"><div class="x">Harbour</div>
+<div class="mut sm">3 rooms</div></div><svg class="i" viewBox="0 0 24 24" width="17" height="17" style="opacity:.6"><path d="M7 17L17 7M8 7h9v9"/></svg></div></div></div>
+<div style="position:absolute;left:12px;right:12px;bottom:12px;background:#1f1c2f;border:1px solid rgba(255,255,255,.1);border-radius:99px;padding:6px;display:flex"><span class="btn g " style="background:none;min-height:40px"><svg class="i" viewBox="0 0 24 24" width="18" height="18" style=""><path d="M12 11a4 4 0 100-8 4 4 0 000 8M5 21v-2a4 4 0 014-4h6a4 4 0 014 4v2"/></svg>You</span><span class="btn g " style="background:none;min-height:40px"><svg class="i" viewBox="0 0 24 24" width="18" height="18" style=""><path d="M12 7a5 5 0 100 10 5 5 0 000-10M17 8c3-2 5-2 5-1 0 3-15 12-19 11-2-1 0-4 4-7"/></svg>Orbit</span><span class="btn g go" style=";min-height:40px"><svg class="i" viewBox="0 0 24 24" width="18" height="18" style=""><path d="M3 15l13-9 3 5-14 6zM12 14l3 7M11 14l-3 7"/></svg>Space</span></div></div><p class="foot">Then Universes. The People list is gone from the page. Search still finds people.</p></section>
+<div class="sep"></div>
+<section class="col"><div class="lab"><span class="tag rec">TODAY: RECONSTRUCTED</span></div>
+<div class="cap">Game settings: friends see me, on or off</div>
+<div class="ph" style="--h:800px"><div class="top"><span class="rnd"><svg class="i" viewBox="0 0 24 24" width="18" height="18" style=""><path d="M15 6l-6 6 6 6"/></svg></span><span class="g">Friends</span></div>
+<div class="b"><div class="card" style="gap:6px"><div class="row" style="min-height:52px"><div class="g"><div style="font-weight:600">Friend requests from</div>
+<div class="mut sm"></div></div><span class="mut sm">Shared worlds</span><svg class="i" viewBox="0 0 24 24" width="16" height="16" style="opacity:.6"><path d="M6 9l6 6 6-6"/></svg></div>
+<div class="line"></div>
+<div class="row" style="min-height:52px"><div class="g"><div style="font-weight:600">Find me by name</div>
+<div class="mut sm">Anyone in Universe can search for you</div></div><span style="width:44px;height:26px;border-radius:99px;background:#7c5cf6;padding:3px;display:flex;justify-content:flex-end;flex:none"><span style="width:20px;height:20px;border-radius:50%;background:#fff"></span></span></div>
+<div class="line"></div>
+<div class="row" style="min-height:52px"><div class="g"><div style="font-weight:600">Friends see where I am</div>
+<div class="mut sm">Off shows only that you're online</div></div><span style="width:44px;height:26px;border-radius:99px;background:#7c5cf6;padding:3px;display:flex;justify-content:flex-end;flex:none"><span style="width:20px;height:20px;border-radius:50%;background:#fff"></span></span></div></div></div></div><p class="foot">The same choice in Orbit has three answers, so the two screens disagree.</p></section>
+<section class="col"><div class="lab"><span class="tag moc">PROPOSED MOCK</span></div>
+<div class="cap">Game settings: the same three choices as Orbit</div>
+<div class="ph" style="--h:800px"><div class="top"><span class="rnd"><svg class="i" viewBox="0 0 24 24" width="18" height="18" style=""><path d="M15 6l-6 6 6 6"/></svg></span><span class="g">Friends</span></div>
+<div class="b"><div class="card" style="gap:6px"><div class="row" style="min-height:52px"><div class="g"><div style="font-weight:600">Friend requests from</div>
+<div class="mut sm"></div></div><span class="mut sm">Shared worlds</span><svg class="i" viewBox="0 0 24 24" width="16" height="16" style="opacity:.6"><path d="M6 9l6 6 6-6"/></svg></div>
+<div class="line"></div>
+<div class="row" style="min-height:52px"><div class="g"><div style="font-weight:600">Find me by name</div>
+<div class="mut sm">Anyone in Universe can search for you</div></div><span style="width:44px;height:26px;border-radius:99px;background:#7c5cf6;padding:3px;display:flex;justify-content:flex-end;flex:none"><span style="width:20px;height:20px;border-radius:50%;background:#fff"></span></span></div>
+<div class="line"></div>
+<div style="font-weight:600;padding-top:6px">Share which room I'm in with</div>
+<div class="row " style="min-height:44px;padding:0 10px;border-radius:12px"><span class="g">Everyone</span></div>
+<div class="row hl" style="min-height:44px;padding:0 10px;border-radius:12px"><span class="g">Friends</span><svg class="i" viewBox="0 0 24 24" width="18" height="18" style="color:#c4b5fd"><path d="M5 12l5 5L20 7"/></svg></div>
+<div class="row " style="min-height:44px;padding:0 10px;border-radius:12px"><span class="g">No one</span></div>
+<div class="mut sm">People in the same room always see you.</div></div></div></div><p class="foot">Change it in either place and both agree.</p></section></div>
+<div style="margin-top:30px"><table><tr><th>From the old list</th><th>Now</th><th>What is left</th></tr><tr><td>Orbit home: live strip, your stars, universes, memberships</td><td><b style="color:#166534">Done</b></td><td>Live in Orbit</td></tr><tr><td>Who can see me: Everyone, Friends, No one</td><td><b style="color:#166534">Done in Orbit</b></td><td>The game still shows only on or off. Fix above, picture 4</td></tr><tr><td>Friends live inside People, as chips</td><td><b style="color:#166534">Done</b></td><td>No separate friends page needed</td></tr><tr><td>Custom uploads: add and edit on one screen, turned sides, colours</td><td><b style="color:#166534">Done</b></td><td>Only gap: deleting an upload has no Undo</td></tr><tr><td>Space on a phone: rooms first, no list of strangers</td><td><b style="color:#9a3412">Still open</b></td><td>Mocked in October, parked. Drawn again here with made-up names</td></tr></table></div></main></body></html>
