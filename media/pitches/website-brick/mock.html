@@ -1,5 +1,5 @@
 <!doctype html>
-<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Website Brick mock</title>
 <style>
 @font-face{font-family:InterL;src:url(../../../site/inter.woff2) format("woff2");font-weight:100 900}
@@ -74,10 +74,10 @@ body{position:relative;overflow:hidden;background:#f6f5f2;color:#1d1b22}
 .btn{display:inline-flex;align-items:center;justify-content:center;height:38px;padding:0 16px;border-radius:19px;background:#33323b;color:#fff;font-weight:600;font-size:13.5px;white-space:nowrap}
 .btn.pr{background:linear-gradient(90deg,#7c3aed,#3b82f6)}
 .btn.w{width:100%}
-.field{background:#16151b;border:1px solid #34333c;border-radius:12px;padding:10px 12px;font-size:13.5px;color:#7d7d88;margin-top:8px}
+.field{background:#16151b;border:1px solid #34333c;border-radius:12px;padding:10px 12px;font-size:13.5px;color:#9a9aa6;margin-top:8px}
 .field.f{color:#e7e7ea}
 .comp{display:flex;align-items:center;gap:8px;padding:10px 12px 12px;border-top:1px solid #2a2932}
-.comp .in{flex:1;background:#16151b;border:1px solid #34333c;border-radius:20px;height:42px;padding:0 14px;display:flex;align-items:center;color:#7d7d88;font-size:14px}
+.comp .in{flex:1;background:#16151b;border:1px solid #34333c;border-radius:20px;height:42px;padding:0 14px;display:flex;align-items:center;color:#9a9aa6;font-size:14px}
 .send{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,#7c3aed,#3b82f6);display:grid;place-items:center;color:#fff;font-size:18px;flex:none}
 .fine{padding:0 16px 12px;font-size:11.5px;color:#8b8b96;text-align:center}
 .fine u{color:#a9b8ff;text-decoration:none}
@@ -292,7 +292,7 @@ const LIMIT = (full) => `
 </div>`;
 
 const CHAT_AR = `
-<div class="panel full" dir="rtl">${TOP({ full: true })}
+<div class="panel full" dir="rtl" lang="ar">${TOP({ full: true })}
 <div class="pb">
   <div class="msg">مرحبًا، أنا لومن، المساعد الذكي لـ Lumen Tutors. أستطيع الإجابة عن الدروس والمدرّسين والحجز.</div>
   <div class="msg me">هل عندكم مدرّس كيمياء للصف الحادي عشر مساء الثلاثاء؟</div>
@@ -461,8 +461,12 @@ const screens = {
   'o-out': P + OWN_OUT,
   'o-inbox': P + OWN_CHATS,
 };
-const html = Object.hasOwn(screens, s) ? screens[s] : screens['d-today'];
-const cut = html.indexOf('</div>') + 6;
-document.body.insertAdjacentHTML('beforeend', html.slice(0, cut) + '<div class="frame">' + html.slice(cut) + '</div>');
+// A name that is no screen's goes to today's, so the layout and its note always match what is shown
+if (!Object.hasOwn(screens, s)) location.replace('?s=d-today');
+else {
+  const html = screens[s];
+  const cut = html.indexOf('</div>') + 6;
+  document.body.insertAdjacentHTML('beforeend', html.slice(0, cut) + '<div class="frame">' + html.slice(cut) + '</div>');
+}
 </script>
 </body></html>
