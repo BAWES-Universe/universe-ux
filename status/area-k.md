@@ -91,16 +91,16 @@ items:
     title: "Import of the December mocks that are still outside this repository"
     asked: "Import queue ux#39."
     asked_on: "2026-12-09"
-    state: "agreed"
+    state: "in review"
     mocks:
       - "ux#39"
-    prs: []
+    prs:
+      - "ux#181 open"
     related:
       - "ux#101 merged 23 Dec: batch 6 lists the 32 mock and picture folders still outside this repository; nothing copied yet"
-    waiting_on: "Someone to claim the import on ux#39."
-    next: "Import the mock folders handbook/history/mocks-and-pictures-index.md marks awaiting import, each redrawn with made-up data first. The hosting folder stays out, the brand and logo folders wait for Khalid, and codex-mocks (engineering material, not pictures) is imported as files, without a redraw."
-    owner: "none"
-    queue: "Import queue ux#39: picture work on the folders awaiting import (redraw with made-up data, then import); claim on ux#39"
+    waiting_on: "Review and his merge."
+    next: "Merge. The brand and logo folders still wait for Khalid; orbit-mocks and film still wait for a look."
+    owner: "Build the lost items and website Brick fixes thread"
   - id: "SB-125"
     title: "Arabic pass on every journey"
     asked: "His word: Arabic is the next role, never a blocker."

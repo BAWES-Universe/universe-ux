@@ -14,11 +14,12 @@ Practical facts that cost earlier sessions hours to find out. Written for any ag
 | [orbit-review-lessons.md](orbit-review-lessons.md) | Traps found while reviewing Orbit computer-job, billing and wake changes |
 | [branches-and-release.md](branches-and-release.md) | Which branch work lands on, changelog rule, dev builds, release mechanics, prod build memory |
 | [game-notes.md](game-notes.md) | Render loop, build order, dev environment quirks, phone testing |
+| [mock-kit/STYLE-KIT.md](mock-kit/STYLE-KIT.md) | Style kit, briefs and starter page for drawing a mock (imported 24 Dec 2026, [IMP-50](../../imports/IMP-50.md)) |
 
 ## What was left out, and why
 
 - Session ids, Claude-side artifact links and project-folder paths. Other seats cannot open them.
 - Account, project and organisation identifiers, server addresses, and any key or token value. Generic environment variable names are kept.
 - Proposals that were never agreed (for example the Brick "job lessons" idea) are in the backlog export, not here.
-- Notes about mocks (voice setup, Codex style kit) belong to batch 6 and are not copied.
+- Notes about mock setup for voice are not copied. The Codex style kit came in later, as [IMP-50](../../imports/IMP-50.md).
 - Security notes stay private until fixed, and access notes are summarised only.

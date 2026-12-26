@@ -75,11 +75,14 @@ items:
     mocks:
       - "E-J02"
     prs:
-      - "orbit#1153 open"
-      - "game#2323 open"
-    waiting_on: "Opus read of the data move; small wording gaps; his merge."
-    next: "Opus read."
-    owner: "GPT built it; Sonnet fixes review findings"
+      - "orbit#1262 open: merge first"
+      - "game#2427 open"
+    related:
+      - "orbit#1153 open: replaced by the two above"
+      - "game#2323 open: replaced by the two above"
+    waiting_on: "Release review and his merge."
+    next: "Merge Orbit first."
+    owner: "GPT built the first version; the Build the lost items thread carried it on"
   - id: "SB-074"
     title: "An App connected from a Brick is added to that Brick (the Linear fix)"
     asked: "\"Linear mock approved\" (9 Dec, 3:09 PM Kuwait)."
@@ -214,16 +217,18 @@ items:
     title: "Visitors may make a map bot use one named action of the owner's App"
     asked: "His yes 2 Dec on the broad version; a reviewer objected; a narrower version was drawn at his request."
     asked_on: "2026-12-02"
-    state: "agreed"
+    state: "in review"
     mocks:
       - "E-J03"
       - "ux#170"
-    prs: []
+    prs:
+      - "orbit#1262 open: merge first"
+      - "game#2427 open"
     related:
       - "ux#137 issue: claim here"
-    waiting_on: "The assigned thread to start; no pull request yet. On 23 Dec he kept his 2 Dec choice, the broad version."
-    next: "Build the version he said yes to on 2 Dec."
-    owner: "Assigned 22 Dec: Build the lost items and website Brick fixes thread"
+    waiting_on: "Release review and his merge. On 23 Dec he kept his 2 Dec choice, the broad version, and on 24 Dec chose \"Yes, build it\" on the who may use it screen. The narrower one-action version in E-J03 is not what is built."
+    next: "Merge Orbit first."
+    owner: "Build the lost items and website Brick fixes thread"
   - id: "SB-083"
     title: "Apps can wake a Brick when something arrives (any App, not only one)"
     asked: "Gap noted 9 Dec (WhatsApp inbox)."
@@ -521,4 +526,16 @@ items:
     waiting_on: "Review and his merge."
     next: "Merge Orbit first."
     owner: "Assigned 23 Dec: Make Bricks know their own computers thread"
+  - id: "SB-228"
+    title: "Choose who may use each of your Apps on a map Brick, and what it may do"
+    asked: "\"yes to all\" (23 Dec) on the decision list: map Bricks move to the normal Apps list and the owner chooses who may use each App. 24 Dec: \"Yes, build it\" on the screen."
+    asked_on: "2026-12-23"
+    state: "in review"
+    mocks: []
+    prs:
+      - "orbit#1262 open: merge first"
+      - "game#2427 open"
+    waiting_on: "Release review and his merge."
+    next: "Merge Orbit first."
+    owner: "Build the lost items and website Brick fixes thread"
 ---

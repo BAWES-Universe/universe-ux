@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Starter Mock</title>
+<!--
+  UNIVERSE MOCK STARTER (read STYLE-KIT.md first).
+  Copy this file, keep the <style> and the SVG sprite as they are, delete the example section,
+  and build your screens from the components below. Do not invent new colours, radii or shadows.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+/* ================= TOKENS (never change, never add) ================= */
+:root{
+  --ink:#0A0814;            /* page background */
+  --game-ink:#14121E;       /* the game's own panels (rgb 20 18 30) */
+  --panel:#15122A; --panel2:#1d1938; --line:rgba(255,255,255,.10);
+  --fg:#F5F3FF; --mute:rgba(245,243,255,.66); --faint:rgba(245,243,255,.45);
+  --violet:#8629fc; --blue:#4156f6; --lilac:#c4b5fd; --green:#4ADE80; --red:#F87171; --salmon:#ffd9cf; --coral:#e96d51;
+  --display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
+  --body:"Figtree","Segoe UI",system-ui,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--ink);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.5;margin:0}
+
+/* ================= PAGE (the explanation around the phones) ================= */
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 64px;display:flex;flex-direction:column;gap:36px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;letter-spacing:-.01em}
+h1{font-size:clamp(28px,6vw,44px);font-weight:800;line-height:1.05}
+h2{font-size:clamp(22px,4.4vw,30px);font-weight:800}
+h3{font-size:17px;font-weight:600}
+p{margin:0}
+header{display:flex;flex-direction:column;gap:10px}
+.eyebrow{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--lilac)}
+.mute{color:var(--mute)} .small{font-size:13px}
+.note{font-size:13px;color:var(--mute);max-width:68ch}
+/* the answer box: the one sentence he must read, at the top */
+.answer{background:linear-gradient(160deg,#1f1c2f,#14121e);border:1px solid rgba(167,139,250,.28);border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:10px;box-shadow:0 0 40px -16px rgba(134,41,252,.6)}
+.answer .big{font-family:var(--display);font-size:clamp(20px,4.2vw,26px);font-weight:800;line-height:1.15}
+ul.plain{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px}
+/* tags: Today / New / Recommended */
+.tag{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;white-space:nowrap}
+.tag.today{background:rgba(255,255,255,.12);color:var(--fg)}
+.tag.new{background:rgba(74,222,128,.16);color:var(--green)}
+.tag.rec{background:linear-gradient(90deg,var(--violet),var(--blue));color:#fff}
+section.part{display:flex;flex-direction:column;gap:16px}
+.part>.intro{display:flex;flex-direction:column;gap:6px;max-width:68ch}
+/* a row of phones; each .shot = caption + phone */
+.phones{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start}
+.shot{display:flex;flex-direction:column;gap:10px;width:100%;max-width:428px;min-width:0}
+.shot .cap{display:flex;flex-direction:column;gap:4px}
+.shot .who{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-weight:700}
+/* comparison rows (Today / New / extra column) */
+.compare{display:flex;flex-direction:column;gap:10px}
+.crow{display:grid;grid-template-columns:1fr;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px}
+.crow .lab{font-weight:700;color:var(--lilac);font-size:13px}
+.cells{display:grid;grid-template-columns:1fr;gap:8px}
+.cell{display:flex;flex-direction:column;gap:2px;min-width:0}
+.cell .k{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.cell.good .v::before,.cell.bad .v::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.cell.good .v::before{background:var(--green)} .cell.bad .v::before{background:var(--red)}
+@media (min-width:760px){.cells{grid-template-columns:repeat(3,1fr)}.crow{grid-template-columns:170px 1fr;align-items:start}}
+/* rule cards */
+.rules{display:grid;grid-template-columns:1fr;gap:8px}
+@media (min-width:760px){.rules{grid-template-columns:repeat(2,1fr)}}
+.rule{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+.rule b{font-size:15px}
+/* the decision block at the bottom */
+.options{display:flex;flex-direction:column;gap:10px}
+.opt{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:6px}
+.opt.rec{border-color:rgba(167,139,250,.6);box-shadow:0 0 0 1px rgba(167,139,250,.35)}
+.opt .h{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-weight:700;font-size:16px}
+
+/* ================= DEVICE FRAMES =================
+   Inside .screen everything is sized in --u. 1 --u = 1px of the real phone (410px wide screen inside a 428x926 frame)
+   or 1px of a 1280px desktop. Write calc(var(--u)*14), never px, for anything inside a screen. */
+.phone{width:100%;max-width:428px;aspect-ratio:428/926;border-radius:46px;padding:9px;background:#26233a;box-shadow:0 0 0 1px rgba(255,255,255,.08),0 30px 60px -30px rgba(0,0,0,.8)}
+.screen{position:relative;width:100%;height:100%;border-radius:38px;overflow:hidden;container-type:inline-size;background:#3a3a2e;--u:calc(100cqw / 410)}
+.status{position:absolute;top:0;left:0;right:0;height:calc(var(--u)*44);display:flex;justify-content:space-between;align-items:center;padding:0 calc(var(--u)*30);font-size:calc(var(--u)*14);font-weight:700;color:#fff;z-index:5}
+.notch{position:absolute;top:calc(var(--u)*10);left:50%;transform:translateX(-50%);width:calc(var(--u)*120);height:calc(var(--u)*32);border-radius:999px;background:#000;z-index:6}
+.deskrow{display:flex;flex-direction:column;gap:10px;max-width:880px}
+.desk{width:100%;border-radius:14px;background:#26233a;padding:8px 8px 10px;box-shadow:0 0 0 1px rgba(255,255,255,.08),0 30px 60px -30px rgba(0,0,0,.8)}
+.desk .dots{display:flex;gap:6px;padding:2px 4px 8px}
+.desk .dots i{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.22)}
+.desk .screen{aspect-ratio:16/9;height:auto;border-radius:6px;--u:calc(100cqw / 1280)}
+
+/* ================= THE GAME MAP (background of every screen) ================= */
+.map{position:absolute;inset:0;background-color:#7b6650;background-image:linear-gradient(rgba(0,0,0,.10) 1px,transparent 1px),linear-gradient(90deg,rgba(0,0,0,.10) 1px,transparent 1px);background-size:calc(var(--u)*32) calc(var(--u)*32)}
+.map .wall{position:absolute;left:0;right:0;top:0;height:calc(var(--u)*120);background:#2c2a3b;border-bottom:calc(var(--u)*10) solid #46425e}
+.map .rug{position:absolute;background:#5b4a8a;border:calc(var(--u)*4) solid #463873;border-radius:calc(var(--u)*6)}
+.map .desk-f{position:absolute;background:#a98d6a;border-bottom:calc(var(--u)*8) solid #7d6447;border-radius:calc(var(--u)*3)}
+.map .plant{position:absolute;width:calc(var(--u)*26);height:calc(var(--u)*26);border-radius:50%;background:radial-gradient(circle at 40% 35%,#6fcf72,#2f7a3c);box-shadow:0 calc(var(--u)*4) 0 #3b2c1f}
+/* a player on the map. .sel = the one whose card is open (yellow ring at the feet) */
+.woka{position:absolute;display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*2);transform:translate(-50%,-100%)}
+.woka svg{width:calc(var(--u)*30);height:calc(var(--u)*40);display:block}
+.woka .nm{font-size:calc(var(--u)*11);font-weight:700;color:#fff;background:rgba(10,8,20,.7);padding:0 calc(var(--u)*6);border-radius:999px;white-space:nowrap}
+.woka.sel::before{content:"";position:absolute;bottom:calc(var(--u)*14);width:calc(var(--u)*40);height:calc(var(--u)*12);border-radius:50%;border:calc(var(--u)*2) solid #fde047;opacity:.9}
+.walkpath{position:absolute;border-top:calc(var(--u)*3) dashed rgba(253,224,71,.9)}
+.facecircle{flex:none;border-radius:50%;display:grid;place-items:center;overflow:hidden}
+.facecircle svg{width:70%;height:90%;margin-top:20%}
+
+/* ================= GAME COMPONENTS ================= */
+/* Player card (tap someone). Phone: bottom, left/right 22. Desktop: top right, width 360. */
+.wcard{position:absolute;background:rgba(21,18,42,.92);backdrop-filter:blur(8px);border-radius:calc(var(--u)*8);overflow:hidden;color:#fff;font-size:calc(var(--u)*14)}
+.wcard .top{position:relative;display:flex;flex-direction:column;align-items:center;padding:calc(var(--u)*10) calc(var(--u)*10) calc(var(--u)*14)}
+.wcard .x{position:absolute;top:calc(var(--u)*8);right:calc(var(--u)*8);width:calc(var(--u)*28);height:calc(var(--u)*28);border-radius:calc(var(--u)*6);background:rgba(255,255,255,.1);display:grid;place-items:center}
+.wcard .x svg{width:calc(var(--u)*14);height:calc(var(--u)*14)}
+.wcard .wokabox{margin-top:calc(var(--u)*26);border:1px solid rgba(255,255,255,.6);border-radius:calc(var(--u)*8);background:rgb(103,185,133);padding:calc(var(--u)*8) calc(var(--u)*12) 0}
+.wcard .wokabox svg{width:calc(var(--u)*44);height:calc(var(--u)*58);display:block}
+.wcard .name{font-weight:700;font-size:calc(var(--u)*20);margin-top:calc(var(--u)*14)}
+.wcard .bar{background:#100d22;display:flex;flex-wrap:wrap;justify-content:center;gap:calc(var(--u)*6);padding:calc(var(--u)*8)}
+/* card button; .sq = icon only; .newb = green ring marks what is NEW on a mock */
+.ubtn{display:inline-flex;align-items:center;gap:calc(var(--u)*5);padding:0 calc(var(--u)*14);min-height:calc(var(--u)*44);border-radius:calc(var(--u)*8);background:rgba(255,255,255,.1);font-size:calc(var(--u)*14);font-weight:600;white-space:nowrap;color:#fff}
+.ubtn.sq{padding:0;width:calc(var(--u)*44);justify-content:center}
+.ubtn.newb{box-shadow:0 0 0 calc(var(--u)*2) var(--green);background:rgba(74,222,128,.14)}
+.ubtn svg,.pill svg,.ico svg{width:1.3em;height:1.3em}
+/* Raised popup (u-surface): ring/invite card, help popups, menus. Rounded 20, violet edge, purple glow. */
+.ucard{position:absolute;background:linear-gradient(160deg,rgba(31,28,47,.96),rgba(20,18,30,.97));box-shadow:0 1px 0 rgba(255,255,255,.08) inset,0 0 0 1px rgba(167,139,250,.22),0 18px 48px -12px rgba(0,0,0,.6),0 0 32px -12px rgba(134,41,252,.55);border-radius:calc(var(--u)*20);color:#fff;font-size:calc(var(--u)*14)}
+/* Popup buttons are PILLS. .cta = main action (purple to blue). .sec = secondary (glass). */
+.pill{display:inline-flex;align-items:center;justify-content:center;gap:calc(var(--u)*8);min-height:calc(var(--u)*44);border-radius:999px;padding:0 calc(var(--u)*16);font-weight:700;font-size:calc(var(--u)*14);flex:1;min-width:0;white-space:nowrap;color:#fff}
+.pill.cta{background:linear-gradient(90deg,var(--violet),var(--blue));box-shadow:0 8px 24px -10px rgba(134,41,252,.7)}
+.pill.sec{background:rgba(255,255,255,.12)}
+/* countdown ring around a face (30 s timers) */
+.ringface{position:relative;width:calc(var(--u)*60);height:calc(var(--u)*60);flex:none;display:grid;place-items:center}
+.ringface>svg.cd{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.ringface .facecircle{width:calc(var(--u)*46);height:calc(var(--u)*46)}
+/* Toast / status pill, top centre (phone top 56, desktop top 88) */
+.toast{position:absolute;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:calc(var(--u)*8);border-radius:999px;padding:calc(var(--u)*8) calc(var(--u)*16) calc(var(--u)*8) calc(var(--u)*12);font-size:calc(var(--u)*14);font-weight:600;white-space:nowrap;color:#fff;background:linear-gradient(160deg,rgba(31,28,47,.96),rgba(20,18,30,.97));box-shadow:0 0 0 1px rgba(167,139,250,.22)}
+.toast svg{width:1.2em;height:1.2em}
+.toast .stop{margin-left:calc(var(--u)*6);display:inline-flex;align-items:center;gap:calc(var(--u)*4);padding:calc(var(--u)*4) calc(var(--u)*10);border-radius:999px;background:rgba(233,109,81,.22);color:var(--salmon)}
+/* People sheet (phone): bottom sheet with chips, section labels and rows */
+.sheet{position:absolute;left:0;right:0;bottom:0;height:64%;background:rgba(16,13,34,.97);border-radius:calc(var(--u)*22) calc(var(--u)*22) 0 0;box-shadow:0 -10px 40px rgba(0,0,0,.5);padding:calc(var(--u)*10) calc(var(--u)*16);display:flex;flex-direction:column;gap:calc(var(--u)*10);font-size:calc(var(--u)*14);color:#fff}
+.sheet .title{font-family:var(--display);font-weight:800;font-size:calc(var(--u)*20)}
+.grab{align-self:center;width:calc(var(--u)*40);height:calc(var(--u)*5);border-radius:9px;background:rgba(255,255,255,.25)}
+.chips{display:flex;gap:calc(var(--u)*6)}
+.chip{padding:calc(var(--u)*6) calc(var(--u)*14);border-radius:999px;background:rgba(255,255,255,.08);font-weight:600;font-size:calc(var(--u)*13)}
+.chip.on{background:#fff;color:#14121e}
+.sec-l{font-size:calc(var(--u)*11);font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.5);margin-top:calc(var(--u)*4)}
+.prow{display:flex;align-items:center;gap:calc(var(--u)*10);min-height:calc(var(--u)*56)}
+.prow .facecircle{width:calc(var(--u)*40);height:calc(var(--u)*40)}
+.prow .t{flex:1;min-width:0;display:flex;flex-direction:column}
+.prow .t b{font-size:calc(var(--u)*15)}
+.prow .t span{font-size:calc(var(--u)*12);color:rgba(255,255,255,.62);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ico{width:calc(var(--u)*40);height:calc(var(--u)*40);border-radius:50%;background:rgba(255,255,255,.1);display:grid;place-items:center;flex:none;color:#fff}
+.ico.newb{box-shadow:0 0 0 2px var(--green)}
+.ico.stop{background:rgba(233,109,81,.22);color:var(--salmon)}
+.ico.off{opacity:.4}
+.mocknote{position:absolute;left:0;right:0;bottom:calc(var(--u)*2);text-align:center;font-size:calc(var(--u)*11);color:rgba(255,255,255,.7)}
+</style>
+</head>
+<body>
+
+<!-- ================= ICON SPRITE (Tabler icons, the game's own set: stroke 2, round caps, plain white glyph, NO tile behind) =================
+     Use: <svg><use href="#i-walk"/></svg>. Add a new icon only from tabler.io/icons, same stroke style. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+ <symbol id="i-walk" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13" cy="4" r="1"/><path d="M7 21l3 -4"/><path d="M16 21l-2 -4l-3 -3l1 -6"/><path d="M6 12l2 -3l4 -1l3 3l3 1"/></g></symbol>
+ <symbol id="i-usersplus" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"/><path d="M3 21v-2a4 4 0 0 1 4 -4h4c.96 0 1.84 .338 2.53 .901"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/><path d="M16 19h6"/><path d="M19 16v6"/></g></symbol>
+ <symbol id="i-userplus" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0"/><path d="M16 19h6"/><path d="M19 16v6"/><path d="M6 21v-2a4 4 0 0 1 4 -4h4"/></g></symbol>
+ <symbol id="i-msg" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 9h8"/><path d="M8 13h6"/><path d="M18 4a3 3 0 0 1 3 3v8a3 3 0 0 1 -3 3h-5l-5 3v-3h-2a3 3 0 0 1 -3 -3v-8a3 3 0 0 1 3 -3h12z"/></g></symbol>
+ <symbol id="i-dots" viewBox="0 0 24 24"><g fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></g></symbol>
+ <symbol id="i-x" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6l-12 12"/><path d="M6 6l12 12"/></g></symbol>
+ <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12l5 5l10 -10" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+ <symbol id="i-info" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01"/><path d="M11 12h1v4h1"/></g></symbol>
+ <symbol id="i-send" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14l11 -11"/><path d="M21 3l-6.5 18a.55 .55 0 0 1 -1 0l-3.5 -7l-7 -3.5a.55 .55 0 0 1 0 -1l18 -6.5"/></g></symbol>
+ <symbol id="i-pin" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11a3 3 0 1 0 6 0a3 3 0 0 0 -6 0"/><path d="M17.657 16.657l-4.243 4.243a2 2 0 0 1 -2.827 0l-4.244 -4.243a8 8 0 1 1 11.314 0z"/></g></symbol>
+ <symbol id="i-door" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21v-16a2 2 0 0 1 2 -2h7.5m2.5 10.5v7.5"/><path d="M14 7h7m-3 -3l3 3l-3 3"/></g></symbol>
+ <symbol id="i-bell" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 5a2 2 0 1 1 4 0a7 7 0 0 1 4 6v3a4 4 0 0 0 2 3h-16a4 4 0 0 0 2 -3v-3a7 7 0 0 1 4 -6"/><path d="M9 17v1a3 3 0 0 0 6 0v-1"/></g></symbol>
+ <symbol id="i-ban" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M5.7 5.7l12.6 12.6"/></g></symbol>
+ <!-- a woka (player). Colours come from --shirt and --hair set on the <svg>. -->
+ <symbol id="woka" viewBox="0 0 30 40"><ellipse cx="15" cy="38" rx="9" ry="2" fill="rgba(0,0,0,.25)"/><rect x="7" y="20" width="16" height="15" rx="4" fill="var(--shirt)"/><rect x="9" y="33" width="5" height="5" rx="1" fill="#2b2b3a"/><rect x="16" y="33" width="5" height="5" rx="1" fill="#2b2b3a"/><circle cx="15" cy="13" r="9" fill="#f2c9a0"/><path d="M6 12a9 9 0 0 1 18 0c-3-3-6-4-9-4s-6 1-9 4z" fill="var(--hair)"/><circle cx="12" cy="14" r="1.2" fill="#1d1a2b"/><circle cx="18" cy="14" r="1.2" fill="#1d1a2b"/></symbol>
+</defs></svg>
+
+<div class="wrap">
+
+<!-- ================= WORKED EXAMPLE (delete this whole block in your own page) ================= -->
+<header>
+  <span class="eyebrow">Style kit example · not a real decision</span>
+  <h1>Message on the player card</h1>
+  <p class="mute">This page only shows how a decision page is built. Two players, Sara and Ali, are signed in on the same map.</p>
+</header>
+
+<div class="answer">
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><span class="tag new">Proposal</span></div>
+  <p class="big">Add a Message button next to Walk to, so you can write to someone without opening the chat first.</p>
+  <ul class="plain"><li>Only for signed-in players, like Message in People today.</li><li>Walk to and the ⋯ menu stay where they are.</li></ul>
+</div>
+
+<section class="part" id="example">
+  <div class="intro"><h2>Today next to New</h2><p class="mute">Sara taps Ali on the map.</p></div>
+  <div class="phones">
+    <!-- TODAY -->
+    <div class="shot">
+      <div class="cap"><div class="who"><span class="tag today">Today</span> Sara taps Ali</div><p class="small mute">The card shows Walk to and the ⋯ menu.</p></div>
+      <div class="phone"><div class="screen">
+        <div class="map"><div class="wall"></div><div class="rug" style="left:calc(var(--u)*40);top:calc(var(--u)*300);width:calc(var(--u)*150);height:calc(var(--u)*110)"></div><div class="desk-f" style="left:calc(var(--u)*250);top:calc(var(--u)*170);width:calc(var(--u)*120);height:calc(var(--u)*46)"></div><div class="plant" style="left:calc(var(--u)*360);top:calc(var(--u)*330)"></div></div>
+        <div class="notch"></div><div class="status"><span>8:30</span><span>5G</span></div>
+        <div class="woka" style="left:calc(var(--u)*110);top:calc(var(--u)*290)"><svg style="--shirt:#8b5cf6;--hair:#3b2414"><use href="#woka"/></svg><span class="nm">Sara</span></div>
+        <div class="woka sel" style="left:calc(var(--u)*300);top:calc(var(--u)*300)"><svg style="--shirt:#14b8a6;--hair:#111"><use href="#woka"/></svg><span class="nm">Ali</span></div>
+        <div class="wcard" style="left:calc(var(--u)*22);right:calc(var(--u)*22);bottom:calc(var(--u)*24)">
+          <div class="top"><div class="x"><svg><use href="#i-x"/></svg></div><div class="wokabox"><svg style="--shirt:#14b8a6;--hair:#111"><use href="#woka"/></svg></div><div class="name">Ali</div></div>
+          <div class="bar"><span class="ubtn"><svg><use href="#i-walk"/></svg>Walk to</span><span class="ubtn sq"><svg><use href="#i-dots"/></svg></span></div>
+        </div>
+      </div></div>
+    </div>
+    <!-- NEW -->
+    <div class="shot">
+      <div class="cap"><div class="who"><span class="tag new">New</span> Message next to Walk to</div><p class="small mute">The green ring marks what is new. Tapping it opens the chat with Ali.</p></div>
+      <div class="phone"><div class="screen">
+        <div class="map"><div class="wall"></div><div class="rug" style="left:calc(var(--u)*40);top:calc(var(--u)*300);width:calc(var(--u)*150);height:calc(var(--u)*110)"></div><div class="desk-f" style="left:calc(var(--u)*250);top:calc(var(--u)*170);width:calc(var(--u)*120);height:calc(var(--u)*46)"></div><div class="plant" style="left:calc(var(--u)*360);top:calc(var(--u)*330)"></div></div>
+        <div class="notch"></div><div class="status"><span>8:30</span><span>5G</span></div>
+        <div class="toast" style="top:calc(var(--u)*56)"><svg style="color:var(--green)"><use href="#i-check"/></svg>Example toast</div>
+        <div class="woka" style="left:calc(var(--u)*110);top:calc(var(--u)*290)"><svg style="--shirt:#8b5cf6;--hair:#3b2414"><use href="#woka"/></svg><span class="nm">Sara</span></div>
+        <div class="woka sel" style="left:calc(var(--u)*300);top:calc(var(--u)*300)"><svg style="--shirt:#14b8a6;--hair:#111"><use href="#woka"/></svg><span class="nm">Ali</span></div>
+        <div class="wcard" style="left:calc(var(--u)*22);right:calc(var(--u)*22);bottom:calc(var(--u)*24)">
+          <div class="top"><div class="x"><svg><use href="#i-x"/></svg></div><div class="wokabox"><svg style="--shirt:#14b8a6;--hair:#111"><use href="#woka"/></svg></div><div class="name">Ali</div></div>
+          <div class="bar"><span class="ubtn"><svg><use href="#i-walk"/></svg>Walk to</span><span class="ubtn newb"><svg><use href="#i-msg"/></svg>Message</span><span class="ubtn sq"><svg><use href="#i-dots"/></svg></span></div>
+        </div>
+      </div></div>
+    </div>
+  </div>
+
+  <!-- DESKTOP: player card top right, toasts top centre -->
+  <div class="deskrow">
+    <div style="font-weight:700">Desktop · Sara's screen</div>
+    <div class="desk"><div class="dots"><i></i><i></i><i></i></div><div class="screen">
+      <div class="map"><div class="wall" style="height:calc(var(--u)*150)"></div><div class="rug" style="left:calc(var(--u)*200);top:calc(var(--u)*380);width:calc(var(--u)*300);height:calc(var(--u)*200)"></div><div class="plant" style="left:calc(var(--u)*80);top:calc(var(--u)*200)"></div></div>
+      <div class="woka" style="left:calc(var(--u)*360);top:calc(var(--u)*440)"><svg style="--shirt:#8b5cf6;--hair:#3b2414"><use href="#woka"/></svg><span class="nm">Sara</span></div>
+      <div class="woka sel" style="left:calc(var(--u)*640);top:calc(var(--u)*460)"><svg style="--shirt:#14b8a6;--hair:#111"><use href="#woka"/></svg><span class="nm">Ali</span></div>
+      <div class="wcard" style="right:calc(var(--u)*12);top:calc(var(--u)*12);width:calc(var(--u)*360)">
+        <div class="top"><div class="x"><svg><use href="#i-x"/></svg></div><div class="wokabox"><svg style="--shirt:#14b8a6;--hair:#111"><use href="#woka"/></svg></div><div class="name">Ali</div></div>
+        <div class="bar"><span class="ubtn"><svg><use href="#i-walk"/></svg>Walk to</span><span class="ubtn newb"><svg><use href="#i-msg"/></svg>Message</span><span class="ubtn sq"><svg><use href="#i-dots"/></svg></span></div>
+      </div>
+    </div></div>
+  </div>
+
+  <!-- A raised popup with pill buttons (use for anything that pops up and asks) -->
+  <div class="phones">
+    <div class="shot">
+      <div class="cap"><div class="who"><span class="tag new">New</span> Popup pattern</div><p class="small mute">Face with countdown ring, title, place line, then one main pill and one secondary pill.</p></div>
+      <div class="phone"><div class="screen">
+        <div class="map"><div class="wall"></div></div>
+        <div class="notch"></div><div class="status"><span>8:30</span><span>5G</span></div>
+        <div class="ucard" style="left:calc(var(--u)*8);right:calc(var(--u)*8);top:calc(var(--u)*52);padding:calc(var(--u)*12);display:flex;flex-direction:column;gap:calc(var(--u)*12)">
+          <div style="display:flex;align-items:center;gap:calc(var(--u)*12);min-width:0">
+            <span class="ringface"><svg class="cd" viewBox="0 0 60 60"><defs><linearGradient id="rgx" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8629fc"/><stop offset="1" stop-color="#4156f6"/></linearGradient></defs><circle cx="30" cy="30" r="27" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="3"/><circle cx="30" cy="30" r="27" fill="none" stroke="url(#rgx)" stroke-width="3" stroke-linecap="round" stroke-dasharray="169.6" stroke-dashoffset="50"/></svg><span class="facecircle" style="background:#8b5cf6"><svg style="--shirt:#5b21b6;--hair:#3b2414"><use href="#woka"/></svg></span></span>
+            <div style="display:flex;flex-direction:column;min-width:0;flex:1"><b style="font-size:calc(var(--u)*16)">Title line</b><span style="display:flex;gap:calc(var(--u)*4);align-items:center;font-size:calc(var(--u)*12);color:rgba(255,255,255,.7)"><svg style="width:1.1em;height:1.1em"><use href="#i-pin"/></svg>Place line</span></div>
+          </div>
+          <div style="display:flex;gap:calc(var(--u)*8)"><span class="pill cta"><svg><use href="#i-send"/></svg>Main action</span><span class="pill sec">Not now</span></div>
+        </div>
+        <!-- People sheet pattern -->
+        <div class="sheet" style="height:52%">
+          <div class="grab"></div>
+          <div class="title">People</div>
+          <div class="chips"><span class="chip on">Everyone</span><span class="chip">Friends</span></div>
+          <div class="sec-l">This room</div>
+          <div class="prow"><span class="facecircle" style="background:#14b8a6"><svg style="--shirt:#0f766e;--hair:#111"><use href="#woka"/></svg></span><div class="t"><b>Ali</b><span>Guest</span></div><span class="ico"><svg><use href="#i-walk"/></svg></span><span class="ico newb"><svg><use href="#i-msg"/></svg></span></div>
+          <div class="prow"><span class="facecircle" style="background:#f59e0b"><svg style="--shirt:#b45309;--hair:#5b3a1a"><use href="#woka"/></svg></span><div class="t"><b>Mona</b><span>Café · Design Studio</span></div><span class="ico"><svg><use href="#i-door"/></svg></span><span class="ico"><svg><use href="#i-msg"/></svg></span></div>
+        </div>
+      </div></div>
+    </div>
+  </div>
+</section>
+
+<section class="part" id="decide">
+  <div class="intro"><h2>Decide: add Message to the card?</h2><p class="mute">One word is enough.</p></div>
+  <div class="options">
+    <div class="opt rec"><div class="h">Yes <span class="tag rec">Recommended</span></div><p class="mute">Add it as drawn.</p></div>
+    <div class="opt"><div class="h">No</div><p class="mute">Keep the card as it is today.</p></div>
+  </div>
+</section>
+<!-- ================= END WORKED EXAMPLE ================= -->
+
+</div>
+</body>
+</html>
