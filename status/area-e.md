@@ -78,7 +78,8 @@ items:
       - "orbit#1262 open: merge first"
       - "game#2427 open"
     related:
-      - "orbit#1153 and game#2323: replaced by the two above"
+      - "orbit#1153 open: replaced by the two above"
+      - "game#2323 open: replaced by the two above"
     waiting_on: "Release review and his merge."
     next: "Merge Orbit first."
     owner: "GPT built the first version; the Build the lost items thread carried it on"
@@ -225,7 +226,7 @@ items:
       - "game#2427 open"
     related:
       - "ux#137 issue: claim here"
-    waiting_on: "Release review and his merge. He chose \"Yes, build it\" on the who may use it screen (24 Dec)."
+    waiting_on: "Release review and his merge. On 23 Dec he kept his 2 Dec choice, the broad version, and on 24 Dec chose \"Yes, build it\" on the who may use it screen. The narrower one-action version in E-J03 is not what is built."
     next: "Merge Orbit first."
     owner: "Build the lost items and website Brick fixes thread"
   - id: "SB-083"

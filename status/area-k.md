@@ -91,10 +91,11 @@ items:
     title: "Import of the December mocks that are still outside this repository"
     asked: "Import queue ux#39."
     asked_on: "2026-12-09"
-    state: "agreed"
+    state: "in review"
     mocks:
       - "ux#39"
-    prs: []
+    prs:
+      - "ux#181 open"
     related:
       - "ux#101 merged 23 Dec: batch 6 lists the 32 mock and picture folders still outside this repository; nothing copied yet"
     waiting_on: "Review and his merge."
