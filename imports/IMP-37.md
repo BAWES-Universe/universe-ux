@@ -8,7 +8,7 @@ authority: "No decision is recorded here."
 built: "A \"Photo\" label is in the released game's words (seen 24 Dec 2026). The list itself was not compared."
 disposition: "Imported 24 Dec 2026."
 carried_open: "Compare with the released list."
-records: "B-J07"
+records: "B-J07, B-J09"
 scanned: "2026-12-24"
 withheld: []
 ---
@@ -27,4 +27,4 @@ Four separate facts, as the decision record requires:
 
 **Disposition:** Imported 24 Dec 2026.
 
-**Records:** B-J07
+**Records:** B-J07, B-J09

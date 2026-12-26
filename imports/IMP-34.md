@@ -8,7 +8,7 @@ authority: "No decision is recorded here."
 built: "Not checked by this import."
 disposition: "Imported 24 Dec 2026. One real first name on the desktop pictures was replaced with a made-up one."
 carried_open: "Whether the button was removed as recommended."
-records: "J-J06"
+records: "J-J06, J-J09"
 scanned: "2026-12-24"
 withheld: []
 ---
@@ -27,4 +27,4 @@ Four separate facts, as the decision record requires:
 
 **Disposition:** Imported 24 Dec 2026. One real first name on the desktop pictures was replaced with a made-up one.
 
-**Records:** J-J06
+**Records:** J-J06, J-J09

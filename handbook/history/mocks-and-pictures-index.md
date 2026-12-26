@@ -15,7 +15,7 @@
 | `claude-folder:ux-entry-3-dec` | 568 | How Universe opens (R6 and the compare rounds) | Partly in this repo: IMP-01 (the fable-pass-2 output). The earlier rounds are not. | Queue #39 item 1 (awaits the owner: default opening is reserved) |
 | `claude-folder:discover-mock-2-dec` | 29 | Discover (2 Dec mock) | In this repo: IMP-06 (with discover-2-dec). Not re-checked for completeness. | The notes say the 2 Dec mock breaks later Discover rules and needs a redraw (roadmap-7-dec). Redraw imported: IMP-24. |
 | `claude-folder:apps-lend-team-mock` | 50 | Lending Apps to a team | In this repo: [IMP-43](../../imports/IMP-43.md) (E-J20), with made-up data. | Not on queue #39. |
-| `claude-folder:artifacts-mock` | 30 | Artifacts (publish, report, community) | In this repo: [IMP-44](../../imports/IMP-44.md) (H-J14), with made-up data. | Part of the Publish work; queue #39 item 13 covers round 2. |
+| `claude-folder:artifacts-mock` | 30 | Artifacts (publish, report, community) | In this repo: [IMP-44](../../imports/IMP-44.md) (H-J14, H-J15), with made-up data. | Part of the Publish work; queue #39 item 13 covers round 2. |
 | `claude-folder:chat-details-mock` | 34 | Chat details (pins, media, links, files) | In this repo: [IMP-36](../../imports/IMP-36.md) (B-J06), with made-up data. | A single note records a 26 Oct call on this mock (decisions digest A12). No decision issue exists and it is not re-confirmed. |
 | `claude-folder:photo-label-mock` | 12 | Photo, Video and Voice labels in chat | In this repo: [IMP-37](../../imports/IMP-37.md) (B-J07), with made-up data. | Single source. |
 | `claude-folder:voice-notes-mock` | 3 | Voice notes in chat | Looked at: [IMP-51](../../imports/IMP-51.md). The folder holds no pictures. | Single source. |

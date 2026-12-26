@@ -8,7 +8,7 @@ authority: "No decision is recorded here."
 built: "Pages and mini apps made by Bricks are in the product. These screens were not compared one by one."
 disposition: "Imported 24 Dec 2026. A real first name replaced with a made-up one."
 carried_open: "Compare with the released screens."
-records: "H-J14"
+records: "H-J14, H-J15"
 scanned: "2026-12-24"
 withheld: []
 ---
@@ -27,4 +27,4 @@ Four separate facts, as the decision record requires:
 
 **Disposition:** Imported 24 Dec 2026. A real first name replaced with a made-up one.
 
-**Records:** H-J14
+**Records:** H-J14, H-J15
