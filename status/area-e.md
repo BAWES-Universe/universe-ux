@@ -214,15 +214,17 @@ items:
     title: "Visitors may make a map bot use one named action of the owner's App"
     asked: "His yes 2 Dec on the broad version; a reviewer objected; a narrower version was drawn at his request."
     asked_on: "2026-12-02"
-    state: "agreed"
+    state: "in review"
     mocks:
       - "E-J03"
       - "ux#170"
-    prs: []
+    prs:
+      - "game#2427"
+      - "orbit#1262"
     related:
       - "ux#137 issue: claim here"
-    waiting_on: "The assigned thread to start; no pull request yet. On 23 Dec he kept his 2 Dec choice, the broad version."
-    next: "Build the version he said yes to on 2 Dec."
+    waiting_on: "Review of game#2427 and orbit#1262; the Orbit one needs bringing up to date with its base."
+    next: "Orbit first, then the game."
     owner: "Assigned 22 Dec: Build the lost items and website Brick fixes thread"
   - id: "SB-083"
     title: "Apps can wake a Brick when something arrives (any App, not only one)"
@@ -246,8 +248,8 @@ items:
     state: "agreed"
     mocks: []
     prs: []
-    waiting_on: "He said yes on 23 Dec. The inbox company's written answer comes first. Only for a business answering its own customers on its own number."
-    next: "Check what already works and write the question for the company. Sending starts at Asks first."
+    waiting_on: "The inbox company's written answer; the question was sent 24 Dec."
+    next: "Build once the company answers. Sending starts at Asks first."
     owner: "Assigned 22 Dec: Build the lost items and website Brick fixes thread"
   - id: "SB-085"
     title: "Compare today's Apps with native connections for Linear, PostHog and Sentry"
@@ -275,9 +277,9 @@ items:
       - "game#2044 issue: keep open; the 22 follow-ups are listed on ux#126 (Orbit #1159, #1163-#1178; game #2330-#2334)"
       - "orbit#1200 open: what each page took"
       - "game#2356 open: stop one page from using a key App"
-    waiting_on: "Our own comparison with the team, not Khalid. The contract audit (ux#126, comment 7845826528) splits the 28 entries into built with tests, missing and unproven. Its 22 follow-up tickets authorize no build of an unresolved change and no live test; the sandbox run needs its own yes."
-    next: "Reconcile the empty preset list with the earlier per-service requirements, keeping the later own-key decision; then compare the approved key journey and per-page Stop with today's product."
-    owner: "Assigned 22 Dec: Build the lost items and website Brick fixes thread"
+    waiting_on: "Review of game#2356, game#2460, orbit#1180 and orbit#1200. The other missing pieces of ux#126 have no pull request."
+    next: "The pieces with no pull request (orbit#1165 to #1168, #1170 to #1172) touch money and need their own build thread."
+    owner: "Unbuilt pieces: needs a build thread"
     unverified: "An unproven entry may already work: the check was source and named tests only, no live acceptance. A second read on 22 Dec of the 10 that lack a piece: 7 confirmed missing, 1 partly, 1 unproven, 1 replaced by the 15 Nov ruling."
   - id: "SB-087"
     title: "Handing a file to the Brick's computer, ask first, long reviews (file steps 5-8)"

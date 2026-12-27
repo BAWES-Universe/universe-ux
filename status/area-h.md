@@ -79,15 +79,16 @@ items:
     title: "\"Make a copy\" in the artifact window's More menu (yours to change with any bot)"
     asked: "Approved 26 Oct, 11:45 AM Kuwait: \"live artifacts mock approved\"."
     asked_on: "2026-10-26"
-    state: "agreed"
+    state: "in review"
     mocks:
       - "artifact:7FQqvnF7p2Nr6cpxSLt3XT"
-    prs: []
+    prs:
+      - "game#2465"
     related:
       - "game#2340 open: adds \"Make my copy\" on Discover only"
-    waiting_on: "The assigned thread to start. Orbit can already copy; the game has no button."
-    next: "Check what game#2340 adds first, then add the item to the artifact window itself."
-    owner: "Assigned 22 Dec: Finish half-built artifact and profile features thread"
+    waiting_on: "Agreement and Khalid's yes on the picture."
+    next: "Merge after his yes. The same More menu's open-in-a-tab and page download were never built; asked in the agents' round."
+    owner: "Finish agreed items nobody started thread (27 Dec)"
   - id: "SB-177"
     title: "The visitor's \"the owner took this page back\" screen, and what you typed stays when a page updates"
     asked: "Approved 8 and 9 Dec (Publishing: before and after)."
