@@ -105,19 +105,20 @@ items:
     title: "Arabic pass on every journey"
     asked: "His word: Arabic is the next role, never a blocker."
     asked_on: "2026-12-05"
-    state: "agreed"
+    state: "in review"
     mocks:
       - "ux#32"
-    prs: []
+    prs:
+      - "game#2467"
     related:
       - "ux#172 Arabic findings and the corrected Home page wording, merged 23 Dec"
       - "ux#32 issue: phone pass 18 Dec (comment 7844766517): 105 journeys, 297 steps; only 1 of 140 proposed steps has an Arabic picture"
       - "ux#158 finding: elapsed time reads like a start time (E-J11)"
       - "ux#159 finding: the typing footer leaves who is typing unclear (E-J11)"
       - "ux#160 finding: Arabic stays selected while an English picture shows (K-J04)"
-    waiting_on: "A thread for the game's screens that still show English in Arabic."
-    next: "ux#158 to ux#160 are fixed. About 1,700 game strings still show English in Arabic (most in Brick chat and the map editor): translate them, then add Arabic pictures for the proposed steps."
-    owner: "Finish agreed items nobody started thread (27 Dec)"
+    waiting_on: "Review of game#2467. Some strings are left to the open pull requests that change them."
+    next: "Merge game#2467, check the left-over strings as those pull requests land, then add Arabic pictures for the proposed steps."
+    owner: "The thread that opened game#2467"
   - id: "SB-214"
     title: "bawes.net pass in English and Arabic, with the contact form and the Legal page fixed"
     asked: "\"yes to all\" (23 Dec) on the decision list: the website pass."
