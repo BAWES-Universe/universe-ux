@@ -241,7 +241,7 @@ items:
       - "game#2278 draft"
       - "game#2279 draft"
       - "orbit#1213 open: read routes and Stop for work cards"
-      - "game#2370 open: the screens"
+      - "game#2370 merged: the screens"
       - "game#2380 draft: connects the work to the chat"
     related:
       - "game#2277 issue: the 16 Dec simulation (two identical requests gave one job and one reply)"
@@ -455,7 +455,7 @@ items:
     mocks:
       - "artifact:A3Yipi3tw9iBoJiwNCUBKS"
     prs:
-      - "orbit#1225 open: release first"
+      - "orbit#1225 merged: release first"
       - "game#2350 open"
     waiting_on: "Review and his merge. He said yes on 23 Dec."
     next: "Release Orbit first."

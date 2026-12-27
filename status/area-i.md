@@ -130,16 +130,15 @@ items:
     title: "Recent visitors on world and universe pages say who is a member, with Invite as member on tap"
     asked: "Yes for rooms on the Tap a visitor mock; asked for worlds and universes in orbit#317 (10 Oct)."
     asked_on: "2026-10-10"
-    state: "agreed"
+    state: "in review"
     mocks:
       - "artifact:2LP23wo7pGwKCYd1EJktNC"
-    prs: []
+    prs:
+      - "orbit#1277 open: member status, worlds and roles on a visitor's card"
     related:
       - "orbit#317 issue"
-      - "orbit#1194 open: must merge first"
-      - "orbit#1226 open: who may see visitors"
-    waiting_on: "Built and tested, not in a pull request yet: it opens once orbit#1194 merges. He said yes again on 23 Dec."
-    next: "Open the pull request after orbit#1194. It shows the exact worlds and roles, only to admins allowed to see them."
+    waiting_on: "Review and his merge. He said yes again on 23 Dec."
+    next: "Review. The card shows the worlds and roles only to admins allowed to see them."
     owner: "Assigned 22 Dec: Finish Team Library and lost Orbit screens thread"
   - id: "SB-183"
     title: "Brick reports inbox: weekly sort, \"Needs you\", Lessons, told once when it is fixed, test chats"

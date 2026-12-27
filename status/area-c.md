@@ -115,10 +115,10 @@ items:
     state: "in review"
     mocks: []
     prs:
-      - "orbit#1214 open: merge first"
+      - "orbit#1214 merged"
       - "game#2372 open"
     waiting_on: "Review and his merge."
-    next: "Merge Orbit first."
+    next: "Review game#2372. Release Orbit first."
     owner: "Assigned 22 Dec: Build \"Who is Lina?\" and Ask to meet thread"
   - id: "SB-199"
     title: "Invite a person to a universe by email"
