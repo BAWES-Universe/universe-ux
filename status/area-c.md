@@ -9,14 +9,14 @@ items:
     title: "Meet now: call someone with a private link, no map or account needed"
     asked: "Proposal filed 15 Dec."
     asked_on: "2026-12-15"
-    state: "in review"
+    state: "parked"
     mocks:
       - "ux#79"
       - "ux#170"
     prs:
       - "game#2414 open"
-    waiting_on: "Review and his merge. He said yes on 23 Dec."
-    next: "Review; the link opens a call page, and the host lets each person in."
+    waiting_on: "The releases. On 24 Dec he put this with the new chat experience, to look at again after them."
+    next: "Do not merge game#2414 before then. The link opens a call page, and the host lets each person in."
     owner: "Assigned 22 Dec: Build the lost items and website Brick fixes thread"
     unverified: "Whether this was his ask or a suggestion to him was not traced."
   - id: "SB-039"
@@ -70,7 +70,7 @@ items:
     prs: []
     waiting_on: "The assigned thread to start; nothing of it is built yet."
     next: "Make the friend buttons 44 px on phones."
-    owner: "Assigned 22 Dec: Voice build thread"
+    owner: "Assigned 27 Dec: Finish agreed items nobody started thread"
   - id: "SB-150"
     title: "\"Worlds in common\" and the \"Owns / Member of\" line on a person's profile"
     asked: "Approved 4 Oct: \"looks good\" (DM Profile and Header v2, step 2)."

@@ -16,8 +16,8 @@ items:
       - "orbit#1087 open"
       - "orbit#1152 open (on orbit#1087)"
       - "game#2322 open"
-    waiting_on: "One strict type error to fix; orbit#1087 stays open until he says; his merge."
-    next: "Fix the type error."
+    waiting_on: "CodeRabbit's review of orbit#1152 and game#2322, then his merge."
+    next: "Merge orbit#1087 first, then orbit#1152, then game#2322."
     owner: "GPT built it; Sonnet fixes review findings"
   - id: "SB-106"
     title: "Orbit layout rethink, friends' home, custom uploads redesign"
@@ -52,14 +52,14 @@ items:
     title: "Fix the outdated hand-over test that expects the old answer"
     asked: "Found in the 18 Dec GitHub check of SB-107 (ux#128): 26 of 27 cases pass; the one at line 313 expects success after the owner changed, where the route rightly refuses (409)."
     asked_on: "2026-12-18"
-    state: "in review"
+    state: "merged"
     mocks: []
     prs:
-      - "orbit#1161 open (reported to fix this test; not checked here)"
+      - "orbit#1161 merged (reported to fix this test; not checked here)"
     related:
       - "ux#128 issue: claim here (test run, comment 7845282711)"
-    waiting_on: "Review and his merge of orbit#1161."
-    next: "Review orbit#1161, and check that the route still refuses."
+    waiting_on: "The next release."
+    next: "Check that the route still refuses."
     owner: "Dev desk"
   - id: "SB-108"
     title: "Roles and memberships redesign (departments, end dates)"
@@ -76,15 +76,17 @@ items:
     title: "Roles: \"Who can\", per place (which roles may enter a room or a world)"
     asked: "\"Keep\" (18 Oct) on the roles plan; the mock was to be reworked and sent to him."
     asked_on: "2026-10-18"
-    state: "mocked"
+    state: "in review"
     mocks:
       - "artifact:HUYCB1uyZkyadgK3Y5SxvW"
       - "artifact:63Z19kfniX7WNFkwTik2AF"
-    prs: []
+    prs:
+      - "orbit#1278 open: choose which roles can enter a room"
+      - "game#2445 open: who is inside, and sending them out"
     related:
       - "orbit#314 issue"
-    waiting_on: "A new drawing that shows what happens to people already inside. He said yes on 23 Dec to restarting this."
-    next: "Rework the mock and show him once."
+    waiting_on: "Review and his merge. He approved the screens; people inside leave right away when they can no longer enter (23 Dec)."
+    next: "Review both."
     owner: "Assigned 23 Dec: Show universe visitors and room roles thread"
   - id: "SB-179"
     title: "Roles: an access checker, \"Why can't I?\" explanations, and kick from a room"
@@ -95,8 +97,10 @@ items:
       - "artifact:HUYCB1uyZkyadgK3Y5SxvW"
       - "artifact:63Z19kfniX7WNFkwTik2AF"
     prs: []
-    waiting_on: "The assigned thread to start; nothing of it is built yet."
-    next: "After the \"Who can\" rework: first check whether the kick permission has a working button on the map."
+    related:
+      - "game#2445 open: sending someone out of a room, for rooms with chosen roles (SB-178)"
+    waiting_on: "The assigned thread to start the access checker and \"Why can't I?\"; neither is built yet."
+    next: "After SB-178: check what is left of kicking someone from a room."
     owner: "Assigned 22 Dec: Finish Team Library and lost Orbit screens thread"
   - id: "SB-180"
     title: "Who is here now, on the cards in Space"
@@ -139,29 +143,31 @@ items:
     owner: "Assigned 22 Dec: Finish Team Library and lost Orbit screens thread"
   - id: "SB-183"
     title: "Brick reports inbox: weekly sort, \"Needs you\", Lessons, told once when it is fixed, test chats"
-    asked: "Drawn 26 Nov; he said yes to the 22 Dec redraw (5:17 PM Kuwait)."
+    asked: "Drawn 26 Nov. His yes of 22 Dec was for the reports page only, not for these parts."
     asked_on: "2026-11-26"
-    state: "agreed"
+    state: "mocked"
     mocks:
       - "artifact:WzNusKgfYPEupRMcG4jWC8"
     prs: []
     related:
-      - "orbit#1152 open"
-      - "game#2322 open"
-    waiting_on: "The assigned thread to start; nothing of it is built yet."
-    next: "Add these five parts to the reports work; sending, What was sent, Take it back and the New, Working, Fixed page are live."
+      - "orbit#1152 open: told once when it is fixed"
+      - "game#2322 open: told once when it is fixed"
+    waiting_on: "A new drawing, which outside agents read before him. The weekly sort, \"Needs you\", Lessons and test chats are not built."
+    next: "Redraw those four parts. \"Told once when it is fixed\" is built in orbit#1152 and game#2322 (SB-105)."
     owner: "Assigned 22 Dec: Revive the Sentry-like Brick reports page thread"
+    correction: "27 Dec: the row said he had approved these parts on 22 Dec. That picture showed only the reports page. Same ask, same date."
   - id: "SB-209"
     title: "Admins see who visited their universe, with a \"See visitors\" permission, and visitors are told"
     asked: "\"yes to all\" (23 Dec) on the decision list: visitors. Old records are deleted after a time he sets."
     asked_on: "2026-12-23"
-    state: "in review"
+    state: "dropped"
     mocks: []
-    prs:
-      - "orbit#1226 open: merge first"
-      - "game#2390 open: tells visitors"
-    waiting_on: "Review and his merge."
-    next: "Merge Orbit first."
+    prs: []
+    related:
+      - "orbit#1226 closed 25 Dec, not merged"
+      - "game#2390 closed 25 Dec, not merged"
+    waiting_on: "Nothing. On 24 Dec, after seeing the screens, he said no to this; today's behaviour stays."
+    next: "Nothing."
     owner: "Assigned 23 Dec: Show universe visitors and room roles thread"
   - id: "SB-217"
     title: "You are first in People online, tagged \"You\""

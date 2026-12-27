@@ -44,15 +44,17 @@ items:
     title: "Fast front door: talk to a Brick from a light page before name, avatar or map"
     asked: "Plan 1 Dec, three yes/no questions open."
     asked_on: "2026-12-01"
-    state: "in review"
+    state: "parked"
     mocks:
       - "ux#42"
       - "ux#170"
-    prs:
-      - "orbit#1233 open: what the guest Brick says"
-      - "game#2401 open: the guest screen, on top of game#2341"
-    waiting_on: "Review and his merge. He said yes on 23 Dec."
-    next: "Merge Orbit first, then game#2341, then this one."
+    prs: []
+    related:
+      - "orbit#1233 closed 25 Dec, not merged: what the guest Brick says"
+      - "game#2401 closed 25 Dec, not merged: the guest screen"
+      - "game#2341 open: conversation links open before the map loads"
+    waiting_on: "The releases. On 24 Dec he put this with the new chat experience, to look at again after them; the pull requests were closed on 25 Dec at his word."
+    next: "Draw it again with the new chat experience."
     owner: "Assigned 22 Dec: Build the lost items and website Brick fixes thread"
   - id: "SB-021"
     title: "Faster game loading (measure first, load chat encryption after sign-in, keep big files cached across releases)"
