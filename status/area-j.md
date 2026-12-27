@@ -81,8 +81,8 @@ items:
     prs: []
     related:
       - "ux#139 issue: claim here"
-    waiting_on: "The one billing setup being agreed, which replaces the stage 2 controls as drawn on 4 Dec."
-    next: "Stage 1, a read-only look at the month, is on the production branch. Carry stage 2 inside the billing setup."
+    waiting_on: "Not built. Stage 2 is a counting fix, carried in the one usage setup being agreed."
+    next: "Build the counting fix before the shared limits go; the stage 1 screen changes with it."
     owner: "Plan simpler billing and customer support thread"
   - id: "SB-115"
     title: "A fixed-price App asked first (the music App as the first)"
@@ -116,8 +116,8 @@ items:
     prs: []
     related:
       - "ux#141 issue: claim here"
-    waiting_on: "The one billing setup's consensus round."
-    next: "Pitch written 27 Dec: no separate compute tiers, computer time is already counted. Any amount is Khalid's."
+    waiting_on: "The agents' vote. No price levels is a proposal, not a decision; his idea stays open until he is told the result."
+    next: "Take the proposal to the vote, then tell Khalid. Not all costs are on the person's credit today."
     owner: "Plan simpler billing and customer support thread"
   - id: "SB-184"
     title: "Research Apps extras: a \"running low\" card, \"about N searches\" on Usage, \"on for all your Bricks\" with Use my own on each row, more search Apps"
