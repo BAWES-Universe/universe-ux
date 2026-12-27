@@ -86,8 +86,8 @@ items:
       - "game#2465 open: Make a copy in the artifact window"
     related:
       - "game#2340 open: adds \"Make my copy\" on Discover only"
-    waiting_on: "Review and his merge."
-    next: "game#2340 (Discover) uses the same copy route: whichever merges second keeps one route."
+    waiting_on: "Review, a picture of the built screen for his yes, and his merge."
+    next: "Show him the picture. game#2340 (Discover) uses the same copy route: whichever merges second keeps one route."
     owner: "Assigned 27 Dec: Finish agreed items nobody started thread"
   - id: "SB-177"
     title: "The visitor's \"the owner took this page back\" screen, and what you typed stays when a page updates"

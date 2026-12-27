@@ -86,7 +86,7 @@ items:
       - "ux#104 merged"
     waiting_on: "Nothing."
     next: "Try the text sizes on ux.bawes.net."
-    owner: "open draft"
+    owner: "Done"
   - id: "SB-124"
     title: "Import of the December mocks that are still outside this repository"
     asked: "Import queue ux#39."
