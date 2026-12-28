@@ -81,9 +81,10 @@ items:
     prs: []
     related:
       - "ux#139 issue: claim here"
-    waiting_on: "Our report on what stage 1 shows. Every amount and switch-on after that is Khalid's."
-    next: "Report what money stage 1 shows; every amount and switch-on is his."
-    owner: "Assigned 27 Dec: Finish agreed items nobody started thread"
+    waiting_on: "Not built. Stage 2 is a counting fix, carried in the one usage setup being agreed. Every amount and switch-on is Khalid's."
+    next: "Build the counting fix before the shared limits go; the stage 1 screen changes with it."
+    owner: "Plan simpler billing and customer support thread"
+    unverified: "From a code read by the owning thread; nothing was run."
   - id: "SB-115"
     title: "A fixed-price App asked first (the music App as the first)"
     asked: "Memo 3 Dec."
@@ -116,9 +117,9 @@ items:
     prs: []
     related:
       - "ux#141 issue: claim here"
-    waiting_on: "The pitch, which nobody has written yet. Only its money part is for Khalid."
-    next: "Write the pitch for bot compute tiers; the money part is his."
-    owner: "Assigned 27 Dec: Finish agreed items nobody started thread"
+    waiting_on: "The agents' vote. No price levels is a proposal, not a decision; his idea stays open until he is told the result."
+    next: "Take the proposal to the vote, then tell Khalid."
+    owner: "Plan simpler billing and customer support thread"
   - id: "SB-184"
     title: "Research Apps extras: a \"running low\" card, \"about N searches\" on Usage, \"on for all your Bricks\" with Use my own on each row, more search Apps"
     asked: "26 Nov: \"I'm willing to fund whatever works\"; no yes on each picture found."
