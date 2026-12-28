@@ -64,16 +64,16 @@ items:
     title: "Living Bricks: a Brick's own face in the video tile, calm or playful by the moment"
     asked: "Proposal ux#164 (19 Dec). His words: \"it should know when to be calm and when to be playful\", then \"it does look good\"."
     asked_on: "2026-12-19"
-    state: "in review"
+    state: "merged"
     mocks:
       - "ux#165"
     prs:
-      - "game#2337 native Bricks get their face in the video tile"
+      - "game#2337 merged: native Bricks get their face in the video tile"
     related:
       - "ux#164 issue: the proposal"
       - "ux#165 PR: the mock, merged 23 Dec"
-    waiting_on: "Review of game#2337 and his merge."
-    next: "Ready check on game#2337."
+    waiting_on: "The next release."
+    next: "Try it once it is released."
     owner: "Living Bricks build thread"
   - id: "SB-101"
     title: "Meeting recording from upstream"

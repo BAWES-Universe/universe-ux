@@ -204,15 +204,15 @@ items:
     title: "Show what a Brick is doing outside its chat"
     asked: "Muse comparison of 10 Dec."
     asked_on: "2026-12-15"
-    state: "in review"
+    state: "parked"
     mocks:
       - "ux#92"
       - "ux#170"
     prs:
       - "orbit#1232 merged: who stopped the job"
       - "game#2399 open: the pill, and one line after Stop"
-    waiting_on: "Review and his merge. He said yes on 23 Dec."
-    next: "Merge Orbit first."
+    waiting_on: "The releases. On 24 Dec he put this with the new chat experience, to look at again after them."
+    next: "Do not merge game#2399 before then."
     owner: "Assigned 22 Dec: Build the lost items and website Brick fixes thread"
   - id: "SB-055"
     title: "Brick explains up front what it can run at once"
@@ -241,7 +241,7 @@ items:
       - "game#2278 draft"
       - "game#2279 draft"
       - "orbit#1213 open: read routes and Stop for work cards"
-      - "game#2370 open: the screens"
+      - "game#2370 merged: the screens"
       - "game#2380 draft: connects the work to the chat"
     related:
       - "game#2277 issue: the 16 Dec simulation (two identical requests gave one job and one reply)"
@@ -424,14 +424,15 @@ items:
     title: "A room's Brick visits another place: bring it along, what it won't use there, Add what it knows, ask it to draft; reception stays at home"
     asked: "General yes on One simple Brick v10: \"in general most of what you sent me looks good\" (11 Nov, 9:03 AM Kuwait). Not asked about by itself."
     asked_on: "2026-11-11"
-    state: "in review"
+    state: "mocked"
     mocks:
       - "artifact:A3Yipi3tw9iBoJiwNCUBKS"
-    prs:
-      - "orbit#1207 open: the server half"
-      - "game#2394 open: the screens"
-    waiting_on: "Review and his merge. He said yes on 23 Dec."
-    next: "Release Orbit first. The visited place says yes first and can send the Brick home."
+    prs: []
+    related:
+      - "orbit#1207 closed 25 Dec, not merged: the first version"
+      - "game#2394 closed 25 Dec, not merged: the first version"
+    waiting_on: "Outside reviewers read the new drawing first, then his yes. He dropped the first version on 25 Dec."
+    next: "Bring a room's Brick along from its chat, as easily as your own Brick. Build nothing before his yes."
     owner: "Assigned 22 Dec: Let a room's Brick visit other places thread"
   - id: "SB-158"
     title: "A visiting Brick's card shows its best work and First thing to try"
@@ -454,7 +455,7 @@ items:
     mocks:
       - "artifact:A3Yipi3tw9iBoJiwNCUBKS"
     prs:
-      - "orbit#1225 open: release first"
+      - "orbit#1225 merged: release first"
       - "game#2350 open"
     waiting_on: "Review and his merge. He said yes on 23 Dec."
     next: "Release Orbit first."

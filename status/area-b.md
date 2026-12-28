@@ -209,7 +209,7 @@ items:
     related:
       - "orbit#1202 open: looks up the rooms a person may enter"
       - "game#2352 open: the room card says how many people are there, for the Brick's own room only"
-    waiting_on: "A thread to push the game side, which is built and checked, on top of game#2352 (orbit#1202 first)."
-    next: "Push it, then a screenshot and an independent read."
-    owner: "Assigned 22 Dec: Finish the missing Brick reply cards thread"
+    waiting_on: "orbit#1202 and game#2352 (SB-153)."
+    next: "Make the game use the room lookup, so a Brick can show other rooms."
+    owner: "Assigned 27 Dec: Finish agreed items nobody started thread"
 ---
