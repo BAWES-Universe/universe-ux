@@ -161,8 +161,7 @@ items:
     asked_on: "2026-12-23"
     state: "dropped"
     mocks: []
-    prs: []
-    related:
+    prs:
       - "orbit#1226 closed 25 Dec, not merged"
       - "game#2390 closed 25 Dec, not merged"
     waiting_on: "Nothing. On 24 Dec, after seeing the screens, he said no to this; today's behaviour stays."
