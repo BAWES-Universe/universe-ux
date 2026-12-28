@@ -48,16 +48,16 @@ items:
     title: "Linting debt, first part: 86 of the 277 Orbit errors"
     asked: "Queued, no objection recorded."
     asked_on: "2026-12-01"
-    state: "in review"
+    state: "merged"
     mocks: []
     prs:
-      - "orbit#1160 page and route types (72 errors)"
-      - "orbit#1161 libraries, fixtures and scripts (12 errors)"
-      - "orbit#1162 theme and preview effects (2 errors)"
+      - "orbit#1160 merged: page and route types (72 errors)"
+      - "orbit#1161 merged: libraries, fixtures and scripts (12 errors)"
+      - "orbit#1162 merged: theme and preview effects (2 errors)"
     related:
       - "ux#130 issue: counts 18 Dec (comment 7845689112): Orbit 277 errors; the three PRs clear 86; the other 191 sit in files other open PRs change. The game already lints in CI with none"
-    waiting_on: "orbit#1161: review and his merge (orbit#1160 and #1162 merged 23 Dec)."
-    next: "Merge orbit#1161. The other 191 errors are SB-226."
+    waiting_on: "The next release."
+    next: "Nothing here. The other 191 errors are SB-226."
     owner: "Dev desk queue"
   - id: "SB-130"
     title: "Old-image clean-up for Orbit, like the game's"
@@ -146,8 +146,8 @@ items:
     prs: []
     related:
       - "ux#130 issue: counts 18 Dec; these errors sit in files other open pull requests change"
-      - "orbit#1161 open: the last of the first part (SB-129)"
-    waiting_on: "orbit#1161."
+      - "orbit#1161 merged: the last of the first part (SB-129)"
+    waiting_on: "Someone to start it; the first part (SB-129) is merged."
     next: "List the changed files again, clear the remaining errors, and at zero add the Orbit lint job. No rule is weakened."
     owner: "Dev desk queue"
 ---

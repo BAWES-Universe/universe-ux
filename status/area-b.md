@@ -211,5 +211,5 @@ items:
       - "game#2352 open: the room card says how many people are there, for the Brick's own room only"
     waiting_on: "orbit#1202 and game#2352 (SB-153)."
     next: "Make the game use the room lookup, so a Brick can show other rooms."
-    owner: "Assigned 22 Dec: Finish the missing Brick reply cards thread"
+    owner: "Assigned 27 Dec: Finish agreed items nobody started thread"
 ---
