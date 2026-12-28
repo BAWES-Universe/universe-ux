@@ -202,14 +202,13 @@ items:
     title: "Reply cards: a Brick can show a card for any room the person may enter, not only its own room"
     asked: "\"BUILD AS SHOWN\" (10 Dec) on the reply cards mock; split from SB-153."
     asked_on: "2026-12-10"
-    state: "agreed"
+    state: "in review"
     mocks:
       - "artifact:Q8F2SK6qwbTVWokgkE3sga"
-    prs: []
-    related:
+    prs:
       - "orbit#1202 open: looks up the rooms a person may enter"
-      - "game#2352 open: the room card says how many people are there, for the Brick's own room only"
-    waiting_on: "orbit#1202 and game#2352 (SB-153)."
-    next: "Make the game use the room lookup, so a Brick can show other rooms."
-    owner: "Assigned 27 Dec: Finish agreed items nobody started thread"
+      - "game#2352 open: the room card, for any room the person may enter"
+    waiting_on: "Review of orbit#1202 and game#2352, and a screenshot in a running game."
+    next: "Orbit first, then the game."
+    owner: "Assigned 22 Dec: Finish the missing Brick reply cards thread"
 ---

@@ -68,9 +68,10 @@ items:
     mocks:
       - "artifact:GnbrPxGhRwkgpsrDVxJF5z"
     prs: []
-    waiting_on: "The assigned thread to start; nothing of it is built yet."
-    next: "Make the friend buttons 44 px on phones."
-    owner: "Assigned 27 Dec: Finish agreed items nobody started thread"
+    waiting_on: "Built in the voice thread and not yet pushed; it goes in its next game pull request, after game#2364."
+    next: "Open that pull request."
+    owner: "Assigned 22 Dec: Voice build thread"
+    unverified: "Reported by the voice thread; the commit is not on GitHub yet."
   - id: "SB-150"
     title: "\"Worlds in common\" and the \"Owns / Member of\" line on a person's profile"
     asked: "Approved 4 Oct: \"looks good\" (DM Profile and Header v2, step 2)."

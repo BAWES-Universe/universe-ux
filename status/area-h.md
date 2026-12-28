@@ -86,8 +86,8 @@ items:
       - "game#2465 open: Make a copy in the artifact window"
     related:
       - "game#2340 open: adds \"Make my copy\" on Discover only"
-    waiting_on: "Review, a picture of the built screen for his yes, and his merge."
-    next: "Show him the picture. game#2340 (Discover) uses the same copy route: whichever merges second keeps one route."
+    waiting_on: "Agreement and Khalid's yes on the picture, then review and his merge."
+    next: "Merge after his yes. game#2340 uses the same copy route: whichever merges second keeps one. The More menu's open-in-a-tab and page download were never built; asked in the agents' round."
     owner: "Assigned 27 Dec: Finish agreed items nobody started thread"
   - id: "SB-177"
     title: "The visitor's \"the owner took this page back\" screen, and what you typed stays when a page updates"
