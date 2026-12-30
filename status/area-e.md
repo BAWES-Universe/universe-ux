@@ -245,12 +245,12 @@ items:
     title: "WhatsApp inbox for a Brick"
     asked: "Card 9 Dec, unanswered."
     asked_on: "2026-12-09"
-    state: "agreed"
+    state: "dropped"
     mocks: []
     prs: []
-    waiting_on: "He said yes on 23 Dec. The inbox company's written answer comes first; the question was sent 24 Dec. Only for a business answering its own customers on its own number."
-    next: "Build once the company answers. Sending starts at Asks first."
-    owner: "Assigned 27 Dec: Finish agreed items nobody started thread"
+    waiting_on: "Nothing. He dropped it on 29 Dec: he does not want it (his yes of 23 Dec no longer stands)."
+    next: "Do not build it and do not chase the inbox company."
+    owner: "none"
   - id: "SB-085"
     title: "Compare today's Apps with native connections for Linear, PostHog and Sentry"
     asked: "Question filed 15 Dec."
