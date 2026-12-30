@@ -248,7 +248,7 @@ items:
     state: "dropped"
     mocks: []
     prs: []
-    waiting_on: "Nothing. He dropped it on 29 Dec: he does not want it (his yes of 23 Dec no longer stands)."
+    waiting_on: "Nothing. He dropped it on 29 Dec, asked about WhatsApp and other tools: \"I don’t want that\". His yes of 23 Dec no longer stands."
     next: "Do not build it and do not chase the inbox company."
     owner: "none"
   - id: "SB-085"
