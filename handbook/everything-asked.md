@@ -1,6 +1,6 @@
 # Everything asked, agreed or drawn
 
-A snapshot of 425 items taken on 30 December 2026, so that nothing discussed or planned is lost. The [status board](../status/README.md) stays the place where each item is updated. "You", "your" and "he" mean the owner.
+A snapshot of 426 items taken on 30 December 2026, so that nothing discussed or planned is lost. The [status board](../status/README.md) stays the place where each item is updated. "You", "your" and "he" mean the owner.
 
 - "Idea or design, no build yes recorded" means exactly that. Do not build it until the owner says yes.
 - "Dropped" means the owner said no.
@@ -8,7 +8,7 @@ A snapshot of 425 items taken on 30 December 2026, so that nothing discussed or 
 - Drawings for recent work: [drawings kept from the project disk](drawings-30-dec.md).
 - Lines with an `SB-` number are board rows. The others are asks from conversations that have no board row yet.
 
-## Built, in review (156)
+## Built, in review (154)
 
 ### Apps and computers
 
@@ -88,7 +88,6 @@ A snapshot of 425 items taken on 30 December 2026, so that nothing discussed or 
 - SB-197 · On a wide screen, the Brick or goal you choose opens beside the list · [game #2395](https://github.com/BAWES-Universe/workadventure-universe/pull/2395)
 - SB-045 · Red X on a Brick's tool summary when one step failed but the reply worked · [game #2295](https://github.com/BAWES-Universe/workadventure-universe/pull/2295)
 - SB-194 · Share a Brick with your team, step 1: people, two parts, invite, leave · [Orbit #1215](https://github.com/BAWES-Universe/workadventure-universe-admin/pull/1215), [game #2373](https://github.com/BAWES-Universe/workadventure-universe/pull/2373)
-- SB-054 · Show what a Brick is doing outside its chat · [Orbit #1232](https://github.com/BAWES-Universe/workadventure-universe-admin/pull/1232), [game #2399](https://github.com/BAWES-Universe/workadventure-universe/pull/2399)
 - SB-048 · Spreadsheet Check by code, and the parser compiled once · [game #2371](https://github.com/BAWES-Universe/workadventure-universe/pull/2371), [game #2365](https://github.com/BAWES-Universe/workadventure-universe/pull/2365)
 - SB-049 · Spreadsheet Copy and split, and Edit a copy, by code · [game #2365](https://github.com/BAWES-Universe/workadventure-universe/pull/2365), [issue ux #117](https://github.com/BAWES-Universe/universe-ux/issues/117)
 - SB-160 · Tap a step to open the file it made, and the page or sheet name on the step · [game #2350](https://github.com/BAWES-Universe/workadventure-universe/pull/2350)
@@ -110,7 +109,6 @@ A snapshot of 425 items taken on 30 December 2026, so that nothing discussed or 
 - Focus the chat box safely when a reply is already selected · [game #2387](https://github.com/BAWES-Universe/workadventure-universe/pull/2387)
 - SB-033 · HTML files over 1 MB open as a page (after a Run tap), not as code and a download button · [game #2316](https://github.com/BAWES-Universe/workadventure-universe/pull/2316), [game #2381](https://github.com/BAWES-Universe/workadventure-universe/pull/2381)
 - SB-199 · Invite a person to a universe by email · [Orbit #1229](https://github.com/BAWES-Universe/workadventure-universe-admin/pull/1229), [game #2396](https://github.com/BAWES-Universe/workadventure-universe/pull/2396)
-- SB-038 · Meet now: call someone with a private link, no map or account needed · [game #2414](https://github.com/BAWES-Universe/workadventure-universe/pull/2414)
 - SB-200 · Notifications: a friend is in your room, a friend goes live · [Orbit #1198](https://github.com/BAWES-Universe/workadventure-universe-admin/pull/1198), [game #2353](https://github.com/BAWES-Universe/workadventure-universe/pull/2353)
 - Older builds: files sent together as one gallery, friend shown on the map, install-as-app, docs · [game #2098](https://github.com/BAWES-Universe/workadventure-universe/pull/2098), [game #20](https://github.com/BAWES-Universe/workadventure-universe/pull/20), [game #2106](https://github.com/BAWES-Universe/workadventure-universe/pull/2106), [Orbit #1016](https://github.com/BAWES-Universe/workadventure-universe-admin/pull/1016)
 - One Stop: stopping a Brick stops the whole reply, and a refused card says so · [game #2357](https://github.com/BAWES-Universe/workadventure-universe/pull/2357), [game #2517](https://github.com/BAWES-Universe/workadventure-universe/pull/2517), [issue game #2503](https://github.com/BAWES-Universe/workadventure-universe/issues/2503)
@@ -118,6 +116,8 @@ A snapshot of 425 items taken on 30 December 2026, so that nothing discussed or 
 - SB-032 · Voice notes sent in map chat reach Bricks and bots · [game #2266](https://github.com/BAWES-Universe/workadventure-universe/pull/2266)
 - SB-034 · Wide window: a Brick's settings take the chat's space, and Back returns to that chat (not "Open a conversation") · [game #2291](https://github.com/BAWES-Universe/workadventure-universe/pull/2291), [game #2395](https://github.com/BAWES-Universe/workadventure-universe/pull/2395)
 - Your universe's own emojis (:grin:), in chat, reactions and above avatars · [game #2458](https://github.com/BAWES-Universe/workadventure-universe/pull/2458), [Orbit #1265](https://github.com/BAWES-Universe/workadventure-universe-admin/pull/1265)
+- Emojis show as pictures everywhere, pop-ups like Discord · [game #2458](https://github.com/BAWES-Universe/workadventure-universe/pull/2458)
+- Room card redrawn: bigger room name, world and universe below with icons · [game #2532](https://github.com/BAWES-Universe/workadventure-universe/pull/2532)
 
 ### Discover and Library
 
@@ -138,7 +138,6 @@ A snapshot of 425 items taken on 30 December 2026, so that nothing discussed or 
 - SB-120 · Bricks can suggest and help, not only report · [Orbit #1244](https://github.com/BAWES-Universe/workadventure-universe-admin/pull/1244), [Orbit #1152](https://github.com/BAWES-Universe/workadventure-universe-admin/pull/1152), [game #2409](https://github.com/BAWES-Universe/workadventure-universe/pull/2409), [game #2322](https://github.com/BAWES-Universe/workadventure-universe/pull/2322), [issue ux #119](https://github.com/BAWES-Universe/universe-ux/issues/119)
 - Contributor and bot clean-up pull requests from September · [game #395](https://github.com/BAWES-Universe/workadventure-universe/pull/395), [game #396](https://github.com/BAWES-Universe/workadventure-universe/pull/396), [game #399](https://github.com/BAWES-Universe/workadventure-universe/pull/399), [game #400](https://github.com/BAWES-Universe/workadventure-universe/pull/400), [game #401](https://github.com/BAWES-Universe/workadventure-universe/pull/401), [game #402](https://github.com/BAWES-Universe/workadventure-universe/pull/402), [game #403](https://github.com/BAWES-Universe/workadventure-universe/pull/403)
 - Design records on the public UX site (website Brick, unlost items, December mocks) · [UX site #106](https://github.com/BAWES-Universe/universe-ux/pull/106), [UX site #169](https://github.com/BAWES-Universe/universe-ux/pull/169), [UX site #170](https://github.com/BAWES-Universe/universe-ux/pull/170), [UX site #181](https://github.com/BAWES-Universe/universe-ux/pull/181)
-- SB-124 · Import of the December mocks that are still outside this repository · [UX site #181](https://github.com/BAWES-Universe/universe-ux/pull/181)
 
 ### Making and sharing
 
@@ -190,7 +189,6 @@ A snapshot of 425 items taken on 30 December 2026, so that nothing discussed or 
 - Checks stop failing on a build tool download · [game #1300](https://github.com/BAWES-Universe/workadventure-universe/pull/1300)
 - Files between people up to 20 MB, limits set by the owner · [game #2451](https://github.com/BAWES-Universe/workadventure-universe/pull/2451)
 - Instant Apps are checked every five minutes · [game #2349](https://github.com/BAWES-Universe/workadventure-universe/pull/2349)
-- SB-127 · Logs and errors agents can read · [game #2354](https://github.com/BAWES-Universe/workadventure-universe/pull/2354), [Orbit #1193](https://github.com/BAWES-Universe/workadventure-universe-admin/pull/1193), [issue ux #143](https://github.com/BAWES-Universe/universe-ux/issues/143)
 - Newer Node and libraries (game and Orbit) · [game #2368](https://github.com/BAWES-Universe/workadventure-universe/pull/2368), [Orbit #1210](https://github.com/BAWES-Universe/workadventure-universe-admin/pull/1210)
 - SB-212 · Nightly encrypted backups with restore tests, shown in Orbit · [Orbit #1223](https://github.com/BAWES-Universe/workadventure-universe-admin/pull/1223)
 - Small bug fixes and checks from November and December that never landed · [game #2076](https://github.com/BAWES-Universe/workadventure-universe/pull/2076), [game #2146](https://github.com/BAWES-Universe/workadventure-universe/pull/2146), [game #2217](https://github.com/BAWES-Universe/workadventure-universe/pull/2217), [game #2262](https://github.com/BAWES-Universe/workadventure-universe/pull/2262), [game #2284](https://github.com/BAWES-Universe/workadventure-universe/pull/2284), [game #2300](https://github.com/BAWES-Universe/workadventure-universe/pull/2300), [game #2347](https://github.com/BAWES-Universe/workadventure-universe/pull/2347), [Orbit #1057 (draft)](https://github.com/BAWES-Universe/workadventure-universe-admin/pull/1057)
@@ -208,7 +206,7 @@ A snapshot of 425 items taken on 30 December 2026, so that nothing discussed or 
 - Voice that carries emotion
 - SB-098 · Voice: wrong language heard, side talk taken as a request · [game #2327 (draft)](https://github.com/BAWES-Universe/workadventure-universe/pull/2327), [game #2328 (draft)](https://github.com/BAWES-Universe/workadventure-universe/pull/2328), [game #2329 (draft)](https://github.com/BAWES-Universe/workadventure-universe/pull/2329), [Orbit #1158 (draft)](https://github.com/BAWES-Universe/workadventure-universe-admin/pull/1158), [Orbit #1236](https://github.com/BAWES-Universe/workadventure-universe-admin/pull/1236), [game #2418](https://github.com/BAWES-Universe/workadventure-universe/pull/2418), [game #2315](https://github.com/BAWES-Universe/workadventure-universe/pull/2315), [game #2327 (draft)](https://github.com/BAWES-Universe/workadventure-universe/pull/2327)
 
-## Being built (41)
+## Being built (26)
 
 ### Apps and computers
 
@@ -223,14 +221,10 @@ A snapshot of 425 items taken on 30 December 2026, so that nothing discussed or 
 
 ### Bricks
 
-- SB-063 · A Brick hands over when it is deleted (history, lessons, goodbyes, revive) · [game #2393 (draft)](https://github.com/BAWES-Universe/workadventure-universe/pull/2393), [issue ux #145](https://github.com/BAWES-Universe/universe-ux/issues/145)
-- SB-064 · Brick memory you choose to keep, and thinking overnight on its own chats · [game #2393 (draft)](https://github.com/BAWES-Universe/workadventure-universe/pull/2393), [issue ux #135](https://github.com/BAWES-Universe/universe-ux/issues/135)
 - Mini apps made by bots that really work · asked 27 Oct
 
 ### Chats, people and groups
 
-- SB-148 · Find someone you know: the list of people you met, your own friend link to share, "Message first" on a request
-- SB-147 · House rules for ringing: "Quiet room, no rings here" when you walk in, a card with the place's rules, admins make a place quieter, staff call someone over
 - Installed app: unread badge, offline page, install pictures · asked 15 Oct
 - Your pick on a question card shows as a pick · asked 23 Dec
 - iPhone sound distance and volume slider: never confirmed on a phone · asked 12 Oct
@@ -252,58 +246,51 @@ A snapshot of 425 items taken on 30 December 2026, so that nothing discussed or 
 
 - SB-186 · Ask for more, for everything, in one place: "Want to use more?", one sheet, "Request sent", a "Brick is waiting" banner; in Orbit, People and limits with Waiting, Requests, Exceptions, Give more, Decline, Reply · [Orbit #1195](https://github.com/BAWES-Universe/workadventure-universe-admin/pull/1195), [Orbit #1283](https://github.com/BAWES-Universe/workadventure-universe-admin/pull/1283), [Orbit #1292](https://github.com/BAWES-Universe/workadventure-universe-admin/pull/1292), [game #2452](https://github.com/BAWES-Universe/workadventure-universe/pull/2452), [game #2464](https://github.com/BAWES-Universe/workadventure-universe/pull/2464)
 - Extra usage that was billed: said once, with a "Request assistance" button · [issue Orbit #1357](https://github.com/BAWES-Universe/workadventure-universe-admin/issues/1357)
-- SB-187 · When credit runs out: the choices (use another App you connected, connect another, ask for more, wait), the most a costly job can cost while it runs, and "Checking whether it was made"
 
 ### Orbit and accounts
 
 - Custom tags: what they are, and the wrong role pill · asked 10 Oct
 - Plain words for bot permissions, no Linear example · asked 31 Oct
 - SB-182 · Recent visitors on world and universe pages say who is a member, with Invite as member on tap · [Orbit #1277](https://github.com/BAWES-Universe/workadventure-universe-admin/pull/1277)
-- SB-217 · You are first in People online, tagged "You"
 
 ### Rooms and the map
 
-- SB-218 · A list of your uploads, with "Replace the picture"
 - Automatic pictures of maps, brought-in ones too · asked 5 Dec
-- SB-203 · Easy building: a new room from a map picture, doors by tapping, your own place · [Orbit #1238](https://github.com/BAWES-Universe/workadventure-universe-admin/pull/1238)
 - SB-092 · One room entry saves one visit, not two · [game #2264 (draft)](https://github.com/BAWES-Universe/workadventure-universe/pull/2264)
-- SB-094 · Stage and Audience settings explained · [issue ux #123](https://github.com/BAWES-Universe/universe-ux/issues/123)
 - Teach map makers that area names and descriptions guide Bricks · asked 7 Oct
 
 ### Security and reliability
 
 - Astra audit and hourly reviews done ahead of release · asked 25 Dec
-- SB-213 · Download my data, and Delete my account · [Orbit #1281 (draft)](https://github.com/BAWES-Universe/workadventure-universe-admin/pull/1281), [Orbit #1245 (draft)](https://github.com/BAWES-Universe/workadventure-universe-admin/pull/1245), [game #2439](https://github.com/BAWES-Universe/workadventure-universe/pull/2439)
 - Safety net re-checks every feature before each dev update · asked 6 Oct
 - Small fixes drafted by GPT Astra, checked after the release · [Orbit #1304 (draft)](https://github.com/BAWES-Universe/workadventure-universe-admin/pull/1304), [Orbit #1305](https://github.com/BAWES-Universe/workadventure-universe-admin/pull/1305), [Orbit #1306 (draft)](https://github.com/BAWES-Universe/workadventure-universe-admin/pull/1306), [Orbit #1307 (draft)](https://github.com/BAWES-Universe/workadventure-universe-admin/pull/1307), [Orbit #1308 (draft)](https://github.com/BAWES-Universe/workadventure-universe-admin/pull/1308), [Orbit #1309 (draft)](https://github.com/BAWES-Universe/workadventure-universe-admin/pull/1309)
 
 ### Voice and video
 
 - A Brick changes its own voice when you ask · [game #2428 (draft)](https://github.com/BAWES-Universe/workadventure-universe/pull/2428), [Orbit #1264 (draft)](https://github.com/BAWES-Universe/workadventure-universe-admin/pull/1264)
-- SB-171 · A matching voice when Universe AI changes voice company, so bots don't all sound the same
-- SB-170 · Voice cards never brought back: a caption over a bot on the map while it talks, "Talk to this bot" (push to talk), Listen on a voice note reply, tests on real iPhones
-- SB-099 · Walkie-talkie linked areas · [issue ux #124](https://github.com/BAWES-Universe/universe-ux/issues/124)
-- SB-169 · What a voice bot says on a long answer (today: "I've put the rest in the chat")
-- SB-172 · Your own speech server on the admin side ("New voice provider" page), and Universe AI talking live
 
 ### Website and growth
 
 - New docs pages on bawes.net for missing features · asked 21 Nov
 
-## Agreed, not built (19)
+## Agreed, not built (40)
 
-### Apps and computers
+### Helping build Universe
 
-- SB-085 · Compare today's Apps with native connections for Linear, PostHog and Sentry
-- SB-082 · Visitors may make a map bot use one named action of the owner's App · [game #2427](https://github.com/BAWES-Universe/workadventure-universe/pull/2427), [Orbit #1262](https://github.com/BAWES-Universe/workadventure-universe-admin/pull/1262), [issue ux #137](https://github.com/BAWES-Universe/universe-ux/issues/137)
+- SB-124 · Import of the December mocks that are still outside this repository · [UX site #181](https://github.com/BAWES-Universe/universe-ux/pull/181)
+- SB-119 · When Bricks may write code for Universe · [issue ux #142](https://github.com/BAWES-Universe/universe-ux/issues/142)
+- SB-214 · bawes.net pass in English and Arabic, with the contact form and the Legal page fixed
 
-### Brick device
+### Security and reliability
 
-- Arabic letters on the device · [issue #186](https://github.com/BAWES-Universe/universe-ux/issues/186)
-- Voice actions, several Bricks you swipe between, change voice by asking · [issue #187](https://github.com/BAWES-Universe/universe-ux/issues/187)
+- SB-127 · Logs and errors agents can read · [game #2354](https://github.com/BAWES-Universe/workadventure-universe/pull/2354), [Orbit #1193](https://github.com/BAWES-Universe/workadventure-universe-admin/pull/1193), [issue ux #143](https://github.com/BAWES-Universe/universe-ux/issues/143)
+- SB-213 · Download my data, and Delete my account · [Orbit #1281 (draft)](https://github.com/BAWES-Universe/workadventure-universe-admin/pull/1281), [Orbit #1245 (draft)](https://github.com/BAWES-Universe/workadventure-universe-admin/pull/1245), [game #2439](https://github.com/BAWES-Universe/workadventure-universe/pull/2439)
+- Notes from the last reviews, filed as GitHub issues (game 2470, 2471, 2472, 2474; Orbit 1303)
 
 ### Bricks
 
+- SB-063 · A Brick hands over when it is deleted (history, lessons, goodbyes, revive) · [game #2393 (draft)](https://github.com/BAWES-Universe/workadventure-universe/pull/2393), [issue ux #145](https://github.com/BAWES-Universe/universe-ux/issues/145)
+- SB-064 · Brick memory you choose to keep, and thinking overnight on its own chats · [game #2393 (draft)](https://github.com/BAWES-Universe/workadventure-universe/pull/2393), [issue ux #135](https://github.com/BAWES-Universe/universe-ux/issues/135)
 - SB-215 · A Brick keeps lessons from your corrections, inside its Memory, with see, edit and forget
 - SB-223 · A share card after a Brick gets a new look
 - SB-058 · Brick map sprite that hops
@@ -311,38 +298,63 @@ A snapshot of 425 items taken on 30 December 2026, so that nothing discussed or 
 
 ### Chats, people and groups
 
+- SB-148 · Find someone you know: the list of people you met, your own friend link to share, "Message first" on a request
+- SB-147 · House rules for ringing: "Quiet room, no rings here" when you walk in, a card with the place's rules, admins make a place quieter, staff call someone over
 - SB-149 · Friend buttons on phones are big enough to tap (44 px; today 32 to 40 px)
 - SB-222 · Reply cards: a Brick can show a card for any room the person may enter, not only its own room · [Orbit #1202](https://github.com/BAWES-Universe/workadventure-universe-admin/pull/1202), [game #2352](https://github.com/BAWES-Universe/workadventure-universe/pull/2352)
 - Team chat: "Just you / Team chat" switch looks and swipes like the Chats / People tabs · [game #2498](https://github.com/BAWES-Universe/workadventure-universe/pull/2498)
+
+### Money, plans and usage
+
+- SB-187 · When credit runs out: the choices (use another App you connected, connect another, ask for more, wait), the most a costly job can cost while it runs, and "Checking whether it was made"
+- SB-114 · Money stage 2, after the read-only stage 1 · [issue ux #139](https://github.com/BAWES-Universe/universe-ux/issues/139)
+
+### Orbit and accounts
+
+- SB-217 · You are first in People online, tagged "You"
+
+### Rooms and the map
+
+- SB-218 · A list of your uploads, with "Replace the picture"
+- SB-203 · Easy building: a new room from a map picture, doors by tapping, your own place · [Orbit #1238](https://github.com/BAWES-Universe/workadventure-universe-admin/pull/1238)
+- SB-094 · Stage and Audience settings explained · [issue ux #123](https://github.com/BAWES-Universe/universe-ux/issues/123)
+- SB-096 · Kick for game hosts (musical chairs) · [issue ux #148](https://github.com/BAWES-Universe/universe-ux/issues/148)
+- Move a renamed room, world or universe with everything in it, and forward the old link · [issue Orbit #1192](https://github.com/BAWES-Universe/workadventure-universe-admin/issues/1192)
+
+### Voice and video
+
+- SB-171 · A matching voice when Universe AI changes voice company, so bots don't all sound the same
+- SB-170 · Voice cards never brought back: a caption over a bot on the map while it talks, "Talk to this bot" (push to talk), Listen on a voice note reply, tests on real iPhones
+- SB-099 · Walkie-talkie linked areas · [issue ux #124](https://github.com/BAWES-Universe/universe-ux/issues/124)
+- SB-169 · What a voice bot says on a long answer (today: "I've put the rest in the chat")
+- SB-172 · Your own speech server on the admin side ("New voice provider" page), and Universe AI talking live
+
+### Apps and computers
+
+- SB-085 · Compare today's Apps with native connections for Linear, PostHog and Sentry
+- SB-082 · Visitors may make a map bot use one named action of the owner's App · [game #2427](https://github.com/BAWES-Universe/workadventure-universe/pull/2427), [Orbit #1262](https://github.com/BAWES-Universe/workadventure-universe-admin/pull/1262), [issue ux #137](https://github.com/BAWES-Universe/universe-ux/issues/137)
+- SB-193 · "Always" on a paid App: cost, company and how to undo it on the card; asks again when the price goes up
+
+### Brick device
+
+- Arabic letters on the device · [issue #186](https://github.com/BAWES-Universe/universe-ux/issues/186)
+- Voice actions, several Bricks you swipe between, change voice by asking · [issue #187](https://github.com/BAWES-Universe/universe-ux/issues/187)
 
 ### Discover and Library
 
 - SB-017 · Correct bawes.net where it says Discover and Quests are live · [issue ux #125](https://github.com/BAWES-Universe/universe-ux/issues/125)
 - SB-014 · Paid side-by-side test of the check AI · [issue ux #132](https://github.com/BAWES-Universe/universe-ux/issues/132)
-
-### Helping build Universe
-
-- SB-119 · When Bricks may write code for Universe · [issue ux #142](https://github.com/BAWES-Universe/universe-ux/issues/142)
+- SB-227 · Discover cards, second part: real pictures and each Brick's own look on the cards
 
 ### Money, usage and keys
 
 - A goal or check refused halfway repeats its earlier steps · [issue Orbit #1356](https://github.com/BAWES-Universe/workadventure-universe-admin/issues/1356)
 - Ask for more also works when only the goals share is used up · [issue Orbit #1355](https://github.com/BAWES-Universe/workadventure-universe-admin/issues/1355)
 
-### Rooms and the map
-
-- SB-096 · Kick for game hosts (musical chairs) · [issue ux #148](https://github.com/BAWES-Universe/universe-ux/issues/148)
-- Move a renamed room, world or universe with everything in it, and forward the old link · [issue Orbit #1192](https://github.com/BAWES-Universe/workadventure-universe-admin/issues/1192)
-
-### Security and reliability
-
-- Notes from the last reviews, filed as GitHub issues (game 2470, 2471, 2472, 2474; Orbit 1303)
-
-## Idea or design, no build yes recorded (97)
+## Idea or design, no build yes recorded (93)
 
 ### Apps and computers
 
-- SB-193 · "Always" on a paid App: cost, company and how to undo it on the card; asks again when the price goes up
 - "Connect my agent": bring an outside agent into Universe · asked 23 Oct
 - App Advanced settings get stuck · asked 24 Dec
 - App skills for Bricks (the Lusor idea): test first
@@ -379,12 +391,10 @@ A snapshot of 425 items taken on 30 December 2026, so that nothing discussed or 
 - A detail page for people, like the Brick page
 - Apply link previews to messages from other people too · asked 8 Nov
 - Ask a Brick to act for you in a group (tool permissions, delegated assistant such as your email Brick)
-- Emojis show as pictures everywhere, pop-ups like Discord
 - Group chats with people and several Bricks, as easy as Slack, with shared Bricks
 - Open PowerPoint files inside the game · asked 21 Oct
 - SB-039 · People and Bricks in one group; your people and Bricks day to day · [issue ux #120](https://github.com/BAWES-Universe/universe-ux/issues/120)
 - PowerPoint files open in the viewer · asked 21 Oct
-- Room card redrawn: bigger room name, world and universe below with icons
 - Sign in to Element X without a password · asked 26 Oct
 - Stories people post, so they leave WhatsApp and Instagram · asked 1 Dec
 - SB-037 · Which way the chat app goes (our chat code or an outside chat client)
@@ -420,7 +430,6 @@ A snapshot of 425 items taken on 30 December 2026, so that nothing discussed or 
 - SB-117 · Bot compute tiers (charge heavy bots on own keys) · [issue ux #141](https://github.com/BAWES-Universe/universe-ux/issues/141)
 - Key cards show which models work and which do not
 - SB-116 · Linked billing for AI providers
-- SB-114 · Money stage 2, after the read-only stage 1 · [issue ux #139](https://github.com/BAWES-Universe/universe-ux/issues/139)
 - Own routing and cost layer better than OpenRouter · asked 14 Nov
 - Paid tools through Universe (music, images, video)
 - Power a bot with your own ChatGPT plan · asked 8 Nov
@@ -479,7 +488,20 @@ A snapshot of 425 items taken on 30 December 2026, so that nothing discussed or 
 - Put a Brick on bawes.net · asked 16 Dec
 - Website and growth story beyond the 23 Dec pass
 
-## Parked (32)
+## Parked (34)
+
+### Bricks
+
+- SB-054 · Show what a Brick is doing outside its chat · [Orbit #1232](https://github.com/BAWES-Universe/workadventure-universe-admin/pull/1232), [game #2399](https://github.com/BAWES-Universe/workadventure-universe/pull/2399) · do not merge game #2399 before the releases
+- Later ideas for team App sharing, from Astra (not asked by you): owner edits a post before approving; private reason for No; nudges before a deadline; edit the excerpt before sharing a private answer; an "Ask" button when someone cannot start a computer job
+- SB-057 · Wider Brick teamwork as peers (Bricks ask each other, no leader, across owners)
+
+### Chats, people and groups
+
+- SB-038 · Meet now: call someone with a private link, no map or account needed · [game #2414](https://github.com/BAWES-Universe/workadventure-universe/pull/2414) · do not merge game #2414 before the releases
+- Let people change their chat ID · asked 5 Nov
+- One Ctrl/Cmd+K menu for the game and Orbit · asked 29 Sep
+- The three iPhone checks he put off · asked 10 Nov
 
 ### Apps and computers
 
@@ -490,21 +512,9 @@ A snapshot of 425 items taken on 30 December 2026, so that nothing discussed or 
 
 - Stream all 43 songs to the device over Wi-Fi
 
-### Bricks
-
-- Later ideas for team App sharing, from Astra (not asked by you): owner edits a post before approving; private reason for No; nudges before a deadline; edit the excerpt before sharing a private answer; an "Ask" button when someone cannot start a computer job
-- SB-057 · Wider Brick teamwork as peers (Bricks ask each other, no leader, across owners)
-
-### Chats, people and groups
-
-- Let people change their chat ID · asked 5 Nov
-- One Ctrl/Cmd+K menu for the game and Orbit · asked 29 Sep
-- The three iPhone checks he put off · asked 10 Nov
-
 ### Discover and Library
 
 - SB-015 · A named backup person for urgent Discover alerts
-- SB-227 · Discover cards, second part: real pictures and each Brick's own look on the cards
 
 ### Helping build Universe
 
@@ -549,6 +559,10 @@ A snapshot of 425 items taken on 30 December 2026, so that nothing discussed or 
 
 - SB-101 · Meeting recording from upstream · [issue ux #127](https://github.com/BAWES-Universe/universe-ux/issues/127)
 
+### From the status board
+
+- SB-067 · Brick companion device (round-screen voice client) · until the owner raises it
+
 ## Merged, not released (4)
 
 ### Brick device
@@ -567,7 +581,7 @@ A snapshot of 425 items taken on 30 December 2026, so that nothing discussed or 
 
 - Small bug fix from October that never landed · [game #1813](https://github.com/BAWES-Universe/workadventure-universe/pull/1813)
 
-## Released (65)
+## Released (64)
 
 ### Apps and computers
 
@@ -625,7 +639,6 @@ A snapshot of 425 items taken on 30 December 2026, so that nothing discussed or 
 - Status board brought up to date · [UX site #182](https://github.com/BAWES-Universe/universe-ux/pull/182), [UX site #183](https://github.com/BAWES-Universe/universe-ux/pull/183)
 - SB-123 · Text-size control on this site
 - SB-118 · This status board, kept in step with GitHub automatically
-- SB-214 · bawes.net pass in English and Arabic, with the contact form and the Legal page fixed
 
 ### Making and sharing
 
