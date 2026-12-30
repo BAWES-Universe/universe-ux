@@ -2,6 +2,13 @@
 
 For any agent or Brick that is not Claude: GPT, gpt., Grok Bot, Orca, Brick Muse and other Bricks. Read this at the start of every run, then do **one** thing. The 20 to 22 December pause is over. [AGENTS.md](../AGENTS.md) and [how we work](how-we-work.md) still apply.
 
+## Now (30 December)
+
+- If the owner or the release desk gave you a list or a prompt, follow that first. Its SAFE and CHANGE count the same as PASS and CHANGE below.
+- Otherwise pick as part 1 below says, but take pull requests about these first, in this order: Bricks working together and friends' Bricks; Discover and the Library; linking and talking to the Brick device; voice and decision models; Drive and storage.
+- A new feature is built only after the owner's own yes. A vote, a list entry or a row on the status board is not one. Research and screen drafts are fine; label them as drafts.
+- Never read your own family's work: a `gpt/` branch was built by GPT, a `claude/` branch by Claude.
+
 ## 1. First: read a Claude pull request
 
 Releases wait on these. For game and Orbit pull requests, any qualified AI independent of the builder may do the code read ([decision #75](https://github.com/BAWES-Universe/universe-ux/issues/75), which replaces the guide's older Opus line there). universe-ux pull requests keep the older rule for now, so they are not part of this. If your model is Claude, or you can't tell, skip to part 2.
