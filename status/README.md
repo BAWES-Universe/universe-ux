@@ -2,6 +2,8 @@
 
 The board at [`#/status`](https://ux.bawes.net/#/status) lists every item Khalid asked for, one row each: what he asked (his words and date), where it stands, its pictures, its pull requests, who or what it waits on, and the next step. Discover comes first, then each part of the product (A to L). [`pictures.md`](pictures.md) says which pictured journeys on this site are current and which are outdated.
 
+A snapshot of everything asked on 30 December, including asks with no row here yet: [handbook/everything-asked.md](../handbook/everything-asked.md).
+
 ## What is typed by hand and what is not
 
 **Never typed: pull request state.** Every site build (each merge to `main` here) reads GitHub for every PR the board names: draft, open, merged, closed, and for a merged one the version tag that holds it, counting only tags that are themselves on the production branch (a tag cut on a side branch proves nothing). That tag is named as the first only when every production tag was read and they form one line; otherwise it reads `<tag> or earlier` (the merge is released either way). The page shows that, not the written state. When the two disagree the row says `written: <state>` so someone can fix it. A row whose PRs were all closed without merging says so, and looks lost only if nobody owns it and it is not queued (see below). A row with a PR that could not be read says so and shows its written state. A merged ux PR stays `merged`: the site's deploy is not checked. A row written `parked` or `dropped` always shows that state (his decision), whatever its PRs say, and carries no `written:` note.
