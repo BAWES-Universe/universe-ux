@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Short answers, numbered reports, Kuwaiti Arabic heard right</title><style>
+@font-face{font-family:Inter;src:url(../../../site/inter.woff2);font-weight:100 900}
+@font-face{font-family:"Space Grotesk";src:url(../../../site/space-grotesk.woff2);font-weight:300 700}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#f7f6fb;color:#15131f;font-family:Inter,"DejaVu Sans",sans-serif;width:max-content}
+.board{padding:44px 48px 40px;width:max-content;background:#f7f6fb}
+h1{font:700 40px/1.15 "Space Grotesk"}.sub{font-size:21px;color:#5b5670;margin-top:8px;max-width:1500px;line-height:1.4}
+.sec{margin-top:34px}.sech{display:flex;align-items:center;gap:14px;margin-bottom:16px}
+.tag{font:700 22px "Space Grotesk";padding:7px 16px;border-radius:99px;background:#e4e1ee;color:#3b3650}.tag.p{background:linear-gradient(90deg,#7b2ff7,#4353ff);color:#fff}
+.sech span:last-child{font-size:19px;color:#5b5670}
+.row{display:flex;gap:30px;align-items:flex-start}
+.fr{width:390px}.cap{font:600 20px/1.3 "Space Grotesk";min-height:54px;display:flex;align-items:flex-end;padding-bottom:9px}
+.ev{font:700 11.5px Inter;letter-spacing:.07em;color:#6a657d;margin-top:9px}.nt{font-size:15.5px;line-height:1.45;color:#3f3a52;margin-top:4px}
+.ph{position:relative;width:390px;height:844px;border-radius:34px;overflow:hidden;background:#17152a;color:#fff;font-size:14px;box-shadow:0 10px 30px rgba(30,20,70,.18)}
+.ph.short{height:640px}
+.ph>img.full{width:390px;height:844px;display:block}
+.mapbg{position:absolute;inset:0;background:url(img/map.webp) top/390px auto no-repeat}
+.sheet{position:absolute;left:0;right:0;top:104px;bottom:0;border-radius:22px 22px 0 0;background:linear-gradient(180deg,#2b2838 0,#211f30 45%,#171a26 100%);display:flex;flex-direction:column}
+.grab{width:40px;height:5px;border-radius:3px;background:#6b6879;margin:10px auto 0;flex:none}
+.hd{display:flex;align-items:center;gap:12px;padding:14px 16px 14px;border-bottom:1px solid rgba(255,255,255,.12);flex:none}
+.hd .nm{font-weight:700;font-size:16px}.hd .st{font-size:13px;color:#b9b6c6;margin-top:1px}.hd .grow{flex:1;min-width:0}
+.av{border-radius:50%;background:#100e1a;display:grid;place-items:center;position:relative;flex:none;width:36px;height:36px}
+.av img{width:66%;image-rendering:pixelated;display:block}.av .dot{position:absolute;right:-1px;bottom:-1px;width:11px;height:11px;border-radius:50%;background:#4ade80;border:2px solid #282536}
+.pav{background:#6d5bd0;font-weight:700;color:#fff}
+.bd{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;gap:12px;padding:12px 14px 4px}.bd.top{justify-content:flex-start}
+.m{display:flex;gap:8px;align-items:flex-start}.m .av{width:28px;height:28px}.wh{font-size:13px;font-weight:700;margin-bottom:5px}.wh i{font-style:normal;font-weight:400;color:#a29fb2;margin-inline-start:6px;font-size:12px}
+.bu{background:#100e1a;border-radius:12px;padding:10px 12px;line-height:1.5;font-size:14.5px;max-width:300px;width:fit-content}
+.bu p+p,.bu ul,.bu ul+p{margin-top:8px}.bu ul{padding-inline-start:18px}
+.me{align-self:flex-end;max-width:290px;background:linear-gradient(90deg,#7b2ff7,#4353ff);border-radius:14px;padding:10px 13px;line-height:1.45;font-size:14.5px}
+.rl{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12.5px;color:rgba(244,242,250,.72);margin-inline-start:36px;line-height:1.5;margin-top:-4px}.rl b{color:#9db0ff;font-weight:600}.rl svg{width:15px;height:15px}
+.in{margin:10px 14px 18px;height:50px;border-radius:25px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);display:flex;align-items:center;gap:15px;padding:0 16px;color:#8d8a9b;flex:none}.in span{flex:1}.in svg{color:#ecebf3}
+svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none;display:block}
+.bt{height:46px;border-radius:99px;padding:0 20px;font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:center;gap:8px;background:rgba(255,255,255,.11);color:#fff;white-space:nowrap}.bt.p{background:linear-gradient(90deg,#7b2ff7,#4353ff)}.bt.r{background:#d8344f}.bt.sm{height:40px;padding:0 15px;font-size:14px}.bt.w{width:100%}
+.card{border-radius:16px;background:rgba(14,12,26,.85);box-shadow:inset 0 0 0 1px rgba(167,139,250,.42);padding:14px}
+.lb{font-size:12.5px;font-weight:600;color:#c4b5fd}.tt{font-size:16px;font-weight:700;margin-top:2px}.sm:not(.bt){font-size:13px;color:#b9b6c6;line-height:1.45}
+.new{outline:3px solid #ffb020;outline-offset:3px}
+.bar{display:flex;align-items:center;gap:10px;margin:10px 8px 0;padding:8px 10px;border-radius:16px;background:rgba(10,9,24,.72);box-shadow:inset 0 0 0 1px rgba(167,139,250,.3);flex:none}.bar .x{flex:1;min-width:0}.bar .h{font-weight:700;font-size:14px}.bar .l{font-size:12px;color:rgba(244,242,250,.68);line-height:1.3}
+.pill{position:absolute;left:12px;right:12px;top:20px;border-radius:99px;background:#17152a;display:flex;align-items:center;gap:10px;padding:7px 7px 7px 9px;box-shadow:0 6px 20px rgba(0,0,0,.35),inset 0 0 0 1px rgba(167,139,250,.45);color:#fff;font-size:14px}.pill .x{flex:1;min-width:0}.pill .h{font-weight:700;font-size:14.5px}.pill .l{font-size:12.5px;color:#c9c6d6}.pill.am{box-shadow:0 6px 20px rgba(0,0,0,.35),inset 0 0 0 2px #ffb020}
+.tabs{display:flex;gap:10px;align-items:center;padding:14px 14px 10px}.tabs .s{flex:1;height:50px;border-radius:25px;background:rgba(0,0,0,.2);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);display:flex;padding:3px}.tabs .s div{flex:1;border-radius:22px;display:grid;place-items:center;font-weight:700;color:#cbc8d8}.tabs .s .on{background:linear-gradient(90deg,#7b2ff7,#4353ff);color:#fff}
+.li{display:flex;gap:12px;align-items:center;padding:10px 16px}.li .av{width:44px;height:44px}.li .t{flex:1;min-width:0}.li .n{display:flex;font-size:15px}.li .n i{margin-inline-start:auto;font-style:normal;font-size:12px;color:#97949f}.li .q{font-size:13px;color:#a9a6b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}.li .q.on{color:#c4b5fd;font-weight:600}
+.day{align-self:center;border:1px solid rgba(255,255,255,.16);border-radius:99px;padding:5px 14px;font-size:13px;color:#cfccda}
+.light{background:#f2f1f7;color:#15131f}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:11px}.tile{height:92px;border-radius:14px;background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);display:grid;place-items:center;font-size:12.5px;color:#d5d2e0;padding:8px 0 6px}.tile img{width:50px;image-rendering:pixelated}.tile.on{box-shadow:inset 0 0 0 2px #a78bfa}
+.foot{margin-top:32px;font-size:16px;color:#5b5670;max-width:1600px;line-height:1.5}.foot b{color:#15131f}
+.fld{height:50px;border-radius:14px;border:1.5px solid #cfcbdd;background:#fff;display:flex;align-items:center;padding:0 14px;font-size:16px}
+.dim{position:absolute;inset:0;background:rgba(8,6,18,.6)}
+.vn{align-self:flex-end;width:282px;background:linear-gradient(90deg,#7b2ff7,#4353ff);border-radius:14px;padding:10px 13px}.vn .w{display:flex;align-items:center;gap:10px}.vn .pl{width:34px;height:34px;border-radius:50%;background:#fff;color:#5b3df5;display:grid;place-items:center}.vn .pl svg{fill:currentColor;width:17px;height:17px}.wv{display:flex;align-items:center;gap:3px;flex:1;height:26px}.wv s{width:3px;border-radius:2px;background:rgba(255,255,255,.75)}.vn .tr{margin-top:9px;font-size:14px;line-height:1.5}
+[dir=rtl] .flip{transform:scaleX(-1)}
+.rl .num{color:#fff;border-radius:7px;padding:1px 5px;box-shadow:0 0 0 2px #ffb020}.rl .brk{flex-basis:100%;height:0}
+</style></head><body>
+<div class="board" id="1-short-answers"><h1>1. Short, plain answers</h1><div class="sub">A made-up chat with a made-up Brick, Scout. No real chat is shown.</div>
+<div class="sec"><div class="row"><div class="fr"><div class="cap">Today: the answer is buried</div>
+<div class="ph " ><div class="mapbg"></div>
+<div class="sheet" style=""><div class="grab"></div>
+<div class="hd"><svg viewBox="0 0 24 24" style=""><path d="M15 6l-6 6 6 6"/></svg><div class="av" style=""><img src="img/brick-teal.png"><span class=dot></span></div>
+<div class="grow"><div class="nm">Scout</div>
+<div class="st ">Online</div>
+</div>
+<svg viewBox="0 0 24 24" style=""><path d="M5 4h4l2 5-2.500 1.500a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg><svg viewBox="0 0 24 24" style=""><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3"/></svg><svg viewBox="0 0 24 24" style=""><path d="M18 6L6 18M6 6l12 12"/></svg></div>
+<div class="bd "><div class="me">Is the museum open on Monday?</div>
+<div class="m"><div class="av" style=""><img src="img/brick-teal.png"></div>
+<div style="min-width:0"><div class="wh"><bdi>Scout</bdi><i style="unicode-bidi:isolate">6:31 PM</i></div>
+<div class="bu"><p>Great question! Looking across the information I was able to gather, there are several things worth knowing about the City Museum.</p><p>First, opening hours can vary with the season, public holidays and special exhibitions.</p><ul><li><b>Weekdays:</b> usually 10 AM to 6 PM, with some exceptions</li><li><b>Weekends:</b> hours are often longer</li><li><b>Mondays:</b> many museums close, and this one lists Monday as closed</li></ul><p>Second, there is the question of tickets, which can be bought online or at the door, although queues…</p></div>
+</div>
+</div>
+</div>
+<div class="in"><span>Enter your message...</span><svg viewBox="0 0 24 24" style=""><path d="M15 7l-6.5 6.5a1.5 1.5 0 0 0 3 3L18 10a3 3 0 0 0-6-6l-6.500 6.500a4.500 4.500 0 0 0 9 9L21 13"/></svg><b style="color:#ecebf3;font-size:13px">GIF</b><svg viewBox="0 0 24 24" style=""><circle cx="12" cy="12" r="9"/><path d="M9 10h.01M15 10h.01M9 15a4 4 0 0 0 6 0"/></svg><svg viewBox="0 0 24 24" style=""><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/></svg></div>
+</div>
+</div>
+<div class="ev">RECONSTRUCTED · from the 0.5.8 code · made-up words</div>
+<div class="nt">The only rule is “the length of a chat message”.</div>
+</div>
+<div class="fr"><div class="cap">Proposed: answer first, then stop</div>
+<div class="ph " ><div class="mapbg"></div>
+<div class="sheet" style=""><div class="grab"></div>
+<div class="hd"><svg viewBox="0 0 24 24" style=""><path d="M15 6l-6 6 6 6"/></svg><div class="av" style=""><img src="img/brick-teal.png"><span class=dot></span></div>
+<div class="grow"><div class="nm">Scout</div>
+<div class="st ">Online</div>
+</div>
+<svg viewBox="0 0 24 24" style=""><path d="M5 4h4l2 5-2.500 1.500a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg><svg viewBox="0 0 24 24" style=""><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3"/></svg><svg viewBox="0 0 24 24" style=""><path d="M18 6L6 18M6 6l12 12"/></svg></div>
+<div class="bd "><div class="day" style="margin-bottom:auto;margin-top:8px">Today</div>
+<div class="me">Is the museum open on Monday?</div>
+<div class="m"><div class="av" style=""><img src="img/brick-teal.png"></div>
+<div style="min-width:0"><div class="wh"><bdi>Scout</bdi><i style="unicode-bidi:isolate">6:31 PM</i></div>
+<div class="bu">No, it is closed on Mondays. Tuesday opens at 10 AM. Want me to plan it for then?</div>
+</div>
+</div>
+</div>
+<div class="in"><span>Enter your message...</span><svg viewBox="0 0 24 24" style=""><path d="M15 7l-6.5 6.5a1.5 1.5 0 0 0 3 3L18 10a3 3 0 0 0-6-6l-6.500 6.500a4.500 4.500 0 0 0 9 9L21 13"/></svg><b style="color:#ecebf3;font-size:13px">GIF</b><svg viewBox="0 0 24 24" style=""><circle cx="12" cy="12" r="9"/><path d="M9 10h.01M15 10h.01M9 15a4 4 0 0 0 6 0"/></svg><svg viewBox="0 0 24 24" style=""><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/></svg></div>
+</div>
+</div>
+<div class="ev">PROPOSED MOCK</div>
+<div class="nt">One to three short sentences.</div>
+</div>
+<div class="fr"><div class="cap">Proposed: more only when you ask</div>
+<div class="ph " ><div class="mapbg"></div>
+<div class="sheet" style=""><div class="grab"></div>
+<div class="hd"><svg viewBox="0 0 24 24" style=""><path d="M15 6l-6 6 6 6"/></svg><div class="av" style=""><img src="img/brick-teal.png"><span class=dot></span></div>
+<div class="grow"><div class="nm">Scout</div>
+<div class="st ">Online</div>
+</div>
+<svg viewBox="0 0 24 24" style=""><path d="M5 4h4l2 5-2.500 1.500a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg><svg viewBox="0 0 24 24" style=""><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3"/></svg><svg viewBox="0 0 24 24" style=""><path d="M18 6L6 18M6 6l12 12"/></svg></div>
+<div class="bd "><div class="me">Is the museum open on Monday?</div>
+<div class="m"><div class="av" style=""><img src="img/brick-teal.png"></div>
+<div style="min-width:0"><div class="wh"><bdi>Scout</bdi><i style="unicode-bidi:isolate">6:31 PM</i></div>
+<div class="bu">No, it is closed on Mondays. Tuesday opens at 10 AM. Want me to plan it for then?</div>
+</div>
+</div>
+<div class="me">Tell me more about the tickets</div>
+<div class="m"><div class="av" style=""><img src="img/brick-teal.png"></div>
+<div style="min-width:0"><div class="wh"><bdi>Scout</bdi><i style="unicode-bidi:isolate">6:32 PM</i></div>
+<div class="bu"><p>You can buy them online or at the door.</p><ul><li>Online: pick a time, no queue</li><li>At the door: the queue is longest before noon</li></ul><p>I would book online for Tuesday at 10 AM.</p></div>
+</div>
+</div>
+</div>
+<div class="in"><span>Enter your message...</span><svg viewBox="0 0 24 24" style=""><path d="M15 7l-6.5 6.5a1.5 1.5 0 0 0 3 3L18 10a3 3 0 0 0-6-6l-6.500 6.500a4.500 4.500 0 0 0 9 9L21 13"/></svg><b style="color:#ecebf3;font-size:13px">GIF</b><svg viewBox="0 0 24 24" style=""><circle cx="12" cy="12" r="9"/><path d="M9 10h.01M15 10h.01M9 15a4 4 0 0 0 6 0"/></svg><svg viewBox="0 0 24 24" style=""><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/></svg></div>
+</div>
+</div>
+<div class="ev">PROPOSED MOCK</div>
+<div class="nt">Warnings, costs and asking for your yes are never cut.</div>
+</div>
+</div>
+</div>
+<div class="foot"></div>
+</div>
+<div class="board" id="2-reports"><h1>2. A report has a number and says it was sent</h1><div class="sub">The line under the answer comes from Universe, not from the Brick, so it is true. Made-up number.</div>
+<div class="sec"><div class="row"><div class="fr"><div class="cap">Today: sent, but no number</div>
+<div class="ph short" ><div class="mapbg"></div>
+<div class="sheet" style=""><div class="grab"></div>
+<div class="hd"><svg viewBox="0 0 24 24" style=""><path d="M15 6l-6 6 6 6"/></svg><div class="av" style=""><img src="img/brick-teal.png"><span class=dot></span></div>
+<div class="grow"><div class="nm">Scout</div>
+<div class="st ">Online</div>
+</div>
+<svg viewBox="0 0 24 24" style=""><path d="M5 4h4l2 5-2.500 1.500a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg><svg viewBox="0 0 24 24" style=""><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3"/></svg><svg viewBox="0 0 24 24" style=""><path d="M18 6L6 18M6 6l12 12"/></svg></div>
+<div class="bd "><div class="me">The map won't open. Report it please</div>
+<div class="m"><div class="av" style=""><img src="img/brick-teal.png"></div>
+<div style="min-width:0"><div class="wh"><bdi>Scout</bdi><i style="unicode-bidi:isolate">6:40 PM</i></div>
+<div class="bu">I told the Universe team.</div>
+</div>
+</div>
+<div class="rl" ><svg viewBox="0 0 24 24" style=""><path d="M5 12l5 5L20 7"/></svg>Sent to the Universe team <span>·</span> <b>See what was sent</b></div>
+<div class="me">What number is it?</div>
+<div class="m"><div class="av" style=""><img src="img/brick-teal.png"></div>
+<div style="min-width:0"><div class="wh"><bdi>Scout</bdi><i style="unicode-bidi:isolate">6:41 PM</i></div>
+<div class="bu">I don't have a number for it.</div>
+</div>
+</div>
+</div>
+<div class="in"><span>Enter your message...</span><svg viewBox="0 0 24 24" style=""><path d="M15 7l-6.5 6.5a1.5 1.5 0 0 0 3 3L18 10a3 3 0 0 0-6-6l-6.500 6.500a4.500 4.500 0 0 0 9 9L21 13"/></svg><b style="color:#ecebf3;font-size:13px">GIF</b><svg viewBox="0 0 24 24" style=""><circle cx="12" cy="12" r="9"/><path d="M9 10h.01M15 10h.01M9 15a4 4 0 0 0 6 0"/></svg><svg viewBox="0 0 24 24" style=""><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/></svg></div>
+</div>
+</div>
+<div class="ev">RECONSTRUCTED · from the 0.5.8 code · made-up words</div>
+<div class="nt"></div>
+</div>
+<div class="fr"><div class="cap">Proposed: sent, with its number</div>
+<div class="ph short" ><div class="mapbg"></div>
+<div class="sheet" style=""><div class="grab"></div>
+<div class="hd"><svg viewBox="0 0 24 24" style=""><path d="M15 6l-6 6 6 6"/></svg><div class="av" style=""><img src="img/brick-teal.png"><span class=dot></span></div>
+<div class="grow"><div class="nm">Scout</div>
+<div class="st ">Online</div>
+</div>
+<svg viewBox="0 0 24 24" style=""><path d="M5 4h4l2 5-2.500 1.500a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg><svg viewBox="0 0 24 24" style=""><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3"/></svg><svg viewBox="0 0 24 24" style=""><path d="M18 6L6 18M6 6l12 12"/></svg></div>
+<div class="bd "><div class="me">The map won't open. Report it please</div>
+<div class="m"><div class="av" style=""><img src="img/brick-teal.png"></div>
+<div style="min-width:0"><div class="wh"><bdi>Scout</bdi><i style="unicode-bidi:isolate">6:40 PM</i></div>
+<div class="bu">The map didn't open for me either. Try the direct link, it still works. I told the team.</div>
+</div>
+</div>
+<div class="rl" ><svg viewBox="0 0 24 24" style=""><path d="M5 12l5 5L20 7"/></svg>Sent to the Universe team <span>·</span> <strong class="num">RC-4A19C2E0</strong><span class="brk"></span><b>See what was sent</b></div>
+</div>
+<div class="in"><span>Enter your message...</span><svg viewBox="0 0 24 24" style=""><path d="M15 7l-6.5 6.5a1.5 1.5 0 0 0 3 3L18 10a3 3 0 0 0-6-6l-6.500 6.500a4.500 4.500 0 0 0 9 9L21 13"/></svg><b style="color:#ecebf3;font-size:13px">GIF</b><svg viewBox="0 0 24 24" style=""><circle cx="12" cy="12" r="9"/><path d="M9 10h.01M15 10h.01M9 15a4 4 0 0 0 6 0"/></svg><svg viewBox="0 0 24 24" style=""><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/></svg></div>
+</div>
+</div>
+<div class="ev">PROPOSED MOCK</div>
+<div class="nt">Tap See what was sent to follow it.</div>
+</div>
+<div class="fr"><div class="cap">If it may not have gone</div>
+<div class="ph short" ><div class="mapbg"></div>
+<div class="sheet" style=""><div class="grab"></div>
+<div class="hd"><svg viewBox="0 0 24 24" style=""><path d="M15 6l-6 6 6 6"/></svg><div class="av" style=""><img src="img/brick-teal.png"><span class=dot></span></div>
+<div class="grow"><div class="nm">Scout</div>
+<div class="st ">Online</div>
+</div>
+<svg viewBox="0 0 24 24" style=""><path d="M5 4h4l2 5-2.500 1.500a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg><svg viewBox="0 0 24 24" style=""><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3"/></svg><svg viewBox="0 0 24 24" style=""><path d="M18 6L6 18M6 6l12 12"/></svg></div>
+<div class="bd "><div class="me">The map won't open. Report it please</div>
+<div class="m"><div class="av" style=""><img src="img/brick-teal.png"></div>
+<div style="min-width:0"><div class="wh"><bdi>Scout</bdi><i style="unicode-bidi:isolate">6:40 PM</i></div>
+<div class="bu">The map didn't open for me either. Try the direct link, it still works.</div>
+</div>
+</div>
+<div class="rl" ><svg viewBox="0 0 24 24" style=""><path d="M12 9v4M12 17h.01M10.300 3.900L2 18a2 2 0 0 0 1.700 3h16.600a2 2 0 0 0 1.700-3L13.700 3.900a2 2 0 0 0-3.400 0"/></svg><span>I couldn't confirm the report went through</span></div>
+</div>
+<div class="in"><span>Enter your message...</span><svg viewBox="0 0 24 24" style=""><path d="M15 7l-6.5 6.5a1.5 1.5 0 0 0 3 3L18 10a3 3 0 0 0-6-6l-6.500 6.500a4.500 4.500 0 0 0 9 9L21 13"/></svg><b style="color:#ecebf3;font-size:13px">GIF</b><svg viewBox="0 0 24 24" style=""><circle cx="12" cy="12" r="9"/><path d="M9 10h.01M15 10h.01M9 15a4 4 0 0 0 6 0"/></svg><svg viewBox="0 0 24 24" style=""><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/></svg></div>
+</div>
+</div>
+<div class="ev">PROPOSED MOCK</div>
+<div class="nt">No number, and it never says sent.</div>
+</div>
+<div class="fr"><div class="cap">If you take it back</div>
+<div class="ph short" ><div class="mapbg"></div>
+<div class="sheet" style=""><div class="grab"></div>
+<div class="hd"><svg viewBox="0 0 24 24" style=""><path d="M15 6l-6 6 6 6"/></svg><div class="av" style=""><img src="img/brick-teal.png"><span class=dot></span></div>
+<div class="grow"><div class="nm">Scout</div>
+<div class="st ">Online</div>
+</div>
+<svg viewBox="0 0 24 24" style=""><path d="M5 4h4l2 5-2.500 1.500a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg><svg viewBox="0 0 24 24" style=""><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3"/></svg><svg viewBox="0 0 24 24" style=""><path d="M18 6L6 18M6 6l12 12"/></svg></div>
+<div class="bd "><div class="me">The map won't open. Report it please</div>
+<div class="m"><div class="av" style=""><img src="img/brick-teal.png"></div>
+<div style="min-width:0"><div class="wh"><bdi>Scout</bdi><i style="unicode-bidi:isolate">6:40 PM</i></div>
+<div class="bu">The map didn't open for me either. Try the direct link, it still works. I told the team.</div>
+</div>
+</div>
+<div class="rl" ><svg viewBox="0 0 24 24" style=""><path d="M5 12l5 5L20 7"/></svg>Taken back</div>
+</div>
+<div class="in"><span>Enter your message...</span><svg viewBox="0 0 24 24" style=""><path d="M15 7l-6.5 6.5a1.5 1.5 0 0 0 3 3L18 10a3 3 0 0 0-6-6l-6.500 6.500a4.500 4.500 0 0 0 9 9L21 13"/></svg><b style="color:#ecebf3;font-size:13px">GIF</b><svg viewBox="0 0 24 24" style=""><circle cx="12" cy="12" r="9"/><path d="M9 10h.01M15 10h.01M9 15a4 4 0 0 0 6 0"/></svg><svg viewBox="0 0 24 24" style=""><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/></svg></div>
+</div>
+</div>
+<div class="ev">PROPOSED MOCK</div>
+<div class="nt">The number goes too.</div>
+</div>
+<div class="fr"><div class="cap">In Arabic</div>
+<div class="ph short" dir="rtl" lang="ar"><div class="mapbg"></div>
+<div class="sheet" style=""><div class="grab"></div>
+<div class="hd"><svg viewBox="0 0 24 24" style="transform:scaleX(-1)"><path d="M15 6l-6 6 6 6"/></svg><div class="av" style=""><img src="img/brick-teal.png"><span class=dot></span></div>
+<div class="grow"><div class="nm">Scout</div>
+<div class="st ">متصل</div>
+</div>
+<svg viewBox="0 0 24 24" style=""><path d="M5 4h4l2 5-2.500 1.500a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg><svg viewBox="0 0 24 24" style=""><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3"/></svg><svg viewBox="0 0 24 24" style=""><path d="M18 6L6 18M6 6l12 12"/></svg></div>
+<div class="bd "><div class="me">الخريطة ما تفتح. بلّغ عنها لو سمحت</div>
+<div class="m"><div class="av" style=""><img src="img/brick-teal.png"></div>
+<div style="min-width:0"><div class="wh"><bdi>Scout</bdi><i style="unicode-bidi:isolate">٦:٤٠ م</i></div>
+<div class="bu">حتى أنا ما قدرت أفتح الخريطة. جرّب الرابط المباشر، شغّال. وبلّغت الفريق.</div>
+</div>
+</div>
+<div class="rl" ><svg viewBox="0 0 24 24" style=""><path d="M5 12l5 5L20 7"/></svg>وصل لفريق Universe <span>·</span> <strong class="num"><bdi>RC-4A19C2E0</bdi></strong><span class="brk"></span><b>شوف شنو انرسل</b></div>
+</div>
+<div class="in"><span>اكتب رسالتك...</span><svg viewBox="0 0 24 24" style=""><path d="M15 7l-6.5 6.5a1.5 1.5 0 0 0 3 3L18 10a3 3 0 0 0-6-6l-6.500 6.500a4.500 4.500 0 0 0 9 9L21 13"/></svg><b style="color:#ecebf3;font-size:13px">GIF</b><svg viewBox="0 0 24 24" style=""><circle cx="12" cy="12" r="9"/><path d="M9 10h.01M15 10h.01M9 15a4 4 0 0 0 6 0"/></svg><svg viewBox="0 0 24 24" style=""><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/></svg></div>
+</div>
+</div>
+<div class="ev">PROPOSED MOCK · words need a native read</div>
+<div class="nt"></div>
+</div>
+</div>
+</div>
+<div class="foot"></div>
+</div>
+<div class="board" id="3-arabic-voice"><h1>3. Kuwaiti Arabic voice notes are heard right</h1><div class="sub">The person says: “Remind me tomorrow at nine in the morning to call the restaurant.” Made-up voice note.</div>
+<div class="sec"><div class="row"><div class="fr"><div class="cap">Today: heard as another language</div>
+<div class="ph short" ><div class="mapbg"></div>
+<div class="sheet" style=""><div class="grab"></div>
+<div class="hd"><svg viewBox="0 0 24 24" style=""><path d="M15 6l-6 6 6 6"/></svg><div class="av" style=""><img src="img/brick-teal.png"><span class=dot></span></div>
+<div class="grow"><div class="nm">Scout</div>
+<div class="st ">Online</div>
+</div>
+<svg viewBox="0 0 24 24" style=""><path d="M5 4h4l2 5-2.500 1.500a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg><svg viewBox="0 0 24 24" style=""><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3"/></svg><svg viewBox="0 0 24 24" style=""><path d="M18 6L6 18M6 6l12 12"/></svg></div>
+<div class="bd "><div class="vn"><div class="w"><div class="pl"><svg viewBox="0 0 24 24" style=""><path d="M7 4v16l13-8z"/></svg></div>
+<div class="wv"><s style="height:13px"></s><s style="height:15px"></s><s style="height:9px"></s><s style="height:18px"></s><s style="height:21px"></s><s style="height:10px"></s><s style="height:8px"></s><s style="height:8px"></s><s style="height:6px"></s><s style="height:18px"></s><s style="height:23px"></s><s style="height:15px"></s><s style="height:7px"></s><s style="height:13px"></s><s style="height:22px"></s><s style="height:23px"></s><s style="height:17px"></s><s style="height:14px"></s><s style="height:11px"></s><s style="height:9px"></s><s style="height:14px"></s><s style="height:12px"></s><s style="height:6px"></s><s style="height:14px"></s><s style="height:14px"></s><s style="height:12px"></s><s style="height:11px"></s><s style="height:15px"></s></div>
+<span style="font-size:12.5px">0:04</span></div>
+<div class="tr" dir="ltr">Tekuni pahar sata isa pala matam</div>
+</div>
+<div class="m"><div class="av" style=""><img src="img/brick-teal.png"></div>
+<div style="min-width:0"><div class="wh"><bdi>Scout</bdi><i style="unicode-bidi:isolate">6:50 PM</i></div>
+<div class="bu">I'm not sure which language that is! Did you want something about a trip?</div>
+</div>
+</div>
+</div>
+<div class="in"><span>Enter your message...</span><svg viewBox="0 0 24 24" style=""><path d="M15 7l-6.5 6.5a1.5 1.5 0 0 0 3 3L18 10a3 3 0 0 0-6-6l-6.500 6.500a4.500 4.500 0 0 0 9 9L21 13"/></svg><b style="color:#ecebf3;font-size:13px">GIF</b><svg viewBox="0 0 24 24" style=""><circle cx="12" cy="12" r="9"/><path d="M9 10h.01M15 10h.01M9 15a4 4 0 0 0 6 0"/></svg><svg viewBox="0 0 24 24" style=""><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/></svg></div>
+</div>
+</div>
+<div class="ev">RECONSTRUCTED · from the 0.5.8 code · made-up words</div>
+<div class="nt">This can happen: it guesses among all languages, then answers the noise.</div>
+</div>
+<div class="fr"><div class="cap">Proposed: heard as Arabic</div>
+<div class="ph short" dir="rtl" lang="ar"><div class="mapbg"></div>
+<div class="sheet" style=""><div class="grab"></div>
+<div class="hd"><svg viewBox="0 0 24 24" style="transform:scaleX(-1)"><path d="M15 6l-6 6 6 6"/></svg><div class="av" style=""><img src="img/brick-teal.png"><span class=dot></span></div>
+<div class="grow"><div class="nm">Scout</div>
+<div class="st ">متصل</div>
+</div>
+<svg viewBox="0 0 24 24" style=""><path d="M5 4h4l2 5-2.500 1.500a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg><svg viewBox="0 0 24 24" style=""><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3"/></svg><svg viewBox="0 0 24 24" style=""><path d="M18 6L6 18M6 6l12 12"/></svg></div>
+<div class="bd "><div class="vn"><div class="w"><div class="pl"><svg viewBox="0 0 24 24" style=""><path d="M7 4v16l13-8z"/></svg></div>
+<div class="wv"><s style="height:13px"></s><s style="height:15px"></s><s style="height:9px"></s><s style="height:18px"></s><s style="height:21px"></s><s style="height:10px"></s><s style="height:8px"></s><s style="height:8px"></s><s style="height:6px"></s><s style="height:18px"></s><s style="height:23px"></s><s style="height:15px"></s><s style="height:7px"></s><s style="height:13px"></s><s style="height:22px"></s><s style="height:23px"></s><s style="height:17px"></s><s style="height:14px"></s><s style="height:11px"></s><s style="height:9px"></s><s style="height:14px"></s><s style="height:12px"></s><s style="height:6px"></s><s style="height:14px"></s><s style="height:14px"></s><s style="height:12px"></s><s style="height:11px"></s><s style="height:15px"></s></div>
+<span style="font-size:12.5px">0:04</span></div>
+<div class="tr" dir="rtl">ذكّرني باچر الساعة تسع الصبح أتصل على المطعم</div>
+</div>
+<div class="m"><div class="av" style=""><img src="img/brick-teal.png"></div>
+<div style="min-width:0"><div class="wh"><bdi>Scout</bdi><i style="unicode-bidi:isolate">٦:٥٠ م</i></div>
+<div class="bu">تم. بذكّرك باچر الساعة ٩ الصبح تتصل على المطعم.</div>
+</div>
+</div>
+</div>
+<div class="in"><span>اكتب رسالتك...</span><svg viewBox="0 0 24 24" style=""><path d="M15 7l-6.5 6.5a1.5 1.5 0 0 0 3 3L18 10a3 3 0 0 0-6-6l-6.500 6.500a4.500 4.500 0 0 0 9 9L21 13"/></svg><b style="color:#ecebf3;font-size:13px">GIF</b><svg viewBox="0 0 24 24" style=""><circle cx="12" cy="12" r="9"/><path d="M9 10h.01M15 10h.01M9 15a4 4 0 0 0 6 0"/></svg><svg viewBox="0 0 24 24" style=""><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/></svg></div>
+</div>
+</div>
+<div class="ev">PROPOSED MOCK · words need a native read</div>
+<div class="nt">It expects the languages you write to this Brick in.</div>
+</div>
+<div class="fr"><div class="cap">Proposed: when it really is not clear</div>
+<div class="ph short" dir="rtl" lang="ar"><div class="mapbg"></div>
+<div class="sheet" style=""><div class="grab"></div>
+<div class="hd"><svg viewBox="0 0 24 24" style="transform:scaleX(-1)"><path d="M15 6l-6 6 6 6"/></svg><div class="av" style=""><img src="img/brick-teal.png"><span class=dot></span></div>
+<div class="grow"><div class="nm">Scout</div>
+<div class="st ">متصل</div>
+</div>
+<svg viewBox="0 0 24 24" style=""><path d="M5 4h4l2 5-2.500 1.500a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg><svg viewBox="0 0 24 24" style=""><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3"/></svg><svg viewBox="0 0 24 24" style=""><path d="M18 6L6 18M6 6l12 12"/></svg></div>
+<div class="bd "><div class="vn"><div class="w"><div class="pl"><svg viewBox="0 0 24 24" style=""><path d="M7 4v16l13-8z"/></svg></div>
+<div class="wv"><s style="height:13px"></s><s style="height:15px"></s><s style="height:9px"></s><s style="height:18px"></s><s style="height:21px"></s><s style="height:10px"></s><s style="height:8px"></s><s style="height:8px"></s><s style="height:6px"></s><s style="height:18px"></s><s style="height:23px"></s><s style="height:15px"></s><s style="height:7px"></s><s style="height:13px"></s><s style="height:22px"></s><s style="height:23px"></s><s style="height:17px"></s><s style="height:14px"></s><s style="height:11px"></s><s style="height:9px"></s><s style="height:14px"></s><s style="height:12px"></s><s style="height:6px"></s><s style="height:14px"></s><s style="height:14px"></s><s style="height:12px"></s><s style="height:11px"></s><s style="height:15px"></s></div>
+<span style="font-size:12.5px">0:04</span></div>
+<div class="tr" dir="rtl">ما انسمع زين</div>
+</div>
+<div class="m"><div class="av" style=""><img src="img/brick-teal.png"></div>
+<div style="min-width:0"><div class="wh"><bdi>Scout</bdi><i style="unicode-bidi:isolate">٦:٥٠ م</i></div>
+<div class="bu">ما سمعت المقطع زين. ممكن تعيده أو تكتبه؟</div>
+</div>
+</div>
+</div>
+<div class="in"><span>اكتب رسالتك...</span><svg viewBox="0 0 24 24" style=""><path d="M15 7l-6.5 6.5a1.5 1.5 0 0 0 3 3L18 10a3 3 0 0 0-6-6l-6.500 6.500a4.500 4.500 0 0 0 9 9L21 13"/></svg><b style="color:#ecebf3;font-size:13px">GIF</b><svg viewBox="0 0 24 24" style=""><circle cx="12" cy="12" r="9"/><path d="M9 10h.01M15 10h.01M9 15a4 4 0 0 0 6 0"/></svg><svg viewBox="0 0 24 24" style=""><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/></svg></div>
+</div>
+</div>
+<div class="ev">PROPOSED MOCK · words need a native read</div>
+<div class="nt">“I didn’t hear it well. Can you say it again or type it?” It never acts on a guess.</div>
+</div>
+</div>
+</div>
+<div class="foot"></div>
+</div>
+</body></html>
