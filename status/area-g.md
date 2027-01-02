@@ -28,13 +28,13 @@ items:
       - "game#2327 draft"
       - "game#2328 draft"
       - "game#2329 draft"
-      - "orbit#1158 draft"
-      - "orbit#1236 open: choose the check in Orbit"
+      - "orbit#1158 merged"
+      - "orbit#1236 merged: choose the check in Orbit"
       - "game#2418 open: \"Were you talking to Nova?\", joins game#2315 and game#2327 to game#2329"
     related:
       - "game#2326 issue: his three questions, answered 23 Dec"
-    waiting_on: "Review of orbit#1236 and game#2418. Khalid answered the three questions on 23 Dec: checking is a setting on each Brick, today's Bricks stay as they are, and tests use agreed recordings only."
-    next: "Merge and release orbit#1236 before game#2418. The company is chosen when he adds its key; the paid voice test waits for an amount he types."
+    waiting_on: "Review of game#2418. Khalid answered the three questions on 23 Dec: checking is a setting on each Brick, today's Bricks stay as they are, and tests use agreed recordings only."
+    next: "orbit#1236 is released. Merge game#2418. The company is chosen when he adds its key; the paid voice test waits for an amount he types."
     owner: "Consensus thread"
   - id: "SB-099"
     title: "Walkie-talkie linked areas"
@@ -64,7 +64,7 @@ items:
     title: "Living Bricks: a Brick's own face in the video tile, calm or playful by the moment"
     asked: "Proposal ux#164 (19 Dec). His words: \"it should know when to be calm and when to be playful\", then \"it does look good\"."
     asked_on: "2026-12-19"
-    state: "merged"
+    state: "released"
     mocks:
       - "ux#165"
     prs:
@@ -72,8 +72,8 @@ items:
     related:
       - "ux#164 issue: the proposal"
       - "ux#165 PR: the mock, merged 23 Dec"
-    waiting_on: "The next release."
-    next: "Try it once it is released."
+    waiting_on: "Nothing. It is in a released version."
+    next: "Try it in a call: the Brick's face shows in its video tile."
     owner: "Living Bricks build thread"
   - id: "SB-101"
     title: "Meeting recording from upstream"
