@@ -87,7 +87,7 @@ items:
     related:
       - "game#2340 merged: adds \"Make my copy\" on Discover only"
     waiting_on: "Agreement and Khalid's yes on the picture, then review and his merge."
-    next: "Merge after his yes. game#2340 uses the same copy route: whichever merges second keeps one. The More menu's open-in-a-tab and page download were never built; asked in the agents' round."
+    next: "Merge after his yes. game#2340 is released and uses the same copy route: keep one. The More menu's open-in-a-tab and page download were never built; asked in the agents' round."
     owner: "Assigned 27 Dec: Finish agreed items nobody started thread"
   - id: "SB-177"
     title: "The visitor's \"the owner took this page back\" screen, and what you typed stays when a page updates"

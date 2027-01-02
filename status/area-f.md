@@ -25,9 +25,11 @@ items:
     mocks: []
     prs:
       - "game#2264 draft"
-      - "orbit#1123 closed, not merged"
-    waiting_on: "Builder."
-    next: "Finish the drafts."
+      - "orbit#1294 merged 28 Dec: the Orbit half, in place of orbit#1123"
+    related:
+      - "orbit#1123 closed 30 Dec, not merged: replaced by orbit#1294"
+    waiting_on: "Builder, for the game half."
+    next: "Finish game#2264 and mark it ready. Visits stop counting twice once it is out."
     owner: "open drafts"
     unverified: "Who asked was not traced."
   - id: "SB-093"

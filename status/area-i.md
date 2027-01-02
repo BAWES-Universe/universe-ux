@@ -171,13 +171,15 @@ items:
     title: "You are first in People online, tagged \"You\""
     asked: "\"yes to all\" (23 Dec) on the decision list: \"You\" first."
     asked_on: "2026-12-23"
-    state: "agreed"
+    state: "in review"
     mocks: []
-    prs: []
+    prs:
+      - "orbit#1277 open: with the visitor cards of SB-182"
+      - "orbit#1433 open: this part alone"
     related:
       - "orbit#1194 merged"
-    waiting_on: "Built and tested, not in a pull request yet: it opens once orbit#1194 merges."
-    next: "Open the pull request after orbit#1194, together with SB-182."
+    waiting_on: "Review and his merge. Two open pull requests do this."
+    next: "Decide which one carries it, and take it out of the other."
     owner: "Assigned 22 Dec: Finish Team Library and lost Orbit screens thread"
   - id: "SB-219"
     title: "One Safety page for a whole universe, with the world named on each entry"

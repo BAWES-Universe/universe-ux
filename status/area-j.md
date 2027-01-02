@@ -151,7 +151,7 @@ items:
       - "game#2095 draft"
       - "game#2096 draft"
     waiting_on: "Review and his merge. He said yes on 23 Dec."
-    next: "Merge orbit#1195 first, then orbit#1227; game#2391 goes after game#2322. The November drafts are replaced: where they drew Raise, the page has \"Change this limit\" for our own limits and \"Top up\" for a paid service."
+    next: "Merge orbit#1195 first, then orbit#1227, then game#2391. The November drafts are replaced: where they drew Raise, the page has \"Change this limit\" for our own limits and \"Top up\" for a paid service."
     owner: "Assigned 23 Dec: Build the Budget page thread"
     unverified: "Which of the title's parts (who asked for more, why something paused) the page covers was not checked."
   - id: "SB-186"

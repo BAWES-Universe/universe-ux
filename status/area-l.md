@@ -29,7 +29,7 @@ items:
       - "orbit#1193 open: keeps why AI replies fail"
       - "game#2354 open: says why model calls fail"
     waiting_on: "The Issues page itself, which he said yes to on 22 Dec. The first two parts are in review."
-    next: "Release orbit#1193, then game#2354, then open the page on top of orbit#1152."
+    next: "Release orbit#1193, then game#2354, then open the page."
     owner: "Assigned 22 Dec: Build one Issues page for all failures thread"
   - id: "SB-128"
     title: "Privacy policy written from what the product really stores"

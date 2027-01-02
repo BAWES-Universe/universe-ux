@@ -119,7 +119,7 @@ items:
       - "orbit#1214 merged"
       - "game#2372 open"
     waiting_on: "Review and his merge."
-    next: "Review game#2372. Release Orbit first."
+    next: "The Orbit half is released. Review game#2372."
     owner: "Assigned 22 Dec: Build \"Who is Lina?\" and Ask to meet thread"
   - id: "SB-199"
     title: "Invite a person to a universe by email"

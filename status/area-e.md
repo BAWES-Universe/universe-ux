@@ -90,7 +90,7 @@ items:
     prs:
       - "game#2219 open"
       - "orbit#1087 merged"
-    waiting_on: "game#2219: a browser test rerun. orbit#1087 stays open until he says."
+    waiting_on: "game#2219: a browser test rerun."
     next: "Rerun, then ready check."
     owner: "Dev desk queue"
   - id: "SB-075"
@@ -433,7 +433,7 @@ items:
       - "orbit#1209 open"
       - "game#2362 open"
     waiting_on: "Review and his merge."
-    next: "Merge Orbit first. The rest of the file steps is released (SB-087)."
+    next: "Merge Orbit first. Of the rest of the file steps only a basic version is released; the approved look is SB-087."
     owner: "Assigned 22 Dec: Build the lost items and website Brick fixes thread"
   - id: "SB-145"
     title: "The Brick computer's Home page in the person's language (Arabic, right to left)"
@@ -524,6 +524,6 @@ items:
       - "game#2383 open"
       - "game#2386 open"
     waiting_on: "Review and his merge."
-    next: "Merge Orbit first."
+    next: "orbit#1221 is released. Merge orbit#1220 and orbit#1235, then the two game pull requests."
     owner: "Assigned 23 Dec: Make Bricks know their own computers thread"
 ---

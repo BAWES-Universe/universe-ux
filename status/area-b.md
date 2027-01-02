@@ -172,7 +172,7 @@ items:
       - "orbit#1202 merged: rooms the person may enter"
       - "game#2352 open: compare, steps, facts and colours cards"
     waiting_on: "Review and his merge."
-    next: "Orbit first. Cards for any room the person may enter are SB-222."
+    next: "The Orbit half is released. Merge game#2352. Cards for any room the person may enter are SB-222."
     owner: "Assigned 22 Dec: Finish the missing Brick reply cards thread"
   - id: "SB-154"
     title: "Resize and move the chat and Orbit windows"
@@ -208,7 +208,7 @@ items:
     prs:
       - "orbit#1202 merged: looks up the rooms a person may enter"
       - "game#2352 open: the room card, for any room the person may enter"
-    waiting_on: "Review of orbit#1202 and game#2352, and a screenshot in a running game."
-    next: "Orbit first, then the game."
+    waiting_on: "Review of game#2352, and a screenshot in a running game."
+    next: "The Orbit half is released. Merge game#2352 once the screenshot is checked."
     owner: "Assigned 22 Dec: Finish the missing Brick reply cards thread"
 ---

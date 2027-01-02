@@ -273,7 +273,7 @@ A snapshot of 426 items taken on 30 December 2026, so that nothing discussed or 
 
 - New docs pages on bawes.net for missing features · asked 21 Nov
 
-## Agreed, not built (41)
+## Agreed, not built (40)
 
 ### Helping build Universe
 
@@ -331,7 +331,6 @@ A snapshot of 426 items taken on 30 December 2026, so that nothing discussed or 
 
 ### Apps and computers
 
-- SB-087 · Handing a file to the Brick's computer, ask first, long reviews (file steps 5-8): the approved look; a basic version is released · [Orbit #1094](https://github.com/BAWES-Universe/workadventure-universe-admin/pull/1094), [Orbit #1095](https://github.com/BAWES-Universe/workadventure-universe-admin/pull/1095), [game #2232](https://github.com/BAWES-Universe/workadventure-universe/pull/2232), [game #2234](https://github.com/BAWES-Universe/workadventure-universe/pull/2234)
 - SB-085 · Compare today's Apps with native connections for Linear, PostHog and Sentry
 - SB-082 · Visitors may make a map bot use one named action of the owner's App · [game #2427](https://github.com/BAWES-Universe/workadventure-universe/pull/2427), [Orbit #1262](https://github.com/BAWES-Universe/workadventure-universe-admin/pull/1262), [issue ux #137](https://github.com/BAWES-Universe/universe-ux/issues/137)
 - SB-193 · "Always" on a paid App: cost, company and how to undo it on the card; asks again when the price goes up
@@ -582,13 +581,14 @@ A snapshot of 426 items taken on 30 December 2026, so that nothing discussed or 
 
 - Small bug fix from October that never landed · [game #1813](https://github.com/BAWES-Universe/workadventure-universe/pull/1813)
 
-## Released (63)
+## Released (64)
 
 ### Apps and computers
 
 - SB-089 · Brick status questions stay read-only; Watch tied to the right job attempt · [game #2268](https://github.com/BAWES-Universe/workadventure-universe/pull/2268), [game #2269](https://github.com/BAWES-Universe/workadventure-universe/pull/2269), [Orbit #1127](https://github.com/BAWES-Universe/workadventure-universe-admin/pull/1127)
 - SB-088 · Bricks: guide the owner when GitHub says no (permission card) · [Orbit #1092](https://github.com/BAWES-Universe/workadventure-universe-admin/pull/1092), [game #2221](https://github.com/BAWES-Universe/workadventure-universe/pull/2221)
 - SB-081 · GitHub "G" tile in Apps · [Orbit #1196](https://github.com/BAWES-Universe/workadventure-universe-admin/pull/1196), [game #2348](https://github.com/BAWES-Universe/workadventure-universe/pull/2348), [issue ux #136](https://github.com/BAWES-Universe/universe-ux/issues/136)
+- SB-087 · Handing a file to the Brick's computer, ask first, long reviews (file steps 5-8) · [Orbit #1094](https://github.com/BAWES-Universe/workadventure-universe-admin/pull/1094), [Orbit #1095](https://github.com/BAWES-Universe/workadventure-universe-admin/pull/1095), [game #2232](https://github.com/BAWES-Universe/workadventure-universe/pull/2232), [game #2234](https://github.com/BAWES-Universe/workadventure-universe/pull/2234)
 - SB-078 · Steer a running computer job (tell it mid-job, do this next, cancel one) · [issue ux #118](https://github.com/BAWES-Universe/universe-ux/issues/118)
 - SB-145 · The Brick computer's Home page in the person's language (Arabic, right to left) · [Orbit #1208](https://github.com/BAWES-Universe/workadventure-universe-admin/pull/1208), [game #2363](https://github.com/BAWES-Universe/workadventure-universe/pull/2363), [game #2367](https://github.com/BAWES-Universe/workadventure-universe/pull/2367)
 

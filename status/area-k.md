@@ -42,12 +42,12 @@ items:
       - "K-J01"
       - "K-J02"
     prs:
-      - "orbit#1244 open, with orbit#1152"
-      - "game#2409 open, on top of game#2322"
+      - "orbit#1244 open"
+      - "game#2409 open"
     related:
       - "ux#119 issue: claim here"
     waiting_on: "Review and his merge. He said yes on 23 Dec."
-    next: "Merge game#2322 and orbit#1152 first, then these two together."
+    next: "Merge orbit#1244, then game#2409. What they build on is released."
     owner: "Assigned 22 Dec: Build the lost items and website Brick fixes thread"
   - id: "SB-121"
     title: "\"What's new\" page on this site"

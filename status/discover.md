@@ -29,7 +29,7 @@ items:
     mocks:
       - "H-J11"
     prs:
-      - "orbit#1097 merged to develop 17 Dec, not on main"
+      - "orbit#1097 merged 17 Dec"
     waiting_on: "Nothing. It is in a released version."
     next: "Nothing here. Running the checks is SB-003."
     owner: "Joint Discover launch (game#2289)"
@@ -118,7 +118,7 @@ items:
     mocks:
       - "ux#60"
     prs:
-      - "orbit#1099 merged to develop 17 Dec, not on main"
+      - "orbit#1099 merged 17 Dec"
       - "orbit#1147 merged to develop 18 Dec (Add or Update check)"
     waiting_on: "Nothing. It is in a released version."
     next: "Nothing."
@@ -150,7 +150,7 @@ items:
     mocks:
       - "ux#109"
     prs:
-      - "orbit#1138 merged to develop 17 Dec, not on main"
+      - "orbit#1138 merged 17 Dec"
       - "game#2283 merged"
     related:
       - "ux#109 merged (mocks)"
@@ -205,12 +205,12 @@ items:
     mocks:
       - "H-J13"
     prs:
-      - "orbit#1199 open, on top of orbit#1145: merge first"
-      - "game#2355 open, on top of game#2340"
+      - "orbit#1199 open"
+      - "game#2355 open"
     related:
       - "ux#114 issue: claim here"
-    waiting_on: "Review and his merge. Depends on: Orbit #1145 merged and an AI chosen for checks on the Decisions screen."
-    next: "Merge orbit#1145 and game#2340 first, then these two. Real pictures on the cards are SB-227."
+    waiting_on: "Review and his merge. Cards are checked once a decision model is added in Orbit (SB-003)."
+    next: "Merge orbit#1199, then game#2355. Real pictures on the cards are SB-227."
     owner: "Assigned 22 Dec: Build the lost items and website Brick fixes thread"
   - id: "SB-014"
     title: "Paid side-by-side test of the check AI"
@@ -222,7 +222,7 @@ items:
     related:
       - "orbit#1236 merged: add a checking company in Orbit"
       - "ux#132 issue: claim here"
-    waiting_on: "orbit#1236 (SB-098), which adds the checking companies. Khalid said yes to the test on 23 Dec."
+    waiting_on: "Someone to set up the test. Adding a checking company in Orbit is released (orbit#1236), and Khalid said yes to the test on 23 Dec."
     next: "When it is ready to run, he types the amount, and gives a second yes before real items are used."
     owner: "Assigned 22 Dec: Build the lost items and website Brick fixes thread"
   - id: "SB-015"
@@ -242,7 +242,7 @@ items:
     state: "released"
     mocks: []
     prs:
-      - "orbit#1133 merged to develop 17 Dec, not on main"
+      - "orbit#1133 merged 17 Dec"
     waiting_on: "Nothing. It is in a released version."
     next: "Popular and Trending come after the measuring has run."
     owner: "Dev desk (release)"
