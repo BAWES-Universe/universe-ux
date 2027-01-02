@@ -9,15 +9,15 @@ items:
     title: "Brick reports page shows what an operator needs; reports reach the error tracker"
     asked: "\"useless\" (his message 11 Dec, 3:01 PM Kuwait, A8)."
     asked_on: "2026-12-11"
-    state: "in review"
+    state: "released"
     mocks:
       - "ux#64"
     prs:
-      - "orbit#1087 open"
-      - "orbit#1152 open (on orbit#1087)"
-      - "game#2322 open"
-    waiting_on: "CodeRabbit's review of orbit#1152 and game#2322, then his merge."
-    next: "Merge orbit#1087 first, then orbit#1152, then game#2322."
+      - "orbit#1087 merged"
+      - "orbit#1152 merged (on orbit#1087)"
+      - "game#2322 merged"
+    waiting_on: "Nothing. It is in a released version."
+    next: "Nothing here. What is not built is SB-183."
     owner: "GPT built it; Sonnet fixes review findings"
   - id: "SB-106"
     title: "Orbit layout rethink, friends' home, custom uploads redesign"
@@ -52,13 +52,13 @@ items:
     title: "Fix the outdated hand-over test that expects the old answer"
     asked: "Found in the 18 Dec GitHub check of SB-107 (ux#128): 26 of 27 cases pass; the one at line 313 expects success after the owner changed, where the route rightly refuses (409)."
     asked_on: "2026-12-18"
-    state: "merged"
+    state: "released"
     mocks: []
     prs:
       - "orbit#1161 merged (reported to fix this test; not checked here)"
     related:
       - "ux#128 issue: claim here (test run, comment 7845282711)"
-    waiting_on: "The next release."
+    waiting_on: "Nothing. It is in a released version."
     next: "Check that the route still refuses."
     owner: "Dev desk"
   - id: "SB-108"
@@ -149,8 +149,8 @@ items:
       - "artifact:WzNusKgfYPEupRMcG4jWC8"
     prs: []
     related:
-      - "orbit#1152 open: told once when it is fixed"
-      - "game#2322 open: told once when it is fixed"
+      - "orbit#1152 merged: told once when it is fixed"
+      - "game#2322 merged: told once when it is fixed"
     waiting_on: "A new drawing, which outside agents read before him. The weekly sort, \"Needs you\", Lessons and test chats are not built."
     next: "Redraw those four parts. \"Told once when it is fixed\" is built in orbit#1152 and game#2322 (SB-105)."
     owner: "Assigned 22 Dec: Revive the Sentry-like Brick reports page thread"
@@ -175,7 +175,7 @@ items:
     mocks: []
     prs: []
     related:
-      - "orbit#1194 open: must merge first"
+      - "orbit#1194 merged"
     waiting_on: "Built and tested, not in a pull request yet: it opens once orbit#1194 merges."
     next: "Open the pull request after orbit#1194, together with SB-182."
     owner: "Assigned 22 Dec: Finish Team Library and lost Orbit screens thread"

@@ -9,12 +9,12 @@ items:
     title: "A Brick signs what it writes with its own name, never another Brick's"
     asked: "His report 3 Dec, 3:01 PM Kuwait."
     asked_on: "2026-12-03"
-    state: "in review"
+    state: "released"
     mocks: []
     prs:
-      - "game#2186 open (clean, CI green)"
-    waiting_on: "A CodeRabbit pass, then his merge. Waiting since 3 Dec."
-    next: "Ready check."
+      - "game#2186 merged"
+    waiting_on: "Nothing. It is in a released version."
+    next: "Nothing."
     owner: "Dev desk queue"
   - id: "SB-041"
     title: "A Brick made by another Brick starts with context (brief, hello, Made by)"
@@ -149,13 +149,13 @@ items:
     title: "Count PDF unpacking inside ZIPs against usage"
     asked: "Owed follow-up from file reading (7 Dec)."
     asked_on: "2026-12-07"
-    state: "in review"
+    state: "released"
     mocks: []
     prs:
-      - "orbit#1228 open: the two ZIP sizes on the Limits page"
-      - "game#2392 open: PDFs count toward the ZIP's size limit"
-    waiting_on: "Review and his merge. He said yes on 23 Dec."
-    next: "Merge both. Decided 23 Dec: reading a file charges nobody; only the ZIP's size limit now covers PDFs, and the Brick names a file it skipped."
+      - "orbit#1228 merged: the two ZIP sizes on the Limits page"
+      - "game#2392 merged: PDFs count toward the ZIP's size limit"
+    waiting_on: "Nothing. It is in a released version."
+    next: "Nothing. Reading a file charges nobody; only the ZIP's size limit covers PDFs (decided 23 Dec)."
     owner: "Assigned 23 Dec: Enforce PDF size limit inside ZIPs thread"
   - id: "SB-051"
     title: "First chat: name your Brick, say what makes it different, connect Apps without leaving the chat"
@@ -230,23 +230,23 @@ items:
     title: "Bricks hand work to each other (one task, one answer, back in the chat where you started)"
     asked: "Proposal ux#62 (11 Dec), built as GPT slice 2 from 16 Dec. His 8 Dec backlog word covers the wider peer teamwork below, not this hand-off."
     asked_on: "2026-12-11"
-    state: "building"
+    state: "released"
     mocks:
       - "ux#62"
       - "https://github.com/BAWES-Universe/universe-ux/blob/3c544aa23c8c1ec95f1c0708c170190fb4a36509/pitches/2026-12-11-brick-teamwork/phone-after-working.png"
       - "https://github.com/BAWES-Universe/universe-ux/blob/3c544aa23c8c1ec95f1c0708c170190fb4a36509/pitches/2026-12-11-brick-teamwork/phone-after-done.png"
       - "D-J19"
     prs:
-      - "orbit#1132 draft"
-      - "game#2278 draft"
-      - "game#2279 draft"
-      - "orbit#1213 open: read routes and Stop for work cards"
+      - "orbit#1132 merged"
+      - "game#2278 merged"
+      - "game#2279 merged"
+      - "orbit#1213 merged: read routes and Stop for work cards"
       - "game#2370 merged: the screens"
-      - "game#2380 draft: connects the work to the chat"
+      - "game#2380 merged: connects the work to the chat"
     related:
       - "game#2277 issue: the 16 Dec simulation (two identical requests gave one job and one reply)"
-    waiting_on: "Live chat is not connected yet (GPT, 18 Dec). The 16 Dec simulation passed: two identical requests gave one job and one reply (game issue #2277)."
-    next: "Connect the original chat and the approved model route, start the worker, and check the answer comes back in the game; then reads and ready."
+    waiting_on: "Nothing. It is in a released version."
+    next: "Test the real path from the owner's chat and back; only simulated runs are recorded here."
     owner: "GPT drafted; Sonnet fixes"
     unverified: "Only simulated evidence exists: the 16 Dec run in game issue #2277, on a revision that is not recorded here and is older than the live heads shown beside each PR. The real path from the owner's chat and back has not been tested."
   - id: "SB-057"
@@ -264,33 +264,36 @@ items:
     title: "Brick map sprite that hops"
     asked: "Design notes 19 Nov."
     asked_on: "2026-11-19"
-    state: "in review"
+    state: "released"
     mocks:
       - "artifact:GHRGpUrRscxA3ddzrCEMSn"
       - "artifact:BEuMWJ15TdxWLqdasy1Qyb"
     prs:
-      - "orbit#1023 open"
-      - "game#2112 open"
-    waiting_on: "Orbit half merges first; CodeRabbit. Untouched since 20 Nov."
-    next: "Ready check."
+      - "orbit#1037 merged 26 Nov: carries the whole of orbit#1023"
+      - "game#2125 merged 26 Nov: carries the whole of game#2112"
+    related:
+      - "orbit#1023 closed 30 Dec, not merged: nothing in it was missing"
+      - "game#2112 closed 30 Dec, not merged: nothing in it was missing"
+    waiting_on: "Nothing. It is in a released version."
+    next: "Nothing."
     owner: "Assigned 22 Dec: Ship open pull requests faster thread"
     unverified: "Not in the open-PR list read on 18 Dec for Orbit since 1 Dec; state taken from the 17 Dec Dev desk queue."
   - id: "SB-059"
     title: "Short, plain Brick answers; reports say a number and that it was sent; Kuwaiti Arabic voice heard right"
     asked: "Causes found 2 Dec; one fix was built on 2 Dec and lost with its machine. Cards unanswered."
     asked_on: "2026-12-02"
-    state: "in review"
+    state: "released"
     mocks:
       - "D-J06"
       - "D-J07"
       - "ux#170"
     prs:
-      - "orbit#1248 open: merge first"
-      - "game#2412 open"
+      - "orbit#1248 merged"
+      - "game#2412 merged"
     related:
       - "ux#121 issue: claim here"
-    waiting_on: "Review and his merge. He said yes on 23 Dec."
-    next: "Merge Orbit first. A Kuwaiti speaker still has to check the voice notes."
+    waiting_on: "Nothing. It is in a released version."
+    next: "A Kuwaiti speaker still has to check the voice notes."
     owner: "Assigned 22 Dec: Build the lost items and website Brick fixes thread"
   - id: "SB-060"
     title: "A Brick asks \"Start a new job?\" before a paid start when your words only hint at one"
@@ -346,7 +349,7 @@ items:
     related:
       - "game#2393 draft, the game half only: handover notes, with SB-064"
       - "ux#145 issue: claim here"
-      - "orbit#1201 open: must merge first"
+      - "orbit#1201 merged"
     waiting_on: "The Orbit half, which follows once orbit#1201 merges. He said yes on 23 Dec."
     next: "Open the Orbit half, then list both halves under prs and mark game#2393 ready."
     owner: "Assigned 22 Dec: Build Brick memory choices and handover thread"
@@ -361,7 +364,7 @@ items:
     related:
       - "game#2393 draft, the game half only: facts for all your Bricks and thinking overnight, with SB-063"
       - "ux#135 issue: claim here"
-      - "orbit#1201 open: must merge first"
+      - "orbit#1201 merged"
     waiting_on: "The Orbit half, which follows once orbit#1201 merges. He said yes on 23 Dec, and on 24 Dec yes to SB-215, which replaces the card that asks."
     next: "Open the Orbit half, then list both halves under prs and mark game#2393 ready."
     owner: "Assigned 22 Dec: Build Brick memory choices and handover thread"
@@ -411,14 +414,14 @@ items:
     title: "\"Brick\" is the word for every bot people see, in the game and in Orbit"
     asked: "Approved 6 Nov (relayed by the coordinator) on the wording mock."
     asked_on: "2026-11-06"
-    state: "merged"
+    state: "released"
     mocks:
       - "artifact:C54UeBYZezeHkTxLCxXgkn"
     prs:
       - "game#2351 merged 23 Dec"
       - "orbit#1205 merged 23 Dec"
-    waiting_on: "The next game and Orbit releases."
-    next: "Ships with the next releases. Whether the other languages still say bot is not checked yet."
+    waiting_on: "Nothing. It is in a released version."
+    next: "Check whether the other languages still say bot."
     owner: "Assigned 22 Dec: Say Brick instead of bot everywhere thread"
   - id: "SB-157"
     title: "A room's Brick visits another place: bring it along, what it won't use there, Add what it knows, ask it to draft; reception stays at home"
@@ -442,7 +445,7 @@ items:
     mocks:
       - "artifact:3vnbgUAGEKibsaWcuWK4qL"
     prs:
-      - "orbit#1204 open: merge first"
+      - "orbit#1204 merged"
       - "game#2360 open"
     waiting_on: "Review and his merge. He said yes on 23 Dec."
     next: "Merge Orbit first, then game#2317, then game#2360."
@@ -455,7 +458,7 @@ items:
     mocks:
       - "artifact:A3Yipi3tw9iBoJiwNCUBKS"
     prs:
-      - "orbit#1225 merged: release first"
+      - "orbit#1225 merged"
       - "game#2350 open"
     waiting_on: "Review and his merge. He said yes on 23 Dec."
     next: "Release Orbit first."
@@ -479,7 +482,7 @@ items:
     mocks:
       - "artifact:A6QZXM4wsZtgBuL9uaDYDu"
     prs:
-      - "orbit#1204 open: merge first"
+      - "orbit#1204 merged"
       - "game#2360 open, on top of game#2317"
     related:
       - "orbit#1195 open: the steps one check may take, on the Limits page"
@@ -495,7 +498,7 @@ items:
     state: "in review"
     mocks: []
     prs:
-      - "orbit#1204 open: merge first"
+      - "orbit#1204 merged"
       - "game#2360 open, on top of game#2317"
     related:
       - "game#2317 open: fixes the overlapping titles only"
@@ -509,7 +512,7 @@ items:
     state: "in review"
     mocks: []
     prs:
-      - "orbit#1204 open: merge first"
+      - "orbit#1204 merged"
       - "game#2360 open, on top of game#2317"
     waiting_on: "Review and his merge."
     next: "Merge Orbit first, then game#2317, then game#2360."
@@ -521,7 +524,7 @@ items:
     state: "in review"
     mocks: []
     prs:
-      - "orbit#1204 open: merge first"
+      - "orbit#1204 merged"
       - "game#2360 open, on top of game#2317"
     waiting_on: "Review and his merge."
     next: "Merge Orbit first, then game#2317, then game#2360."
@@ -533,7 +536,7 @@ items:
     state: "in review"
     mocks: []
     prs:
-      - "orbit#1204 open: merge first"
+      - "orbit#1204 merged"
       - "game#2360 open, on top of game#2317"
     related:
       - "game#2342 open: changes only the chat message"
@@ -548,7 +551,7 @@ items:
     state: "in review"
     mocks: []
     prs:
-      - "orbit#1204 open: merge first"
+      - "orbit#1204 merged"
       - "game#2360 open, on top of game#2317"
     waiting_on: "Review and his merge."
     next: "Merge Orbit first, then game#2317, then game#2360."
@@ -560,7 +563,7 @@ items:
     state: "in review"
     mocks: []
     prs:
-      - "orbit#1204 open: merge first"
+      - "orbit#1204 merged"
       - "game#2360 open, on top of game#2317"
     waiting_on: "Review and his merge."
     next: "Merge Orbit first, then game#2317, then game#2360."
@@ -584,7 +587,7 @@ items:
     state: "in review"
     mocks: []
     prs:
-      - "orbit#1215 open: merge first"
+      - "orbit#1215 merged"
       - "game#2373 open"
     waiting_on: "Review and his merge."
     next: "Merge Orbit first. Replies to customers are SB-225."
@@ -680,7 +683,7 @@ items:
     mocks: []
     prs: []
     related:
-      - "orbit#1215 open: step 1 (SB-194)"
+      - "orbit#1215 merged: step 1 (SB-194)"
       - "game#2373 open: step 1 (SB-194)"
     waiting_on: "Step 1 (SB-194)."
     next: "Build it after step 1 merges."

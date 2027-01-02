@@ -207,12 +207,12 @@ items:
     title: "A reply you stop records its real cost, and counts nothing when the fault is ours"
     asked: "\"yes to all\" (23 Dec) on the decision list: stopped replies."
     asked_on: "2026-12-23"
-    state: "in review"
+    state: "released"
     mocks: []
     prs:
-      - "orbit#1224 open: merge first"
-      - "game#2388 open"
-    waiting_on: "Review and his merge."
-    next: "Merge Orbit first."
+      - "orbit#1224 merged"
+      - "game#2388 merged"
+    waiting_on: "Nothing. It is in a released version."
+    next: "Nothing."
     owner: "Assigned 23 Dec: Fix stopped reply cost thread"
 ---

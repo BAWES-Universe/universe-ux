@@ -9,13 +9,13 @@ items:
     title: "Licence files in every repository"
     asked: "Reserved call kept since November (open source until the files change)."
     asked_on: "2026-11-20"
-    state: "merged"
+    state: "released"
     mocks: []
     prs:
       - "orbit#1156 merged to develop 18 Dec"
       - "game#2325 merged 18 Dec"
-    waiting_on: "Merged to the development branch; release not yet verified."
-    next: "Check which release carries it once a release candidate is cut."
+    waiting_on: "Nothing. It is in a released version."
+    next: "Nothing."
     owner: "Dev desk (release)"
   - id: "SB-127"
     title: "Logs and errors agents can read"
@@ -48,7 +48,7 @@ items:
     title: "Linting debt, first part: 86 of the 277 Orbit errors"
     asked: "Queued, no objection recorded."
     asked_on: "2026-12-01"
-    state: "merged"
+    state: "released"
     mocks: []
     prs:
       - "orbit#1160 merged: page and route types (72 errors)"
@@ -56,7 +56,7 @@ items:
       - "orbit#1162 merged: theme and preview effects (2 errors)"
     related:
       - "ux#130 issue: counts 18 Dec (comment 7845689112): Orbit 277 errors; the three PRs clear 86; the other 191 sit in files other open PRs change. The game already lints in CI with none"
-    waiting_on: "The next release."
+    waiting_on: "Nothing. It is in a released version."
     next: "Nothing here. The other 191 errors are SB-226."
     owner: "Dev desk queue"
   - id: "SB-130"

@@ -28,8 +28,8 @@ items:
       - "game#2327 draft"
       - "game#2328 draft"
       - "game#2329 draft"
-      - "orbit#1158 draft"
-      - "orbit#1236 open: choose the check in Orbit"
+      - "orbit#1158 merged"
+      - "orbit#1236 merged: choose the check in Orbit"
       - "game#2418 open: \"Were you talking to Nova?\", joins game#2315 and game#2327 to game#2329"
     related:
       - "game#2326 issue: his three questions, answered 23 Dec"
@@ -64,7 +64,7 @@ items:
     title: "Living Bricks: a Brick's own face in the video tile, calm or playful by the moment"
     asked: "Proposal ux#164 (19 Dec). His words: \"it should know when to be calm and when to be playful\", then \"it does look good\"."
     asked_on: "2026-12-19"
-    state: "merged"
+    state: "released"
     mocks:
       - "ux#165"
     prs:
@@ -72,8 +72,8 @@ items:
     related:
       - "ux#164 issue: the proposal"
       - "ux#165 PR: the mock, merged 23 Dec"
-    waiting_on: "The next release."
-    next: "Try it once it is released."
+    waiting_on: "Nothing. It is in a released version."
+    next: "Nothing."
     owner: "Living Bricks build thread"
   - id: "SB-101"
     title: "Meeting recording from upstream"

@@ -89,7 +89,7 @@ items:
       - "ux#52"
     prs:
       - "game#2219 open"
-      - "orbit#1087 open"
+      - "orbit#1087 merged"
     waiting_on: "game#2219: a browser test rerun. orbit#1087 stays open until he says."
     next: "Rerun, then ready check."
     owner: "Dev desk queue"
@@ -199,7 +199,7 @@ items:
     title: "GitHub \"G\" tile in Apps"
     asked: "Asked \"Build this?\" 9 Dec, unanswered."
     asked_on: "2026-12-09"
-    state: "merged"
+    state: "released"
     mocks:
       - "ux#170"
     prs:
@@ -207,8 +207,8 @@ items:
       - "game#2348 merged 23 Dec"
     related:
       - "ux#136 issue: claim here"
-    waiting_on: "The next release. It was built together with the other App logos."
-    next: "After the release, check that a connected GitHub shows its logo on the Apps page."
+    waiting_on: "Nothing. It is in a released version."
+    next: "Check that a connected GitHub shows its logo on the Apps page."
     owner: "Fix app connecting and Brick settings thread"
   - id: "SB-082"
     title: "Visitors may make a map bot use one named action of the owner's App"
@@ -286,17 +286,19 @@ items:
     title: "Handing a file to the Brick's computer, ask first, long reviews (file steps 5-8)"
     asked: "\"Build this\" (6 Dec, 2:42 PM Kuwait)."
     asked_on: "2026-12-06"
-    state: "released"
+    state: "agreed"
     mocks:
       - "D-J21"
       - "D-J22"
-    prs:
-      - "orbit#1094 merged, on main (v0.5.7)"
-      - "orbit#1095 merged, on main (v0.5.7)"
-      - "game#2232 merged, on universe (v0.5.7)"
-      - "game#2234 merged, on universe (v0.5.7)"
-    waiting_on: "game#2358 to merge first. The feature is live with three small differences from the mock he approved (game#2232): one card with one tap, no button to the computer settings, and no line on how much of the month is left. The fix for all three is built and tested, not in a pull request yet."
-    next: "Review the three differences against the approved mock, then open the pull request after game#2358 merges. It returns to Khalid only if a new visible choice remains."
+    prs: []
+    related:
+      - "orbit#1094 merged, on main (v0.5.7): the basic version"
+      - "orbit#1095 merged, on main (v0.5.7): the basic version"
+      - "game#2232 merged, on universe (v0.5.7): the basic version"
+      - "game#2234 merged, on universe (v0.5.7): the basic version"
+      - "game#2557 open: merges before the approved look"
+    waiting_on: "The approved look is not released: only a basic version is in the game. Still missing: two buttons, a sheet to read before it starts, the Computer settings button and the line on how much of the month is left. They are built and drawn, with no pull request yet; game#2557 merges first."
+    next: "Open the pull request for the approved look after game#2557 merges."
     owner: "Assigned 24 Dec: Finish half-built features from old mocks thread"
   - id: "SB-088"
     title: "Bricks: guide the owner when GitHub says no (permission card)"
@@ -369,14 +371,14 @@ items:
     title: "Browse and download a Brick computer's files: folders, Download per file, Download this folder, and Download when the computer is off"
     asked: "General yes on One simple Brick v10: \"in general most of what you sent me looks good\" (11 Nov, 9:03 AM Kuwait). Drawn in part 21 (pictures 3 and 4) and part 3 (picture 3)."
     asked_on: "2026-11-11"
-    state: "in review"
+    state: "released"
     mocks:
       - "artifact:A3Yipi3tw9iBoJiwNCUBKS"
     prs:
-      - "orbit#1234 open: merge first"
-      - "game#2402 open"
-    waiting_on: "Review and his merge. He said yes on 23 Dec."
-    next: "Merge Orbit first."
+      - "orbit#1234 merged"
+      - "game#2402 merged"
+    waiting_on: "Nothing. It is in a released version."
+    next: "Nothing."
     owner: "Assigned 22 Dec: Build the lost items and website Brick fixes thread"
   - id: "SB-141"
     title: "Goals and scheduled checks can use the Brick's computer; a check that comes due while you hold the screen waits and says it was late"
@@ -437,7 +439,7 @@ items:
     title: "The Brick computer's Home page in the person's language (Arabic, right to left)"
     asked: "Approved 5 Dec, 9:40 PM Kuwait, on the Home page mock (section 3)."
     asked_on: "2026-12-05"
-    state: "merged"
+    state: "released"
     mocks:
       - "artifact:C89WXxHSAkieG7cyEmEdQj"
       - "E-J10"
@@ -445,8 +447,8 @@ items:
       - "orbit#1208 merged"
       - "game#2363 merged"
       - "game#2367 merged (Arabic for the computer screens)"
-    waiting_on: "The next release."
-    next: "Try the Home page in Arabic once it is released."
+    waiting_on: "Nothing. It is in a released version."
+    next: "Try the Home page in Arabic."
     owner: "Assigned 22 Dec: Build the lost items and website Brick fixes thread"
   - id: "SB-146"
     title: "GitHub \"Ask the owner\" card when an organization has not allowed Universe's GitHub App"
@@ -517,7 +519,7 @@ items:
     mocks: []
     prs:
       - "orbit#1220 open"
-      - "orbit#1221 open"
+      - "orbit#1221 merged"
       - "orbit#1235 open: says it is done sooner"
       - "game#2383 open"
       - "game#2386 open"

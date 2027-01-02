@@ -9,13 +9,13 @@ items:
     title: "Look around without the panel covering the map"
     asked: "His message 15 Dec, 11:13 PM Kuwait (A5)."
     asked_on: "2026-12-15"
-    state: "merged"
+    state: "released"
     mocks:
       - "ux#84"
     prs:
       - "game#2319 merged 23 Dec"
-    waiting_on: "The next game release. He approved hiding the places list on 22 Dec, 5:28 PM Kuwait."
-    next: "Ships with the next game release."
+    waiting_on: "Nothing. It is in a released version."
+    next: "Nothing."
     owner: "GPT built it; Sonnet fixes review findings"
   - id: "SB-092"
     title: "One room entry saves one visit, not two"
@@ -25,7 +25,7 @@ items:
     mocks: []
     prs:
       - "game#2264 draft"
-      - "orbit#1123 draft"
+      - "orbit#1123 closed, not merged"
     waiting_on: "Builder."
     next: "Finish the drafts."
     owner: "open drafts"
@@ -96,14 +96,14 @@ items:
     title: "The avatar can move again after closing the map editor on a newly drawn area"
     asked: "His finding 15 Dec, filed as game#2259."
     asked_on: "2026-12-15"
-    state: "merged"
+    state: "released"
     mocks: []
     prs:
       - "game#2377 merged 23 Dec"
     related:
       - "game#2259 issue: the finding"
-    waiting_on: "The next game release."
-    next: "Ships with the next game release."
+    waiting_on: "Nothing. It is in a released version."
+    next: "Nothing."
     owner: "Ship open pull requests faster thread"
   - id: "SB-203"
     title: "Easy building: a new room from a map picture, doors by tapping, your own place"
@@ -121,12 +121,12 @@ items:
     title: "Game warnings on one card near the top, with a count"
     asked: "\"yes to all\" (23 Dec) on the decision list: the game's warning messages. Routine ones clear alone; ones you must act on stay."
     asked_on: "2026-12-23"
-    state: "in review"
+    state: "released"
     mocks: []
     prs:
-      - "game#2389 open"
-    waiting_on: "Review and his merge."
-    next: "Review."
+      - "game#2389 merged"
+    waiting_on: "Nothing. It is in a released version."
+    next: "Nothing."
     owner: "Assigned 23 Dec: Build artifact card and game warning thread"
   - id: "SB-218"
     title: "A list of your uploads, with \"Replace the picture\""

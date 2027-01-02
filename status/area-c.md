@@ -102,12 +102,12 @@ items:
     title: "The online counts stay as they are while you search People"
     asked: "Fix requested through the Ship open pull requests faster thread, 22 Dec."
     asked_on: "2026-12-22"
-    state: "merged"
+    state: "released"
     mocks: []
     prs:
       - "game#2376 merged 23 Dec"
-    waiting_on: "The next game release."
-    next: "Ships with the next game release."
+    waiting_on: "Nothing. It is in a released version."
+    next: "Nothing."
     owner: "Ship open pull requests faster thread"
   - id: "SB-198"
     title: "Ask to meet: a Brick looks someone up and asks them, on your tap"

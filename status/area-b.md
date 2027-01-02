@@ -80,7 +80,7 @@ items:
     title: "Reply cards (a Brick's shortlist as cards)"
     asked: "\"sure let's build\" (7 Dec, 3:47 AM Kuwait)."
     asked_on: "2026-12-07"
-    state: "merged"
+    state: "released"
     mocks:
       - "ux#53"
     prs:
@@ -88,8 +88,8 @@ items:
       - "game#2203 merged 20 Dec"
       - "game#2204 merged 20 Dec"
       - "game#2205 merged 20 Dec"
-    waiting_on: "Merged to the development branch; release not yet verified."
-    next: "Check which release carries it once a release candidate is cut."
+    waiting_on: "Nothing. It is in a released version."
+    next: "Nothing."
     owner: "Dev desk (release)"
   - id: "SB-032"
     title: "Voice notes sent in map chat reach Bricks and bots"
@@ -131,23 +131,23 @@ items:
     title: "A call with no tools never prints a tool call or a page as chat text"
     asked: "His report 16 Dec (Imagine [Music] printed its page as text)."
     asked_on: "2026-12-16"
-    state: "merged"
+    state: "released"
     mocks: []
     prs:
       - "game#2270 merged 23 Dec"
-    waiting_on: "The next game release."
-    next: "Ships with the next game release."
+    waiting_on: "Nothing. It is in a released version."
+    next: "Nothing."
     owner: "Dev desk queue"
   - id: "SB-036"
     title: "Approving card 1 of 2 brings card 2 forward"
     asked: "His report 17 Dec."
     asked_on: "2026-12-17"
-    state: "in review"
+    state: "released"
     mocks: []
     prs:
-      - "game#2290 open"
-    waiting_on: "Review and his merge."
-    next: "Ready check."
+      - "game#2290 merged"
+    waiting_on: "Nothing. It is in a released version."
+    next: "Nothing."
     owner: "Dev desk queue"
   - id: "SB-037"
     title: "Which way the chat app goes (our chat code or an outside chat client)"
@@ -169,7 +169,7 @@ items:
       - "artifact:Q8F2SK6qwbTVWokgkE3sga"
       - "ux#53"
     prs:
-      - "orbit#1202 open: rooms the person may enter"
+      - "orbit#1202 merged: rooms the person may enter"
       - "game#2352 open: compare, steps, facts and colours cards"
     waiting_on: "Review and his merge."
     next: "Orbit first. Cards for any room the person may enter are SB-222."
@@ -206,7 +206,7 @@ items:
     mocks:
       - "artifact:Q8F2SK6qwbTVWokgkE3sga"
     prs:
-      - "orbit#1202 open: looks up the rooms a person may enter"
+      - "orbit#1202 merged: looks up the rooms a person may enter"
       - "game#2352 open: the room card, for any room the person may enter"
     waiting_on: "Review of orbit#1202 and game#2352, and a screenshot in a running game."
     next: "Orbit first, then the game."
